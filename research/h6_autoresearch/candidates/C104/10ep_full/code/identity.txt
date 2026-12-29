@@ -1,0 +1,6 @@
+candidate_id: C104
+candidate_sha: 71740bf94f3d3158ff7cf6966faf8355efded790
+base_sha: 3a8ccf5b7d37d74651bc839bbca14c582a8a26d0
+branch: ar/C104-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C104-10ep
+Kind: Unrouted Anti-Collapse (UAC; manual MR-20261228T182246Z-fe351a Candidate B; SCC port omitted)

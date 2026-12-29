@@ -1,0 +1,1165 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C103-impl.md b/research/h6_autoresearch/candidate_cards/C103-impl.md
+new file mode 100644
+index 00000000..d2de2b19
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C103-impl.md
+@@ -0,0 +1,106 @@
++# C103 Candidate Card — Decision-Margin Anchor (DMA)
++
++- **Candidate ID:** C103 (variant A of `evolve_C103_01_a56365a2`)
++- **Parent:** C074 (`3e2b5361`), worktree base `3a8ccf5b`
++- **Status:** IMPLEMENTATION_READY (engineering verified; formal experiments are Controller-scheduled)
++- **Direction key:** open_direction (worker-chosen; not the Controller's direction-B hint)
++
++## Core hypothesis
++
++H6-AR's only backbone-reaching KD term, the paired coordinate anchor
++`L_new2old = mean_b ||D_g(z_new_b) − z_old_b||²` (`lambda_bi = 2.95`), protects
++raw feature coordinates that the scale-invariant canonical readout never
++consumes, and its unnormalised Euclidean dose grows along the chain (teacher
++feature power 2.16x P0 / 4.13x P3; anchor MSE 2.10 vs 38.36), crowding out
++acquisition.  Replacing the coordinate target by a per-instance
++**decision-margin anchor** — `D_g(z_new)` must keep the same old-class argmin
++decision as the frozen teacher response `z_old` under the stored readout
++statistics, with a fixed margin — preserves exactly the decision invariant
++retention needs, is scale-invariant by construction, keeps the load-bearing
++per-instance pairing, and frees the radial/coordinate KD budget for acquisition
++and long-horizon coverage.
++
++## Mathematical mechanism
++
++Readout score `s_c(z) = (n(z) − n(mu_c))^T P_c (n(z) − n(mu_c))` (L2-normalised
++features/prototypes, stored precision `P_c = covs_inverted[c]`).  Per instance
++`c*_b = argmin_{c<n_old} s_c(z_old[b])`; anchor
++`L_DMA = (1/B) Σ_b (1/(n_old−1)) Σ_{c≠c*_b} relu(s_{c*}(D_g(z_new[b])) − s_c(D_g(z_new[b])) + m)`,
++`m = 0.05`.  Decision-preserving (strictly weaker than coordinate matching),
++scale-invariant (`L(kz_old, kz_old_hat) = L(z_old, z_old_hat)`), per-instance
++paired, differentiable a.e. with gradients reaching `D_g` and the backbone
++through `z_new` exactly as the parent anchor's did.
++
++## Distinction from the closest researched mechanisms
++
++- **C100 (MSKD):** DMA keeps the per-instance pairing C100 showed is
++  load-bearing on P3; it changes the target structure (coordinates →
++  decisions), not the pairing/aggregation.
++- **C102 (WCA):** C102 reshaped the metric of the coordinate residual and
++  failed 10ep; DMA no longer minimises the coordinate residual at all.
++- **C020/C021 (posterior transport):** DMA preserves only the argmin decision
++  with a margin (not the full posterior KL), in readout score units (not
++  nats), and is scale-invariant by construction (not dose-matched by a
++  running ratio).
++- **C018/C022/C023:** those changed the metric/geometry of the coordinate
++  anchor; DMA changes the object (decisions instead of coordinates).
++- **C099 (Pareto):** DMA does not touch the CE/KD gradient-merge path.
++- **C097 (SGNA):** SGNA's per-batch scale gauge was near-inert; DMA is
++  scale-invariant by construction via normalised scores.
++
++## Why cross-protocol generalization is expected
++
++The anchor's invariant is the readout's own decision structure, computed with
++the readout's own arithmetic on normalised features; its dose does not depend
++on feature power, so the 7.4x P0/P3 anchor-scale asymmetry that drove
++C100's P3 collapse cannot reappear.  The margin is a fixed structural
++constant, identical on both protocols; no protocol literal, task index or
++future information enters.
++
++## Side-effect analysis
++
++- **New-knowledge acquisition:** the freed radial/coordinate budget and the
++  scale-invariant dose reduce the KD pull on late-task features (acquisition
++  cells P0 t9, P3 t14/t19).
++- **Forgetting:** the decision invariant is exactly what retention needs;
++  F_last is protected by construction (the anchor only constrains decisions,
++  not coordinates).
++- **Optimization stability:** the hinge is bounded per instance; no new
++  coefficient, no loss-scale change, one global clip unchanged.
++
++## Source changes (relative to worktree base `3a8ccf5b`)
++
++- `src/approach/h6_c103_dma.py` (new): `flag_enabled`, `old_class_scores`,
++  `decision_margin_anchor`, `DMAStats`.
++- `src/approach/bicyc_lebt.py`: import; `_distill_routed` default-anchor branch
++  gates on `h6_c103_dma.flag_enabled` and calls `decision_margin_anchor`.
++- `src/approach/bicyc_lebt_apg.py`: import; `_c103_acc` accumulator in
++  `__init__`; `h6_c103_dma` telemetry record in `post_train_process`.
++- `src/approach/h6_invariant_ops.py`: `use_decision_margin_anchor` config
++  field (appended last).
++- `src/approach/glia61/config.py`: `use_decision_margin_anchor=True` on the
++  H6-AR entry; `FROZEN_H6_EFF` hash unchanged.
++- `tests/test_h6_c103_dma.py` (new): 9 contract tests.
++
++## Verification (CPU, this round)
++
++- Local AST parse: all payload files rc=0.
++- Local unit tests: `tests/test_h6_c103_dma.py` 9/9 OK.
++- Server CPU (fresh precisely-named remote dir, payload SHA256 verified,
++  remote AST rc=0): new tests + related regression modules — see the round's
++  server-test evidence JSON.
++- No GPU training was run by the Worker; formal 10ep/30ep/200ep experiments are
++  Controller-scheduled.
++
++## Formal experiment plan (Controller-scheduled)
++
++- 10ep seed0 P0/P3 `v3_strict` screening: six signed deltas strictly > 0 and
++  coverage P0 ≥ 8/10, P3 ≥ 16/20 vs matched B0.  Read `dma_margin_viol_mean` /
++  `dma_flip_frac` first, then per-task terminal matrices (P0 t5/t9; P3
++  t8/t13/t14/t19).
++- 30ep seed0 only if 10ep passes; 200ep seeds [0,1] only if 30ep passes.
++- Stop conditions: any 10ep gate failure stops the candidate (no margin
++  tuning); a 30ep/200ep failure is long-horizon evidence, not a retune
++  trigger.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "The paired coordinate anchor L_new2old protects raw feature coordinates that the scale-invariant canonical readout never consumes, and its unnormalised Euclidean dose grows with feature power along the chain (2.16x P0 / 4.13x P3; anchor MSE 2.10 vs 38.36), crowding out acquisition. A per-instance decision-margin anchor that requires D_g(z_new) to keep the same old-class argmin decision as the frozen teacher response z_old under the stored readout statistics, with a fixed margin, preserves exactly the decision invariant retention needs, is scale-invariant by construction, keeps the load-bearing per-instance pairing, and frees the radial/coordinate KD budget for acquisition and long-horizon coverage.", "falsifier": "dma_flip_frac ~ 0 under the parent anchor (inert premise), retention/coverage damage vs parent C074 10ep (P0 8/10, P3 16/20), or an identically-zero hinge on real batches (dma_margin_viol_mean == 0).", "activation_counts": ["apg", "lebt"], "effect_counters": {"c103_dma_batches": 1, "c103_dma_margin_viol_mean": 1.0}} -->
+diff --git a/research/h6_autoresearch/variants/C103/research_evidence.md b/research/h6_autoresearch/variants/C103/research_evidence.md
+new file mode 100644
+index 00000000..26a2fac0
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C103/research_evidence.md
+@@ -0,0 +1,99 @@
++# C103 Research Evidence — Decision-Margin Anchor (DMA)
++
++## Startup Read Manifest (actual reads this round)
++
++| Item | Path / ref | Location | Purpose | Complete |
++| --- | --- | --- | --- | --- |
++| Task queue | `session_agent.py list` output | `D:\Desktop\H6 generalization\glial-bicyc` | pending task selection | yes |
++| Task JSON | `autoresearch-lifecycle/agents/tasks/evolve_C103_01_a56365a2.json` | main repo | task/gates/output_schema/manual_research | yes |
++| Claim result | `claim.json` (session_agent claim) | `_ctx_C103/` | claim_token, generation, variant_worktrees, worktree_base_sha `3a8ccf5b` | yes |
++| Constitution | `.../memory_snapshots/ms_e2ecb4f655348cd7/RESEARCH_CONSTITUTION.md` | snapshot | immutable constraints | yes |
++| Architecture | `.../ms_e2ecb4f655348cd7/H6_CURRENT_ARCHITECTURE.md` | snapshot | source navigation | yes |
++| Research knowledge | `.../ms_e2ecb4f655348cd7/RESEARCH_KNOWLEDGE.md` | snapshot | Layer-1 summary, frontier, do-not-repeat | yes |
++| Frontier | `task.research_frontier` (CURRENT_RESEARCH_FRONTIER block) | task JSON | recent fingerprints C097–C104 | yes |
++| Postmortem | `task.postmortem` (C101 30ep) + `task.candidate.failure_context` | task JSON | failed candidate + sibling C102 | yes |
++| Manual research | `task.manual_research` / `task.user_requirements` (MR-20261228T182246Z-fe351a) | task JSON | binding user requirements | yes |
++| Archive C101 | `.../knowledge_archive/C101.md` | snapshot | PVQ design + do-not-repeat | yes |
++| Archive C102 | `.../knowledge_archive/C102.md` | snapshot | WCA design + do-not-repeat | yes |
++| Archive C099 | `.../knowledge_archive/C099.md` | snapshot | Pareto merge telemetry | yes |
++| Archive C100 | `.../knowledge_archive/C100.md` | snapshot | MSKD collapse, source facts, lessons | yes |
++| Direction brief B | `.../directions/B_ANCHOR.md` | snapshot | direction B history (not binding) | yes |
++| Long-horizon brief | `.../directions/LONG_HORIZON_BRIEF.md` | snapshot | observable families | yes |
++| Source: readout | `src/approach/bicyc.py` (eval 682–742, create_distributions 549–594, train_loop 340–370) | worktree A @ `3a8ccf5b` | readout arithmetic, prototype pooling | yes |
++| Source: APG | `src/approach/bicyc_apg.py` (train_backbone 815–1094, _route_features 385–435) | worktree A | CE/KD channels, clip, anti-collapse | yes |
++| Source: LEBT | `src/approach/bicyc_lebt.py` (_distill_routed 1024–1224) | worktree A | L_new2old anchor branch | yes |
++| Source: LEBT×APG | `src/approach/bicyc_lebt_apg.py` (full) | worktree A | telemetry emit sites, operator | yes |
++| Source: config | `src/approach/glia61/config.py` (full) | worktree A | H6-AR flags, FROZEN_H6_EFF | yes |
++| Source: invariant ops | `src/approach/h6_invariant_ops.py` (config 27–157, helpers) | worktree A | H6InvariantConfig fields | yes |
++| Source: TTFC | `src/approach/h6_c074_ttfc.py` (full) | worktree A | parent readout (C074) | yes |
++| C101 commit | `git show 08d06ee8c598` (bicyc.py, h6_c101_pvq.py, config.py) | main repo | PVQ wiring pattern | yes |
++| C102 commit | `git show 33db17df462f` (bicyc_lebt.py, bicyc_lebt_apg.py, h6_invariant_ops.py) | main repo | WCA wiring pattern | yes |
++| C074 commit | `git show --stat 3e2b5361` | main repo | parent identity | yes |
++| Stage config | `tools/autoresearch/stage_config.json` (read-only) | main repo | candidate_variant=H6-AR, gates | yes |
++| Missing / not read | full `lebt_controller.py` internals, `pgq_state.py`, all historical PRs | — | not needed for this anchor-level change; transport internals are parent-verified | noted |
++
++Memory freshness: `task.memory_freshness.stale=false`, frontier_sha256
++`f7bf8c3c…` matches the live memory at claim time.  The snapshot
++`ms_e2ecb4f655348cd7` is the claim-time snapshot.
++
++## Key source facts (verified in this round's worktree)
++
++- `bicyc_lebt._distill_routed:1138–1139`: the default anchor branch is
++  `L_new2old = F.mse_loss(z_old_hat, z_old)`, the only KD term carrying
++  backbone gradient (`lambda_bi = 2.95`); `z_old = self.old_model(images)` is
++  the frozen teacher response on the current batch (`:1041–1042`).
++- `bicyc.Appr.eval:682–742`: canonical readout L2-normalises query and means
++  and scores `inv(norm_cov(shrink_cov(cov, 3)))`; C074 TTFC scores the mean of
++  the quadratic form over two separately normalised views.
++- `bicyc.Appr.create_distributions:549–594`: stored prototypes are pooled
++  two-view (f(x), f(flip x)) means/covariances.
++- `bicyc_apg.train_backbone:917–952`: `features_cls = route_gradient(features, P)`
++  carries CE + anti-collapse; `features_kd = features` (identity) carries the
++  KD anchor; one global `clip_grad_norm_(flat_params, 1.0)`.
++- `bicyc_apg._route_features:420–431`: APG "plastic" mode routes only the CE
++  channel; the KD channel is an identity view with a diagnostic hook.
++- `glia61/config.py`: H6-AR = QMC-GC + whitened-centers-fisher basis + APG
++  separability/support refresh + TTFC readout; `FROZEN_H6_EFF` hash
++  `2d93f81d…b287` is preserved by appending flags to `H6InvariantConfig`.
++- C101 (PVQ) and C102 (WCA) both added their flags to the `H6-AR` config entry
++  and kept `--h6-variant H6-AR` (result `variant == "H6-AR"`), the established
++  wiring pattern for this round.
++
++## Historical evidence cited
++
++- C101 30ep (`08d06ee8`, postmortem in task): P0 d_F_last −0.92, coverage 6/10;
++  P3 d_F_last −0.01, coverage 16/20 — an eval-only readout change that helped
++  at 10ep and hurt at 30ep; 10ep: STAGE_PASSED.
++- C102 10ep (`33db17df`): P3 d_F_last −0.13, coverage 13/20 — coordinate-residual
++  metric reshaping fails.
++- C100 10ep (`dba21753`): P3 −1.450/−0.661/−2.250, coverage 8/20 — per-instance
++  pairing is load-bearing on P3; teacher feature power 16.4 (P0) vs 121.3 (P3),
++  parent anchor MSE 2.10 vs 38.36.
++- C099 10ep (`6a7d402f`): six deltas positive, coverage 6/10 / 15/20;
++  `pareto_cos` positive (0.049/0.063) — the conflict premise was false.
++- C097 10ep (`ff3b4d0e`): SGNA factor_mean 0.976/0.980 (near-inert), coverage
++  7/10 / 15/20; feature power growth 2.16x P0 / 4.13x P3.
++- Parent C074 (`3e2b5361`): 10ep P0 8/10, P3 16/20 (uncovered P0 t5 −0.4, t9
++  −1.7; P3 t8 −0.8, t13 −2.6, t14 −1.0, t19 −3.0); 30ep P0 d_F_last −0.23 cov
++  7/10; 200ep P0 A_last −0.16 cov 6/10, P3 F_last +5.19 cov 9–10/20 with a
++  −16 pp T11–T19 immediate-acquisition collapse.
++
++## Mechanism evidence for this candidate
++
++- Hypothesis: the paired coordinate anchor protects coordinates the scale-invariant
++  readout never consumes; its scale-sensitive dose grows along the chain and
++  crowds out acquisition.  Replacing the coordinate target by a per-instance
++  decision-margin anchor on the stored readout scores preserves the decision
++  invariant retention needs, is scale-invariant, keeps pairing, and frees the
++  radial/coordinate budget for acquisition.
++- Falsifier: `dma_flip_frac ≈ 0` under the parent anchor (inert premise), or
++  retention/coverage damage vs the parent C074 10ep baseline, or a
++  identically-zero hinge on real batches.
++- Activation counts: `["dma"]` (emitted as `h6_c103_dma` records with
++  `dma_active=1`, `dma_batches`, `dma_margin_viol_mean`, `dma_flip_frac`,
++  `dma_mean_gap`, `dma_old_classes` on every LEBT-active task).
++- Distinction from C020/C021: DMA preserves the argmin decision with a margin
++  (not the full posterior KL), is in readout score units (not nats), and is
++  scale-invariant by construction (not dose-matched by a running ratio).
++- Distinction from C102: the coordinate residual is no longer the minimised
++  object; C102 kept the coordinate residual and changed its metric.
+diff --git a/research/h6_autoresearch/variants/C103/research_pseudocode.md b/research/h6_autoresearch/variants/C103/research_pseudocode.md
+new file mode 100644
+index 00000000..a02b9752
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C103/research_pseudocode.md
+@@ -0,0 +1,135 @@
++# C103 Research Pseudocode — Decision-Margin Anchor (DMA)
++
++Statement-level pseudocode for the engineering phase.  Every state update and
++gradient path that the mechanism touches is written out; everything else is
++the parent path verbatim.
++
++```
++# ---------------------------------------------------------------- module API
++# src/approach/h6_c103_dma.py
++
++ENV_FLAG = "GLIA_H6_DMA"
++DMA_MARGIN = 0.05            # fixed structural margin, normalised-score units
++
++function flag_enabled(cfg) -> bool:
++    if env[ENV_FLAG] == "0":            # kill switch
++        return False
++    return bool(getattr(cfg, "use_decision_margin_anchor", False))
++
++function old_class_scores(z, means, covs_inverted, n_old, normalize) -> Tensor[B, n_old]:
++    # exact canonical-readout quadratic form restricted to the old classes
++    mu_old = means[:n_old]                          # [n_old, S]
++    P_old  = covs_inverted[:n_old]                  # [n_old, S, S]
++    if normalize:
++        u = F.normalize(z, p=2, dim=-1)             # [B, S]
++        m = F.normalize(mu_old, p=2, dim=-1)        # [n_old, S]
++    else:
++        u = z
++        m = mu_old
++    diff = u.unsqueeze(1) - m.unsqueeze(0)          # [B, n_old, S]
++    res  = diff.unsqueeze(2) @ P_old.unsqueeze(0)   # [B, n_old, S, S]
++    res  = res @ diff.unsqueeze(3)                  # [B, n_old, S, S]
++    return res.squeeze(2).squeeze(2)                # [B, n_old]  (lower = better)
++
++function decision_margin_anchor(z_old, z_old_hat, means, covs_inverted,
++                                n_old, normalize, margin=DMA_MARGIN):
++    # z_old     : [B, S]  frozen teacher response (detached)
++    # z_old_hat : [B, S]  D_g(z_new), grad-carrying
++    if z_old.shape != z_old_hat.shape:
++        raise ValueError("DMA anchor: shape mismatch between z_old and z_old_hat")
++    if n_old < 2:
++        raise ValueError("DMA anchor needs at least two old classes")
++    if not (torch.isfinite(z_old).all() and torch.isfinite(z_old_hat).all()):
++        raise ValueError("DMA anchor: non-finite input")
++    s_old = old_class_scores(z_old, means, covs_inverted, n_old, normalize)   # detached target
++    s_hat = old_class_scores(z_old_hat, means, covs_inverted, n_old, normalize)
++    target = torch.argmin(s_old, dim=1)                 # [B]  c*_b, detached
++    # per-instance, per-wrong-class hinge:
++    #   h_b,c = relu( s_hat[b, c*] - s_hat[b, c] + margin ),  c != c*
++    s_target = torch.gather(s_hat, 1, target.unsqueeze(1))          # [B, 1]
++    margin_mat = torch.full_like(s_hat, margin)
++    margin_mat.scatter_(1, target.unsqueeze(1), 0.0)                # zero at c*
++    viol = s_target + margin_mat - s_hat                             # [B, n_old]
++    viol = viol.scatter_(1, target.unsqueeze(1), 0.0)               # exclude c* itself
++    loss = viol.clamp_min(0.0).sum(dim=1).mean() / float(n_old - 1)
++    with torch.no_grad():
++        flip = (torch.argmin(s_hat, dim=1) != target).float().mean()
++        gap  = (s_old.sort(dim=1).values[:, 1]
++                - s_old.sort(dim=1).values[:, 0]).mean()             # best-vs-second gap
++    stats = {
++        "dma_margin_viol_mean": float(viol.clamp_min(0.0).mean()),
++        "dma_flip_frac": float(flip),
++        "dma_mean_gap": float(gap),
++        "dma_old_classes": int(n_old),
++    }
++    return loss, stats
++
++class DMAStats:
++    # per-task accumulator for telemetry (no training effect)
++    fields: batches, viol_sum, flip_sum, gap_sum, n_old_last
++    function update(stats): batches += 1; viol_sum += stats["dma_margin_viol_mean"]
++                           flip_sum += stats["dma_flip_frac"]; gap_sum += stats["dma_mean_gap"]
++                           n_old_last = stats["dma_old_classes"]
++    function reset(): zero all accumulators
++    function task_record(t) -> dict:
++        return {"event": "h6_c103_dma", "phase": "task_end", "task": t,
++                "dma_active": 1, "dma_batches": batches,
++                "dma_margin_viol_mean": viol_sum / max(batches,1),
++                "dma_flip_frac": flip_sum / max(batches,1),
++                "dma_mean_gap": gap_sum / max(batches,1),
++                "dma_old_classes": n_old_last}
++
++# ---------------------------------------------------------------- wiring
++# src/approach/bicyc_lebt.py :: Appr._distill_routed  (default-anchor branch)
++
++    elif _w is None:
++        _dma_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
++        if h6_c103_dma.flag_enabled(_dma_cfg):
++            # C103 DMA: decision-margin anchor on the paired new->old residual.
++            _n_old = int(self.task_offset[int(t)]) if getattr(self, "task_offset", None) else 0
++            L_new2old, _dma_stats = h6_c103_dma.decision_margin_anchor(
++                z_old, z_old_hat, self.means, self.covs_inverted,
++                _n_old, self.is_normalization)
++            _dma_acc = getattr(self, "_c103_acc", None)
++            if _dma_acc is not None:
++                _dma_acc.update(_dma_stats)
++        else:
++            L_new2old = F.mse_loss(z_old_hat, z_old)
++
++# src/approach/bicyc_lebt_apg.py :: Appr.__init__
++
++    self._c103_acc = None
++    if self._h6_cfg is not None and h6_c103_dma.flag_enabled(self._h6_cfg):
++        self._c103_acc = h6_c103_dma.DMAStats()
++
++# src/approach/bicyc_lebt_apg.py :: Appr.post_train_process  (telemetry only)
++
++    _c103_acc = getattr(self, "_c103_acc", None)
++    if _c103_acc is not None and _c103_acc.batches > 0:
++        try:
++            self._apg_emit(_c103_acc.task_record(int(t)))
++            _c103_acc.reset()
++        except Exception as _c103_e:      # telemetry must never break a run
++            print(f"[c103-dma] telemetry skipped: {_c103_e!r}", flush=True)
++
++# src/approach/h6_invariant_ops.py :: H6InvariantConfig  (appended last)
++
++    use_decision_margin_anchor: bool = False
++
++# src/approach/glia61/config.py :: candidate_h6_config("H6-AR")
++
++    "H6-AR": dict(..., use_two_view_flip_consistent_readout=True,
++                  use_decision_margin_anchor=True),
++```
++
++Notes for the engineering phase:
++
++- `self.means` / `self.covs_inverted` are the stored readout statistics; at the
++  time `_distill_routed` runs for task `t > 0` they contain all classes seen so
++  far, and `task_offset[t]` is the number of old classes.  Only the old-class
++  slice is used; new-class statistics never enter the anchor.
++- The anchor replaces exactly the `F.mse_loss(z_old_hat, z_old)` value; the
++  downstream composition (`lam_bi * (L_new2old + L_old2new) + cycle + pair`) is
++  unchanged, so the KD budget and the gradient channel are the parent's.
++- All linalg is executed in fp32 with the same autocast discipline as the
++  readout; no new state, no new parameters, no task-index or protocol literal.
+diff --git a/research/h6_autoresearch/variants/C103/research_spec.md b/research/h6_autoresearch/variants/C103/research_spec.md
+new file mode 100644
+index 00000000..ebcd25c7
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C103/research_spec.md
+@@ -0,0 +1,230 @@
++# C103 Research Spec — Decision-Margin Anchor (DMA) for the H6-AR new→old KD term
++
++Candidate: **C103** (variant A, worktree `evolve_C103_01_a56365a2_g1`)
++Parent: C074 (`3e2b5361`), worktree base `3a8ccf5b`
++Task: `evolve_C103_01_a56365a2` (evolve of failed C101 / sibling C102)
++
++## 1. Scientific problem
++
++H6-AR's only backbone-reaching KD term is the paired coordinate anchor
++`L_new2old = mean_b || D_g(z_new_b) - z_old_b ||^2` (weighted by `lambda_bi = 2.95`,
++`bicyc_lebt._distill_routed`).  The official readout consumes neither the raw
++coordinates nor the coordinate residual: it L2-normalises the query and the
++stored prototypes and takes an argmin of per-class quadratic forms
++(`bicyc.Appr.eval`, `covs_inverted = inv(norm_cov(shrink_cov(cov, 3)))`).  The
++anchor therefore protects a strictly stronger, scale-sensitive invariant than
++retention actually needs:
++
++1. **Radial/coordinate alignment is invisible to the readout.**  The readout is
++   scale-invariant in the feature norm; matching `D_g(z_new)` to `z_old`
++   coordinate-by-coordinate spends KD budget on radial alignment the readout
++   discards.
++2. **The anchor's dose grows along the chain relative to CE.**  C097 telemetry
++   shows teacher feature power grows 2.16x (P0) / 4.13x (P3) along the chain and
++   the parent anchor MSE is 2.10 (P0) vs 38.36 (P3) — an 18x protocol asymmetry
++   (C100 diag_counts).  Because the anchor is an unnormalised Euclidean MSE, its
++   gradient contribution relative to the CE/anti-collapse channel grows with
++   feature power, so the shared feature tensor is progressively pulled toward the
++   frozen old model's coordinates, crowding out acquisition (the acquisition-shaped
++   deficits P0 t9, P3 t14/t19, and the 200ep T11–T19 −16 pp immediate-acquisition
++   collapse of the parent C074).
++3. **The invariant retention actually needs is the old-class decision structure.**
++   What must survive a task boundary is that the stored old-class readout still
++   returns the same decisions on the same inputs — the argmin structure of the
++   readout scores — not that the mapped features reproduce the old coordinates.
++
++**Core hypothesis (DMA):** Replacing the coordinate target of `L_new2old` by a
++*decision-margin anchor* — require, per instance and with a fixed margin, that
++`D_g(z_new)` preserves the same old-class argmin decision as `z_old` under the
++stored readout statistics — preserves exactly the invariant retention needs, is
++scale-invariant by construction (scores are computed on L2-normalised features,
++the readout's own convention), keeps the per-instance pairing that C100 showed is
++load-bearing on P3, and frees the radial/coordinate KD budget for acquisition.
++Expected effect: retention (F_last, P3 t8/t13) maintained while acquisition
++(P0 t9, P3 t14/t19) and long-horizon coverage improve.
++
++## 2. Historical basis and distinction from close predecessors
++
++- **C100 (MSKD)** replaced the paired MSE by the permutation-invariant
++  Bures–Wasserstein batch-moment distance and collapsed P3
++  (−1.450/−0.661/−2.250, coverage 8/20): per-instance pairing is load-bearing on
++  P3.  DMA **keeps the per-instance pairing** and changes only the *target
++  structure* (coordinates → decisions), so it does not repeat C100.
++- **C102 (WCA)** measured the same paired residual in the teacher-batch
++  Mahalanobis metric and failed 10ep (P3 d_F_last −0.13, coverage 13/20).  DMA
++  is not a metric reweighting of the coordinate residual: the coordinate
++  residual itself is no longer the object being minimised; the object is the
++  decision margin.  C102's failure shows that reshaping the *coordinate*
++  residual's geometry is not the lever; DMA removes the coordinate target.
++- **C020/C021 (posterior transport)** replaced the coordinate target by the KL
++  between the old-class readout posteriors of `z_old` and `D(z_new)`.  DMA is
++  strictly weaker and structurally different: it preserves only the *argmin
++  decision* (with a margin) and leaves the posterior's softness, temperature
++  and radial scale free.  C020's KL is ~50x smaller than the MSE it replaced
++  (dose mismatch, C021), and the KL pins probabilities the readout's argmin does
++  not use.  DMA's hinge is in the readout's own score units and preserves the
++  decision only.
++- **C018 / C022 / C023** changed the *metric/geometry* of the coordinate anchor
++  (predictive-Fisher metric, angular chord).  DMA changes the *object*:
++  coordinates are replaced by decisions.
++- **C099 (Pareto merge)** acted on the CE/KD feature-gradient direction; its own
++  telemetry showed the conflict premise was false (positive mean cosine).  DMA
++  does not touch the gradient-merge path at all.
++- **C097 (SGNA)** tried scale-gauge normalisation of the anchor and was
++  near-inert (factor_mean 0.976) because the reference is captured per task,
++  while the growth is across tasks.  DMA is scale-invariant by construction
++  (normalised scores), not by a per-batch ratio.
++
++## 3. Mathematical derivation
++
++Notation: features `z ∈ R^S` (S = 64); stored old-class means `mu_c`, precision
++matrices `P_c = covs_inverted[c]` (symmetric PSD); query/prototype L2
++normalisation `n(v) = v / ||v||_2`; readout score for class `c`:
++
++    s_c(z) = ( n(z) − n(mu_c) )^T P_c ( n(z) − n(mu_c) ),   lower is better.
++
++The canonical readout returns `argmin_c s_c(z)`.  For a batch `B` of the current
++task, the frozen teacher response is `z_old = old_model(images)` (detached) and
++the distiller output is `z_old_hat = D_g(z_new)` with `z_new = features`
++(backbone output, grad-carrying).  The parent anchor is
++
++    L_new2old^parent = (1/B) sum_b || z_old_hat[b] − z_old[b] ||^2.
++
++**DMA definition.**  For each instance `b`, let
++
++    c*_b = argmin_{c < n_old} s_c( z_old[b] )        (detached target decision)
++
++and define the per-instance, per-wrong-class hinge
++
++    h_b,c = relu( s_{c*}( z_old_hat[b] ) − s_c( z_old_hat[b] ) + m ),  c ≠ c*_b,
++
++with margin `m > 0`.  The anchor is
++
++    L_new2old^DMA = (1/B) sum_b (1/(n_old − 1)) sum_{c ≠ c*_b} h_b,c.
++
++Properties:
++
++1. **Decision preservation.**  `h_b,c = 0` for all `c ≠ c*_b` iff
++   `s_{c*}(z_old_hat[b]) ≤ s_c(z_old_hat[b]) − m` for every wrong class, i.e.
++   the argmin over old classes of `z_old_hat` equals `c*_b` with margin `m`.
++   The parent coordinate anchor implies decision preservation but is strictly
++   stronger; DMA is the minimal sufficient invariant for the readout's output.
++2. **Scale invariance.**  `s_c` is computed on L2-normalised features, so
++   `L^DMA(k z_old, k z_old_hat) = L^DMA(z_old, z_old_hat)` for `k > 0`; the
++   anchor's dose no longer grows with feature power along the chain.
++3. **Pairing preserved.**  The target decision `c*_b` is computed per instance
++   from the paired teacher response `z_old[b]`; no batch-moment aggregation is
++   introduced (C100's load-bearing pairing is kept).
++4. **Degenerate reduction.**  If the stored precision matrices are isotropic
++   (`P_c = I`) and `n_old = 1`, the anchor is vacuous (no wrong classes); with
++   `n_old ≥ 2` and margin `m = 0` it is the exact 0–1 decision-preservation
++   surrogate.
++5. **Differentiability.**  `relu` is differentiable a.e.; gradients flow to
++   `D_g` and, through `z_new`, to the backbone exactly as the parent anchor's
++   did (the parent MSE's backbone gradient is the only KD backbone channel).
++
++Choice of margin: `m = 0.05` (in normalised-score units; the readout's
++between-class score gaps on real H6-AR features are O(0.1–1), so the margin is
++a small robustness floor, not a dose knob).  The margin is a fixed structural
++constant of the mechanism, not a protocol-specific parameter; it is the same on
++P0 and P3.
++
++## 4. Mechanism path and code mapping
++
++- `src/approach/h6_c103_dma.py` (new): `flag_enabled(cfg)` (config flag
++  `use_decision_margin_anchor` + `GLIA_H6_DMA=0` kill switch);
++  `old_class_scores(z, means, covs_inverted, n_old, normalize)` — the exact
++  readout quadratic form restricted to the old classes;
++  `decision_margin_anchor(z_old, z_old_hat, means, covs_inverted, n_old,
++  normalize, margin)` → `(loss, stats)`; `DMAStats` accumulator +
++  `task_record(t)`.
++- `src/approach/bicyc_lebt.py` — `_distill_routed`, default-anchor branch
++  (`elif _w is None:`): when the flag is on, `L_new2old` is the DMA loss
++  instead of `F.mse_loss(z_old_hat, z_old)`; all other branches (WCA, angular,
++  posterior, weighted) and the rest of the KD composition are untouched.
++- `src/approach/bicyc_lebt_apg.py` — `__init__` creates the `DMAStats`
++  accumulator when the flag is on; `post_train_process` emits the per-task
++  `h6_c103_dma` telemetry record through `_apg_emit` (telemetry only; the
++  training path and the return value of `_distill_routed`'s caller are
++  untouched apart from the anchor's own loss value).
++- `src/approach/h6_invariant_ops.py` — new config field
++  `use_decision_margin_anchor: bool = False` (appended last).
++- `src/approach/glia61/config.py` — the `H6-AR` entry gains
++  `use_decision_margin_anchor=True`; `FROZEN_H6_EFF` and its hash are untouched.
++
++Invariants preserved: no task index / task-position / future information; no
++replay; no change to B0, the evaluator, the readout, the stored state, the
++transport, the adapters, `lambda_bi`, or the CE/anti-collapse channels; the
++anchor remains the same single backbone-reaching KD term, only its target
++structure changes.  Flag off (or legacy variant) → parent arithmetic
++bit-for-bit.
++
++## 5. Verification contract
++
++Local/server CPU unit tests (`tests/test_h6_c103_dma.py`) must show:
++
++- V1 flag exists only on the H6-AR config entry, honours the kill switch, and
++  `FROZEN_H6_EFF` hash is intact (`2d93f81d…b287`);
++- V2 exact identity case: `z_old_hat == z_old` → loss 0 and flip fraction 0;
++- V3 a single flipped decision (one wrong class scoring below the target
++  class) produces a strictly positive hinge proportional to the margin
++  violation (independent float64 reference);
++- V4 scale invariance: `L(k z_old, k z_old_hat) == L(z_old, z_old_hat)` for
++  `k ∈ {0.5, 2}` while the parent MSE scales by `k²`;
++- V5 pairing: two instances with different target decisions are anchored
++  independently (per-instance target decisions, no batch aggregation);
++- V6 gradient flows to `z_old_hat` and (through a companion linear map) to the
++  backbone, matching the reference hinge gradient;
++- V7 fail-closed on shape mismatch, `n_old < 2`, non-finite inputs;
++- V8 `DMAStats` accumulator and `task_record` fields;
++- V9 source wiring: `bicyc_lebt._distill_routed` gates the default anchor branch
++  on `h6_c103_dma.flag_enabled` and calls `decision_margin_anchor`;
++  `bicyc_lebt_apg` initialises and emits the `h6_c103_dma` record;
++  `glia61/config.py` enables the flag on H6-AR only.
++
++Server CPU regression: the related modules listed in the round's test plan
++(LEBT/APG/QMC/readout/identity suites) must stay green (the single
++pre-existing `test_h6_ar_foundation` failure on the pristine base is
++acknowledged and not caused by this change).
++
++## 6. Falsification conditions
++
++The hypothesis is falsified if any of the following holds at 10ep seed0
++(P0/P3, v3_strict screening):
++
++- **Inert premise:** telemetry shows `dma_flip_frac` ≈ 0 already under the
++  parent coordinate anchor (the coordinate anchor already preserves decisions
++  perfectly), so the decision-margin anchor changes nothing;
++- **Retention damage:** P3 t8/t13 (relative-retention cells) or F_last degrade
++  vs the parent C074 10ep baseline (P0 8/10, P3 16/20; uncovered P0 t5/t9,
++  P3 t8/t13/t14/t19);
++- **Acquisition damage without retention gain:** coverage falls below the
++  parent's on either protocol (P0 < 8/10 or P3 < 16/20) with no corresponding
++  F_last improvement;
++- **Dose collapse:** the hinge is identically zero on real batches (margin
++  already satisfied everywhere), i.e. the anchor provides no protection.
++
++Distinguishing observations: `dma_active` (batches), `dma_margin_viol_mean`
++(mean hinge value — must be > 0 on real batches), `dma_flip_frac` (fraction of
++instances whose old-class argmin would flip without the anchor), `dma_mean_gap`
++(mean best-vs-second-best score gap of the teacher decisions), `dma_old_classes`.
++
++## 7. Experiment plan (Controller-scheduled; Worker does not run GPU training)
++
++- **10ep seed0 P0/P3** (`v3_strict` screening): six signed deltas strictly > 0
++  and coverage P0 ≥ 8/10, P3 ≥ 16/20 vs matched B0.  Read
++  `dma_margin_viol_mean`/`dma_flip_frac` first, then per-task terminal matrices
++  (P0 t5/t9; P3 t8/t13/t14/t19).
++- **30ep seed0** only if 10ep passes; **200ep seeds [0,1]** only if 30ep passes.
++- Promotion/stop conditions: any 10ep gate failure stops the candidate (no
++  coefficient tuning); a 30ep/200ep failure is recorded as long-horizon
++  evidence, not as a reason to retune the margin.
++- Mechanism diagnostics to observe: per-task `dma_margin_viol_mean` trajectory
++  (should stay bounded, not collapse), `dma_flip_frac` vs the parent's
++  decision-flip rate, and the acquisition cells P0 t9 / P3 t14/t19.
++
++## 8. Candidate card marker
++
++Candidate card: `research/h6_autoresearch/candidate_cards/C103-impl.md`
++(contains the `<!-- H6_MECHANISM_EVIDENCE ... -->` block with hypothesis,
++falsifier and activation counts `["dma"]`).
+diff --git a/research/h6_autoresearch/variants/C103/scientific_fields.json b/research/h6_autoresearch/variants/C103/scientific_fields.json
+new file mode 100644
+index 00000000..73c68a79
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C103/scientific_fields.json
+@@ -0,0 +1,23 @@
++{
++  "candidate_id": "C103",
++  "scientific_hypothesis": "H6-AR's only backbone-reaching KD term, the paired coordinate anchor L_new2old = mean_b ||D_g(z_new_b) - z_old_b||^2, protects raw feature coordinates that the scale-invariant canonical readout never consumes, and its unnormalised Euclidean dose grows along the chain (teacher feature power 2.16x P0 / 4.13x P3, anchor MSE 2.10 vs 38.36), crowding out acquisition. Replacing the coordinate target by a per-instance decision-margin anchor that requires D_g(z_new) to preserve the same old-class argmin decision as z_old under the stored readout statistics, with a fixed margin, preserves exactly the decision invariant retention needs, is scale-invariant by construction, keeps the load-bearing per-instance pairing, and frees the radial/coordinate KD budget for acquisition and long-horizon coverage.",
++  "mechanism_design": "New module src/approach/h6_c103_dma.py: old_class_scores computes the exact canonical-readout quadratic form (L2-normalised query/prototypes, stored precision matrices covs_inverted) restricted to the old classes; decision_margin_anchor computes, per instance, the target decision c* = argmin over old classes of s(z_old) and the hinge relu(s_c*(D_g(z_new)) - s_c(D_g(z_new)) + margin) over all wrong classes c != c*, averaged over instances and wrong classes. Wired into bicyc_lebt._distill_routed's default anchor branch (replacing F.mse_loss(z_old_hat, z_old) when the H6-AR config flag use_decision_margin_anchor is on); telemetry h6_c103_dma emitted per task from bicyc_lebt_apg.post_train_process. No new state, no new parameters, no task index, no protocol literal; flag off reproduces the parent arithmetic bit-for-bit.",
++  "mathematical_derivation": "Readout score s_c(z) = (n(z) - n(mu_c))^T P_c (n(z) - n(mu_c)) with n the L2 normalisation, mu_c the stored old-class means and P_c = covs_inverted[c]. For each instance b let c*_b = argmin_{c<n_old} s_c(z_old[b]) (detached) and define h_b,c = relu(s_{c*}(z_old_hat[b]) - s_c(z_old_hat[b]) + m) for c != c*_b; L_DMA = (1/B) sum_b (1/(n_old-1)) sum_{c!=c*_b} h_b,c with m = 0.05. Properties: (1) h=0 for all wrong classes iff the argmin over old classes of z_old_hat equals c*_b with margin m, i.e. the anchor is exactly the decision-preservation invariant the readout consumes, strictly weaker than coordinate matching; (2) scale invariance L(k z_old, k z_old_hat) = L(z_old, z_old_hat) for k>0 because scores are computed on normalised features, removing the anchor's feature-power-growing dose; (3) per-instance target decisions keep the pairing C100 showed is load-bearing on P3; (4) with isotropic precision and n_old=1 the anchor is vacuous, with n_old>=2 and m=0 it is the exact 0-1 decision-preservation surrogate; (5) relu is differentiable a.e. and gradients flow to D_g and the backbone through z_new exactly as the parent anchor's did.",
++  "predicted_effects": {
++    "P0": "Retention maintained (F_last not worse than parent C074 10ep) while acquisition cells P0 t9 and coverage improve; dma_margin_viol_mean > 0 on LEBT-active batches shows the anchor is active, dma_flip_frac measures the decision-preservation headroom.",
++    "P3": "P3 t14/t19 acquisition cells and P3 coverage improve without damaging the relative-retention cells t8/t13; the anchor's dose no longer scales with the 7.4x larger P3 feature power.",
++    "long_horizon": "The anchor's scale-invariant dose removes the feature-power-driven growth of KD pressure along the chain, reducing the 30ep/200ep acquisition-shaped degradation (parent C074 200ep T11-T19 -16 pp immediate-acquisition collapse) while keeping the decision invariant that protects F_last."
++  },
++  "falsification_conditions": [
++    "Inert premise: telemetry shows dma_flip_frac ~ 0 already under the parent coordinate anchor (decisions are already perfectly preserved), so the decision-margin anchor changes nothing.",
++    "Retention damage: P3 t8/t13 relative-retention cells or F_last degrade vs the parent C074 10ep baseline (P0 8/10, P3 16/20).",
++    "Acquisition damage without retention gain: coverage falls below the parent's on either protocol (P0 < 8/10 or P3 < 16/20) with no F_last improvement.",
++    "Dose collapse: the hinge is identically zero on real batches (margin already satisfied everywhere), i.e. the anchor provides no protection."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "The paired coordinate anchor protects coordinates the scale-invariant readout never consumes and its dose grows with feature power along the chain; a decision-margin anchor on the stored readout scores preserves the decision invariant retention needs at scale-invariant dose.",
++    "falsifier": "dma_flip_frac ~ 0 under the parent anchor (inert premise), retention/coverage damage vs parent C074 10ep, or an identically-zero hinge on real batches.",
++    "activation_counts": ["apg", "lebt"],
++    "effect_counters": {"c103_dma_batches": 1, "c103_dma_margin_viol_mean": 1.0}
++  }
++}
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8..a30f9bce 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -59,6 +59,7 @@ from approach import h6_margin
+ from approach import h6_support_probes
+ from approach import h6_adapter_metric
+ from approach import h6_affine_support
++from approach import h6_c103_dma
+ from approach import r358_diag
+ from approach import r359_state
+ from approach.apg_geometry import route_gradient
+@@ -1136,7 +1137,22 @@ class Appr(OfficialAppr):
+                 if "scale" in _angst:
+                     ctl.probe("c022_scale", _angst["scale"])
+             elif _w is None:
+-                L_new2old = F.mse_loss(z_old_hat, z_old)
++                _dma_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
++                if h6_c103_dma.flag_enabled(_dma_cfg):
++                    # C103 DMA: decision-margin anchor on the paired
++                    # new->old residual.  The target decision is the old-class
++                    # argmin of the stored readout scores on the frozen teacher
++                    # response; D_g(z_new) must keep it with a fixed margin.
++                    _n_old = int(self.task_offset[int(t)]) if getattr(
++                        self, "task_offset", None) else 0
++                    L_new2old, _dma_stats = h6_c103_dma.decision_margin_anchor(
++                        z_old, z_old_hat, self.means, self.covs_inverted,
++                        _n_old, self.is_normalization)
++                    _dma_acc = getattr(self, "_c103_acc", None)
++                    if _dma_acc is not None:
++                        _dma_acc.update(_dma_stats)
++                else:
++                    L_new2old = F.mse_loss(z_old_hat, z_old)
+             else:
+                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
+         L_old2new = F.mse_loss(z_new_hat, z_new.detach())
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..0ed9dfb2 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
+ from approach.pgq_state import validate_quadrature_config
+ from approach import r359_state
+ from approach import h6_c074_ttfc
++from approach import h6_c103_dma
+ 
+ 
+ _FUSION_TO_BASE = {
+@@ -178,6 +179,11 @@ class Appr(LEBTAppr, APGAppr):
+             from approach.glia61.config import candidate_h6_config
+             self._h6_cfg = candidate_h6_config(_variant)
+             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
++        # C103 DMA per-task telemetry accumulator (only when the H6 flag is on
++        # and the GLIA_H6_DMA kill switch allows it).
++        self._c103_acc = None
++        if self._h6_cfg is not None and h6_c103_dma.flag_enabled(self._h6_cfg):
++            self._c103_acc = h6_c103_dma.DMAStats()
+         if _c019_variant:
+             # Fail-closed evidence that the config and the runtime agree.
+             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
+@@ -455,6 +461,14 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C103 DMA: per-task decision-margin-anchor telemetry ------------
++        _c103_acc = getattr(self, "_c103_acc", None)
++        if _c103_acc is not None and _c103_acc.batches > 0:
++            try:
++                self._apg_emit(_c103_acc.task_record(int(t)))
++                _c103_acc.reset()
++            except Exception as _c103_e:      # telemetry must never break a run
++                print(f"[c103-dma] telemetry skipped: {_c103_e!r}", flush=True)
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..61ae9fcc 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_decision_margin_anchor=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c103_dma.py b/src/approach/h6_c103_dma.py
+new file mode 100644
+index 00000000..65279d46
+--- /dev/null
++++ b/src/approach/h6_c103_dma.py
+@@ -0,0 +1,189 @@
++# -*- coding: utf-8 -*-
++"""C103 DMA — decision-margin anchor for the H6-AR new->old KD term.
++
++Scientific object
++-----------------
++H6-AR's only backbone-reaching KD term is the paired coordinate anchor
++
++    L_new2old = mean_b || D_g(z_new_b) - z_old_b ||^2        (lambda_bi = 2.95)
++
++(``bicyc_lebt.Appr._distill_routed``).  The official readout consumes neither
++the raw coordinates nor the coordinate residual: it L2-normalises the query and
++the stored prototypes and returns the argmin of per-class quadratic forms
++(``bicyc.Appr.eval`` with ``covs_inverted = inv(norm_cov(shrink_cov(cov, 3)))``).
++The coordinate anchor therefore protects a strictly stronger, scale-sensitive
++invariant than retention needs, and because it is an unnormalised Euclidean MSE
++its dose grows with feature power along the chain (teacher feature power
++2.16x P0 / 4.13x P3, parent anchor MSE 2.10 vs 38.36 in C100's diag_counts),
++crowding out acquisition.
++
++Mechanism
++---------
++Replace the coordinate target by a per-instance **decision-margin anchor**.
++For each instance ``b`` the stored readout scores (the exact canonical
++arithmetic, restricted to the old classes) define a target decision
++
++    c*_b = argmin_{c < n_old} s_c(z_old[b]),      s_c(z) = (n(z) - n(mu_c))^T
++                                                   P_c (n(z) - n(mu_c)),
++
++and the anchor requires ``D_g(z_new[b])`` to keep that decision with a fixed
++margin ``m``:
++
++    L_DMA = (1/B) sum_b (1/(n_old - 1)) sum_{c != c*_b}
++            relu( s_{c*}(D_g(z_new[b])) - s_c(D_g(z_new[b])) + m ).
++
++Properties
++----------
++* Exactly the decision invariant the readout consumes (argmin preservation with
++  a margin); strictly weaker than coordinate matching, so radial/coordinate KD
++  budget is freed for acquisition.
++* Scale-invariant by construction: the scores are computed on L2-normalised
++  features, so the anchor's dose does not grow with feature power along the
++  chain (unlike the parent MSE).
++* Per-instance target decisions keep the instance pairing that C100 showed is
++  load-bearing on P3; no batch-moment aggregation is introduced.
++* Flag off (or legacy variant) reproduces the parent arithmetic bit-for-bit.
++* No new state, no new parameters, no task index, no protocol literal; the
++  anchor remains the same single backbone-reaching KD term, only its target
++  structure changes.
++
++The module exposes ``flag_enabled`` (``H6InvariantConfig`` flag
++``use_decision_margin_anchor`` plus the ``GLIA_H6_DMA=0`` kill switch),
++``old_class_scores``, ``decision_margin_anchor`` and ``DMAStats``.
++"""
++from __future__ import annotations
++
++import os
++from typing import Dict, Tuple
++
++import torch
++import torch.nn.functional as F
++
++ENV_FLAG = "GLIA_H6_DMA"
++
++# Fixed structural margin in normalised-score units.  The readout's
++# between-class score gaps on real H6-AR features are O(0.1-1); the margin is
++# a small robustness floor, not a dose knob, and is identical on P0 and P3.
++DMA_MARGIN = 0.05
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the DMA flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_decision_margin_anchor", False))
++
++
++def old_class_scores(z: torch.Tensor, means: torch.Tensor,
++                     covs_inverted: torch.Tensor, n_old: int,
++                     normalize: bool) -> torch.Tensor:
++    """Canonical-readout quadratic form restricted to the old classes.
++
++    Returns ``[B, n_old]`` where entry ``[b, c]`` is the exact score the
++    official readout would use for old class ``c`` on feature ``z[b]``:
++    ``(n(z) - n(mu_c))^T P_c (n(z) - n(mu_c))`` with the stored means
++    ``mu_c = means[c]`` and precision matrices ``P_c = covs_inverted[c]``.
++    Lower is better (the readout takes the argmin).  Gradients flow through
++    ``z`` (the anchor must train the backbone through ``z_old_hat``).
++    """
++    mu_old = means[:n_old]
++    P_old = covs_inverted[:n_old]
++    if normalize:
++        u = F.normalize(z, p=2, dim=-1)
++        m = F.normalize(mu_old, p=2, dim=-1)
++    else:
++        u = z
++        m = mu_old
++    diff = u.unsqueeze(1) - m.unsqueeze(0)              # [B, n_old, S]
++    res = diff.unsqueeze(2) @ P_old.unsqueeze(0)        # [B, n_old, S, S]
++    res = res @ diff.unsqueeze(3)
++    return res.squeeze(2).squeeze(2)                    # [B, n_old]
++
++
++def decision_margin_anchor(z_old: torch.Tensor, z_old_hat: torch.Tensor,
++                           means: torch.Tensor, covs_inverted: torch.Tensor,
++                           n_old: int, normalize: bool,
++                           margin: float = DMA_MARGIN
++                           ) -> Tuple[torch.Tensor, Dict[str, float]]:
++    """Decision-margin anchor on the paired new->old residual.
++
++    ``z_old`` is the frozen teacher response (detached target decisions);
++    ``z_old_hat = D_g(z_new)`` is grad-carrying.  Returns ``(loss, stats)``
++    where ``loss`` replaces the parent ``F.mse_loss(z_old_hat, z_old)`` in the
++    KD composition and ``stats`` carries the mechanism telemetry.
++    """
++    if z_old.shape != z_old_hat.shape:
++        raise ValueError(
++            "DMA anchor: shape mismatch between z_old and z_old_hat "
++            f"({tuple(z_old.shape)} vs {tuple(z_old_hat.shape)})")
++    if n_old < 2:
++        raise ValueError(f"DMA anchor needs at least two old classes, got {n_old}")
++    if not (bool(torch.isfinite(z_old).all())
++            and bool(torch.isfinite(z_old_hat).all())):
++        raise ValueError("DMA anchor: non-finite input")
++
++    s_old = old_class_scores(z_old, means, covs_inverted, n_old, normalize)
++    s_hat = old_class_scores(z_old_hat, means, covs_inverted, n_old, normalize)
++    target = torch.argmin(s_old, dim=1)                 # [B]  c*_b (detached)
++
++    # per-instance, per-wrong-class hinge:
++    #   h_b,c = relu( s_hat[b, c*] - s_hat[b, c] + margin ),  c != c*
++    s_target = torch.gather(s_hat, 1, target.unsqueeze(1))          # [B, 1]
++    margin_mat = torch.full_like(s_hat, float(margin))
++    margin_mat.scatter_(1, target.unsqueeze(1), 0.0)                # zero at c*
++    viol = s_target + margin_mat - s_hat                             # [B, n_old]
++    viol = viol.scatter_(1, target.unsqueeze(1), 0.0)               # exclude c*
++    loss = viol.clamp_min(0.0).sum(dim=1).mean() / float(n_old - 1)
++
++    with torch.no_grad():
++        s_old_d = s_old.detach()
++        s_hat_d = s_hat.detach()
++        flip = (torch.argmin(s_hat_d, dim=1) != target).float().mean()
++        sorted_old = s_old_d.sort(dim=1).values
++        gap = (sorted_old[:, 1] - sorted_old[:, 0]).mean()
++        stats = {
++            "dma_margin_viol_mean": float(viol.detach().clamp_min(0.0).mean()),
++            "dma_flip_frac": float(flip),
++            "dma_mean_gap": float(gap),
++            "dma_old_classes": int(n_old),
++        }
++    return loss, stats
++
++
++class DMAStats:
++    """Per-task telemetry accumulator (no training effect)."""
++
++    def __init__(self):
++        self.batches = 0
++        self.viol_sum = 0.0
++        self.flip_sum = 0.0
++        self.gap_sum = 0.0
++        self.n_old_last = 0
++
++    def update(self, stats: Dict[str, float]) -> None:
++        self.batches += 1
++        self.viol_sum += float(stats["dma_margin_viol_mean"])
++        self.flip_sum += float(stats["dma_flip_frac"])
++        self.gap_sum += float(stats["dma_mean_gap"])
++        self.n_old_last = int(stats["dma_old_classes"])
++
++    def reset(self) -> None:
++        self.batches = 0
++        self.viol_sum = 0.0
++        self.flip_sum = 0.0
++        self.gap_sum = 0.0
++        self.n_old_last = 0
++
++    def task_record(self, t: int) -> Dict[str, object]:
++        n = max(self.batches, 1)
++        return {
++            "event": "h6_c103_dma",
++            "phase": "task_end",
++            "task": int(t),
++            "dma_active": 1,
++            "dma_batches": int(self.batches),
++            "dma_margin_viol_mean": float(self.viol_sum / n),
++            "dma_flip_frac": float(self.flip_sum / n),
++            "dma_mean_gap": float(self.gap_sum / n),
++            "dma_old_classes": int(self.n_old_last),
++        }
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..e01babb1 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,17 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C103 DMA: decision-margin anchor.  Replace the paired coordinate target
++    # of the backbone-reaching new->old KD term L_new2old by a per-instance
++    # decision-margin anchor: D_g(z_new) must keep the same old-class argmin
++    # decision as the frozen teacher response z_old under the stored readout
++    # statistics, with a fixed margin.  Scale-invariant by construction (the
++    # scores are computed on L2-normalised features), per-instance pairing
++    # preserved.  Only the anchor's target structure changes; the KD budget,
++    # gradient channel and all other terms are the parent's.  Appended last
++    # to preserve positional dataclass layout.
++    use_decision_margin_anchor: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/tests/test_h6_c103_dma.py b/tests/test_h6_c103_dma.py
+new file mode 100644
+index 00000000..786b94df
+--- /dev/null
++++ b/tests/test_h6_c103_dma.py
+@@ -0,0 +1,230 @@
++"""C103 DMA: decision-margin anchor contract tests (CPU only).
++
++Covers:
++  V1  the flag exists only on the H6-AR H6InvariantConfig entry, honours the
++      GLIA_H6_DMA=0 kill switch, and the frozen H6-eff config hash is intact;
++  V2  the identity case (z_old_hat == z_old) gives loss 0 and flip fraction 0;
++  V3  an independent float64 reference of the hinge: a flipped decision yields
++      a strictly positive loss proportional to the margin violation;
++  V4  scale invariance: L(k z_old, k z_old_hat) == L(z_old, z_old_hat) for
++      k in {0.5, 2} while the parent MSE scales by k^2;
++  V5  per-instance pairing: two instances with different target decisions are
++      anchored independently (no batch aggregation of the targets);
++  V6  gradient flows to z_old_hat and, through a companion linear map, to the
++      backbone, matching the reference hinge gradient;
++  V7  fail-closed on shape mismatch, n_old < 2 and non-finite inputs;
++  V8  DMAStats accumulator and task_record fields;
++  V9  source wiring: bicyc_lebt._distill_routed gates the default anchor branch
++      on h6_c103_dma.flag_enabled and calls decision_margin_anchor;
++      bicyc_lebt_apg initialises and emits the h6_c103_dma record;
++      glia61/config.py enables the flag on H6-AR only.
++"""
++import os
++import sys
++import unittest
++from pathlib import Path
++
++import torch
++import torch.nn.functional as F
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach import h6_c103_dma as DMA  # noqa: E402
++from approach.glia61.config import (  # noqa: E402
++    FROZEN_H6_EFF, candidate_h6_config, config_hash,
++)
++from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
++
++
++def _make_stats(seed, B, S, n_old, normalize=True):
++    """Random stored old-class means / precision matrices and batch features."""
++    g = torch.Generator().manual_seed(seed)
++    means = torch.randn(n_old, S, generator=g)
++    # symmetric PD precision matrices with eigenvalues in [0.5, 2]
++    A = torch.randn(n_old, S, S, generator=g)
++    P = A @ A.transpose(-1, -2) + 0.5 * torch.eye(S)
++    P = 0.5 * (P + P.transpose(-1, -2))
++    covs_inverted = P
++    z_old = torch.randn(B, S, generator=g)
++    z_hat = z_old + 0.1 * torch.randn(B, S, generator=g)
++    return means, covs_inverted, z_old, z_hat
++
++
++def _ref_dma(z_old, z_hat, means, covs_inverted, n_old, normalize, margin):
++    """Independent float64 reference of the DMA hinge definition."""
++    z_old = z_old.detach().double()
++    z_hat = z_hat.detach().double()
++    means = means.detach().double()
++    P = covs_inverted.detach().double()
++    if normalize:
++        u_old = F.normalize(z_old, p=2, dim=-1)
++        u_hat = F.normalize(z_hat, p=2, dim=-1)
++        m = F.normalize(means, p=2, dim=-1)
++    else:
++        u_old, u_hat, m = z_old, z_hat, means
++    diff_old = u_old.unsqueeze(1) - m.unsqueeze(0)
++    s_old = (diff_old.unsqueeze(2) @ P.unsqueeze(0))
++    s_old = (s_old @ diff_old.unsqueeze(3)).squeeze(2).squeeze(2)
++    diff_hat = u_hat.unsqueeze(1) - m.unsqueeze(0)
++    s_hat = (diff_hat.unsqueeze(2) @ P.unsqueeze(0))
++    s_hat = (s_hat @ diff_hat.unsqueeze(3)).squeeze(2).squeeze(2)
++    target = torch.argmin(s_old, dim=1)
++    total = 0.0
++    for b in range(z_old.shape[0]):
++        for c in range(n_old):
++            if c == int(target[b]):
++                continue
++            h = s_hat[b, int(target[b])] - s_hat[b, c] + margin
++            total += max(0.0, float(h))
++    loss = total / float(z_old.shape[0] * (n_old - 1))
++    return loss
++
++
++class TestC103DMA(unittest.TestCase):
++    def test_v1_flag_only_on_h6ar_and_env_override(self):
++        ar = candidate_h6_config("H6-AR")
++        self.assertTrue(bool(ar.use_decision_margin_anchor))
++        self.assertFalse(bool(H6InvariantConfig().use_decision_margin_anchor))
++        self.assertIsNone(candidate_h6_config("legacy"))
++        for name in ("QMC-GC", "QMC-GC-C003", "C015", "C019"):
++            self.assertFalse(bool(candidate_h6_config(name).use_decision_margin_anchor))
++        self.assertEqual(
++            config_hash(FROZEN_H6_EFF),
++            "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287")
++        old = os.environ.pop("GLIA_H6_DMA", None)
++        try:
++            self.assertTrue(DMA.flag_enabled(ar))
++            self.assertFalse(DMA.flag_enabled(None))
++            os.environ["GLIA_H6_DMA"] = "0"
++            self.assertFalse(DMA.flag_enabled(ar))
++        finally:
++            os.environ.pop("GLIA_H6_DMA", None)
++            if old is not None:
++                os.environ["GLIA_H6_DMA"] = old
++
++    def test_v2_identity_case_zero_loss(self):
++        means, P, z_old, _ = _make_stats(1, 8, 6, 4)
++        loss, st = DMA.decision_margin_anchor(z_old, z_old.clone(), means, P, 4, True)
++        self.assertTrue(bool(torch.allclose(loss, torch.zeros(()), atol=1e-7)))
++        self.assertEqual(st["dma_flip_frac"], 0.0)
++        self.assertGreater(st["dma_mean_gap"], 0.0)
++
++    def test_v3_flipped_decision_matches_float64_reference(self):
++        means, P, z_old, z_hat = _make_stats(2, 6, 5, 3)
++        margin = 0.05
++        # force instance 0 to flip its old-class decision
++        s_old = DMA.old_class_scores(z_old, means, P, 3, True)
++        t0 = int(torch.argmin(s_old[0]))
++        wrong = next(c for c in range(3) if c != t0)
++        z_hat = z_hat.clone()
++        z_hat[0] = means[wrong] + 0.01
++        loss, st = DMA.decision_margin_anchor(z_old, z_hat, means, P, 3, True, margin)
++        ref = _ref_dma(z_old, z_hat, means, P, 3, True, margin)
++        self.assertAlmostEqual(float(loss), ref, places=6)
++        self.assertGreater(float(loss), 0.0)
++        self.assertGreaterEqual(st["dma_margin_viol_mean"], 0.0)
++
++    def test_v4_scale_invariance_vs_parent_mse(self):
++        means, P, z_old, z_hat = _make_stats(3, 6, 5, 3)
++        l1, _ = DMA.decision_margin_anchor(z_old, z_hat, means, P, 3, True)
++        for k in (0.5, 2.0):
++            l2, _ = DMA.decision_margin_anchor(k * z_old, k * z_hat, means, P, 3, True)
++            self.assertTrue(bool(torch.allclose(l1, l2, atol=1e-6)),
++                            f"DMA not scale-invariant at k={k}")
++        parent1 = F.mse_loss(z_hat, z_old)
++        parent2 = F.mse_loss(k * z_hat, k * z_old)
++        self.assertTrue(bool(torch.allclose(parent2, k * k * parent1, atol=1e-6)),
++                        "parent MSE should scale by k^2 (control)")
++
++    def test_v5_per_instance_pairing(self):
++        # Two instances whose teacher decisions differ must be anchored
++        # independently: flipping only instance 0's mapped decision changes the
++        # loss by exactly that instance's hinge, not by a batch-averaged target.
++        means, P, z_old, z_hat = _make_stats(4, 4, 5, 3)
++        loss0, _ = DMA.decision_margin_anchor(z_old, z_hat, means, P, 3, True)
++        s_old = DMA.old_class_scores(z_old, means, P, 3, True)
++        s_hat = DMA.old_class_scores(z_hat, means, P, 3, True)
++        t0 = int(torch.argmin(s_old[0]))
++        wrong = next(c for c in range(3) if c != t0)
++        z_hat2 = z_hat.clone()
++        # move z_hat[0] far toward means[wrong] so only instance 0 flips
++        z_hat2[0] = means[wrong] + 0.01
++        loss1, st1 = DMA.decision_margin_anchor(z_old, z_hat2, means, P, 3, True)
++        self.assertGreater(float(loss1), float(loss0))
++        # only instance 0's decision changed relative to the unmodified z_hat
++        s_hat2 = DMA.old_class_scores(z_hat2, means, P, 3, True)
++        flips_base = (torch.argmin(s_hat, dim=1)
++                      != torch.argmin(s_old, dim=1)).float()
++        flips_new = (torch.argmin(s_hat2, dim=1)
++                     != torch.argmin(s_old, dim=1)).float()
++        delta = (flips_new - flips_base)
++        self.assertEqual(float(delta.sum()), 1.0)
++        self.assertEqual(int(torch.nonzero(delta).flatten()[0]), 0)
++        self.assertGreater(st1["dma_flip_frac"], 0.0)
++
++    def test_v6_gradient_flows_to_backbone(self):
++        means, P, z_old, z_hat = _make_stats(5, 6, 5, 3)
++        z_req = z_hat.detach().requires_grad_(True)
++        loss, _ = DMA.decision_margin_anchor(z_old, z_req, means, P, 3, True)
++        loss.backward()
++        self.assertIsNotNone(z_req.grad)
++        self.assertTrue(bool(torch.isfinite(z_req.grad).all()))
++        self.assertGreater(float(z_req.grad.abs().sum()), 0.0)
++        # companion linear map (backbone path): gradient reaches the map's input
++        lin = torch.nn.Linear(5, 5)
++        z2 = lin(z_hat.detach().requires_grad_(True))
++        loss2, _ = DMA.decision_margin_anchor(z_old, z2, means, P, 3, True)
++        loss2.backward()
++        self.assertIsNotNone(lin.weight.grad)
++        self.assertGreater(float(lin.weight.grad.abs().sum()), 0.0)
++
++    def test_v7_fail_closed(self):
++        means, P, z_old, z_hat = _make_stats(6, 4, 5, 3)
++        with self.assertRaises(ValueError):
++            DMA.decision_margin_anchor(z_old, z_hat[:, :4], means, P, 3, True)
++        with self.assertRaises(ValueError):
++            DMA.decision_margin_anchor(z_old, z_hat, means, P, 1, True)
++        bad = z_hat.clone()
++        bad[0, 0] = float("nan")
++        with self.assertRaises(ValueError):
++            DMA.decision_margin_anchor(z_old, bad, means, P, 3, True)
++
++    def test_v8_stats_accumulator(self):
++        means, P, z_old, z_hat = _make_stats(7, 4, 5, 3)
++        acc = DMA.DMAStats()
++        for _ in range(3):
++            _, st = DMA.decision_margin_anchor(z_old, z_hat, means, P, 3, True)
++            acc.update(st)
++        rec = acc.task_record(5)
++        self.assertEqual(rec["event"], "h6_c103_dma")
++        self.assertEqual(rec["phase"], "task_end")
++        self.assertEqual(rec["task"], 5)
++        self.assertEqual(rec["dma_active"], 1)
++        self.assertEqual(rec["dma_batches"], 3)
++        self.assertEqual(rec["dma_old_classes"], 3)
++        for key in ("dma_margin_viol_mean", "dma_flip_frac", "dma_mean_gap"):
++            self.assertIsInstance(rec[key], float)
++        acc.reset()
++        self.assertEqual(acc.batches, 0)
++
++    def test_v9_source_wiring(self):
++        leb = (ROOT / "src" / "approach" / "bicyc_lebt.py").read_text(encoding="utf-8")
++        self.assertIn("from approach import h6_c103_dma", leb)
++        self.assertIn("h6_c103_dma.flag_enabled", leb)
++        self.assertIn("h6_c103_dma.decision_margin_anchor", leb)
++        wt = (ROOT / "src" / "approach" / "bicyc_lebt_apg.py").read_text(encoding="utf-8")
++        self.assertIn("from approach import h6_c103_dma", wt)
++        self.assertIn("h6_c103_dma.DMAStats()", wt)
++        self.assertIn("_c103_acc.task_record", wt)
++        dma_src = (ROOT / "src" / "approach" / "h6_c103_dma.py").read_text(encoding="utf-8")
++        self.assertIn('"event": "h6_c103_dma"', dma_src)
++        cfg = (ROOT / "src" / "approach" / "glia61" / "config.py").read_text(encoding="utf-8")
++        self.assertIn("use_decision_margin_anchor=True", cfg)
++        ops = (ROOT / "src" / "approach" / "h6_invariant_ops.py").read_text(encoding="utf-8")
++        self.assertIn("use_decision_margin_anchor: bool = False", ops)
++
++
++if __name__ == "__main__":
++    unittest.main()

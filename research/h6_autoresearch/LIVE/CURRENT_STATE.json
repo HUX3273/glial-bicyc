@@ -16,40 +16,40 @@
     "attempt": 13,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": null,
+    "error": "controller interrupted; retry same cell",
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:06:10Z"
+    "updated_utc": "2026-12-29T14:14:11Z"
    },
    "P3_s0": {
     "attempt": 13,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": null,
+    "error": "controller interrupted; retry same cell",
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:06:10Z"
+    "updated_utc": "2026-12-29T14:14:11Z"
    }
   }
  },
  "completed_cells": 0,
  "controller_error": null,
- "controller_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
- "controller_status": "PAUSED",
+ "controller_run_id": "553bf93c013a41f89448eef228513c93",
+ "controller_status": "RECOVERING",
  "current_candidate": "C117",
- "current_cell_status": "RUNNING",
+ "current_cell_status": "RETRYING",
  "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T14:09:27Z",
+ "heartbeat_utc": "2026-12-29T14:14:10Z",
  "lanes": {
   "A": {
    "cells": {
@@ -135,9 +135,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T14:09:58Z",
+ "last_updated_utc": "2026-12-29T14:14:11Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "e07d56b95c5d91e86d8453a5423fc8e394dc7171",
+ "last_verified_live_commit": "048f3c4f6055b6efe30b4cb9ce45710d623158ad",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -145,11 +145,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
- "predecessor_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
+ "predecessor_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
  "schema_version": 1,
- "snapshot_controller_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
- "snapshot_event_seq": 20716,
- "snapshot_seq": 4360,
+ "snapshot_controller_run_id": "553bf93c013a41f89448eef228513c93",
+ "snapshot_event_seq": 20722,
+ "snapshot_seq": 4361,
  "stage_seed_policy": {
   "10ep": [
    0

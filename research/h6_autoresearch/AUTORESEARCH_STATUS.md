@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:09:56Z
+Generated (snapshot): 2026-12-29T14:14:11Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `d8c7e6eaaaed4f10aa20abb626174612` |
-| controller_status | **PAUSED** |
-| heartbeat_utc | 2026-12-29T14:05:57Z |
-| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
+| controller_run_id | `553bf93c013a41f89448eef228513c93` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-29T14:14:10Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e07d56b95c5d` |
+| last_verified_live_commit (previous) | `048f3c4f6055` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -33,7 +33,7 @@ Generated (snapshot): 2026-12-29T14:09:56Z
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T11:48:50Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.205972222222222, "P0.d_A_last": 0.990000000000002, "P0.d_F_last": -1.0100000000000016, "P3.d_A_inc": 1.3456037537883532, "P3.d_A_last": 2.599999999999998, "P3.d_F_last": -0.10000000000000142}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-29T14:09:56Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 13 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 13 | `` |  |
+| P0_s0 | P0 | 0 | RETRYING | 13 | `` | controller interrupted; retry same cell |
+| P3_s0 | P3 | 0 | RETRYING | 13 | `` | controller interrupted; retry same cell |
 
 ## Recent candidate outcomes
 
@@ -63,7 +63,7 @@ Generated (snapshot): 2026-12-29T14:09:56Z
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
-| C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_running | - | - | - |  |
+| C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_verify_retry | - | - | - |  |
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T14:09:56Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6283)
+## Latest events (last 12 of 6289)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20705 | 2026-12-29T14:05:01Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
-| 20706 | 2026-12-29T14:05:01Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
-| 20707 | 2026-12-29T14:05:01Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
-| 20708 | 2026-12-29T14:05:01Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
-| 20709 | 2026-12-29T14:05:08Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
-| 20710 | 2026-12-29T14:06:10Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
 | 20711 | 2026-12-29T14:06:10Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
 | 20712 | 2026-12-29T14:06:10Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
 | 20713 | 2026-12-29T14:06:10Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
 | 20714 | 2026-12-29T14:06:20Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
 | 20715 | 2026-12-29T14:06:21Z | CONTROLLER_BLOCKED | C117 | 10ep | None | BLOCKED |
 | 20716 | 2026-12-29T14:06:21Z | STATE_TRANSITION | C117 | 10ep | None | PAUSED |
+| 20717 | 2026-12-29T14:14:10Z | STATE_TRANSITION | C117 | 10ep | None | RECOVERING |
+| 20718 | 2026-12-29T14:14:10Z | CONTROLLER_STARTED | C117 | 10ep | None | RECOVERING |
+| 20719 | 2026-12-29T14:14:11Z | CELL_FAILED | C117 | 10ep | P0_s0 | FAILED_INFRA |
+| 20720 | 2026-12-29T14:14:11Z | CELL_RETRYING | C117 | 10ep | P0_s0 | RETRYING |
+| 20721 | 2026-12-29T14:14:11Z | CELL_FAILED | C117 | 10ep | P3_s0 | FAILED_INFRA |
+| 20722 | 2026-12-29T14:14:11Z | CELL_RETRYING | C117 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

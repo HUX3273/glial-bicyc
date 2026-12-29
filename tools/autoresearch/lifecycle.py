@@ -3330,6 +3330,71 @@ def _gpu_capacity_gate(state, cand, stage):
     return True, ev
 
 
+def _ensure_candidate_harness_current(state, cand):
+    """Rebuild a stale in-flight candidate tip with the authoritative harness.
+
+    Upgrading critical harness pins (v3_strict -> v4_dual_channel) changes
+    experiment_identity_hash; candidates whose scientific commit predates the
+    upgrade would otherwise fail identity checks on every retry forever.  This
+    creates a clean harness-sync commit on a dedicated branch (scientific diff
+    unchanged) and updates cand["candidate_sha"] so the experiment worktree is
+    clean, carries the active harness, and is re-audited under the new rules.
+    """
+    import shutil as _shutil
+    snap = _harness_snapshot()
+    old_sha = str(cand.get("candidate_sha") or "")
+    if not old_sha:
+        return False
+    stale = False
+    for rel, data in sorted(snap.items()):
+        blob = subprocess.run(["git", "cat-file", "blob", "%s:tools/autoresearch/%s" % (old_sha, rel)],
+                              cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if blob.returncode != 0 or blob.stdout != data:
+            stale = True
+            break
+    if not stale:
+        return False
+    cid = cand["id"]
+    branch = "harness/%s-%s" % (cid, old_sha[:8])
+    rebase_wt = LIFECYCLE / "harness_rebase_wt" / cid
+    rebase_wt.parent.mkdir(parents=True, exist_ok=True)
+    _remove_worktree(rebase_wt)
+    if rebase_wt.exists():
+        _shutil.rmtree(str(rebase_wt), ignore_errors=True)
+    p = subprocess.run(["git", "worktree", "add", "-b", branch, str(rebase_wt), old_sha],
+                       cwd=str(ROOT), stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
+    if p.returncode != 0:
+        raise RuntimeError("candidate harness rebase worktree failed: %s" % (
+            (p.stderr or b"").decode("utf-8", "replace")[-300:]))
+    try:
+        for rel, data in sorted(snap.items()):
+            dst = rebase_wt / "tools" / "autoresearch" / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+        subprocess.run(["git", "add", "--", "tools/autoresearch"], cwd=str(rebase_wt), check=True)
+        subprocess.run(["git", "-c", "user.name=autoresearch", "-c", "user.email=autoresearch@local",
+                        "commit", "-q", "-m",
+                        "chore(harness): sync authoritative harness for %s re-audit" % cid],
+                       cwd=str(rebase_wt), check=True)
+        new_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(rebase_wt),
+                                 capture_output=True, text=True, check=True).stdout.strip()
+    finally:
+        _remove_worktree(rebase_wt)
+    cand["harness_rebased_from"] = old_sha
+    cand["candidate_sha"] = new_sha
+    cand["branch"] = branch
+    cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or [])
+                                               + ["tools/autoresearch/" + rel for rel in snap]))
+    cand["updated_at"] = utc()
+    save_state(state)
+    log_event(state, "candidate_harness_rebased", candidate_id=cid, code_sha=new_sha,
+              event_result="REBASED", details={"from_sha": old_sha, "branch": branch,
+                                               "controller_harness_sha": harness_commit()})
+    log("rebuilt stale candidate %s harness at %s (from %s)" % (cid, new_sha[:12], old_sha[:12]))
+    return True
+
+
 def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=None,
                       use_isolated_worktree=False):
     """Create a persistent Experiment Handle (launch intent) and start asynchronously.
@@ -3340,6 +3405,7 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
     supervisor fact file under ``experiments/<id>.handle.json``.
     """
     cid = cand["id"]
+    _ensure_candidate_harness_current(state, cand)
     sha = cand["candidate_sha"]
     lane_id = _lane_of_candidate(state, cand)
     exp_id = "EXP-%s-%s-%d-%s" % (cid, stage, int(attempt), uuid.uuid4().hex[:8])

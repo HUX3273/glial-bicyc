@@ -1,3 +1,5 @@
+> **SUPERSEDED — DO NOT EXECUTE.** This C121/AAGF proposal did not honor the user's fixed C101-PVQ-base research requirement. The corrected research direction and Executor taskbook are C122 JB-PVT on branch `brain/C122-JVPT`, based exactly on C101 PVQ commit `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`. C121 is retained only as an audit trail; it is not the current candidate.
+
 # C121 AAGF — Executor Taskbook
 
 **Candidate:** C121 — Acquisition-Aligned Anchor Gradient Filter (AAGF)  

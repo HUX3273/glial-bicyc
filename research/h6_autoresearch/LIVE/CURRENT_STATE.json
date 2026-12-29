@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
- "candidate_direction": "boundary transport closure: alternating variable projection of the refit (direct",
- "candidate_hypothesis": "C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) despite cutting the boundary-pair MSE by 96-99% and tripling the last-layer weight norm (6.5 -> 19.5/27.9). The residual pair MSE after the exact linear solve is non-zero (0.034/0.033), i.e. the nonlinear trunk is still underfit at the fixed refit budget: the closure forced the 2049 x 64 linear block to absorb that residual on low-variance hidden directions, producing a high-norm map that extrapolates badly to the stored old-class Gaussian support. Alternating variable projection on the routed refit objective (exact routed ridge solves of the last layer interleaved with trunk-only SGD epochs, last layer frozen at the current solve) moves the fit into the smooth hidden features, so the deployed transport map improves on the routed refit objective without the weight inflation and old-support extrapolation damage.",
+ "candidate_code_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+ "candidate_direction": "boundary transport closure: support-trust-region variable projection (direction ",
+ "candidate_hypothesis": "C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) although it was applied at every boundary and cut the boundary-pair MSE by 96-99%: the closure solved the UN-ROUTED pair objective and was unconstrained on the deployment support (the stored old-class Gaussians) that the map is actually applied to, inflating the last-layer weight norm 3-4x and displacing old-class transport. Restricting the linear closure to the actual ROUTED refit objective (routed targets U* = x + (y - x) P_A^{-1} plus the quadratic routed support-anchor term) and to the proximal spectral family W(nu) = (HH + lam0 I + nu I)^{-1}(HY* + nu W0) whose displacement on deterministic quadrature probes of the stored old-class Gaussians is at most tau = 0.25 times the parent map's own transport displacement amplitude on the same probes recovers the refit optimisation gain (C116: +1 refit epoch lifted all six 10ep deltas) while bounding the off-support distortion that caused the C120 30ep retention collapse.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T19:42:19Z"
+    "state": "COMPLETED",
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-29T20:22:30Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T19:42:19Z"
+    "state": "COMPLETED",
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-29T20:22:30Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C122",
- "current_cell_status": "RUNNING",
+ "controller_status": "FINALIZING_10EP",
+ "current_candidate": "C121",
+ "current_cell_status": "COMPLETED",
  "current_error": null,
- "current_protocol": "P0",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-29T20:19:27Z",
+ "heartbeat_utc": "2026-12-29T20:22:27Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T19:42:19Z"
+      "state": "COMPLETED",
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-29T20:22:30Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T19:42:19Z"
+      "state": "COMPLETED",
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-29T20:22:30Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C122",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C121",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -136,9 +136,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T20:19:55Z",
+ "last_updated_utc": "2026-12-29T20:22:42Z",
  "last_verified_evidence_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e",
- "last_verified_live_commit": "7afdaddab1f5289b9f046f65b3c4893bc1ecf177",
+ "last_verified_live_commit": "be525ee4d920b4aafadb900075e7b29c99b7aca5",
  "last_verified_sync_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -149,8 +149,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 21024,
- "snapshot_seq": 4459,
+ "snapshot_event_seq": 21029,
+ "snapshot_seq": 4460,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -115,5 +115,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C106 | C074 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | `dc3cbc1edcab` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C106.md | `8ee8b9e38bc2` |
 | C107 | C074 | transport_composition | agent_retry | `-` | - | - | - | - | `-` |
 | C108 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
-| C109 | C074 | manual_research: strict manual target C101 H6-AR-SCC (Symmetric Conflict-Compone | stage10_running | `fb8c6940be1f` | - | - | - | knowledge_archive/C109.md | `-` |
+| C109 | C074 | manual_research: strict manual target C101 H6-AR-SCC (Symmetric Conflict-Compone | stage10_failed | `fb8c6940be1f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C109.md | `fe24343ec9c6` |
 | C110 | C074 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_running | `6389063a75e3` | - | - | - | knowledge_archive/C110.md | `-` |

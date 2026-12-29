@@ -5849,3 +5849,9 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - 新增 `tools/autoresearch_infra_tests/test_manual_anchors.py` 5 项回归（含复现 C103/C104 替代场景：期望 6 项 `MANUAL_ANCHOR_MISSING` 并被 `_validate_for_task` 拒绝）；核心回归 `test_identity_pins_guard` 6/6、`test_mechanism_evidence_guard` 5/5、`test_manual_research` 4/4 全绿，`refresh_identity_pins.py --check ok=true`。
 - **Controller 安全切换**：无在途实验时用 `STOP_CONTROLLER` 优雅停机；旧 PID 69232 卡在停机后 publish 阶段，确认状态已 `STOPPED_BY_SESSION` 后强制结束进程，新 Controller **PID 104376**（后台 `U9WC0p`，`320acf09`）启动成功，`RUNNING`，同步积压 0。
 - **严格重派 SCC**：`MR-20261229T005135Z-821278`（要求原文 SHA `2bd1eceb…` 与前次相同，标题显式 STRICT RE-DISPATCH），锁定全部 6 项 verification anchors（分支/commit/模块/测试/配置/遥测）；当前 `waiting_for_slot`（自动 `evolve_C107_01_5bced14c` 持有有效租约，未打扰），下一 pending Worker 任务将自动绑定并受锚点强校验保护。
+
+## 2026-12-29 09:38 — 用户手动晋级 Executor C101 PVQ（`08d06ee8c598`）至 200ep
+
+- 按用户明确授权，对自动科研候选 C101（PVQ eval-only 双视图池化读出；10ep `STAGE_PASSED` 8/10、16/20；30ep `ALGORITHM_GATE_FAILED`：P0 d_F_last −0.92、覆盖 6/10，P3 d_F_last −0.01、覆盖 16/20）执行手动晋级 200ep；10ep/30ep Gate 裁决、证据与 `stage10_summary`/`stage30_summary` 全部保留不动。
+- 安全切换：先在 queue lock 下取消并 generation-fence 自动任务 `evolve_C107_01_5bced14c`（gen 1→2，避免 C107/C108 落地覆盖），确认零在途实验与服务器空闲后停机并备份 `state.json.pre_manual_C101_200ep_20261229_012744`；写入 `C101.manual_override`（`manual_promotion_skip_30ep_gate`，保存 30ep verdict/reasons）、`C101.status=stage200_running / 200ep_confirmation`，lane A 指向 C101 并清空遗留 `pending_postmortem`/`evolve_task_id`/top-level legacy 字段；严格 SCC 手动请求 `MR-20261229T005135Z-821278` 保持 `waiting_for_slot` 未受损。
+- 新 Controller PID **109832**（后台 `xNXN3Y`，`320acf09` 锚点强校验版）启动并派发 `EXP-C101-200ep-1-f580b345`（PID 28476），服务器 GPU 2–5 四格 P0/P3 × seed0/1 全量 200ep 运行中；Controller 状态 `RUNNING_200EP`，同步积压 0。本会话窗内跟踪至完成后归档同步。

@@ -1,36 +1,36 @@
-# Candidate C121
+# Candidate C122
 
 - status: `stage200_running`  stage_status: `STAGE_PASSED`
-- direction: `boundary transport closure: support-trust-region variable projection (direction `  gate_policy: `v4_dual_channel`
-- parent: `C120` (C121)  parent_sha: `98630fa47059`
-- branch: `harness/C121-d6e0243b`  candidate_code_sha: `d6e0243b3989899d993bd13eeac412f2c5faa7be`
-- hypothesis: C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) although it was applied at every boundary and cut the boundary-pair MSE by 96-99%: the closure solved the UN-ROUTED pair objective and was unconstrained on the deployment support (the stored old-class Gaussians) that the map is actually applied to, inflating the last-layer weight norm 3-4x and displacing old-class transport. Restricting the linear closure to the actual ROUTED refit objective (routed targets U* = x + (y - x) P_A^{-1} plus the quadratic routed support-anchor term) and to the proximal spectral family W(nu) = (HH + lam0 I + nu I)^{-1}(HY* + nu W0) whose displacement on deterministic quadrature probes of the stored old-class Gaussians is at most tau = 0.25 times the parent map's own transport displacement amplitude on the same probes recovers the refit optimisation gain (C116: +1 refit epoch lifted all six 10ep deltas) while bounding the off-support distortion that caused the C120 30ep retention collapse.
-- created_utc: 2026-12-29T18:40:42Z  updated_utc: 2026-12-29T21:29:23Z
+- direction: `boundary transport closure: alternating variable projection of the refit (direct`  gate_policy: `v4_dual_channel`
+- parent: `C120` (C122)  parent_sha: `98630fa47059`
+- branch: `harness/C122-4befe30f`  candidate_code_sha: `4befe30fe9cf7be8c81ec36f68a35e951c78aa6d`
+- hypothesis: C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) despite cutting the boundary-pair MSE by 96-99% and tripling the last-layer weight norm (6.5 -> 19.5/27.9). The residual pair MSE after the exact linear solve is non-zero (0.034/0.033), i.e. the nonlinear trunk is still underfit at the fixed refit budget: the closure forced the 2049 x 64 linear block to absorb that residual on low-variance hidden directions, producing a high-norm map that extrapolates badly to the stored old-class Gaussian support. Alternating variable projection on the routed refit objective (exact routed ridge solves of the last layer interleaved with trunk-only SGD epochs, last layer frozen at the current solve) moves the fit into the smooth hidden features, so the deployed transport map improves on the routed refit objective without the weight inflation and old-support extrapolation damage.
+- created_utc: None  updated_utc: 2026-12-29T21:38:02Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `d6e0243b3989` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `d6e0243b3989` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `4befe30fe9cf` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `4befe30fe9cf` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5578
-- deltas: `{"P0": {"d_A_inc": 0.7536349206349193, "d_A_last": 2.1899999999999977, "d_F_last": 1.8899999999999988}, "P3": {"d_A_inc": 1.313025223572435, "d_A_last": 2.01, "d_F_last": 1.1899999999999995}}`
-- coverage: `{"P0": "9/10", "P3": "17/20"}`
-- vector: `{"P0.d_A_inc": 0.7536349206349193, "P0.d_A_last": 2.1899999999999977, "P0.d_F_last": 1.8899999999999988, "P3.d_A_inc": 1.313025223572435, "P3.d_A_last": 2.01, "P3.d_F_last": 1.1899999999999995}`
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
+- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4699999999999989}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
+- coverage: `{"P0": "10/10", "P3": "16/20"}`
+- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
 
 ## 30ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `d6e0243b3989` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `d6e0243b3989` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `4befe30fe9cf` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `4befe30fe9cf` |
 
-- gate_verdict: **STAGE_PASSED**  pass: True  score: 1.1012
-- deltas: `{"P0": {"d_A_inc": 1.1099722222222255, "d_A_last": 1.3200000000000003, "d_F_last": -0.120000000000001}, "P3": {"d_A_inc": 1.4769965835677965, "d_A_last": 2.3099999999999987, "d_F_last": 0.5099999999999998}}`
-- coverage: `{"P0": "7/10", "P3": "18/20"}`
-- vector: `{"P0.d_A_inc": 1.1099722222222184, "P0.d_A_last": 1.3200000000000003, "P0.d_F_last": -0.120000000000001, "P3.d_A_inc": 1.4769965835677965, "P3.d_A_last": 2.3099999999999987, "P3.d_F_last": 0.5099999999999998}`
+- gate_verdict: **STAGE_PASSED**  pass: True  score: 0.8251
+- deltas: `{"P0": {"d_A_inc": 1.1197063492063464, "d_A_last": 1.6199999999999974, "d_F_last": 0.389999999999997}, "P3": {"d_A_inc": 0.8506470998471798, "d_A_last": 1.3200000000000003, "d_F_last": -0.3500000000000014}}`
+- coverage: `{"P0": "9/10", "P3": "12/20"}`
+- vector: `{"P0.d_A_inc": 1.1197063492063393, "P0.d_A_last": 1.6199999999999974, "P0.d_F_last": 0.389999999999997, "P3.d_A_inc": 0.8506470998471798, "P3.d_A_last": 1.3200000000000003, "P3.d_F_last": -0.3500000000000014}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `d6e0243b3989` | keep | 1.5578 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `4befe30fe9cf` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

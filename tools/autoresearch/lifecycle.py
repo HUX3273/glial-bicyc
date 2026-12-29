@@ -3495,53 +3495,6 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
                 if not dst.is_file() or dst.read_bytes() != data:
                     return False
             return True
-        def _overlay_harness(path):
-            changed = []
-            for rel, data in sorted(_harness_snapshot().items()):
-                dst = path / "tools" / "autoresearch" / rel
-                if not dst.is_file() or dst.read_bytes() != data:
-                    dst.parent.mkdir(parents=True, exist_ok=True)
-                    dst.write_bytes(data)
-                    changed.append(rel)
-            return changed
-        if exp_wt.is_dir():
-            h_proc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(exp_wt),
-                                    capture_output=True, text=True, timeout=30)
-            if h_proc.returncode == 0 and (h_proc.stdout or "").strip() == str(cand["candidate_sha"]):
-                st_proc = subprocess.run(["git", "status", "--porcelain"], cwd=str(exp_wt),
-                                         capture_output=True, text=True, timeout=30)
-                if st_proc.returncode == 0 and not (st_proc.stdout or "").strip():
-                    reuse = _worktree_harness_ok(exp_wt)
-                elif st_proc.returncode == 0:
-                    # Heal non-clean residue in our dedicated experiment worktree in place
-                    # (much faster than worktree removal + re-add on Windows).
-                    subprocess.run(["git", "reset", "--hard", str(cand["candidate_sha"])],
-                                   cwd=str(exp_wt), capture_output=True, timeout=60)
-                    subprocess.run(["git", "clean", "-fd"], cwd=str(exp_wt),
-                                   capture_output=True, timeout=60)
-                    st2 = subprocess.run(["git", "status", "--porcelain"], cwd=str(exp_wt),
-                                         capture_output=True, text=True, timeout=30)
-                    reuse = bool(st2.returncode == 0 and not (st2.stdout or "").strip()
-                                 and _worktree_harness_ok(exp_wt))
-        if not reuse:
-            exp_wt.parent.mkdir(parents=True, exist_ok=True)
-            _remove_worktree(exp_wt)
-            if exp_wt.exists():
-                _shutil.rmtree(str(exp_wt), ignore_errors=True)
-            wt_proc = subprocess.run(
-                ["git", "worktree", "add", "--detach", str(exp_wt), str(cand["candidate_sha"])],
-                cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE, timeout=180, creationflags=NO_WINDOW)
-            if wt_proc.returncode != 0 or not exp_wt.is_dir():
-                rec["state"] = "PROCESS_LOST"
-                rec["spawn_error"] = "isolated experiment worktree failed: %s" % (
-                    (wt_proc.stderr or b"").decode("utf-8", "replace")[-300:])
-                save_state(state)
-                return rec
-            overlaid = _overlay_harness(exp_wt)
-            rec["exp_worktree_harness_overlaid"] = overlaid[:20]
-            log("rebuilt isolated experiment worktree %s with authoritative harness (%d files overlaid)" % (
-                exp_wt, len(overlaid)))
         rec["exp_worktree_reused"] = reuse
         rec["exp_worktree_harness_sha"] = harness_commit()
         spec_cwd = str(exp_wt)

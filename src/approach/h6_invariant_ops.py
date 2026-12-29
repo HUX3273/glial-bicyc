@@ -156,6 +156,12 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C110 RGF: label-aware class-conditional angular Fisher objective on the
+    # raw readout view (the view the memory/prototypes consume).  Default off;
+    # leaves the parent H6-AR arithmetic bit-identical when disabled.
+    use_readout_geometry_fisher: bool = False
+    rgf_weight: float = 1.0
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

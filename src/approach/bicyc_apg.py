@@ -31,6 +31,7 @@ import torch
 
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
+from approach.h6_c110_rgf import readout_geometry_fisher
 from approach import r358_diag
 
 from approach.apg_geometry import (
@@ -950,6 +951,45 @@ class Appr(OfficialAppr):
                     if self.alpha > 0:
                         ac, _ = loss_ac(features_cls, self.beta)
                         total_loss = total_loss + self.alpha * ac
+
+                    # C110 RGF: class-conditional angular Fisher objective on
+                    # the raw readout view.  The task-local CE head spans at
+                    # most local_C feature-gradient directions on the routed
+                    # view while the deployed Gaussian readout consumes the
+                    # full 64-D normalised raw view; this term supplies the
+                    # missing label-aware, scale-free, full-rank class-
+                    # conditional angular scatter shaping.
+                    _h6_cfg_rgf = getattr(self, "_h6_cfg", None)
+                    if (bool(getattr(_h6_cfg_rgf, "use_readout_geometry_fisher", False))
+                            and features_kd.requires_grad):
+                        _rgf_loss, _rgf_stats = readout_geometry_fisher(
+                            features_kd, targets)
+                        _rgf_w = float(getattr(_h6_cfg_rgf, "rgf_weight", 1.0))
+                        total_loss = total_loss + _rgf_w * _rgf_loss
+                        self._rgf_calls = int(getattr(self, "_rgf_calls", 0)) + 1
+                        self._rgf_loss_sum = float(
+                            getattr(self, "_rgf_loss_sum", 0.0)) + float(_rgf_loss.detach())
+                        self._rgf_within_sum = float(
+                            getattr(self, "_rgf_within_sum", 0.0)) + float(_rgf_stats["rgf_within"])
+                        self._rgf_between_sum = float(
+                            getattr(self, "_rgf_between_sum", 0.0)) + float(_rgf_stats["rgf_between"])
+                        self._rgf_active_sum = float(
+                            getattr(self, "_rgf_active_sum", 0.0)) + float(_rgf_stats["rgf_active"])
+                        if batch_idx % 100 == 0 or batch_idx == len(trn_loader) - 1:
+                            _rgf_rec = {
+                                "event": "h6_c110_rgf",
+                                "task": int(t),
+                                "epoch": int(epoch),
+                                "batch": int(batch_idx),
+                                "rgf_weight": _rgf_w,
+                                "rgf_calls": int(self._rgf_calls),
+                                "rgf_loss_cummean": self._rgf_loss_sum / max(1, self._rgf_calls),
+                                "rgf_within_cummean": self._rgf_within_sum / max(1, self._rgf_calls),
+                                "rgf_between_cummean": self._rgf_between_sum / max(1, self._rgf_calls),
+                                "rgf_active_cummean": self._rgf_active_sum / max(1, self._rgf_calls),
+                            }
+                            _rgf_rec.update(_rgf_stats)
+                            self._apg_emit(_rgf_rec)
 
                     stage_a_rec = None
                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")

@@ -1,0 +1,29 @@
+{
+  "candidate_id": "C110",
+  "scientific_hypothesis": "H6-AR's new-task objective is not faithful to the class-conditional geometry of the deployed Gaussian readout: the task-local linear-head cross-entropy on the APG-routed view has a feature gradient in the row span of the local head (rank <= local_C: 10 on P0, 5 on P3), so it shapes at most local_C directions of the 64-D raw tensor per batch, while the readout consumes L2-normalised full 64-D raw features and per-class Gaussians; the KD anchor only constrains pointwise old-model responses and the global label-blind anti-collapse term is saturated above beta=1. A label-aware, scale-free, full-rank class-conditional angular Fisher objective on the raw readout view (within-class angular compactness plus between-class mean angular separation) supplies the missing new-task learning signal protocol-invariantly and should improve new-class prototype quality and reduce overlap with stored old classes without touching the load-bearing KD anchor, transport, APG operator or readout.",
+  "mechanism_design": "New src/approach/h6_c110_rgf.py implements readout_geometry_fisher(features, targets, eps=1e-8): L2-normalise raw features u=z/||z||, keep classes with at least two batch samples, compute unit class means m_c=normalize(mean u_c), L_W=mean_i(1-<u_i,m_{y_i}>) and L_B=mean_{c<c'}(1-<m_c,m_{c'}>), loss=L_W+L_B (bounded in [0,4], scale-invariant, zero and graph-connected if fewer than two valid classes). In bicyc_apg.Appr.train_backbone, after CE/KD/AC and before backward, when the H6InvariantConfig flag use_readout_geometry_fisher is on and features_kd.requires_grad, the loss on the raw identity view features_kd is added to total_loss with frozen weight rgf_weight=1.0, cumulative counters are tracked, and a sampled per-batch h6_c110_rgf telemetry event is emitted via _apg_emit. Flag is enabled on the registered H6-AR entry (Controller runs --h6-variant H6-AR) with H6-AR-RGF as an exact identical alias; pgq_state and run_h6_reset allowlists include H6-AR-RGF.",
+  "mathematical_derivation": "Let z_i in R^S be raw features and y_i in {0..C-1} current-task labels. With u_i=z_i/max(||z_i||_2,eps) and valid classes C_val={c: n_c>=2}, define mu_c=mean_{i:y_i=c} u_i, m_c=mu_c/max(||mu_c||_2,eps). Then L_W = mean_{i in valid}(1 - u_i^T m_{y_i}) = mean_{i in valid} 0.5||u_i - m_{y_i}||^2 in [0,2], and L_B = mean_{c<c' in C_val}(1 - m_c^T m_{c'}) = mean_{c<c'} 0.5||m_c - m_{c'}||^2 in [0,2]. Both terms are invariant to positive rescaling z -> alpha z (alpha>0) because only directions enter, and their gradients w.r.t. z_i scale as 1/||z_i||, matching the unit-sphere geometry of the canonical readout. CE's feature gradient g_ce = P^T W^T (softmax(W P z) - y)/B lies in rowspan(W) with rank <= local_C, whereas grad_z L_W spans the full 64-D within-class deviation subspace of the current batch (each valid sample is pulled toward its class mean), so L_RGF adds label-aware full-rank class-conditional shaping independent of local_C and protocol. The loss is bounded and differentiable, and the singleton-class and single-class cases are excluded/fail to a zero connected loss.",
+  "predicted_effects": {
+    "P0": "Full-rank class-conditional angular shaping of raw features should make the 10 new-class Gaussian prototypes per task more compact and separated in the normalised readout geometry, improving acquisition (A_inc/A_last) and reducing cross-task competition on thin P0 cells (t5/t9); target six signed deltas > 0 and coverage >= 8/10 at 10ep.",
+    "P3": "On P3 the CE head spans only 5 directions per batch, so the missing full-rank class-conditional signal is largest; RGF should especially help the acquisition-shaped P3 thin cells (t14/t19) and reduce relative erosion on t8/t13, targeting all signed deltas > 0 and coverage >= 16/20 at 10ep.",
+    "long_horizon": "Because the objective is label-aware, bounded, scale-invariant and independent of task index or protocol, its effect should not decay with chain length; however C074's 10ep pass followed by 30ep/200ep failure means no long-horizon benefit is claimed until Controller-scheduled 30ep/200ep evidence exists."
+  },
+  "falsification_conditions": [
+    "Mechanism inert: rgf_active never 1 or rgf_loss never > 0 on a protocol (no valid batch with >=2 classes of >=2 samples).",
+    "Active RGF (rgf_active=1, rgf_loss>0, rgf_within/rgf_between finite) yet any 10ep P0/P3 signed delta <= 0 or terminal coverage < 8/10 (P0) or < 16/20 (P3).",
+    "The predicted mechanism observable does not move: rgf_within shows no reduction relative to an unregularised parent trajectory on real batches.",
+    "Any change to CE/KD losses, KD anchor, readout, transport, APG operator, optimizer or schedule beyond adding this objective term; any task-index/protocol-specific behavior."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "A label-aware, scale-free, full-rank class-conditional angular Fisher objective on the raw readout view supplies the class-conditional geometry the task-local routed CE head cannot represent, improving new-class prototype quality and cross-task separation.",
+    "falsifier": "Active RGF (rgf_active=1, rgf_loss>0) yet any 10ep P0/P3 signed delta <= 0 or coverage < 8/10 / 16/20, or rgf_within failing to decrease on real batches.",
+    "activation_counts": ["apg", "rgf_active"],
+    "effect_counters": {"rgf_loss_cummean": 0.0001, "rgf_within_cummean": 1e-06}
+  },
+  "read_manifest": {
+    "snapshot_id": "ms_ffe9c2808b7bf9c0",
+    "frontier_sha256": "8f60edd287b4eaa662ecf034dbdf73bec95a7f4c46bbbb32828599df95fb5e31",
+    "stale": false,
+    "manual_research_binding": true
+  }
+}

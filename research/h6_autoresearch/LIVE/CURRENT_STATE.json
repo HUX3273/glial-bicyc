@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "1ce95caf2ad88bc9982a4bdde00fe79f5f979dca",
- "candidate_direction": "A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh",
- "candidate_hypothesis": "The H6-AR boundary A-map refit minimizes unweighted pair MSE on current-task features q_t, but the fitted map is applied to stored old-class Gaussians p_old = (1/C) sum_c N(mu_c, Sigma_c) which occupy a different part of the old feature space (covariate shift / support extrapolation). Reweighting each real pair by the bounded density-ratio responsibility w(z)=p_old(z)/(p_old(z)+q_t(z)) in (0,1) makes the self-normalized refit risk a consistent estimator of the transport risk under the old/current overlap distribution r(z) ∝ p_old q_t/(p_old+q_t), reducing old-support extrapolation error and cumulative boundary drift without new probes, losses or hyperparameters.",
+ "candidate_code_sha": null,
+ "candidate_direction": "transport_composition",
+ "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -39,67 +39,33 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '109a6f9dc98450951dd7327296891a5f954d2135:refs/heads/autoresearch-live']' timed out after 300 seconds",
+ "controller_error": null,
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C118",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C119",
  "current_cell_status": "RETRYING",
- "current_error": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
+ "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T16:18:29Z",
+ "heartbeat_utc": "2026-12-29T16:21:29Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 12,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "RETRYING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T16:17:23Z"
-     },
-     "P3_s0": {
-      "attempt": 12,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "RETRYING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T16:17:23Z"
-     }
-    }
-   },
+   "cells": {},
    "completed_cells": 0,
-   "current_candidate": "C118",
-   "current_cell_status": "RETRYING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "current_candidate": "C119",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C118",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
-    "stage": "10ep",
-    "timestamp": "2026-12-29T16:17:23Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "10EP",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -142,9 +108,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T16:18:33Z",
+ "last_updated_utc": "2026-12-29T16:21:56Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "9b1fa9579539ba84e8de41623923f43477461d4e",
+ "last_verified_live_commit": "359127ad7d0fe47e9a1b0b1e473732e279cdf8bc",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -155,8 +121,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 20914,
- "snapshot_seq": 4393,
+ "snapshot_event_seq": 20922,
+ "snapshot_seq": 4394,
  "stage_seed_policy": {
   "10ep": [
    0

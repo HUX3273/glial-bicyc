@@ -5,31 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T16:17:37Z
+Generated (snapshot): 2026-12-29T16:21:11Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T16:14:59Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-29T16:18:29Z |
+| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `9b1fa9579539` |
+| last_verified_live_commit (previous) | `359127ad7d0f` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '109a6f9dc98450951dd7327296891a5f954d2135:refs/heads/autoresearch-live']' timed out after 300 seconds |
-| current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C118** |
+| current_candidate | **C119** |
 | parent_candidate | C074 |
-| candidate_code_sha | `1ce95caf2ad88bc9982a4bdde00fe79f5f979dca` |
-| direction / hypothesis | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh / The H6-AR boundary A-map refit minimizes unweighted pair MSE on current-task features q_t, but the fitted map is applied to stored old-class Gaussians p_old = ( |
+| candidate_code_sha | `-` |
+| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-29T16:17:37Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C118 | 10ep | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| A | True | IMPLEMENTING | C119 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-29T16:17:37Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C111 | open_direction: functional-nullspace innovation reinvestment on the APG-attenuat | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (8 |
 | C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage200_manual_pending | STAGE_PASSED | STAGE_PASSED | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
 | C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_failed | - | - | - | 10ep verification retries exhausted (17 attempts): EXPERIMENT_INCOMPLETE |
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_failed | - | - | - | 10ep verification retries exhausted (12 attempts): EXPERIMENT_INCOMPLETE |
+| C119 | transport_composition | agent_waiting | - | - | - |  |
+| C120 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T16:17:37Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6481)
+## Latest events (last 12 of 6489)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20903 | 2026-12-29T16:15:37Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
-| 20904 | 2026-12-29T16:15:37Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
-| 20905 | 2026-12-29T16:15:37Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
-| 20906 | 2026-12-29T16:15:37Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
-| 20907 | 2026-12-29T16:16:19Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
-| 20908 | 2026-12-29T16:17:22Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
-| 20909 | 2026-12-29T16:17:23Z | VALIDATION_FAILURE_CLASSIFIED | C118 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 20910 | 2026-12-29T16:17:23Z | CELL_FAILED | C118 | 10ep | P0_s0 | FAILED_INFRA |
 | 20911 | 2026-12-29T16:17:23Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
 | 20912 | 2026-12-29T16:17:23Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
 | 20913 | 2026-12-29T16:17:23Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
 | 20914 | 2026-12-29T16:18:32Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
+| 20915 | 2026-12-29T16:18:34Z | STATE_TRANSITION | C118 | 10ep | None | PAUSED |
+| 20916 | 2026-12-29T16:18:34Z | STATE_TRANSITION | C118 | 10ep | None | DESIGNING_CANDIDATE |
+| 20917 | 2026-12-29T16:18:34Z | STATE_TRANSITION | C118 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 20918 | 2026-12-29T16:18:34Z | CANDIDATE_CREATED | C119 | 10ep | None | created |
+| 20919 | 2026-12-29T16:18:39Z | EVOLVE_TASK_QUEUED | C119 | 10ep | None | WAITING |
+| 20920 | 2026-12-29T16:19:58Z | RESEARCH_MEMORY_SYNCED | C119 | 10ep | None | SYNCED |
+| 20921 | 2026-12-29T16:19:59Z | EVOLVE_TASK_WAITING | C119 | 10ep | None | WAITING |
+| 20922 | 2026-12-29T16:21:55Z | EVOLVE_TASK_WAITING | C119 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

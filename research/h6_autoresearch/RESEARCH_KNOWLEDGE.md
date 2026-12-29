@@ -12,8 +12,8 @@
 - C106 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=dc3cbc1edcab | 因果: pooling both sides of every boundary-refit pair over the t | 干预: the per-batch paired feature construction inside bicyc_lebt.Ap | 变化: (z_old, z_new) = (f_old(x), f_t(x)) -> (0.5(f_ol
 - C107 [agent_retry|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
 - C108 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C109 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C110 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C109 [stage10_running|-] sha=fb8c6940be1f | 因果: Symmetric removal of each objective's opposing component ( | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook after CE/KD/ | 变化: if <g_c,g_k><0: g_c_perp=g_c-(d/||g_k||^2)g_k, g
+- C110 [stage10_running|-] sha=6389063a75e3 | 因果: Adding a bounded, scale-free, label-aware class-conditiona | 干预: bicyc_apg.Appr.train_backbone total_loss on features_kd; new h | 变化: L_RGF = mean_i(1-<u_i,m_{y_i}>) + mean_{c<c'}(1-
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C104] C103 DMA hypothesis that protecting the readout's old-class argmin decision structure (decision-margin anchor with margin 0.05, no
@@ -27,8 +27,6 @@
 - [C104] Does the single-view vs two-view functional mismatch in the boundary refit matter at all (is c106_view_gap_new materially nonzero
 
 ### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C107 [agent_retry]: [direction C] Composition-aware Gaussian transport and moment-closure accumulation
-- C108 [agent_waiting]: [direction C] Composition-aware Gaussian transport and moment-closure accumulation
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

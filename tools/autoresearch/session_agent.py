@@ -36,6 +36,7 @@ import h6_common as C  # noqa: E402
 import native_agent as NA  # noqa: E402
 import research_memory as RM  # noqa: E402
 import pin_consistency as PC  # noqa: E402
+import manual_anchors as MA  # noqa: E402
 
 TASKS_DIRNAME = "tasks"
 # Lease must be materially longer than the hourly automation interval.
@@ -1209,10 +1210,14 @@ def _validate_for_task(rec, out):
         if kind == "evolve":
             if not (str(out.get("analysis_summary") or "").strip() or out.get("lessons")):
                 errs_all.append("evolve bundle missing postmortem analysis_summary/lessons")
+        ok_a, errs_a = MA.validate_manual_anchors(rec, out)
+        errs_all.extend(errs_a)
         return (not errs_all), errs_all
     cid = rec.get("candidate_id") or ""
     if kind == "candidate":
-        return NA.validate_candidate_output(out, cid)
+        ok, errs = NA.validate_candidate_output(out, cid)
+        ok_a, errs_a = MA.validate_manual_anchors(rec, out)
+        return ok and ok_a, list(errs) + list(errs_a)
     if kind == "postmortem":
         stage = (rec.get("task") or {}).get("stage") or out.get("stage") or ""
         return NA.validate_postmortem_output(out, cid, stage)
@@ -1220,7 +1225,8 @@ def _validate_for_task(rec, out):
         ok, errs = NA.validate_candidate_output(out, cid)
         if ok and not (bool(str(out.get("analysis_summary") or "").strip()) or bool(out.get("lessons"))):
             ok, errs = False, ["evolve output missing postmortem analysis_summary/lessons"]
-        return ok, errs
+        ok_a, errs_a = MA.validate_manual_anchors(rec, out)
+        return ok and ok_a, list(errs) + list(errs_a)
     return False, ["unknown task kind %r" % kind]
 
 

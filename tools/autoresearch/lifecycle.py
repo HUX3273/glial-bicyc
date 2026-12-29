@@ -67,6 +67,7 @@ import research_memory as RM  # noqa: E402
 import experiment_supervisor as ES
 import gpu_check as GC  # noqa: E402
 import pin_consistency as PC  # noqa: E402
+import manual_anchors as MA  # noqa: E402
 
 LIFECYCLE = ROOT / "autoresearch-lifecycle"
 STATE_PATH = LIFECYCLE / "state.json"
@@ -5392,6 +5393,12 @@ def _manual_payload_for_task(req):
         "requested_by": req.get("requested_by") or "user",
         "binding": True,
         "kind": "one_time_manual_worker",
+        "verification_anchors": req.get("verification_anchors") or {},
+        "enforcement": {
+            "strict_order": True,
+            "no_auto_substitution": True,
+            "manual_id_is_scientific_label": True,
+        },
         "note": (
             "User-provided research requirements for this one-time manual Worker round. "
             "You MUST explicitly consider these requirements when proposing the two new algorithm "
@@ -5399,7 +5406,7 @@ def _manual_payload_for_task(req):
             "In research_spec.md and research_notes, explain how each requirement shaped your "
             "hypotheses, mechanism choices and falsification tests. If a requirement conflicts with "
             "a hard constraint, state the conflict and satisfy the closest allowed interpretation."
-        ),
+        ) + MA.priority_note(),
     }
 
 

@@ -29,6 +29,7 @@ if str(TOOLS) not in sys.path:
 
 import h6_common as C  # noqa: E402
 import session_agent as SA  # noqa: E402
+import manual_anchors as MA  # noqa: E402
 
 REQ_NAME = "manual_research_request.json"
 ACTIVE = ("requested", "dispatched")
@@ -75,9 +76,25 @@ def cmd_start(args, life):
         raise SystemExit("an active manual research request already exists: %s (%s); "
                          "cancel it first or pass --replace" % (old.get("request_id"), old.get("status")))
     rid = "MR-%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), uuid.uuid4().hex[:6])
+    anchors = {} if args.no_auto_anchors else MA.extract_anchors(text)
+    if args.anchor_branch:
+        anchors["source_branch"] = args.anchor_branch.strip()
+    if args.anchor_commit:
+        anchors["source_commit"] = args.anchor_commit.strip()
+    if args.anchor_config:
+        anchors["required_config"] = args.anchor_config.strip()
+    if args.anchor_module:
+        anchors["required_files"] = sorted(set(list(anchors.get("required_files") or []) +
+                                               [x.strip() for x in args.anchor_module.split(",") if x.strip()]))
+    if args.anchor_test:
+        anchors["required_files"] = sorted(set(list(anchors.get("required_files") or []) +
+                                               [x.strip() for x in args.anchor_test.split(",") if x.strip()]))
+    if args.anchor_telemetry:
+        anchors["required_telemetry"] = args.anchor_telemetry.strip()
     req = {
         "schema": 1,
         "request_id": rid,
+        "verification_anchors": anchors,
         "status": "requested",
         "created_utc": _utc_now(),
         "updated_utc": _utc_now(),
@@ -104,6 +121,7 @@ def cmd_start(args, life):
         "ok": True, "request_id": rid, "status": "requested",
         "auto_resume": req["auto_resume"],
         "requirements_sha256": req["requirements_sha256"],
+        "verification_anchors": anchors,
         "archive": str(archive / ("%s.md" % rid)),
         "next_step": ("Controller attaches task.manual_research to the next Worker task (or an "
                       "already-pending unclaimed task). Launch a one-time Worker with this request_id "
@@ -185,6 +203,14 @@ def main(argv=None):
     ap.add_argument("--hold-auto", action="store_true",
                     help="stay in manual mode after this round (block auto Worker dispatch)")
     ap.add_argument("--replace", action="store_true", help="allow replacing a completed/cancelled request")
+    ap.add_argument("--no-auto-anchors", action="store_true",
+                    help="disable automatic extraction of verification anchors from requirements")
+    ap.add_argument("--anchor-branch", help="explicit candidate branch anchor (e.g. candidate/H6-AR-SCC)")
+    ap.add_argument("--anchor-commit", help="explicit source commit SHA anchor")
+    ap.add_argument("--anchor-config", help="explicit required config name (e.g. H6-AR-SCC)")
+    ap.add_argument("--anchor-module", help="comma-separated required src/approach module paths")
+    ap.add_argument("--anchor-test", help="comma-separated required tests/ test paths")
+    ap.add_argument("--anchor-telemetry", help="explicit required telemetry event name")
     args = ap.parse_args(argv)
     life = pathlib.Path(args.root) / "autoresearch-lifecycle"
     if not life.is_dir():

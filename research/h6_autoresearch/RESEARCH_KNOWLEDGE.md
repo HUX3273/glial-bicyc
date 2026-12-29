@@ -13,7 +13,7 @@
 - C119 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8dd3d15f5e3d | 因果: Replacing the linear influence by a concave, monotone, sca | 干预: The default (_w is None) L_new2old branch of bicyc_lebt.Appr._ | 变化: L_new2old = mean_i r_i -> mean_i 2 kappa s^2 (sq
 - C120 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=98630fa47059 | 因果: The adapter's output layer is linear in its hidden feature | 干预: Post-refit closure of the adapter's last Linear layer in bicyc | 变化: min_{W2,b2} (1/N) sum_i ||W2 h_i + b2 - y_i||^2 
 - C121 [stage30_running|10ep:STAGE_PASSED] sha=d6e0243b3989 | 因果: Solving the routed refit objective (routed targets U* = x  | 干预: Boundary refit linear output layer closure in bicyc_lebt.Appr. | 变化: W_LS = (HH + lam0 I)^{-1} HY* with routed target
-- C122 [stage10_running|-] sha=4befe30fe9cf | 因果: Alternating variable projection on the routed refit object | 干预: Boundary refit adapter trunk and linear output layer in bicyc_ | 变化: W^(r) = (HH(theta_T^(r)) + lam0 I)^{-1} HY*(thet
+- C122 [stage30_running|10ep:STAGE_PASSED] sha=4befe30fe9cf | 因果: Alternating variable projection on the routed refit object | 干预: Boundary refit adapter trunk and linear output layer in bicyc_ | 变化: W^(r) = (HH(theta_T^(r)) + lam0 I)^{-1} HY*(thet
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C120] C120 VPL hypothesis that the exact ridge least-squares closure of the boundary adapter's linear output layer improves the deployed

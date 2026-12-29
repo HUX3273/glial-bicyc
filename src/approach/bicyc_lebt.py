@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c112_tlgc
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -816,6 +817,10 @@ class Appr(OfficialAppr):
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
         adapter.eval()
+        # ---- C112 TLGC: tangent-linear Gaussian closure (flag-gated) --------
+        _c112_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c112_on = h6_c112_tlgc.flag_enabled(_c112_cfg)
+        _c112_stats = h6_c112_tlgc.TLGStats() if _c112_on else None
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = adapter(self.means)
@@ -831,8 +836,19 @@ class Appr(OfficialAppr):
                     _jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                     _fb += int(bool(_pmeta.get("fallback")))
                     mu_new = samples_new.mean(0)
-                    cov_new = torch.cov(samples_new.T)
-                    cov_new = self.shrink_cov(cov_new, self.shrink)
+                    cov_new_raw = torch.cov(samples_new.T)
+                    if _c112_on:
+                        # Tangent-linear closure at the class centre: the stored
+                        # state is (A(mu), sym(J Sigma J^T)); the cloud moments
+                        # above remain telemetry only.
+                        mu_tl, cov_tl, _jac = h6_c112_tlgc.tangent_linear_moments(
+                            adapter, old_means[c], old_covs[c])
+                        if _c112_stats is not None:
+                            _c112_stats.update(h6_c112_tlgc.closure_innovation(
+                                mu_tl, cov_tl, mu_new, cov_new_raw))
+                        mu_new = mu_tl
+                        cov_new_raw = cov_tl
+                    cov_new = self.shrink_cov(cov_new_raw, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
@@ -850,6 +866,15 @@ class Appr(OfficialAppr):
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _shapes])),
                 })
+        if _c112_on and _c112_stats is not None:
+            _rec_c112 = _c112_stats.record(int(t), int(self.nepochs // 2))
+            _emit_c112 = getattr(self, "_apg_emit", None)
+            if _emit_c112 is not None:
+                _emit_c112(_rec_c112)
+            print(f"[c112-tlgc] task {t} classes={_rec_c112['c112_classes']} "
+                  f"mu_innov={_rec_c112['c112_mu_innov_mean']:.4g} "
+                  f"cov_rel={_rec_c112['c112_cov_rel_mean']:.4g} "
+                  f"tr_ratio={_rec_c112['c112_trace_ratio_mean']:.4g}", flush=True)
         if r358_diag.enabled() and diag_pairs_old:
             r358_diag.boundary_report(self, t, adapter, getattr(self, "_lebt", None),
                                       diag_pairs_old[0], diag_pairs_new[0], _asp)
@@ -1487,6 +1512,10 @@ class Appr(OfficialAppr):
                     linear_D=None)
             except Exception as _cov_e:  # diagnostics never break training
                 print(f"[h6-telemetry] adapt task {t} skipped: {_cov_e!r}", flush=True)
+        # ---- C112 TLGC: tangent-linear Gaussian closure (flag-gated) --------
+        _c112_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c112_on = h6_c112_tlgc.flag_enabled(_c112_cfg)
+        _c112_stats = h6_c112_tlgc.TLGStats() if _c112_on else None
         with torch.no_grad():
             if self.adaptation_strategy == "mean":
                 self.means = A_g(self.means)
@@ -1509,6 +1538,17 @@ class Appr(OfficialAppr):
                         samples_new = A_g(samples)
                     mu_new = samples_new.mean(0)
                     cov_raw_new = torch.cov(samples_new.t())
+                    if _c112_on:
+                        # Tangent-linear closure at the class centre: the stored
+                        # state is (A_g(mu), sym(J Sigma J^T)); the QMC moments
+                        # computed above remain telemetry only.
+                        mu_tl, cov_tl, _jac = h6_c112_tlgc.tangent_linear_moments(
+                            A_g, old_means[c], old_covs[c])
+                        if _c112_stats is not None:
+                            _c112_stats.update(h6_c112_tlgc.closure_innovation(
+                                mu_tl, cov_tl, mu_new, cov_raw_new))
+                        mu_new = mu_tl
+                        cov_raw_new = cov_tl
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
@@ -1595,6 +1635,15 @@ class Appr(OfficialAppr):
                     "mapped_kurt_absmean_mean": float(np.mean([x["kurt_absmean"] for x in _pgq_shapes])),
                     "mapped_kurt_absmax_max": float(np.max([x["kurt_absmax"] for x in _pgq_shapes])),
                 })
+            if _c112_on and _c112_stats is not None:
+                _rec_c112 = _c112_stats.record(int(t), int(self.nepochs // 2))
+                _emit_c112 = getattr(self, "_apg_emit", None)
+                if _emit_c112 is not None:
+                    _emit_c112(_rec_c112)
+                print(f"[c112-tlgc] task {t} classes={_rec_c112['c112_classes']} "
+                      f"mu_innov={_rec_c112['c112_mu_innov_mean']:.4g} "
+                      f"cov_rel={_rec_c112['c112_cov_rel_mean']:.4g} "
+                      f"tr_ratio={_rec_c112['c112_trace_ratio_mean']:.4g}", flush=True)
             if ctl.ecafr or ctl.ecafr2 or ctl.ecafr3 or os.environ.get("GLIA_ECAFR_PROBE") == "1":
                 try:
                     acc_tr = self._transport_separability(A_g, old_means, old_covs)

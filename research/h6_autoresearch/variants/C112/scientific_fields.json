@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C112",
+  "scientific_hypothesis": "H6-AR transports each stored old-class Gaussian through the nonlinear routed boundary adapter A_g by writing the deterministic QMC cloud moments (mean(A_g(X)), cov(A_g(X))). For a nonlinear map this moment-matched closure equals the first-order tangent flow plus per-hop curvature terms: a non-negative covariance dispersion Cov(r(X)) and a Jensen mean drift E[r(X)] that are re-created at every hop and compound across the 15-19 LEBT boundaries of P3 (vs 5 of P0), distorting the stored precision and prototype directions consumed by the canonical readout and LEBT/APG state. Replacing the closure rule by the tangent-linear (extended-Kalman) Gaussian closure (A_g(mu_c), sym(J_c Sigma_c J_c^T)) with J_c = dA_g/dz at the class centre removes the per-hop curvature dispersion and Jensen drift and composes exactly for the first-order flow, reducing protocol-length-dependent state drift and improving old-class terminal retention and coverage.",
+  "mechanism_design": "New src/approach/h6_c112_tlgc.py implements flag_enabled(cfg) (H6InvariantConfig.use_tangent_linear_closure plus GLIA_H6_C112=0 kill switch), tangent_jacobian(map_fn, mu) (S=64 row-wise torch.autograd.grad calls on a detached grad-enabled copy inside torch.enable_grad(), no parameter .grad side effects), tangent_linear_moments(map_fn, mu, cov) returning (A(mu), sym(J Sigma J^T), J), closure_innovation(mu_tl, cov_tl, mu_cloud, cov_cloud) and TLGStats. In bicyc_lebt.Appr._adapt_routed and _adapt_unrouted_quadrature, after the parent QMC cloud moments are computed, when the flag is on the stored state is re-derived from old_means[c], old_covs[c] and the boundary map (A_g for LEBT-active tasks, adapter for pre-LEBT tasks) and written through the unchanged shrink_cov into means[c], covs[c] (and covs_raw[c] in the routed path); the QMC moments remain telemetry-only and closure innovation is accumulated per class and emitted as event h6_c112_tlgc per boundary via _apg_emit. Flag is enabled on the registered H6-AR entry (Controller runs --h6-variant H6-AR). No loss, weight, mask, adapter training, optimizer, readout, task split or protected file is changed.",
+  "mathematical_derivation": "Let a stored old class be N(mu, Sigma) with Sigma PSD and A: R^S -> R^S the routed boundary map, S=64. With X = mu + L eps (L L^T = Sigma; whitened Sobol design Z has exact sample mean 0 and covariance I), Taylor expansion A(x) = A(mu) + J(x-mu) + r(x), J = dA/dz|_mu, r(mu)=0, Dr(mu)=0 gives mean(A(X)) = A(mu) + E[r(X)] and cov(A(X)) = J Sigma J^T + Cov(r(X)) + J L E[eps (r-Er)^T] + E[(r-Er) eps^T] L^T J^T. C112 writes mu' = A(mu), Sigma' = sym(J Sigma J^T). PSD: Sigma >= 0 => J Sigma J^T >= 0. Composition: D(A_2 o A_1)(mu) = J_2(A_1(mu)) J_1(mu), so the transported covariance is (J_2 J_1) Sigma (J_2 J_1)^T, exact for the tangent flow, whereas the cloud closure adds a fresh Cov(r(X)) at every hop. Affine limit: r=0 and the two closures coincide in population. The stored (mu_c, Sigma_c) feed the canonical readout q_c(u) = (u - m_c)^T P_c (u - m_c) with m_c = normalize(mu_c), P_c = inv(norm_cov(shrink_cov(Sigma_c,3))), and covs_raw feeds LEBTController.build (U_old basis, C_slow, APG support confidence). Telemetry: mu_innov = ||mu_TL - mu_cloud||/max(||mu_TL||,1e-12), cov_rel = ||Sigma_TL - Sigma_cloud||_F/max(||Sigma_TL||_F,1e-12), trace_ratio = tr(Sigma_cloud)/max(tr(Sigma_TL),1e-12).",
+  "predicted_effects": {
+    "P0": "At every boundary t=1..9 (t=1..4 unrouted, t=5..9 routed) c112_classes>0 and, if the adapter is nonlinear on class clouds, c112_trace_ratio_mean>1 and c112_cov_rel_mean>0. Removing per-hop curvature dispersion should keep the stored covariances/centres closer to the tangent flow and not regress the parent's thin cells (t5, t9); target all six signed deltas > 0 and terminal coverage >= 8/10 at 10ep seed0.",
+    "P3": "P3 has 19 boundaries (15 routed), so the compounding closure bias is three times longer than P0. If it is binding for the fragile cells t8/t13 (relative retention) and t14/t19 (late acquisition), tangent closure should lift them and reach all six signed deltas > 0 and terminal coverage >= 16/20 at 10ep seed0.",
+    "long_horizon": "Because the tangent closure composes exactly (Jacobian product) and introduces no per-hop dispersion, any benefit should not decay with hop count or epochs; expect smaller 30ep/200ep degradation than the C074 parent (30ep P0 d_F_last -0.23, cov 7/10; 200ep P0 d_A_last -0.16 cov 6/10, P3 cov 9-10/20). Benefits remain unverified until Controller-scheduled 30ep/200ep evidence returns."
+  },
+  "falsification_conditions": [
+    "Inert: on real boundaries c112_cov_rel_mean < 1e-3 and c112_mu_innov_mean < 1e-3 (map effectively affine on class clouds), so the closure choice cannot matter.",
+    "Parity/determinism broken: flag-off state differs from the parent, or extra RNG draw, or non-finite stored state.",
+    "Any 10ep seed0 v3_strict gate failure: any of the six P0/P3 signed deltas <= 0 or P0 coverage < 8/10 or P3 coverage < 16/20; any 30ep/200ep gate failure per live task.gates.",
+    "Active telemetry (c112_trace_ratio_mean > 1.05, c112_cov_rel_mean > 0.05) yet no change in fragile cells or in 30ep/200ep coverage.",
+    "Late double-descent: P0/P3 aggregates improve while P3 coverage falls."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "The moment-matched QMC Gaussian closure of the nonlinear boundary transport adds per-hop curvature dispersion and Jensen drift to stored old-class moments that compound across the 15-19 P3 boundaries; replacing it with the tangent-linear Jacobian closure (A(mu), sym(J Sigma J^T)) removes the per-hop dispersion and composes exactly for the first-order flow.",
+    "falsifier": "c112_cov_rel_mean ~ 0 and c112_mu_innov_mean ~ 0 on real boundaries (map effectively affine on class clouds; mechanism inert), or the flag-off path is not bit-identical to the parent, or any 10ep signed delta <= 0 / coverage below 8/10 P0 or 16/20 P3, or active telemetry with no long-horizon coverage change.",
+    "activation_counts": ["apg", "lebt"],
+    "effect_counters": {
+      "c112_mu_innov_mean": 0.0001,
+      "c112_cov_rel_mean": 0.0001,
+      "c112_trace_ratio_mean": 0.0001
+    }
+  },
+  "read_manifest": {
+    "snapshot_id": "ms_84a6b15d31b08609",
+    "frontier_sha256": "6fc7a2ce0b65d54dfc74d5e3bc6a76467ce32d9c4c14e5bfcec2bcd42a9c8b99",
+    "stale": false,
+    "manual_research_binding": false
+  }
+}

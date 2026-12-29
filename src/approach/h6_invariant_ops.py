@@ -156,6 +156,15 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C112 TLGC: tangent-linear Gaussian closure for old-class moment transport.
+    # The parent boundary transport writes the QMC sample moments
+    # (mean(A(X)), cov(A(X))) of the stored old-class Gaussian; for a nonlinear
+    # map this adds a per-hop curvature dispersion / Jensen drift to the closure.
+    # When enabled, the stored moments are the tangent-linear closure
+    # (A(mu), sym(J A Sigma J_A^T)) at the class centre; the QMC moments stay
+    # telemetry-only.  Appended last to preserve positional dataclass layout.
+    use_tangent_linear_closure: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

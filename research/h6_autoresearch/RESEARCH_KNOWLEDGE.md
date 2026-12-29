@@ -12,20 +12,17 @@
 - C112 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6269463618e5 | 因果: Replacing the cloud-moment closure by the tangent-linear ( | 干预: Stored old-class sufficient-statistics write in bicyc_lebt.App | 变化: (mean(A(X)), cov(A(X))) -> (A(mu), sym(J Sigma J
 - C113 [stage30_manual_pending|10ep:STAGE_PASSED] sha=ce8380ebdec8 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
 - C114 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
-- C115 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C116 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C115 [stage10_running|-] sha=96a8e502f3e1 | 因果: Replacing the task-index activation indicators with a stor | 干预: Activation gates: bicyc_lebt.Appr.pre_train_process lebt_activ | 变化: lebt_active = 1[t>=5] -> 1[n_old(t)>=50]; apg_ga
+- C116 [stage10_running|-] sha=a2bf6297db95 | 因果: Fitting the boundary operator to a fixed convergence state | 干预: Epoch bound and stopping rule of the two boundary adapter refi | 变化: for epoch in range(nepochs // 2) -> for epoch in
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C111] C112 TLGC hypothesis that replacing the QMC cloud-moment closure with the tangent-linear closure (A_g(mu), sym(J Sigma J^T)) reduc
-- [C111] C111 FNIR hypothesis is NOT listed as falsified: the operator was active on all routed batches and all six signed deltas were posi
-- [C111] Do not tune FNIR coefficients, rank or gate form after the C111 10ep coverage miss; the manual taskbook forbids tuning after a fai
-- [C111] Do not re-submit C112 TLGC tangent-linear closure replacing QMC cloud moments without a materially new mechanism (P3 d_A_inc -0.06
+- [C114] C114 PVT hypothesis that training on the pooled two-view statistic (student and frozen old teacher) lifts late-task acquisition an
+- [C114] C113/C111 FNIR hypothesis that bounded reinvestment of the APG-suppressed CE component clears the P3 coverage gate is falsified at
+- [C114] Do not re-submit C114 PVT (pooled two-view training statistic + pooled old teacher) as a coverage fix without a materially new mec
+- [C114] Do not tune FNIR coefficients/rank/gate after the C111/C113 10ep coverage miss, and do not re-submit C112 TLGC tangent-linear clos
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C111] Does the exact manual target FNIR (C113) reproduce its 10ep six-positive-delta / P3 15-of-20 coverage outcome or cross 16/20 under
-- [C111] Does C114 PVT (pooled two-view training statistic + pooled frozen teacher) lift late-task immediate acquisition I_t on P3 t14/t19
-- [C111] What is the batch-level view-chord magnitude (pvt_view_chord_mean) and pooled old-teacher delta (pvt_old_pool_delta_mean) on real
-
+- [C114] Which mechanism lifts the four recurring P3 cells t8/t13/t14/t19 (and P0 t5/t9) by at least 2 pp without losing the existing +4..+
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

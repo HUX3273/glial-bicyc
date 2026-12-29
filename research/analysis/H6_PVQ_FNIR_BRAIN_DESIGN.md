@@ -103,7 +103,7 @@ Interpretation: C111 does not weaken old-readout-sensitive directions. It reinve
 
 The only formal baseline is protocol/budget/seed-matched Official BiCyc B0. C101 PVQ itself is a paired diagnostic parent, not the acceptance baseline. Reuse a PVQ-parent result only when source/config/seed/budget identity is exact; otherwise do not infer a parent delta.
 
-- 10ep seed0 P0/P3: all three signed deltas vs Official B0 strictly positive and terminal coverage >=80% (P0 8/10, P3 16/20).
+- 10ep seed0 P0/P3: ΔA_last=candidate−B0 > 0, ΔA_inc=candidate−B0 > 0, and ΔF_gain=B0_F_last−candidate_F_last > 0 and terminal coverage >=80% (P0 8/10, P3 16/20).
 - 30ep seed0 P0/P3: same strict metrics and coverage gates.
-- 200ep seeds0/1 P0/P3: 2-seed mean of all six protocol-metric deltas strictly positive, and each seed independently has >=80% terminal coverage. In addition, no seed/protocol may have F_last worse than its exact PVQ parent; coverage must be at least the PVQ parent's coverage.
+- 200ep seeds0/1 P0/P3: 2-seed mean of all six protocol-metric gains strictly positive, with ΔA_last=candidate−B0, ΔA_inc=candidate−B0, and ΔF_gain=B0_F_last−candidate_F_last, and each seed independently has >=80% terminal coverage. In addition, no seed/protocol may have F_last worse than its exact PVQ parent; coverage must be at least the PVQ parent's coverage.
 - No 5-seed expansion, no baseline reruns when exact cells exist, no in-place coefficient tuning after a failed stage.

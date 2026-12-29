@@ -41,17 +41,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C115 10ep (INFRA_RETRYING)): "Evolve round for nominal failed reference C115 (SGAT, sha 96a8e502f3e1) and sibling C116 (HIBR, sha a2bf6297db95), both on parent C074 (3e2b5361), both recorded by Controller as stage10_failed after 12 attempts INFRA_RETRYING with gate=None. Direct inspection of the canonical artifacts in autoresearch-lifecycle/verify/<sha>/result.json shows otherwise: both"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C117 10ep (EXPERIMENT_INCOMPLETE)): "Evolve round for nominal failed reference C117 (AMOC, sha de910c71261112facf23df2005eb93f4ed865781) and sibling C118 (CSWR, sha 1ce95caf2ad88bc9982a4bdde00fe79f5f979dca), both on parent C074 (3e2b5361), both recorded by Controller as stage10_failed after 17/12 attempts with EXPERIMENT_INCOMPLETE and gate=None. Direct inspection of autoresearch-lifecycle/repo"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- Across 115 verified 10ep runs the modal coverage pair is (P0 7/10, P3 15/20) or (8/10, 15/20); only 9 reach (8/10, 16/20). The H6-AR lineage terminal vector is nearly invariant: P0 losses t5/t9, P3 losses t8/t13/t14/t19 within about 1 pp across C074/C076/C082/C085/C101/C109/C111/C113. [ref: C114 10ep]
-- C115 mechanism telemetry (diag_counts): c115_gate_active=1, c115_lebt_state_threshold=50, c115_apg_state_threshold=60, c115_lebt_deferred max=1 and c115_apg_deferred max=1 on P3 (0 on P0), c115_n_old max 90 (P0) / 95 (P3); C115 P0 deferred=0 consistent with P0 bit-identical reproduction. [ref: C115 10ep]
-- C074 parent canonical metrics: 10ep P0 8/10 +0.7666/+1.9900/+1.7400, P3 16/20 +0.9240/+1.7800/+0.6800; 30ep P0 +1.198/+1.360/-0.230 cov 7/10, P3 +1.192/+2.410/+0.520 cov 14/20; 200ep P0 coverage 6/10, P3 coverage 9-10/20; recurring P3 thin cells t8/t13/t14/t19 and P0 t5/t9. [ref: C115 10ep]
-- Source facts (base 9d4ac14e): bicyc_apg.Appr.train_backbone uses get_optimizer with SGD lr=0.1 (t=0) / 0.01 (t>0), wd=5e-4, momentum=0.9 on flat_params including adapter; boundary refit in bicyc_lebt warm-starts adapter from adapter_module and uses get_adapter_optimizer SGD lr_adapter=0.01, wd=5e-4, momentum=0.9 with fresh empty state; refit loops run ... [ref: C115 10ep]
-- Code in both candidate worktrees adds real src/approach changes and independent mechanisms: C117 new h6_c117_amoc.py + bicyc_apg capture + both bicyc_lebt refit restores; C118 new h6_c118_cswr.py + both bicyc_lebt refit weighted pair losses; H6-AR config flags enabled per worktree only; no protected/tools/identity_pins edits. [ref: C115 10ep]
-- Stage-0 engineering verification (server CPU, fresh exact-named dirs, base 9d4ac14e git archive, per-file SHA256 verified): C117 r1/r2 11-file payload 0 mismatches, AST rc=0, new tests 6/6 OK, 16-module related regression 112/112 OK; C118 r1/r2 10-file payload 0 mismatches, AST rc=0, new tests 7/7 OK, 16-module related regression 112/112 OK; remote dirs ... [ref: C115 10ep]
+- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
+- C074 TTFC parent: 10ep PASS (P0 8/10, P3 16/20); 30ep FAIL (P0 d_F_last -0.23 cov 7/10; P3 cov 14/20); 200ep FAIL (P0 cov 6/10 both seeds; P3 cov 9-10/20 with late-task immediate collapse). [ref: C111 10ep]
+- C074 30ep: P0 +1.198/+1.360/-0.230 cov 7/10; P3 +1.192/+2.410/+0.520 cov 14/20; 200ep P0 cov 6/10, P3 9-10/20. C076 200ep diagnostic rerun (aea505e8) shows immediate (diagonal) accuracy collapse on LEBT-active tasks deepening with task index and budget (P3 s0 t5 -3.2 -> t11 -15.2 -> t18 -22.4; P0 s0 t5 -1.2 -> t7 -5.7), B0 flat. [ref: C117 10ep]
+- C116 raw 10ep STAGE_PASSED (verify/a2bf6297db95): P0 +0.9995/+2.0400/+1.8600 cov 8/10; P3 +1.0157/+1.8700/+0.7700 cov 16/20; telemetry c116_refit_epochs_run=6, c116_refit_epochs_cap=6, c116_refit_stopped_early=0 on both protocols -> the refit is optimization-limited and the plateau rule never fired. [ref: C117 10ep]
+- Source fact (base 419a499d): bicyc_lebt._distill_routed default branch line 1139 L_new2old = F.mse_loss(z_old_hat, z_old); only L_new2old sends gradient to the backbone features z_new (z_new appears detached in L_old2new, both cycles and L_pair); lambda_bi=2.95, lambda_cycle=2.0. [ref: C117 10ep]
+- Source fact: adapter = Sequential(Linear(S, 32*S), GELU, Linear(32*S, S)) with S=64 (hidden 2048); boundary refit warm-starts from adapter_module and runs nepochs//2 epochs of SGD lr 0.01, momentum 0.9, wd 5e-4, clip 1.0, milestones (30,60,90); 10ep refit steps 95 (P0, 19 batches/epoch) / 45 (P3, 9 batches/epoch); 9/19 boundaries. [ref: C117 10ep]
+- C119 Stage-0 server CPU (fresh /tmp/h6_c119task_c119_r1, base 419a499d archive + 11-file payload, SHA256 0 mismatches, AST rc=0): tests/test_h6_c119_rha.py 10/10 OK, 16-module regression 112/112 OK, remote dir removed. [ref: C117 10ep]
+- C120 Stage-0 server CPU (fresh /tmp/h6_c119task_c120_r1, base 419a499d archive + 9-file payload, SHA256 0 mismatches, AST rc=0): tests/test_h6_c120_vpl.py 7/7 OK, 16-module regression 112/112 OK, remote dir removed. [ref: C117 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -59,46 +61,43 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- = [ref: C035 30ep]
-- : [ref: C037 10ep]
-- 9 [ref: C039 10ep]
-- < [ref: C094 10ep]
-- H6-AR APG support prior, amap separability gate and TTFC readout were active in both cells (support_installed=1, exposure_gain max 1.0, sep_loss 0.034/0.170) without preventing the P3 thin cells. [ref: C114 10ep]
-- C115 SGAT hypothesis that replacing fixed task-index activation of LEBT/APG with stored-class-count thresholds (LEBT n_old>=50, APG n_old>=60) makes the P3 operating point protocol-invariant and improves P3 coverage is falsified at 10ep seed0 by the canonical artifact: delaying P3 LEBT onset to task 10 and APG onset to task 12 dropped P3 terminal coverage ... [ref: C115 10ep]
-- C116's implicit 10ep expectation that the plateau stopping rule would actively terminate refits is falsified by its own telemetry: c116_refit_stopped_early=0 and c116_refit_epochs_run=6 on both P0 and P3, so the realized 10ep change was solely the fixed 5->6 epoch refit extension; the plateau rule's effect remains untested at 30ep/200ep where the parent ... [ref: C115 10ep]
-- C115 state-gated activation was active on P0/P3 (c115_gate_active=1; P3 deferred flags=1) but ineffective/harmful: P0 reproduced bit-for-bit and P3 metrics/coverage failed (11/20), showing the deferred onset itself caused the P3 loss. [ref: C115 10ep]
-- C116 refit gate was active on both protocols (c116_gate_active=1, epochs_run=6=cap) but its plateau branch never fired (stopped_early=0); only the implicit 5->6 epoch extension was active and the raw canonical metrics passed the 10ep strict gate, so the mechanism was active only as an optimization-dose perturbation at 10ep. [ref: C115 10ep]
+- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
+- C113 FNIR was active on 100% of routed batches with zero fail-closed yet missed P3 coverage by one cell (15/20). [ref: C114 10ep]
 - Inherited C074 mechanisms remained active in both raw artifacts (diag_counts: apg 358-367 / 718-737 records, lebt 10/20, pgq 19/39, pgq_eval 55/210) without removing the recurring P3 thin cells t8/t13/t14/t19 or P0 t5/t9; activation counts are not evidence of benefit. [ref: C115 10ep]
+- C118 CSWR (density-ratio responsibility reweighting w=p_old/(p_old+q_t) of the boundary-refit pair MSE): the raw canonical 10ep artifact computed on identical algorithm code (head 6d4909b98b80) shows ALGORITHM_GATE_FAILED with P3 d_F_last -2.870 (parent +0.680), P3 d_A_inc +0.0364 and coverage 12/20 (parent 16/20), P0 coverage 7/10 -> the hypothesis that ... [ref: C117 10ep]
+- NOT falsified: C117 AMOC (task-phase adapter SGD momentum carry into the boundary refit). No training step ran (all logged attempts died on the dirty-tree guard) and no canonical metrics exist; per 5B this is an infrastructure/identity failure, not an algorithm failure, and must not be placed in do_not_repeat. [ref: C117 10ep]
+- C117 AMOC never activated: the experiment worktree was dirty at dispatch so h6_verify refused to measure; zero refit steps ran and no c117_* telemetry was produced (no evidence about the mechanism's effect either way). [ref: C117 10ep]
+- C118 CSWR: the surviving verify log records the canonical 10ep metrics but no per-boundary telemetry (verify/1ce95caf2ad8 artifact is absent and the exp worktree was removed); the mechanism's realized weight ESS / logp gap / fallback counts on CIFAR-100 boundaries cannot be recovered from the surviving record. [ref: C117 10ep]
+- Inherited C074 mechanisms (TTFC readout, LEBT routing from t>=5, APG old-class projection from t>=6, QMC-GC transport) remained active in C118's raw artifact; activation is not evidence of benefit (P3 F_last -2.87). [ref: C117 10ep]
 
 ## Cross-experiment lessons
 - **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- C116's telemetry shows the plateau rule never fired at 10ep (stopped_early=0, epochs_run=6): the raw STAGE_PASSED must be attributed to the fixed 6-epoch cap's implicit +1 epoch extension at 10ep (5->6, +20% boundary optimization), not to convergence gating; papers/postmortems must verify mechanism activation counters before attributing causal credit. [ref: C115 10ep]
-- Boundary A-map refit optimization/objective is a sensitive but promising lever: +1 refit epoch shifted all six 10ep deltas positive in the raw C116 artifact while a harsher schedule change (C057 fractional LR milestones) failed catastrophically; protocol-dependent refit step budgets (85 vs 40 at 10ep; 255 vs 120 at 30ep) and 9 vs 19 boundaries remain the ... [ref: C115 10ep]
-- The 10ep screen sits exactly at the coverage threshold (8/10, 16/20) with a nearly invariant thin-cell vector (P3 t8/t13/t14/t19, P0 t5/t9); aggregate six-delta gains without per-task terminal coverage are insufficient, and single-seed 10ep must never be stated as long-horizon robustness. [ref: C115 10ep]
+- 10ep passes are not predictive of long-horizon success (C074, C076, C082, C101); every candidate must keep the 30ep/200ep confirmation boundary explicit. [ref: C110 10ep]
+- C118's raw canonical artifact (same algorithm code) indicates that bounded density-ratio reweighting of the boundary-refit pairs damages P3 retention severely (d_F_last -2.87, coverage 12/20) even though P0 A_last/A_inc rose; support-extrapolation reweighting in 64-D is fragile and should not be re-submitted without a fundamentally different density ... [ref: C117 10ep]
+- C117's momentum-carry hypothesis remains untested; do not treat its record as falsification and do not put it in do_not_repeat. [ref: C117 10ep]
+- The only refit-side change with positive 10ep evidence is C116 (+1 epoch lifting all six deltas with zero plateau stops), which identifies refit under-optimization as a binding constraint; C120 (VPL) targets exactly that constraint with an exact linear-block solve rather than more steps, while C119 (RHA) targets the anchor's linear influence tail. [ref: C117 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
 - A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- Why do the same razor-thin cells fail across all candidates (P0 t5/t9, P3 t8/t13/t14/t19)? [ref: C071 10ep]
-- Do C117 AMOC and C118 CSWR clear the strict 10ep seed0 gate on P0/P3, which of the recurring thin cells move, and do their boundary-level telemetry (c117_restored_buffers/momentum_norm/predicted_offset_norm; c118_weight_ess_frac/logp_gap_mean/fallback_batches) confirm non-degenerate operation on real CIFAR-100 runs? [ref: C115 10ep]
-- Does the P3 benefit of fixed-index early onset (C115 evidence) imply earlier onset could help, or was t5/6 already optimal for P0 vs P3? Why did delaying P3 activation destroy coverage while P0 remained identical? [ref: C115 10ep]
-- Why does the 10ep->30ep transition reverse aggregate gains on the H6-AR lineage (C074/C101) and which boundary-state quantity (transport map error, covariance shape, optimizer state) best predicts it? [ref: C115 10ep]
+- Does C117 AMOC (momentum carry on identical adapter parameters/hyperparameters) improve the boundary transport map once it is actually evaluated on clean worktrees? It remains untested. [ref: C117 10ep]
+- Does bounding the per-sample influence of the anchor tail (C119 RHA) reduce the 200ep diagonal collapse on LEBT-active tasks while preserving the C074 retention advantage? Requires the formal 10ep/30ep/200ep ladder. [ref: C117 10ep]
+- Does an exact variable-projection closure of the adapter's linear output layer (C120 VPL) improve the deployed transport map beyond the fixed 45/95-step SGD budget, or is the SGD endpoint already near the ridge optimum (vpl_rel_improve ~ 0)? [ref: C117 10ep]
+- Are the 10ep coverage gate failures (P3 14-15/20 in most of C060-C118) dominated by task-level noise on 1-2 thin cells, or by a systematic LEBT-active acquisition deficit? [ref: C117 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not place C116 HIBR in do_not_repeat or describe it as algorithm-falsified or crashed: its raw canonical 10ep artifact is STAGE_PASSED (ok=true) and the controller record is an INFRA_RETRYING identity-plumbing fault; recover by fixing the harness, not by altering the algorithm. [ref: C115 10ep]
-- Do not re-submit cross-boundary momentum/second-moment carry into re-created adapter parameters (C005/C020/C025/C037 family) as a new mechanism; only same-parameter continuation (C117) is distinct. [ref: C115 10ep]
-- Do not re-submit C057 fractional boundary-refit LR milestones (catastrophic 10ep failure) or C044 within-boundary Polyak tail EMA without new mathematics. [ref: C115 10ep]
-- Do not describe C115/C116 as runtime crashes (no CANDIDATE_RUNTIME_ERROR traceback) or claim a Controller Gate verdict for them beyond the raw canonical artifacts; the controller classification is INFRA_RETRYING with gate=None. [ref: C115 10ep]
+- 不要只以 30ep 覆盖达标推断 200ep 终验。 [ref: C008 200ep]
 - Do not claim 10ep single-seed pass or six positive aggregate deltas as coverage/long-horizon success; C074 passed 10ep and failed 30ep/200ep. [ref: C115 10ep]
+- Do not re-submit the specific bounded density-ratio responsibility reweighting w = p_old/(p_old+q_t) of the boundary-refit pair MSE (C118 CSWR) without a fundamentally different density estimator and a mechanism that protects P3 retention: raw canonical 10ep artifact shows P3 d_F_last -2.870 and coverage 12/20 vs parent 16/20 (formal verdict ... [ref: C117 10ep]
+- Do not place C117 AMOC in do_not_repeat and do not describe it as algorithm-falsified or crashed: it has no canonical metrics (dirty-tree guard, 0 training steps); its hypothesis is untested. [ref: C117 10ep]
+- Do not re-submit C115 SGAT stored-class-count activation (LEBT n_old>=50, APG n_old>=60): canonical 10ep P3 coverage 11/20 with negative P3 d_A_inc/d_F_last. [ref: C117 10ep]
+- Do not claim a 10ep single-seed screen pass as long-horizon or coverage robustness evidence; C074 passed 10ep and failed 30ep/200ep. [ref: C117 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C103 -> knowledge_archive/C103.md
-- C104 -> knowledge_archive/C104.md
 - C105 -> knowledge_archive/C105.md
 - C106 -> knowledge_archive/C106.md
 - C109 -> knowledge_archive/C109.md
@@ -109,3 +108,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C114 -> knowledge_archive/C114.md
 - C115 -> knowledge_archive/C115.md
 - C116 -> knowledge_archive/C116.md
+- C117 -> knowledge_archive/C117.md
+- C118 -> knowledge_archive/C118.md

@@ -120,4 +120,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C111 | C074 | open_direction: functional-nullspace innovation reinvestment on the APG-attenuat | stage10_failed | `bc059cbae313` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C111.md | `b9b55b3d974f` |
 | C112 | C074 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | `6269463618e5` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C112.md | `b6942fe7dd39` |
 | C113 | C074 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage10_failed | `ce8380ebdec8` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C113.md | `0d294edf6bd6` |
-| C114 | C074 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_running | `af9d604fdabb` | - | - | - | knowledge_archive/C114.md | `-` |
+| C114 | C074 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | `af9d604fdabb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C114.md | `fdf93c9ca31f` |

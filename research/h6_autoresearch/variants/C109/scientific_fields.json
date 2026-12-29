@@ -1,0 +1,40 @@
+{
+  "candidate_id": "C109",
+  "manual_target": {
+    "source_branch": "candidate/H6-AR-SymmetricConflict",
+    "source_commit": "57dd9d829f077b90cc83b89af66510c5b863b66c",
+    "required_config": "H6-AR-SCC",
+    "required_files": [
+      "src/approach/h6_symmetric_conflict.py",
+      "tests/test_h6_symmetric_conflict.py"
+    ],
+    "required_telemetry": "h6_symmetric_conflict",
+    "request_id": "MR-20261229T005135Z-821278"
+  },
+  "scientific_hypothesis": "H6-AR's only two backbone-reaching objectives are composed at the shared 64-D feature tensor as the APG-routed CE gradient g_c = P^T dL_CE/d(Pz) and the identity-path KD gradient g_k = dL_new2old/dz. C099's norm-preserving minimum-norm convex combination reweights CE/KD according to their gradient-norm ratio, producing a protocol-dependent mixture coefficient that damaged P0 acquisition. The actionable defect is instead the mutually opposing component of each gradient: removing only those opposing components symmetrically from both objectives, without any norm-ratio convex coefficient, and rescaling the sum to the original ||g_c+g_k|| removes destructive cancellation while preserving each objective's non-conflicting contribution and the shared-feature gradient budget; near-antiparallel or degenerate inputs fail closed to the original sum.",
+  "mechanism_design": "New src/approach/h6_symmetric_conflict.py implements symmetric_conflict_merge(grad_ce, grad_kd): if dot<0 and both norms > eps, project g_c_perp = g_c - (dot/||g_k||^2) g_k and g_k_perp = g_k - (dot/||g_c||^2) g_c, merge g_s = g_c_perp + g_k_perp, rescale to ||g_c+g_k||, and reject near-antiparallel/degenerate projections (cos <= -1+1e-6, collapsed projected norm, or non-positive post-merge dots) by returning the original sum. In bicyc_apg.Appr.train_backbone, after CE/KD/AC losses are formed and before backward, the two feature gradients are measured with torch.autograd.grad at the shared features tensor and, when active, a tensor hook returns incoming - g_c - g_k + g_new so AC and all classifier/distiller/adapter parameter gradients remain on the original autograd paths. Per-batch h6_symmetric_conflict telemetry via _apg_emit reports cosine, active/degenerate flags, norms, removed ratios, norm ratio and post-merge dots. Config flag use_symmetric_conflict_merge is enabled on the registered H6-AR entry (Controller runs --h6-variant H6-AR) and H6-AR-SCC is an exact identical alias; pgq_state and run_h6_reset allowlists include H6-AR-SCC.",
+  "mathematical_derivation": "Let g_c,g_k in R^D, d=<g_c,g_k>, a=||g_c||, b=||g_k||. For d<0, g_c^perp = g_c - (d/b^2) g_k satisfies <g_c^perp, g_k> = d - (d/b^2) b^2 = 0; g_k^perp = g_k - (d/a^2) g_c satisfies <g_k^perp, g_c> = 0. Their sum is g_s = g_c(1 - d/a^2) + g_k(1 - d/b^2). Then <g_s, g_c> = (1 - d/a^2) a^2 + (1 - d/b^2) d = a^2 - d^2/b^2 > 0 and <g_s, g_k> = b^2 - d^2/a^2 > 0 for non-collinear conflicting gradients (Cauchy-Schwarz). Removed component norms: ||g_c - g_c^perp|| = |d|/b = a|cos|, so the removed fraction is ||g_c - g_c^perp||/a = |cos(g_c,g_k)|, and identically |cos| for KD; the operator is swap-invariant. Rescaling g_new = g_s ||g_c+g_k||/||g_s|| preserves the original combined norm ||g_c+g_k|| exactly. When cos -> -1, g_s -> 0 and rescaling amplifies noise, so cos <= -1+1e-6 or ||g_s|| <= 1e-6||g_c+g_k|| fails closed to g_c+g_k. No coefficient depends on a/b other than through the angle cos.",
+  "predicted_effects": {
+    "P0": "Because each objective loses only its |cos|-fraction opposing component (mild at the measured near-orthogonal conflict) and the original norm budget is restored, P0 should avoid C099's norm-ratio CE/KD reweighting and keep its acquisition balance (P0 uncovered cells t5/t9 should not widen; target terminal coverage >= 8/10 and all three signed deltas > 0 vs matched B0).",
+    "P3": "Removing the small mutual cancellation on LEBT-era batches should preserve the late-task acquisition benefits seen with conflict handling without the stronger CE reweighting linked to t13 post-boundary erosion; target all three signed deltas > 0 and terminal coverage >= 16/20 on P3 with scc_active nonzero on both protocols.",
+    "long_horizon": "The operator is a bounded, parameter-free per-batch correction with no task/protocol schedule; if it helps it should persist as a small reduction of destructive CE/KD cancellation along the 30ep/200ep chain, but C074 history (10ep pass, 30ep/200ep fail) means no long-horizon benefit is claimed before Controller evidence."
+  },
+  "falsification_conditions": [
+    "Mechanism is inert on either protocol: scc_active never exceeds 0.5 (no conflicting batch) -> operator cannot be tested as a mechanism.",
+    "Algebra violation on active batches: scc_ce_removed_ratio or scc_kd_removed_ratio differs from |scc_cos| beyond 1e-4, scc_norm_ratio differs from 1 beyond 1e-4, or either post-merge dot product is non-positive.",
+    "10ep seed0 v3_strict gate failure: any of the six P0/P3 signed deltas <= 0 (tie or negative) or P0 terminal coverage < 8/10 or P3 terminal coverage < 16/20.",
+    "Any task-index/protocol-specific behavior or change to parameter-gradient paths beyond the shared feature tensor."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Symmetric removal of the mutually opposing CE/KD feature-gradient components with original-sum norm restoration removes destructive cancellation without C099's norm-ratio objective reweighting.",
+    "falsifier": "Active SCC batches with valid algebra (removed ratios = |cos|, norm ratio = 1, positive post-merge dots) yet any 10ep P0/P3 signed delta <= 0 or coverage below 8/10 / 16/20; or scc_active never activating on a protocol.",
+    "activation_counts": ["apg", "scc_active"],
+    "effect_counters": {"scc_norm_ratio": 0.5, "scc_merged_norm": 1e-08}
+  },
+  "read_manifest": {
+    "snapshot_id": "ms_ffe9c2808b7bf9c0",
+    "frontier_sha256": "8f60edd287b4eaa662ecf034dbdf73bec95a7f4c46bbbb32828599df95fb5e31",
+    "stale": false,
+    "manual_research_binding": true
+  }
+}

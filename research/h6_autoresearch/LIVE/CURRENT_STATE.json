@@ -7,85 +7,85 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "96a8e502f3e1ccd89833c7e3d317efcbbfd8f63f",
- "candidate_direction": "Protocol-invariant stored-class-state activation of LEBT routing and APG protect",
- "candidate_hypothesis": "The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-dependent constants: at the same index P0 holds 50/60 stored old-class Gaussians while P3 holds only 25/30, so on P3 the state-estimated operators act on a rank-deficient old-class geometry (whitened Fisher rank <= 24 of 64; APG top-16 protection basis spans 16/24 = 67% of the achievable between-class subspace versus 16/49 = 33% on P0) and for 75%/70% of the chain instead of 50%/40%. Replacing the task-index indicator with a stored-class-count indicator on n_old, thresholded at the verified P0 reference onset state (LEBT n_old >= 50, APG n_old >= 60), makes the mechanism's operating point protocol-invariant: P0 is reproduced bit-for-bit and P3 opens both mechanisms at the same stored-class state (tasks 10 and 12), testing whether the fixed-index activation regime is a cause of the recurring P3 terminal coverage deficit (thin cells t8/t13/t14/t19).",
+ "candidate_code_sha": "a2bf6297db95d052c418ff218bed7ac2bf17fb83",
+ "candidate_direction": "Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio",
+ "candidate_hypothesis": "At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs//2 epochs (5/15/100 at 10/30/200ep; 45/135/900 steps on P3 and 95/285/1900 on P0), so the boundary optimization size is tied to the global training budget while the fitted map is extrapolated to out-of-support stored old-class Gaussians. The boundary operator should instead be fitted to the same convergence state at every budget and protocol: a fixed horizon-invariant epoch cap (6) with a plateau stopping rule on the epoch-mean refit loss removes the budget dependence (200ep: 100 -> <=6 epochs, preventing boundary over-fit; 30ep: 15 -> <=6; 10ep: 5 -> <=6, a one-epoch perturbation of the verified C074 reference), addressing the per-boundary update-size axis of mechanism generalisation and the 30ep/200ep forgetting/coverage degradation of the H6-AR lineage.",
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 3,
+    "attempt": 4,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": "controller interrupted; retry same cell",
+    "error": null,
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T11:47:12Z"
+    "updated_utc": "2026-12-29T11:50:29Z"
    },
    "P3_s0": {
-    "attempt": 3,
+    "attempt": 4,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": "controller interrupted; retry same cell",
+    "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T11:47:12Z"
+    "updated_utc": "2026-12-29T11:50:29Z"
    }
   }
  },
  "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "7929a505c52f4a45b8460581e3e52649",
- "controller_status": "RECOVERING",
- "current_candidate": "C115",
- "current_cell_status": "RETRYING",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C116",
+ "current_cell_status": "RUNNING",
  "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T11:48:58Z",
+ "heartbeat_utc": "2026-12-29T11:51:28Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 2,
+      "attempt": 4,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": "controller interrupted; retry same cell",
+      "error": null,
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RETRYING",
+      "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T11:47:12Z"
+      "updated_utc": "2026-12-29T11:50:29Z"
      },
      "P3_s0": {
-      "attempt": 2,
+      "attempt": 4,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": "controller interrupted; retry same cell",
+      "error": null,
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RETRYING",
+      "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T11:47:12Z"
+      "updated_utc": "2026-12-29T11:50:29Z"
      }
     }
    },
    "completed_cells": 0,
-   "current_candidate": "C115",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": null,
+   "current_candidate": "C116",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
@@ -93,7 +93,7 @@
    "last_stage_gate": null,
    "pending_postmortem": null,
    "state": "10EP",
-   "total_cells": 0
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -135,9 +135,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T11:48:59Z",
+ "last_updated_utc": "2026-12-29T11:51:36Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "6c5f8a9f23fd6a8ab5739cdae4a4354cf7eb71b0",
+ "last_verified_live_commit": "8012cee575ea21fc4286f22dfb4e1cee7496dd40",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -148,8 +148,8 @@
  "predecessor_run_id": "25b9af4532e545ad8f23fe4e9c670f14",
  "schema_version": 1,
  "snapshot_controller_run_id": "7929a505c52f4a45b8460581e3e52649",
- "snapshot_event_seq": 20374,
- "snapshot_seq": 4317,
+ "snapshot_event_seq": 20389,
+ "snapshot_seq": 4318,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -162,6 +162,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

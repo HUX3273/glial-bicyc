@@ -1,28 +1,28 @@
-# Candidate C110
+# Candidate C112
 
 - status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `independent sibling hypothesis: objective fidelity of H6's new-task learning obj`  gate_policy: `v3_strict`
-- parent: `C074` (C110)  parent_sha: `3e2b536147e6`
-- branch: `ar/C110-10ep`  candidate_code_sha: `6389063a75e360162c69e0bb32b3248bd0ca0dcd`
-- hypothesis: H6-AR's new-task objective is not faithful to the class-conditional geometry of the deployed Gaussian readout: the task-local linear-head cross-entropy on the APG-routed view has a feature gradient in the row span of the local head (rank <= local_C: 10 on P0, 5 on P3), so it shapes at most local_C directions of the 64-D raw tensor per batch, while the readout consumes L2-normalised full 64-D raw features and per-class Gaussians; the KD anchor only constrains pointwise old-model responses and the global label-blind anti-collapse term is saturated above beta=1. A label-aware, scale-free, full-rank class-conditional angular Fisher objective on the raw readout view (within-class angular compactness plus between-class mean angular separation) supplies the missing new-task learning signal protocol-invariantly and should improve new-class prototype quality and reduce overlap with stored old classes without touching the load-bearing KD anchor, transport, APG operator or readout.
-- created_utc: None  updated_utc: 2026-12-29T06:36:30Z
+- direction: `composition-aware Gaussian transport and moment-closure accumulation (boundary s`  gate_policy: `v3_strict`
+- parent: `C074` (C112)  parent_sha: `3e2b536147e6`
+- branch: `ar/C112-10ep`  candidate_code_sha: `6269463618e5d3f01990f39cbf901099f41d8c39`
+- hypothesis: H6-AR transports each stored old-class Gaussian through the nonlinear routed boundary adapter A_g by writing the deterministic QMC cloud moments (mean(A_g(X)), cov(A_g(X))). For a nonlinear map this moment-matched closure equals the first-order tangent flow plus per-hop curvature terms: a non-negative covariance dispersion Cov(r(X)) and a Jensen mean drift E[r(X)] that are re-created at every hop and compound across the 15-19 LEBT boundaries of P3 (vs 5 of P0), distorting the stored precision and prototype directions consumed by the canonical readout and LEBT/APG state. Replacing the closure rule by the tangent-linear (extended-Kalman) Gaussian closure (A_g(mu_c), sym(J_c Sigma_c J_c^T)) with J_c = dA_g/dz at the class centre removes the per-hop curvature dispersion and Jensen drift and composes exactly for the first-order flow, reducing protocol-length-dependent state drift and improving old-class terminal retention and coverage.
+- created_utc: None  updated_utc: 2026-12-29T07:53:11Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6389063a75e3` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6389063a75e3` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6269463618e5` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6269463618e5` |
 
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: -7.7681
-- deltas: `{"P0": {"d_A_inc": -1.399404761904762, "d_A_last": -1.4500000000000028, "d_F_last": -5.52}, "P3": {"d_A_inc": -3.159298639183312, "d_A_last": -2.0, "d_F_last": -33.08}}`
-- coverage: `{"P0": "3/10", "P3": "4/20"}`
-- vector: `{"P0.d_A_inc": -1.399404761904762, "P0.d_A_last": -1.4500000000000028, "P0.d_F_last": -5.52, "P3.d_A_inc": -3.159298639183312, "P3.d_A_last": -2.0, "P3.d_F_last": -33.08}`
+- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 0.5808
+- deltas: `{"P0": {"d_A_inc": 0.5114523809523916, "d_A_last": 1.3299999999999983, "d_F_last": 0.04999999999999716}, "P3": {"d_A_inc": -0.06679853024512639, "d_A_last": 0.5300000000000002, "d_F_last": 1.129999999999999}}`
+- coverage: `{"P0": "7/10", "P3": "13/20"}`
+- vector: `{"P0.d_A_inc": 0.5114523809523916, "P0.d_A_last": 1.3299999999999983, "P0.d_F_last": 0.04999999999999716, "P3.d_A_inc": -0.06679853024512639, "P3.d_A_last": 0.5300000000000002, "P3.d_F_last": 1.129999999999999}`
 
 ## Failure reason
-10ep screening gate failed: P0.d_A_inc not > 0 (-1.3994); P0.d_A_last not > 0 (-1.4500); P0.d_F_last not > 0 (-5.5200); P3.d_A_inc not > 0 (-3.1593); P3.d_A_last not > 0 (-2.0000)
+10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%)
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `6389063a75e3` | keep_or_complete | -7.7681 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| 1 | `6269463618e5` | keep_or_complete | 0.5808 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

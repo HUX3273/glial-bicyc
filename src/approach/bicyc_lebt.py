@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c116_refit_gate
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -765,7 +766,14 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
-        for epoch in range(self.nepochs // 2):
+        # ---- C116 HIBR: horizon-invariant convergence-gated boundary refit --
+        _c116_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c116_gate = h6_c116_refit_gate.build_gate(_c116_cfg)
+        _c116_epochs = ((self.nepochs // 2) if _c116_gate is None
+                        else int(_c116_gate.max_epochs))
+        _c116_loss_sum = 0.0
+        _c116_loss_n = 0
+        for epoch in range(_c116_epochs):
             adapter.train()
             for images, targets in trn_loader:
                 images = images.to(self.device, non_blocking=True)
@@ -796,12 +804,29 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(adapter)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _c116_gate is not None:
+                    _c116_loss_sum += float(loss.detach())
+                    _c116_loss_n += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+            if _c116_gate is not None:
+                _c116_mean = ((_c116_loss_sum / _c116_loss_n)
+                              if _c116_loss_n > 0 else float("nan"))
+                _c116_loss_sum, _c116_loss_n = 0.0, 0
+                if _c116_gate.observe(_c116_mean):
+                    break
+        if _c116_gate is not None:
+            _c116_emit = getattr(self, "_apg_emit", None)
+            if _c116_emit is not None:
+                try:
+                    _c116_emit(h6_c116_refit_gate.telemetry_record(
+                        _c116_gate, _c116_epochs, task=int(t)))
+                except Exception as _c116e:
+                    print(f"[c116-refit-gate] telemetry skipped: {_c116e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1320,7 +1345,14 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
-        for epoch in range(self.nepochs // 2):
+        # ---- C116 HIBR: horizon-invariant convergence-gated boundary refit --
+        _c116_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c116_gate = h6_c116_refit_gate.build_gate(_c116_cfg)
+        _c116_epochs = ((self.nepochs // 2) if _c116_gate is None
+                        else int(_c116_gate.max_epochs))
+        _c116_loss_sum = 0.0
+        _c116_loss_n = 0
+        for epoch in range(_c116_epochs):
             adapter.train()
             for images, targets in trn_loader:
                 images = images.to(self.device, non_blocking=True)
@@ -1442,6 +1474,9 @@ class Appr(OfficialAppr):
                 if _margin is not None:
                     L_m, _mt = _margin.margin_loss(A_g)
                     loss = loss + h6_margin.LAMBDA_MARGIN * L_m
+                if _c116_gate is not None:
+                    _c116_loss_sum += float(loss.detach())
+                    _c116_loss_n += 1
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
@@ -1452,6 +1487,20 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+            if _c116_gate is not None:
+                _c116_mean = ((_c116_loss_sum / _c116_loss_n)
+                              if _c116_loss_n > 0 else float("nan"))
+                _c116_loss_sum, _c116_loss_n = 0.0, 0
+                if _c116_gate.observe(_c116_mean):
+                    break
+        if _c116_gate is not None:
+            _c116_emit = getattr(self, "_apg_emit", None)
+            if _c116_emit is not None:
+                try:
+                    _c116_emit(h6_c116_refit_gate.telemetry_record(
+                        _c116_gate, _c116_epochs, task=int(t)))
+                except Exception as _c116e:
+                    print(f"[c116-refit-gate] telemetry skipped: {_c116e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

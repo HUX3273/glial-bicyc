@@ -156,6 +156,18 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C116 HIBR: horizon-invariant convergence-gated boundary adapter refit.
+    # When enabled the boundary refit loop is bounded by a fixed epoch cap
+    # (refit_gate_max_epochs = 6, independent of nepochs / protocol / task
+    # size) with a plateau stopping rule on the epoch-mean refit loss instead
+    # of the budget-proportional bound nepochs // 2 (5/15/100 at 10/30/200ep).
+    # Appended last to preserve positional layout.
+    use_convergence_gated_refit: bool = False
+    refit_gate_min_epochs: int = 3
+    refit_gate_max_epochs: int = 6
+    refit_gate_rel_tol: float = 0.01
+    refit_gate_patience: int = 2
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

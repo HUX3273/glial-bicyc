@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:46:21Z
+Generated (snapshot): 2026-12-29T14:50:22Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **RECOVERING** |
+| controller_status | **IDLE** |
 | heartbeat_utc | 2026-12-29T14:46:20Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `1b263a538938` |
+| last_verified_live_commit (previous) | `a82ad9270c9e` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
@@ -204,12 +204,10 @@ Generated (snapshot): 2026-12-29T14:46:21Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6376)
+## Latest events (last 12 of 6378)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20798 | 2026-12-29T14:42:55Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
-| 20799 | 2026-12-29T14:42:55Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
 | 20800 | 2026-12-29T14:44:04Z | STATE_TRANSITION | C118 | 10ep | None | ERROR_RECOVERY |
 | 20801 | 2026-12-29T14:44:04Z | STATE_TRANSITION | C118 | 10ep | None | RUNNING_10EP |
 | 20802 | 2026-12-29T14:44:04Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
@@ -220,6 +218,8 @@ Generated (snapshot): 2026-12-29T14:46:21Z
 | 20807 | 2026-12-29T14:46:21Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
 | 20808 | 2026-12-29T14:46:21Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
 | 20809 | 2026-12-29T14:46:21Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
+| 20810 | 2026-12-29T14:46:39Z | STATE_TRANSITION | C118 | 10ep | None | IDLE |
+| 20811 | 2026-12-29T14:48:41Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

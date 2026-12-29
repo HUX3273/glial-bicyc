@@ -165,6 +165,17 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C121 STVP: support-trust-region variable projection of the boundary refit
+    # linear output layer.  Solves the routed refit objective (routed pair MSE
+    # plus the quadratic routed support-anchor term) and restricts the closure
+    # to the proximal spectral family W(nu) = (HH + lam I + nu I)^-1
+    # (HY + nu W0) whose displacement on deterministic probes from the stored
+    # old-class Gaussians is at most varpro_trust_rel times the parent map's
+    # transport displacement amplitude on the same probes.  Appended last to
+    # preserve positional dataclass layout.
+    use_support_trust_varpro: bool = False
+    varpro_trust_rel: float = 0.25
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

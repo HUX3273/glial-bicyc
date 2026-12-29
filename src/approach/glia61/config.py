@@ -360,7 +360,9 @@ def candidate_h6_config(name: str):
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
                       use_apg_support_refresh=True,
                       use_two_view_flip_consistent_readout=True,
-                      use_refit_last_layer_varpro=True),
+                      use_refit_last_layer_varpro=True,
+                      use_support_trust_varpro=True,
+                      varpro_trust_rel=0.25),
     }
     if key not in table:
         raise ValueError(

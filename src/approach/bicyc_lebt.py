@@ -60,6 +60,7 @@ from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import h6_c120_vpl
+from approach import h6_c121_stvp
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -816,10 +817,23 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C121 STVP: support-trust-region variable projection of the linear
+        # output layer (replaces the unconstrained C120 closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c121_stvp.flag_enabled(_vpl_cfg):
+            _stvp_st = h6_c121_stvp.support_trust_close_last_layer(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, None, self.device,
+                affine_teacher=_affine_support,
+                tau_rel=h6_c121_stvp.trust_rel(_vpl_cfg))
+            self._h6_c121_stvp_stats = _stvp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c121_stvp.telemetry_record(_stvp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c121-stvp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -1479,10 +1493,23 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C121 STVP: support-trust-region variable projection of the linear
+        # output layer (replaces the unconstrained C120 closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c121_stvp.flag_enabled(_vpl_cfg):
+            _stvp_st = h6_c121_stvp.support_trust_close_last_layer(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, ctl.P_A, self.device,
+                affine_teacher=_affine_support,
+                tau_rel=h6_c121_stvp.trust_rel(_vpl_cfg))
+            self._h6_c121_stvp_stats = _stvp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c121_stvp.telemetry_record(_stvp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c121-stvp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st

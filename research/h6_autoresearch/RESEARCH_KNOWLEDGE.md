@@ -12,21 +12,17 @@
 - C116 [stage10_manual_pending|-] sha=c1601b5e5629 | 因果: Fitting the boundary operator to a fixed convergence state | 干预: Epoch bound and stopping rule of the two boundary adapter refi | 变化: for epoch in range(nepochs // 2) -> for epoch in
 - C117 [stage10_failed|-] sha=de910c712611 | 因果: Carrying the task-phase adapter SGD momentum buffer into t | 干预: Adapter SGD momentum buffer transfer from bicyc_apg.Appr.train | 变化: b_0^refit = b_T^task (same theta=adapter_module,
 - C118 [stage10_failed|-] sha=1ce95caf2ad8 | 因果: Reweighting real boundary-refit pairs by the bounded densi | 干预: Per-sample weighting of the primary pair-MSE term in bicyc_leb | 变化: loss_cur = mean_i ||A(z_old,i)-z_new,i||^2 -> su
-- C119 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C120 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
+- C119 [stage10_running|-] sha=8dd3d15f5e3d | 因果: Replacing the linear influence by a concave, monotone, sca | 干预: The default (_w is None) L_new2old branch of bicyc_lebt.Appr._ | 变化: L_new2old = mean_i r_i -> mean_i 2 kappa s^2 (sq
+- C120 [stage10_running|-] sha=98630fa47059 | 因果: The adapter's output layer is linear in its hidden feature | 干预: Post-refit closure of the adapter's last Linear layer in bicyc | 变化: min_{W2,b2} (1/N) sum_i ||W2 h_i + b2 - y_i||^2 
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C115] C115 SGAT hypothesis that replacing fixed task-index activation of LEBT/APG with stored-class-count thresholds (LEBT n_old>=50, AP
-- [C115] C116's implicit 10ep expectation that the plateau stopping rule would actively terminate refits is falsified by its own telemetry:
-- [C115] Do not re-submit C115 SGAT (stored-class-count gated LEBT n_old>=50 / APG n_old>=60 delaying P3 onset to tasks 10/12): canonical 1
-- [C115] Do not place C116 HIBR in do_not_repeat or describe it as algorithm-falsified or crashed: its raw canonical 10ep artifact is STAGE
+- [C117] C118 CSWR (density-ratio responsibility reweighting w=p_old/(p_old+q_t) of the boundary-refit pair MSE): the raw canonical 10ep ar
+- [C117] NOT falsified: C117 AMOC (task-phase adapter SGD momentum carry into the boundary refit). No training step ran (all logged attempt
+- [C117] Do not re-submit the specific bounded density-ratio responsibility reweighting w = p_old/(p_old+q_t) of the boundary-refit pair MS
+- [C117] Do not place C117 AMOC in do_not_repeat and do not describe it as algorithm-falsified or crashed: it has no canonical metrics (dir
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C115] What is the exact root cause of the experiment_identity_hash mismatch between candidate-worktree verify artifacts and the Controll
-- [C115] Does C116 HIBR (code identity a2bf6297db95, raw 10ep STAGE_PASSED) pass 30ep seed0 and 200ep seeds [0,1] once formally adjudicated
-- [C115] Do C117 AMOC and C118 CSWR clear the strict 10ep seed0 gate on P0/P3, which of the recurring thin cells move, and do their boundar
-
-### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
+- [C117] What is the exact root cause of the recurring verify-artifact vs Controller experiment_identity_hash mismatch (dirty worktree guar
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

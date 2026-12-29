@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T19:34:23Z
+Generated (snapshot): 2026-12-29T19:39:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T19:34:23Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T19:30:52Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T19:35:22Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `2321334f6223` |
+| last_verified_live_commit (previous) | `21cbe38edd11` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
  |
@@ -28,11 +28,11 @@ Generated (snapshot): 2026-12-29T19:34:23Z
 
 | field | value |
 |---|---|
-| current_candidate | **C121** |
-| parent_candidate | C120 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
-| current_stage | 10ep |
+| current_candidate | **C120** |
+| parent_candidate | C074 |
+| candidate_code_sha | `98630fa470593443708fd9c676bf51085263d65a` |
+| direction / hypothesis | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc / The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; |
+| current_stage | 30ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -45,10 +45,10 @@ Generated (snapshot): 2026-12-29T19:34:23Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C121 | 10ep | - |
+| A | True | POSTMORTEM | C120 | 30ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -65,8 +65,8 @@ Generated (snapshot): 2026-12-29T19:34:23Z
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_failed | - | - | - | 10ep verification retries exhausted (12 attempts): EXPERIMENT_INCOMPLETE |
 | C119 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.820000 |
-| C121 | lebt_basis_geometry | agent_waiting | - | - | - |  |
-| C122 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C121 | boundary transport closure: support-trust-region variable projection (direction  | stage10_running | - | - | - |  |
+| C122 | boundary transport closure: alternating variable projection of the refit (direct | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -209,12 +209,10 @@ Generated (snapshot): 2026-12-29T19:34:23Z
 | D0128 | 2026-12-29T17:43:20Z | C120 | 10ep | STAGE_PASSED | 5 | `07de2973df9b` |
 | D0129 | 2026-12-29T18:39:09Z | C120 | 30ep | ALGORITHM_GATE_FAILED | 3 | `cdc9a454c46e` |
 
-## Latest events (last 12 of 6576)
+## Latest events (last 12 of 6578)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20998 | 2026-12-29T18:39:09Z | STATE_TRANSITION | C120 | 30ep | None | CREATING_NEXT_CANDIDATE |
-| 20999 | 2026-12-29T18:39:10Z | CANDIDATE_ARCHIVED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 21000 | 2026-12-29T18:40:40Z | RESEARCH_MEMORY_SYNCED | C120 | 30ep | None | SYNCED |
 | 21001 | 2026-12-29T18:40:42Z | STATE_TRANSITION | C120 | 30ep | None | DESIGNING_CANDIDATE |
 | 21002 | 2026-12-29T18:40:42Z | STATE_TRANSITION | C120 | 30ep | None | IMPLEMENTING_CANDIDATE |
@@ -225,6 +223,8 @@ Generated (snapshot): 2026-12-29T19:34:23Z
 | 21007 | 2026-12-29T19:01:32Z | EVOLVE_TASK_WAITING | C121 | 10ep | None | WAITING |
 | 21008 | 2026-12-29T19:26:50Z | LIVE_SYNC_PENDING | C121 | 10ep | None | SYNC_PENDING |
 | 21009 | 2026-12-29T19:30:06Z | LIVE_SYNC_VERIFIED | C121 | 10ep | None | SYNCED |
+| 21010 | 2026-12-29T19:39:35Z | RESEARCH_MEMORY_SYNCED | C121 | 10ep | None | SYNCED |
+| 21011 | 2026-12-29T19:39:35Z | POSTMORTEM_RECORDED | C120 | 30ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

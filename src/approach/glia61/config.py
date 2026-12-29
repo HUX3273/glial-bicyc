@@ -359,7 +359,10 @@ def candidate_h6_config(name: str):
                       quadrature_state_mode="qmc_gaussian_closure",
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
                       use_apg_support_refresh=True,
-                      use_two_view_flip_consistent_readout=True),
+                      use_two_view_flip_consistent_readout=True,
+                      # C118 CSWR: old-support covariate-shift weighting of
+                      # the boundary-refit pair loss.
+                      use_old_support_weighted_refit=True),
     }
     if key not in table:
         raise ValueError(

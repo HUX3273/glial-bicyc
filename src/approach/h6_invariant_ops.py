@@ -156,6 +156,13 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C118 CSWR: weight the boundary-refit pair MSE by the bounded old-support
+    # density-ratio responsibility p_old(z)/(p_old(z)+q_t(z)) computed from the
+    # stored old-class Gaussian mixture and the current-task old-feature batch.
+    # Off by default -> parent bit-identical.  Appended last to preserve
+    # positional dataclass layout.
+    use_old_support_weighted_refit: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

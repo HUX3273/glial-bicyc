@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c118_cswr
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -742,6 +743,19 @@ class Appr(OfficialAppr):
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        # ---- C118 CSWR: old-support covariate-shift weights for pair loss ----
+        _c118_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c118_on = h6_c118_cswr.flag_enabled(_c118_cfg)
+        _c118_model = None
+        _c118_acc = h6_c118_cswr.WeightStatsAccumulator()
+        if _c118_on:
+            try:
+                _c118_model = h6_c118_cswr.build_old_support_model(old_means, old_covs)
+                if _c118_model is None:
+                    print(f"[c118-cswr] task {int(t)} support model unavailable; parent loss", flush=True)
+            except Exception as _c118e:
+                _c118_model = None
+                print(f"[c118-cswr] task {int(t)} support model failed: {_c118e!r}", flush=True)
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
@@ -779,7 +793,12 @@ class Appr(OfficialAppr):
                 if _cap is not None and epoch == 0:
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
-                loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _c118_model is not None:
+                    _c118_w, _c118_st = _c118_model.weights(z_old)
+                    loss_cur = h6_c118_cswr.weighted_mse(z_old_to_new, z_new, _c118_w)
+                    _c118_acc.update(_c118_st, float(loss_cur.detach()))
+                else:
+                    loss_cur = F.mse_loss(z_old_to_new, z_new)
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(adapter(_u_p), _v_p)
@@ -802,6 +821,17 @@ class Appr(OfficialAppr):
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _c118_on and _c118_model is not None:
+            try:
+                _c118_rec = h6_c118_cswr.telemetry_record(_c118_acc, int(t))
+                _c118_emit = getattr(self, "_apg_emit", None)
+                if _c118_emit is not None:
+                    _c118_emit(_c118_rec)
+                print(f"[c118-cswr] task {int(t)} batches={_c118_rec['c118_batches']} "
+                      f"w_mean={_c118_rec['c118_weight_mean']:.4g} "
+                      f"ess={_c118_rec['c118_weight_ess_frac']:.4g}", flush=True)
+            except Exception as _c118e:
+                print(f"[c118-cswr] telemetry skipped: {_c118e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1245,6 +1275,19 @@ class Appr(OfficialAppr):
         old_covs = self.covs.clone()
         old_means = self.means.clone()
         old_covs = self.covs.clone()
+        # ---- C118 CSWR: old-support covariate-shift weights for pair loss ----
+        _c118_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c118_on = h6_c118_cswr.flag_enabled(_c118_cfg)
+        _c118_model = None
+        _c118_acc = h6_c118_cswr.WeightStatsAccumulator()
+        if _c118_on:
+            try:
+                _c118_model = h6_c118_cswr.build_old_support_model(old_means, old_covs)
+                if _c118_model is None:
+                    print(f"[c118-cswr] task {int(t)} support model unavailable; parent loss", flush=True)
+            except Exception as _c118e:
+                _c118_model = None
+                print(f"[c118-cswr] task {int(t)} support model failed: {_c118e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
@@ -1350,7 +1393,12 @@ class Appr(OfficialAppr):
                         z_old_to_new, z_new, targets, _rmar_qbar,
                         self.task_offset[t], self.is_normalization)
                 else:
-                    loss_cur = F.mse_loss(z_old_to_new, z_new)
+                    if _c118_model is not None:
+                        _c118_w, _c118_st = _c118_model.weights(z_old)
+                        loss_cur = h6_c118_cswr.weighted_mse(z_old_to_new, z_new, _c118_w)
+                        _c118_acc.update(_c118_st, float(loss_cur.detach()))
+                    else:
+                        loss_cur = F.mse_loss(z_old_to_new, z_new)
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(A_g(_u_p), _v_p)
@@ -1452,6 +1500,17 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _c118_on and _c118_model is not None:
+            try:
+                _c118_rec = h6_c118_cswr.telemetry_record(_c118_acc, int(t))
+                _c118_emit = getattr(self, "_apg_emit", None)
+                if _c118_emit is not None:
+                    _c118_emit(_c118_rec)
+                print(f"[c118-cswr] task {int(t)} batches={_c118_rec['c118_batches']} "
+                      f"w_mean={_c118_rec['c118_weight_mean']:.4g} "
+                      f"ess={_c118_rec['c118_weight_ess_frac']:.4g}", flush=True)
+            except Exception as _c118e:
+                print(f"[c118-cswr] telemetry skipped: {_c118e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

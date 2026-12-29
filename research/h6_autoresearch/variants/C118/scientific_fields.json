@@ -1,0 +1,38 @@
+{
+  "scientific_hypothesis": "The H6-AR boundary A-map refit minimizes unweighted pair MSE on current-task features q_t, but the fitted map is applied to stored old-class Gaussians p_old = (1/C) sum_c N(mu_c, Sigma_c) which occupy a different part of the old feature space (covariate shift / support extrapolation). Reweighting each real pair by the bounded density-ratio responsibility w(z)=p_old(z)/(p_old(z)+q_t(z)) in (0,1) makes the self-normalized refit risk a consistent estimator of the transport risk under the old/current overlap distribution r(z) ∝ p_old q_t/(p_old+q_t), reducing old-support extrapolation error and cumulative boundary drift without new probes, losses or hyperparameters.",
+  "mechanism_design": "New module src/approach/h6_c118_cswr.py: flag_enabled(cfg) (H6InvariantConfig.use_old_support_weighted_refit, True on H6-AR only; GLIA_H6_C118=0 kill switch); _precision_logdet (Cholesky + eigh fallback); OldSupportModel(means, covs) precomputes per-class precision/logdet with jitter 1e-4*mean_diag+1e-8 and weights(z_old) computes sigmoid(log p_old - log q_batch) plus weight mean/max/ESS/logp_gap/fallback stats; build_old_support_model fail-closed; weighted_mse self-normalized; WeightStatsAccumulator and telemetry_record. bicyc_lebt.Appr._adapt_unrouted_quadrature and _adapt_routed build the model once per boundary from old_means/old_covs and replace only the primary pair MSE loss_cur by weighted_mse(..., w) when active, otherwise the parent F.mse_loss; one h6_c118_cswr record per boundary via _apg_emit. H6InvariantConfig gains appended-last use_old_support_weighted_refit=False; glia61/config.py enables it on H6-AR only. Epoch count, optimizer, LR schedule, affine support anchor, alpha*loss_ac, QMC transport, prototype write and readout unchanged.",
+  "mathematical_derivation": "Stored old mixture p_old(z) = (1/C) sum_c N(z; mu_c, Sigma_c) and batch Gaussian q_t(z) = N(z; m_q, S_q) on z_old. w(z) = sigmoid(log p_old(z) - log q_t(z)) = p_old/(p_old+q_t) in (0,1). Weighted risk L_w(theta) = sum_i w_i ||A_theta(z_old,i)-z_new,i||^2 / sum_i w_i = E_q[w l]/E_q[w]. Define r(z) = p_old(z) q_t(z)/(p_old(z)+q_t(z))/Z_r with Z_r = integral of the harmonic product; then r/q_t = w/Z_r, so E_q[w l]/E_q[w] = E_r[l]: self-normalized importance sampling is consistent for the overlap distribution r, which weights the common support of old memory and current-task pairs. Bounded w in (0,1) gives finite variance unlike the raw p/q ratio; ESS/B = (sum w)^2/(B sum w^2) is logged; degenerate sum(w) <= 1e-6 B or non-finite weights fall back to uniform (parent arithmetic). Only the pair MSE is reweighted; support anchor and loss_ac terms keep unit weights.",
+  "predicted_effects": {
+    "P0": "10ep seed0 screen: all six signed deltas > 0 and coverage >= 8/10; telemetry c118_active=1, c118_batches>0, c118_fallback_batches=0, c118_weight_mean in (0,1), c118_weight_ess_frac in ~[0.05,1], c118_logp_gap_mean nonzero on boundaries; expected modest positive shift on retention cells t5/t9.",
+    "P3": "10ep seed0 screen: all six deltas > 0 and coverage >= 16/20; old-support reweighting should act more strongly on the 19-boundary P3 chain where stored support drifts; expected lift of the recurring thin cells t8/t13/t14/t19 via lower old-class transport drift.",
+    "long_horizon": "As feature drift grows with boundaries, q_t departs further from p_old, so the covariate-shift correction becomes more consequential; predicted improvement of F_last and coverage at 30ep (C074 P0 d_F_last -0.23 cov 7/10, P3 cov 14/20) and 200ep (P0 cov 6/10, P3 9-10/20) relative to C074. Diagnostics: per-boundary c118_weight_ess_frac, c118_weight_mean, c118_logp_gap_mean, c118_weighted_loss_mean."
+  },
+  "falsification_conditions": [
+    "Inert/miswired: c118_active==0 or c118_batches==0 on any cell; or weights degenerate to uniform with near-zero logp gap everywhere and metrics identical to parent.",
+    "Variance collapse: c118_weight_ess_frac < 0.05 on all boundaries (weights concentrate on a few pairs) without metric improvement.",
+    "Harmful: any of six 10ep signed deltas <= 0, or coverage P0 < 8/10 or P3 < 16/20, or P3 d_F_last/d_A_inc degrades relative to C074.",
+    "Causal test failure: synthetic covariate-shift test V4 shows weighted regression does not lower target (old-support) MSE vs unweighted, or real c118_logp_gap_mean is indistinguishable from 0 on every boundary."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Boundary-refit pair MSE on current-task features q_t is misweighted relative to the stored old-class Gaussian support p_old where A_g is applied; bounded density-ratio weights w=p_old/(p_old+q_t) make the self-normalized risk target the old/current overlap distribution and reduce old-support transport error.",
+    "falsifier": "c118_active==0 or c118_batches==0 on any cell; degenerate uniform weights with zero logp gap and identical metrics; c118_weight_ess_frac<0.05 everywhere without gain; or any 10ep signed delta<=0 or coverage below 8/10 and 16/20.",
+    "activation_counts": [
+      "c118_active",
+      "lebt",
+      "apg"
+    ],
+    "effect_counters": {
+      "c118_batches": 1,
+      "c118_weight_mean": 1e-06
+    }
+  },
+  "mechanism_fingerprint": {
+    "failure_source": "The boundary A-map refit minimizes unweighted empirical risk on current-task pairs q_t while the map is applied to stored old-class Gaussians p_old (covariate shift / support extrapolation); q_t does not cover the old-support region, so the ERM fit has excess error where memory actually lives, compounding across boundaries.",
+    "core_hypothesis": "Reweighting real boundary-refit pairs by the bounded density-ratio responsibility w=p_old/(p_old+q_t) makes the self-normalized pair risk target the old/current overlap distribution r ∝ p_old q_t/(p_old+q_t), lowering old-support transport error and cumulative drift without new probes or hyperparameters.",
+    "intervened_mechanism": "Per-sample weighting of the primary pair-MSE term in bicyc_lebt.Appr._adapt_unrouted_quadrature and _adapt_routed; H6-AR config flag use_old_support_weighted_refit; new module h6_c118_cswr.py (stored old-class Gaussian mixture model + batch Gaussian q_t + weighted_mse + telemetry).",
+    "key_math_change": "loss_cur = mean_i ||A(z_old,i)-z_new,i||^2 -> sum_i w_i ||A(z_old,i)-z_new,i||^2 / sum_i w_i, w_i = sigmoid(log p_old(z_old,i) - log q_t(z_old,i)) in (0,1); all other loss terms/optimizer/schedule unchanged.",
+    "expected_path": "Weighted risk matches the stored old-class support distribution -> lower boundary transport error on old Gaussians -> less per-boundary prototype drift on 19-boundary P3 chain -> higher F_last and terminal coverage, especially late/early thin cells.",
+    "falsifying_prediction": "Telemetry inactive or weights degenerate uniform with zero logp gap and metrics identical to C074; ESS<0.05 everywhere without gain; or any 10ep delta<=0 / coverage P0<8/10 or P3<16/20.",
+    "verification_result": "Server CPU verification (independent fresh exact-named dirs /tmp/h6_c117task_c118_r1 and /tmp/h6_c117task_c118_r2 for the final payload, base 9d4ac14e git archive + 10-file payload, payload SHA256 0 mismatches, local+remote AST rc=0): tests/test_h6_c118_cswr.py 7/7 OK (rc=0); 16-module related regression 112/112 OK (rc=0); remote dirs removed. Formal 10ep/30ep/200ep Controller experiments pending."
+  }
+}

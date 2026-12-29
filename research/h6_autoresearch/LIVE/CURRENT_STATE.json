@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "af9d604fdabb68bf51831fd80f1ae8f2fe51ba72",
- "candidate_direction": "open_direction: training-side pooled-view statistic parity with the C101 PVQ rea",
- "candidate_hypothesis": "C101 PVQ scores the canonical readout on the pooled two-view query statistic z_pool = 0.5 (f(x) + f(flip x)) and builds stored prototypes with the same pooled estimator, while the training path optimises only the single-view feature f(x) (CE, anti-collapse, new->old anchor, cycles) and evaluates the frozen old teacher on the unflipped view only. This estimator-coordinate mismatch is a training-side loss channel for new-task information entering the shared representation: the view-chord component is uncontrolled gradient noise and the anchor fixed point does not coincide with the stored pooled prototypes. Training on the pooled two-view statistic (z_new = 0.5(f(x)+f(flip x))) and on the pooled frozen teacher (z_old = 0.5(f_old(x)+f_old(flip x))) should lower view-noise variance in the acquisition and anchor gradients, make the representation flip-consistent by training, and align the anchor target with the stored memory, improving late-task immediate acquisition on top of the frozen C101 PVQ readout without touching losses, weights, masks, APG, transport or readout.",
+ "candidate_code_sha": "a2bf6297db95d052c418ff218bed7ac2bf17fb83",
+ "candidate_direction": "Protocol-invariant stored-class-state activation of LEBT routing and APG protect",
+ "candidate_hypothesis": "The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-dependent constants: at the same index P0 holds 50/60 stored old-class Gaussians while P3 holds only 25/30, so on P3 the state-estimated operators act on a rank-deficient old-class geometry (whitened Fisher rank <= 24 of 64; APG top-16 protection basis spans 16/24 = 67% of the achievable between-class subspace versus 16/49 = 33% on P0) and for 75%/70% of the chain instead of 50%/40%. Replacing the task-index indicator with a stored-class-count indicator on n_old, thresholded at the verified P0 reference onset state (LEBT n_old >= 50, APG n_old >= 60), makes the mechanism's operating point protocol-invariant: P0 is reproduced bit-for-bit and P3 opens both mechanisms at the same stored-class state (tasks 10 and 12), testing whether the fixed-index activation regime is a cause of the recurring P3 terminal coverage deficit (thin cells t8/t13/t14/t19).",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "af9d604fdabb68bf51831fd80f1ae8f2fe51ba72",
-    "updated_utc": "2026-12-29T09:58:50Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T11:03:00Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "af9d604fdabb68bf51831fd80f1ae8f2fe51ba72",
-    "updated_utc": "2026-12-29T09:58:50Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T11:03:00Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "25b9af4532e545ad8f23fe4e9c670f14",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C114",
- "current_cell_status": "ARCHIVED",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C116",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T11:01:18Z",
+ "heartbeat_utc": "2026-12-29T11:06:18Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "af9d604fdabb68bf51831fd80f1ae8f2fe51ba72",
-      "updated_utc": "2026-12-29T09:58:50Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T11:02:44Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,41 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "af9d604fdabb68bf51831fd80f1ae8f2fe51ba72",
-      "updated_utc": "2026-12-29T09:58:50Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T11:02:44Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C114",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "completed_cells": 0,
+   "current_candidate": "C115",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C115_01_8c3da053",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-29T09:58:50Z",
-    "candidate": "C114",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 1.823777777777778,
-     "P0.d_A_last": 2.66,
-     "P0.d_F_last": 0.7799999999999994,
-     "P3.d_A_inc": 1.0743870249977086,
-     "P3.d_A_last": 1.040000000000001,
-     "P3.d_F_last": 0.4299999999999997
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C114",
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -155,9 +139,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T11:01:45Z",
+ "last_updated_utc": "2026-12-29T11:06:33Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "2a3cb0fb47d2d8546be79586fa46a15fdb924598",
+ "last_verified_live_commit": "3a448d6a62626753841fb631fdfd68eb9682589d",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -168,8 +152,8 @@
  "predecessor_run_id": "3282f223d3214a5a9bc7a9754985721e",
  "schema_version": 1,
  "snapshot_controller_run_id": "25b9af4532e545ad8f23fe4e9c670f14",
- "snapshot_event_seq": 20309,
- "snapshot_seq": 4303,
+ "snapshot_event_seq": 20322,
+ "snapshot_seq": 4304,
  "stage_seed_policy": {
   "10ep": [
    0

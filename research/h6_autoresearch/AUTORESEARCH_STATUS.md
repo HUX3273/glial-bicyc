@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T21:29:34Z
+Generated (snapshot): 2026-12-29T21:32:51Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T21:29:34Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-29T21:26:33Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T21:30:03Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `7fcf18d01c8d` |
+| last_verified_live_commit (previous) | `0b7f1ae5d508` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -212,11 +212,10 @@ Generated (snapshot): 2026-12-29T21:29:34Z
 | D0131 | 2026-12-29T20:31:22Z | C122 | 10ep | STAGE_PASSED | 6 | `0950248a2be4` |
 | D0132 | 2026-12-29T21:29:23Z | C121 | 30ep | STAGE_PASSED | 5 | `d7452611ddf5` |
 
-## Latest events (last 12 of 6668)
+## Latest events (last 12 of 6669)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21090 | 2026-12-29T21:29:23Z | DECISION_PUBLISHED | C121 | 30ep | None | STAGE_PASSED |
 | 21091 | 2026-12-29T21:29:24Z | STATE_TRANSITION | C121 | 30ep | None | RUNNING_200EP |
 | 21092 | 2026-12-29T21:29:24Z | CANDIDATE_PROMOTED | C121 | 30ep | None | STAGE_PASSED |
 | 21093 | 2026-12-29T21:29:24Z | CELL_QUEUED | C121 | 200ep | P0_s0 | QUEUED |
@@ -228,6 +227,7 @@ Generated (snapshot): 2026-12-29T21:29:34Z
 | 21099 | 2026-12-29T21:29:25Z | CELL_QUEUED | C121 | 200ep | P3_s1 | QUEUED |
 | 21100 | 2026-12-29T21:29:25Z | CELL_STARTED | C121 | 200ep | P3_s1 | RUNNING |
 | 21101 | 2026-12-29T21:30:14Z | STAGE_STARTED | C121 | 200ep | None | RUNNING |
+| 21102 | 2026-12-29T21:31:28Z | RESEARCH_MEMORY_SYNCED | C121 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

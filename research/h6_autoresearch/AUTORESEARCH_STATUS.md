@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T05:46:05Z
+Generated (snapshot): 2026-12-29T05:52:00Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T05:46:05Z
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T05:39:52Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T05:45:53Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3b10e1cb683f` |
+| last_verified_live_commit (previous) | `de3374ad136c` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-29T05:46:05Z
 | C106 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C107 | transport_composition | agent_retry | - | - | - |  |
 | C108 | transport_composition | agent_waiting | - | - | - |  |
-| C109 | lebt_basis_geometry | agent_waiting | - | - | - |  |
-| C110 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C109 | manual_research: strict manual target C101 H6-AR-SCC (Symmetric Conflict-Compone | stage10_running | - | - | - |  |
+| C110 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -198,11 +198,10 @@ Generated (snapshot): 2026-12-29T05:46:05Z
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 | D0120 | 2026-12-29T05:12:18Z | C101 | 200ep | ALGORITHM_GATE_FAILED | 6 | `62b0c696d804` |
 
-## Latest events (last 12 of 5647)
+## Latest events (last 12 of 5648)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20069 | 2026-12-29T05:12:18Z | DECISION_PUBLISHED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20070 | 2026-12-29T05:12:18Z | STATE_TRANSITION | C101 | 200ep | None | CREATING_NEXT_CANDIDATE |
 | 20071 | 2026-12-29T05:12:18Z | CANDIDATE_ARCHIVED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20072 | 2026-12-29T05:12:21Z | STATE_TRANSITION | C101 | 200ep | None | DESIGNING_CANDIDATE |
@@ -214,6 +213,7 @@ Generated (snapshot): 2026-12-29T05:46:05Z
 | 20078 | 2026-12-29T05:14:42Z | RESEARCH_MEMORY_SYNCED | C109 | 10ep | None | SYNCED |
 | 20079 | 2026-12-29T05:14:44Z | AGENT_TASK_WAITING | C109 | 10ep | None | WAITING |
 | 20080 | 2026-12-29T05:22:09Z | AGENT_TASK_WAITING | C109 | 10ep | None | WAITING |
+| 20081 | 2026-12-29T05:51:12Z | AGENT_OUTPUT_RECEIVED | C109 | 10ep | None | structured_output |
 
 ## Next planned transition / notes
 

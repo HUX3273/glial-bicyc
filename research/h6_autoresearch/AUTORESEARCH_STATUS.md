@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T22:46:45Z
+Generated (snapshot): 2026-12-29T22:52:06Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T22:46:45Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-29T22:46:39Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T22:48:40Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `bfdbfc164733` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `3f9cc4d23b42` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6036217d2b511557cf5c9fc112043ff65a7da65c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -215,11 +215,10 @@ Generated (snapshot): 2026-12-29T22:46:45Z
 | D0132 | 2026-12-29T21:29:23Z | C121 | 30ep | STAGE_PASSED | 5 | `d7452611ddf5` |
 | D0133 | 2026-12-29T21:38:02Z | C122 | 30ep | STAGE_PASSED | 5 | `c4a8313b98f0` |
 
-## Latest events (last 12 of 6704)
+## Latest events (last 12 of 6705)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21126 | 2026-12-29T21:38:04Z | CELL_STARTED | C122 | 200ep | P0_s1 | RUNNING |
 | 21127 | 2026-12-29T21:38:04Z | CELL_QUEUED | C122 | 200ep | P3_s0 | QUEUED |
 | 21128 | 2026-12-29T21:38:04Z | CELL_STARTED | C122 | 200ep | P3_s0 | RUNNING |
 | 21129 | 2026-12-29T21:38:04Z | CELL_QUEUED | C122 | 200ep | P3_s1 | QUEUED |
@@ -231,6 +230,7 @@ Generated (snapshot): 2026-12-29T22:46:45Z
 | 21135 | 2026-12-29T22:23:48Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
 | 21136 | 2026-12-29T22:34:06Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
 | 21137 | 2026-12-29T22:36:57Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
+| 21138 | 2026-12-29T22:52:06Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

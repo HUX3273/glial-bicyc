@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T11:36:33Z
+Generated (snapshot): 2026-12-29T11:40:27Z
 
 ## Controller
 
@@ -13,14 +13,14 @@ Generated (snapshot): 2026-12-29T11:36:33Z
 |---|---|
 | controller_run_id | `25b9af4532e545ad8f23fe4e9c670f14` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T11:33:52Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T11:37:22Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `52d6d2ace1d4` |
+| last_verified_live_commit (previous) | `7b5994b5f016` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | - |
+| current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
 
 ## Current candidate & experiment
 
@@ -29,11 +29,11 @@ Generated (snapshot): 2026-12-29T11:36:33Z
 | current_candidate | **C116** |
 | parent_candidate | C074 |
 | candidate_code_sha | `a2bf6297db95d052c418ff218bed7ac2bf17fb83` |
-| direction / hypothesis | Protocol-invariant stored-class-state activation of LEBT routing and APG protect / The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-depen |
+| direction / hypothesis | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio / At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs// |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T09:58:50Z", "candidate": "C114", "decision_id": "D0126", "evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 12/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 1.823777777777778, "P0.d_A_last": 2.66, "P0.d_F_last": 0.7799999999999994, "P3.d_A_inc": 1.0743870249977086, "P3.d_A_last": 1.040000000000001, "P3.d_F_last": 0.4299999999999997}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-29T11:36:33Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C115 | 10ep | - |
+| A | True | 10EP | C116 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | RETRYING | 1 | `` | INFRA_RETRYING: verify rc=0 |
+| P3_s0 | P3 | 0 | RETRYING | 1 | `` | INFRA_RETRYING: verify rc=0 |
 
 ## Recent candidate outcomes
 
@@ -64,7 +64,7 @@ Generated (snapshot): 2026-12-29T11:36:33Z
 | C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage30_manual_pending | STAGE_PASSED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_running | - | - | - |  |
-| C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_running | - | - | - |  |
+| C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -204,15 +204,10 @@ Generated (snapshot): 2026-12-29T11:36:33Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5889)
+## Latest events (last 12 of 5894)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20311 | 2026-12-29T11:02:44Z | CELL_QUEUED | C115 | 10ep | P0_s0 | QUEUED |
-| 20312 | 2026-12-29T11:02:44Z | CELL_STARTED | C115 | 10ep | P0_s0 | RUNNING |
-| 20313 | 2026-12-29T11:02:44Z | CELL_QUEUED | C115 | 10ep | P3_s0 | QUEUED |
-| 20314 | 2026-12-29T11:02:44Z | CELL_STARTED | C115 | 10ep | P3_s0 | RUNNING |
-| 20315 | 2026-12-29T11:02:59Z | STATE_TRANSITION | C115 | 10ep | None | RUNNING_10EP |
 | 20316 | 2026-12-29T11:02:59Z | STAGE_STARTED | C115 | 10ep | None | RUNNING |
 | 20317 | 2026-12-29T11:03:00Z | CELL_QUEUED | C116 | 10ep | P0_s0 | QUEUED |
 | 20318 | 2026-12-29T11:03:00Z | CELL_STARTED | C116 | 10ep | P0_s0 | RUNNING |
@@ -220,6 +215,11 @@ Generated (snapshot): 2026-12-29T11:36:33Z
 | 20320 | 2026-12-29T11:03:00Z | CELL_STARTED | C116 | 10ep | P3_s0 | RUNNING |
 | 20321 | 2026-12-29T11:03:15Z | STAGE_STARTED | C116 | 10ep | None | RUNNING |
 | 20322 | 2026-12-29T11:04:52Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
+| 20323 | 2026-12-29T11:40:27Z | VALIDATION_FAILURE_CLASSIFIED | C116 | 10ep | None | INFRA_RETRYING |
+| 20324 | 2026-12-29T11:40:27Z | CELL_FAILED | C116 | 10ep | P0_s0 | FAILED_INFRA |
+| 20325 | 2026-12-29T11:40:27Z | CELL_RETRYING | C116 | 10ep | P0_s0 | RETRYING |
+| 20326 | 2026-12-29T11:40:27Z | CELL_FAILED | C116 | 10ep | P3_s0 | FAILED_INFRA |
+| 20327 | 2026-12-29T11:40:27Z | CELL_RETRYING | C116 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

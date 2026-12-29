@@ -1,28 +1,15 @@
-# Candidate C114
+# Candidate C116
 
-- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `open_direction: training-side pooled-view statistic parity with the C101 PVQ rea`  gate_policy: `v3_strict`
-- parent: `C074` (C114)  parent_sha: `3e2b536147e6`
-- branch: `ar/C114-10ep`  candidate_code_sha: `af9d604fdabb68bf51831fd80f1ae8f2fe51ba72`
-- hypothesis: C101 PVQ scores the canonical readout on the pooled two-view query statistic z_pool = 0.5 (f(x) + f(flip x)) and builds stored prototypes with the same pooled estimator, while the training path optimises only the single-view feature f(x) (CE, anti-collapse, new->old anchor, cycles) and evaluates the frozen old teacher on the unflipped view only. This estimator-coordinate mismatch is a training-side loss channel for new-task information entering the shared representation: the view-chord component is uncontrolled gradient noise and the anchor fixed point does not coincide with the stored pooled prototypes. Training on the pooled two-view statistic (z_new = 0.5(f(x)+f(flip x))) and on the pooled frozen teacher (z_old = 0.5(f_old(x)+f_old(flip x))) should lower view-noise variance in the acquisition and anchor gradients, make the representation flip-consistent by training, and align the anchor target with the stored memory, improving late-task immediate acquisition on top of the frozen C101 PVQ readout without touching losses, weights, masks, APG, transport or readout.
-- created_utc: None  updated_utc: 2026-12-29T09:58:50Z
+- status: `stage10_running`  stage_status: `INFRA_RETRYING`
+- direction: `Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio`  gate_policy: `v4_dual_channel`
+- parent: `C074` (C116)  parent_sha: `3e2b536147e6`
+- branch: `ar/C116-10ep`  candidate_code_sha: `a2bf6297db95d052c418ff218bed7ac2bf17fb83`
+- hypothesis: At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs//2 epochs (5/15/100 at 10/30/200ep; 45/135/900 steps on P3 and 95/285/1900 on P0), so the boundary optimization size is tied to the global training budget while the fitted map is extrapolated to out-of-support stored old-class Gaussians. The boundary operator should instead be fitted to the same convergence state at every budget and protocol: a fixed horizon-invariant epoch cap (6) with a plateau stopping rule on the epoch-mean refit loss removes the budget dependence (200ep: 100 -> <=6 epochs, preventing boundary over-fit; 30ep: 15 -> <=6; 10ep: 5 -> <=6, a one-epoch perturbation of the verified C074 reference), addressing the per-boundary update-size axis of mechanism generalisation and the 30ep/200ep forgetting/coverage degradation of the H6-AR lineage.
+- created_utc: None  updated_utc: 2026-12-29T11:40:27Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `af9d604fdabb` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `af9d604fdabb` |
-
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.3014
-- deltas: `{"P0": {"d_A_inc": 1.823777777777778, "d_A_last": 2.66, "d_F_last": 0.7799999999999994}, "P3": {"d_A_inc": 1.0743870249977086, "d_A_last": 1.040000000000001, "d_F_last": 0.4299999999999997}}`
-- coverage: `{"P0": "8/10", "P3": "12/20"}`
-- vector: `{"P0.d_A_inc": 1.823777777777778, "P0.d_A_last": 2.66, "P0.d_F_last": 0.7799999999999994, "P3.d_A_inc": 1.0743870249977086, "P3.d_A_last": 1.040000000000001, "P3.d_F_last": 0.4299999999999997}`
-
-## Failure reason
-10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%)
-
-## Inner trials (10ep screening)
-| # | trial sha | outcome | search_score | gate verdict | description |
-|---|---|---|---|---|---|
-| 1 | `af9d604fdabb` | keep_or_complete | 1.3014 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| P0_s0 | P0 | 0 | RETRYING | 1 | `` |
+| P3_s0 | P3 | 0 | RETRYING | 1 | `` |
 

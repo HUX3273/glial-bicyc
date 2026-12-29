@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "0a13211ab4973e44c013f3f966dca1a5f9f67e8d",
- "candidate_direction": "Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS)",
- "candidate_hypothesis": "LEBTController.build() fixes the A-router footprint P_A = U_new diag(M_A) U_new^T — U_new the hypergraph-Laplacian eigenbasis of the current-task feature activity, M_A = floor_A + (1-floor_A) ca_new from the slow-Ca profile — in pre_train_process, i.e. from the OLD model's activity on the new task, while the boundary transport of the stored old-class Gaussians (boundary refit then QMC-GC push-forward through A_g = x + (Anet(x)-x) P_A) runs after the backbone has trained on that task. The transport is therefore spectrally masked in the frame the task started from, not the frame the model converged to; frame changes outside that pre-training activity subspace cannot be followed and the mismatch recurs at every boundary (9 in P0, 19 in P3). Rebuilding U_new, ca_new, ov_new, M_A, P_A and W_cyc_new from the POST-training model's current-task activity with the identical build() formulas and frozen constants immediately before the boundary refit and QMC transport aligns the transport's movable subspace with the post-training frame without touching the task's training trajectory or the next task's build.",
+ "candidate_code_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
+ "candidate_direction": "Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR)",
+ "candidate_hypothesis": "Every stored prototype (old transported or newborn) is a two-view pooled statistic: create_distributions builds class means and covariances from the concatenation of f(x) and f(flip(x)), and the transported old prototypes are pushed through the boundary A-map. The boundary A-map (bicyc_lebt._adapt_routed and the pre-onset copy _adapt_unrouted_quadrature) and its paired ridge-affine teacher (_h6_affine_support_teacher) are regressed on single-view pairs (f_old(x), f_t(x)). The regression's source/target functionals are therefore single-view features while the objects they transport are two-view functionals; the view-specific component of each paired covariate acts as covariate noise (errors-in-variables attenuation) and the fitted map is not the map between the pooled statistics the prototypes represent. Pooling both sides of every boundary-refit pair over the two views, z^2v = 0.5(f(x) + f(flip x)) with the exact flip used by create_distributions, aligns the regression functional with the pooled prototype functional and halves the view-noise variance of the paired covariates at unchanged mean.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "0a13211ab4973e44c013f3f966dca1a5f9f67e8d",
-    "updated_utc": "2026-12-29T00:18:21Z"
+    "trial_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
+    "updated_utc": "2026-12-29T00:22:16Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "0a13211ab4973e44c013f3f966dca1a5f9f67e8d",
-    "updated_utc": "2026-12-29T00:18:21Z"
+    "trial_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
+    "updated_utc": "2026-12-29T00:22:16Z"
    }
   }
  },
@@ -42,14 +42,14 @@
  "controller_error": null,
  "controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
  "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C105",
+ "current_candidate": "C106",
  "current_cell_status": "ARCHIVED",
  "current_error": "10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-29T00:19:20Z",
+ "heartbeat_utc": "2026-12-29T00:23:50Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "0a13211ab4973e44c013f3f966dca1a5f9f67e8d",
-      "updated_utc": "2026-12-29T00:18:21Z"
+      "trial_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
+      "updated_utc": "2026-12-29T00:22:16Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,42 +75,42 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "0a13211ab4973e44c013f3f966dca1a5f9f67e8d",
-      "updated_utc": "2026-12-29T00:18:21Z"
+      "trial_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
+      "updated_utc": "2026-12-29T00:22:16Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C105",
+   "current_candidate": "C106",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": {
-    "candidate_id": "C105",
+    "candidate_id": "C106",
     "category": "STAGE_ERROR",
     "evidence_ref": null,
     "message": "10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%)",
     "stage": "10ep",
-    "timestamp": "2026-12-29T00:18:21Z"
+    "timestamp": "2026-12-29T00:22:16Z"
    },
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2026-12-29T00:18:21Z",
-    "candidate": "C105",
+    "at": "2026-12-29T00:22:16Z",
+    "candidate": "C106",
     "evidence_commit": null,
     "gate_pass": false,
     "gate_policy": "v3_strict",
     "stage": "10ep",
     "vector": {
-     "P0.d_A_inc": 0.7672936507936576,
-     "P0.d_A_last": 1.7899999999999991,
-     "P0.d_F_last": 1.4799999999999986,
-     "P3.d_A_inc": 0.8481456741572835,
-     "P3.d_A_last": 1.1500000000000004,
-     "P3.d_F_last": 0.34999999999999964
+     "P0.d_A_inc": 0.7023849206349269,
+     "P0.d_A_last": 1.8900000000000006,
+     "P0.d_F_last": 0.8000000000000007,
+     "P3.d_A_inc": 1.036364648938953,
+     "P3.d_A_last": 1.58,
+     "P3.d_F_last": 0.009999999999999787
     },
     "verdict": "ALGORITHM_GATE_FAILED"
    },
@@ -142,27 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-29T00:18:21Z",
-  "candidate": "C105",
-  "decision_id": "D0118",
-  "evidence_commit": "056b6d8bfd3a80b02ab31ce1c4c8129d0ca4ce5f",
+  "at": "2026-12-29T00:22:16Z",
+  "candidate": "C106",
+  "decision_id": "D0119",
+  "evidence_commit": "8ee8b9e38bc2f57e57580366136cc47355170548",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.7672936507936576,
-   "P0.d_A_last": 1.7899999999999991,
-   "P0.d_F_last": 1.4799999999999986,
-   "P3.d_A_inc": 0.8481456741572835,
-   "P3.d_A_last": 1.1500000000000004,
-   "P3.d_F_last": 0.34999999999999964
+   "P0.d_A_inc": 0.7023849206349269,
+   "P0.d_A_last": 1.8900000000000006,
+   "P0.d_F_last": 0.8000000000000007,
+   "P3.d_A_inc": 1.036364648938953,
+   "P3.d_A_last": 1.58,
+   "P3.d_F_last": 0.009999999999999787
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T00:19:35Z",
- "last_verified_evidence_commit": "056b6d8bfd3a80b02ab31ce1c4c8129d0ca4ce5f",
- "last_verified_live_commit": "b3e17ac0ce25cd3f6103988e28ab81ff5cc21615",
- "last_verified_sync_commit": "056b6d8bfd3a80b02ab31ce1c4c8129d0ca4ce5f",
+ "last_updated_utc": "2026-12-29T00:24:03Z",
+ "last_verified_evidence_commit": "8ee8b9e38bc2f57e57580366136cc47355170548",
+ "last_verified_live_commit": "db031fa6f6d2bf0e84836d898575e350b5573e81",
+ "last_verified_sync_commit": "8ee8b9e38bc2f57e57580366136cc47355170548",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -172,8 +172,8 @@
  "predecessor_run_id": "7590e45243624d8a893b7dfec77cebe3",
  "schema_version": 1,
  "snapshot_controller_run_id": "aacb8e96e3b74e2ca597c2c1c2dd2a73",
- "snapshot_event_seq": 19994,
- "snapshot_seq": 4187,
+ "snapshot_event_seq": 20015,
+ "snapshot_seq": 4188,
  "stage_seed_policy": {
   "10ep": [
    0

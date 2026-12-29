@@ -5,35 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T13:52:57Z
+Generated (snapshot): 2026-12-29T13:56:21Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d8c7e6eaaaed4f10aa20abb626174612` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T13:50:25Z |
+| controller_status | **ERROR_RECOVERY** |
+| heartbeat_utc | 2026-12-29T13:53:26Z |
 | heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `30a236efe1e4` |
+| last_verified_live_commit (previous) | `b493f713e9b2` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| controller_error | Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1. |
+| current_error (lane A mirror) | Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1. |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C118** |
+| current_candidate | **C117** |
 | parent_candidate | C074 |
-| candidate_code_sha | `954b2af78d86f8760e9302f839c180b2e12e0270` |
-| direction / hypothesis | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh / The H6-AR boundary A-map refit minimizes unweighted pair MSE on current-task features q_t, but the fitted map is applied to stored old-class Gaussians p_old = ( |
+| candidate_code_sha | `88a34df14ceb5cb318460c2c5fc4fcb712f3d265` |
+| direction / hypothesis | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase / The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0. |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RETRYING |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T11:48:50Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.205972222222222, "P0.d_A_last": 0.990000000000002, "P0.d_F_last": -1.0100000000000016, "P3.d_A_inc": 1.3456037537883532, "P3.d_A_last": 2.599999999999998, "P3.d_F_last": -0.10000000000000142}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-29T13:52:57Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C118 | 10ep | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| A | True | 10EP | C117 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 1 | `` | EXPERIMENT_INCOMPLETE: verify rc=2 |
-| P3_s0 | P3 | 0 | RETRYING | 1 | `` | EXPERIMENT_INCOMPLETE: verify rc=2 |
+| P0_s0 | P0 | 0 | RUNNING | 4 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 4 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,7 +63,7 @@ Generated (snapshot): 2026-12-29T13:52:57Z
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
-| C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_verify_retry | - | - | - |  |
+| C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_running | - | - | - |  |
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T13:52:57Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6219)
+## Latest events (last 12 of 6236)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20641 | 2026-12-29T13:52:40Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
-| 20642 | 2026-12-29T13:52:41Z | VALIDATION_FAILURE_CLASSIFIED | C117 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 20643 | 2026-12-29T13:52:41Z | CELL_FAILED | C117 | 10ep | P0_s0 | FAILED_INFRA |
-| 20644 | 2026-12-29T13:52:41Z | CELL_RETRYING | C117 | 10ep | P0_s0 | RETRYING |
-| 20645 | 2026-12-29T13:52:41Z | CELL_FAILED | C117 | 10ep | P3_s0 | FAILED_INFRA |
-| 20646 | 2026-12-29T13:52:41Z | CELL_RETRYING | C117 | 10ep | P3_s0 | RETRYING |
-| 20647 | 2026-12-29T13:52:42Z | VALIDATION_FAILURE_CLASSIFIED | C118 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 20648 | 2026-12-29T13:52:42Z | CELL_FAILED | C118 | 10ep | P0_s0 | FAILED_INFRA |
-| 20649 | 2026-12-29T13:52:42Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
-| 20650 | 2026-12-29T13:52:42Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
-| 20651 | 2026-12-29T13:52:42Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
-| 20652 | 2026-12-29T13:53:51Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
+| 20658 | 2026-12-29T13:54:24Z | STATE_TRANSITION | C117 | 10ep | None | ERROR_RECOVERY |
+| 20659 | 2026-12-29T13:55:47Z | RESEARCH_MEMORY_SYNCED | C117 | 10ep | None | SYNCED |
+| 20660 | 2026-12-29T13:55:48Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
+| 20661 | 2026-12-29T13:55:48Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
+| 20662 | 2026-12-29T13:55:48Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20663 | 2026-12-29T13:55:48Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20664 | 2026-12-29T13:55:55Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
+| 20665 | 2026-12-29T13:56:15Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
+| 20666 | 2026-12-29T13:56:15Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
+| 20667 | 2026-12-29T13:56:15Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20668 | 2026-12-29T13:56:15Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20669 | 2026-12-29T13:56:21Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
 
 ## Next planned transition / notes
 

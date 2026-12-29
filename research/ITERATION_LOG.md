@@ -5836,3 +5836,16 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
 - 自动 C101 PVQ 上下文：10ep STAGE_PASSED（P0 +0.8278/+2.06/+1.60 8/10；P3 +0.9653/+1.77/+0.59 16/20）；30ep ALGORITHM_GATE_FAILED（P0 +1.2150/+1.05/−0.92 6/10；P3 +1.3204/+2.59/−0.01 16/20）。C102 WCA 10ep FAILED（P3 d_F_last −0.13、13/20）。
 - 实际手动轮次（vs B0-H6WEIGHT 诊断筛查，非 Official-B0）：C103 `af0f3e6c` DMA 10ep P0 +0.7084/+1.35/−1.33 cov 6/10、P3 +1.0117/+2.16/−3.15 cov 12/20（mean I +4.680 但 F_last 反向恶化，acquisition 释放过猛）；C104 `71740bf9` UAC 10ep P0 +0.7625/+1.95/+1.78 cov 8/10、P3 +0.9636/+1.73/+0.50 cov 15/20（仍差 1 任务）。两者均未晋级 30/200ep。
 - 导出分支 `evidence/SCC-MANUAL-C103-C104-10ep` @ `75483517`（基于 `evidence/PARETO-C099-C100-10ep` `521baf11`），顶层 `SCC_MANUAL_ROUND_C103_C104_BRAIN_REPORT.md` 明确合规缺口、自动 C101 PVQ 上下文、C103/C104 完整代码/矩阵/全量遥测（服务器 diag SHA 抽检 4/4+4/4 一致），并建议重派 SCC 严格验证（避免自动/手动编号冲突）。
+
+## 2026-12-29 08:55 — 修复手动科研「自动同编号候选替代」流程 bug + 严格重派 C101 SCC
+
+- **根因复盘（2026-12-29 SCC 合规缺口）**：Brain 手动要求 `MR-20261228T182246Z-fe351a`（C101 H6-AR-SCC @ `57dd9d82`）被自动科研同编号 C101（PVQ，10ep PASS/30ep FAIL）误导，Worker 把「自动 C101 失败」当成「SCC 失败」，跳过 SCC 移植、执行 fallback，产出无关 C103 DMA/C104 UAC；且 `session_agent.submit_output` 未对手动要求做锚点合规校验，导致非合规 bundle 直接进入 GPU 10ep。
+- **系统级修复（`executor/h6-infrastructure-v1` @ `320acf09`，已推远端并同步 `_controller_wt`、刷新 identity pins）**：
+  - 新增 `tools/autoresearch/manual_anchors.py`：从手动要求文本自动提取可机检锚点（`source_branch`/`source_commit`/`required_files`/`required_config`/`required_telemetry`），提供 `validate_manual_anchors`（fail-closed，缺失任一锚点返回 `MANUAL_ANCHOR_MISSING`）与 `priority_note`（显式禁止把 Controller 分配的 `C0xx` 编号等同于手动算法编号、禁止用自动同编号候选结果推断手动目标失败，必须先原样实现并验证手动目标，之后才能考虑 fallback）。
+  - `manual_research.py start` 新增 `--anchor-branch/--anchor-commit/--anchor-config/--anchor-module/--anchor-test/--anchor-telemetry/--no-auto-anchors`，把 `verification_anchors` 写入请求并归档展示。
+  - `lifecycle._manual_payload_for_task` 注入 `verification_anchors`、`enforcement{strict_order,no_auto_substitution,manual_id_is_scientific_label}` 与 `priority_note()`。
+  - `session_agent._validate_for_task`（`submit_output` 与 `preflight_task` 共用）接入锚点校验，非合规提交在落盘/派 GPU 前被拒。
+  - 更新 Worker 提示词 `h6-worker-gate/protocol_generalization_worker_prompt.md` §5C 第 5 条（严格目标优先级与禁止自动候选替代）。
+  - 新增 `tools/autoresearch_infra_tests/test_manual_anchors.py` 5 项回归（含复现 C103/C104 替代场景：期望 6 项 `MANUAL_ANCHOR_MISSING` 并被 `_validate_for_task` 拒绝）；核心回归 `test_identity_pins_guard` 6/6、`test_mechanism_evidence_guard` 5/5、`test_manual_research` 4/4 全绿，`refresh_identity_pins.py --check ok=true`。
+- **Controller 安全切换**：无在途实验时用 `STOP_CONTROLLER` 优雅停机；旧 PID 69232 卡在停机后 publish 阶段，确认状态已 `STOPPED_BY_SESSION` 后强制结束进程，新 Controller **PID 104376**（后台 `U9WC0p`，`320acf09`）启动成功，`RUNNING`，同步积压 0。
+- **严格重派 SCC**：`MR-20261229T005135Z-821278`（要求原文 SHA `2bd1eceb…` 与前次相同，标题显式 STRICT RE-DISPATCH），锁定全部 6 项 verification anchors（分支/commit/模块/测试/配置/遥测）；当前 `waiting_for_slot`（自动 `evolve_C107_01_5bced14c` 持有有效租约，未打扰），下一 pending Worker 任务将自动绑定并受锚点强校验保护。

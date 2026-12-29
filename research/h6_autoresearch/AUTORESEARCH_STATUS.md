@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T00:37:22Z
+Generated (snapshot): 2026-12-29T00:42:24Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T00:37:22Z
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T00:32:21Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T00:38:22Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e7ddcfbf3463` |
+| last_verified_live_commit (previous) | `dc3d6da855fb` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -197,11 +197,10 @@ Generated (snapshot): 2026-12-29T00:37:22Z
 | D0118 | 2026-12-29T00:18:21Z | C105 | 10ep | ALGORITHM_GATE_FAILED | 6 | `056b6d8bfd3a` |
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 
-## Latest events (last 12 of 5588)
+## Latest events (last 12 of 5589)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20010 | 2026-12-29T00:22:16Z | DECISION_RECORDED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20011 | 2026-12-29T00:22:16Z | GATE_FAILED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20012 | 2026-12-29T00:22:16Z | STATE_TRANSITION | C106 | 10ep | None | EVALUATING_10EP_GATE |
 | 20013 | 2026-12-29T00:22:16Z | STATE_TRANSITION | C106 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -213,6 +212,7 @@ Generated (snapshot): 2026-12-29T00:37:22Z
 | 20019 | 2026-12-29T00:24:12Z | EVOLVE_TASK_QUEUED | C107 | 10ep | None | WAITING |
 | 20020 | 2026-12-29T00:25:48Z | RESEARCH_MEMORY_SYNCED | C107 | 10ep | None | SYNCED |
 | 20021 | 2026-12-29T00:25:49Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
+| 20022 | 2026-12-29T00:41:53Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

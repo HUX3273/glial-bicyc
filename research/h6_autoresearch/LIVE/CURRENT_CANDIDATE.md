@@ -1,18 +1,28 @@
-# Candidate C117
+# Candidate C119
 
-- status: `stage10_failed`  stage_status: `EXPERIMENT_INCOMPLETE`
-- direction: `A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase`  gate_policy: `v4_dual_channel`
-- parent: `C074` (C117)  parent_sha: `3e2b536147e6`
-- branch: `harness/C117-88a34df1`  candidate_code_sha: `de910c71261112facf23df2005eb93f4ed865781`
-- hypothesis: The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0.9, weight_decay 5e-4), but restarts with an empty optimizer state, discarding the adapter's task-phase momentum buffer. Carrying b_0 = b_T from the task-phase optimizer into the boundary-refit optimizer is the exact continuation of first-order optimizer state on identical parameters and removes the cold-start transient of the first refit steps; because the refit step budget is protocol-dependent (85 vs 40 steps at 10ep, 255 vs 120 at 30ep) and P3 has 19 vs 9 boundaries, removing this transient should stabilise boundary transport maps and lift long-horizon retention/coverage without changing any loss, schedule or hyperparameter.
-- created_utc: 2026-12-29T12:52:25Z  updated_utc: 2026-12-29T14:32:06Z
+- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
+- direction: `transport_composition (hint, binding false) -> pivot: anchor influence shape on `  gate_policy: `v4_dual_channel`
+- parent: `C074` (C119)  parent_sha: `3e2b536147e6`
+- branch: `harness/C119-8dd3d15f`  candidate_code_sha: `8dd3d15f5e3d5a8f259b492520c6e1388ffc147a`
+- hypothesis: The H6-AR backbone-reaching anchor L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 has a linear (MSE) influence function in the residual norm, so a heavy tail of large-residual current-task samples dominates the batch anchor gradient; those samples are exactly the acquisition-conflict samples whose new-model features deviate most from the frozen old frame, and their unbounded pull is the channel by which the anchor's equal-dimension sufficiency conflict drives the 200ep diagonal collapse on LEBT-active tasks. Replacing the linear influence by a concave, monotone, scale-free Huberized surrogate rho(r) = 2*kappa*s^2*(sqrt(1 + r/(kappa*s^2)) - 1) with detached batch scale s^2 = mean_i r_i and fixed kappa = 4 keeps the parent MSE dose on the bulk (samples with r <= mean(r) keep gradient weight >= 0.894) while capping the per-sample influence at 2*sqrt(kappa) times the RMS residual, reducing the acquisition tax of the anchor on LEBT-active tasks without giving up its retention protection across P0 and P3 and at every budget.
+- created_utc: 2026-12-29T16:18:34Z  updated_utc: 2026-12-29T17:40:11Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 17 | `` |
-| P3_s0 | P3 | 0 | RETRYING | 17 | `` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `8dd3d15f5e3d` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `8dd3d15f5e3d` |
+
+- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.1965
+- deltas: `{"P0": {"d_A_inc": 0.7164563492063607, "d_A_last": 1.7099999999999973, "d_F_last": 1.5999999999999996}, "P3": {"d_A_inc": 0.9426577058991903, "d_A_last": 1.6600000000000001, "d_F_last": 0.5499999999999989}}`
+- coverage: `{"P0": "7/10", "P3": "15/20"}`
+- vector: `{"P0.d_A_inc": 0.7164563492063607, "P0.d_A_last": 1.7099999999999973, "P0.d_F_last": 1.5999999999999996, "P3.d_A_inc": 0.9426577058991903, "P3.d_A_last": 1.6600000000000001, "P3.d_F_last": 0.5499999999999989}`
 
 ## Failure reason
-10ep verification retries exhausted (17 attempts): EXPERIMENT_INCOMPLETE
+10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)
+
+## Inner trials (10ep screening)
+| # | trial sha | outcome | search_score | gate verdict | description |
+|---|---|---|---|---|---|
+| 1 | `8dd3d15f5e3d` | keep_or_complete | 1.1965 | ALGORITHM_GATE_FAILED | native Executor candidate |
 

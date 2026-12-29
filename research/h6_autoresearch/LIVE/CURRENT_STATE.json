@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "8dd3d15f5e3d5a8f259b492520c6e1388ffc147a",
- "candidate_direction": "transport_composition (hint, binding false) -> pivot: anchor influence shape on ",
- "candidate_hypothesis": "The H6-AR backbone-reaching anchor L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 has a linear (MSE) influence function in the residual norm, so a heavy tail of large-residual current-task samples dominates the batch anchor gradient; those samples are exactly the acquisition-conflict samples whose new-model features deviate most from the frozen old frame, and their unbounded pull is the channel by which the anchor's equal-dimension sufficiency conflict drives the 200ep diagonal collapse on LEBT-active tasks. Replacing the linear influence by a concave, monotone, scale-free Huberized surrogate rho(r) = 2*kappa*s^2*(sqrt(1 + r/(kappa*s^2)) - 1) with detached batch scale s^2 = mean_i r_i and fixed kappa = 4 keeps the parent MSE dose on the bulk (samples with r <= mean(r) keep gradient weight >= 0.894) while capping the per-sample influence at 2*sqrt(kappa) times the RMS residual, reducing the acquisition tax of the anchor on LEBT-active tasks without giving up its retention protection across P0 and P3 and at every budget.",
+ "candidate_code_sha": "98630fa470593443708fd9c676bf51085263d65a",
+ "candidate_direction": "transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc",
+ "candidate_hypothesis": "The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; C116 showed that one extra refit epoch lifts all six 10ep signed deltas while its plateau rule never fired). Because the adapter's output layer is linear in its hidden features, replacing the SGD-endpoint last Linear layer by the exact ridge least-squares (variable-projection) solution given the SGD-trained hidden features - computed in float64 from one deterministic streamed pass of normal equations over the boundary pairs with a scale-free ridge and a monotone guard - attains the exact least-squares optimum of the linear block of the refit objective in zero extra optimizer steps, producing a strictly better fit of the deployed transport map to the same objective without changing the trunk, pairs, losses, epochs, optimizer, masks, state write or readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "8dd3d15f5e3d5a8f259b492520c6e1388ffc147a",
-    "updated_utc": "2026-12-29T17:39:13Z"
+    "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
+    "updated_utc": "2026-12-29T17:42:07Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "8dd3d15f5e3d5a8f259b492520c6e1388ffc147a",
-    "updated_utc": "2026-12-29T17:39:13Z"
+    "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
+    "updated_utc": "2026-12-29T17:42:07Z"
    }
   }
  },
@@ -42,14 +42,14 @@
  "controller_error": null,
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C119",
+ "current_candidate": "C120",
  "current_cell_status": "COMPLETED",
  "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-29T17:39:08Z",
+ "evidence_sync_status": "REMOTE_VERIFIED",
+ "heartbeat_utc": "2026-12-29T17:43:08Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "8dd3d15f5e3d5a8f259b492520c6e1388ffc147a",
-      "updated_utc": "2026-12-29T17:39:13Z"
+      "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
+      "updated_utc": "2026-12-29T17:42:07Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,13 +75,13 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "8dd3d15f5e3d5a8f259b492520c6e1388ffc147a",
-      "updated_utc": "2026-12-29T17:39:13Z"
+      "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
+      "updated_utc": "2026-12-29T17:42:07Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C119",
+   "current_candidate": "C120",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -119,26 +119,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-29T11:48:50Z",
-  "candidate": "C113",
-  "evidence_commit": null,
+  "at": "2026-12-29T17:40:11Z",
+  "candidate": "C119",
+  "decision_id": "D0127",
+  "evidence_commit": "4a428475041c2f14b3138af560b8a5305872a4d1",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "30ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.205972222222222,
-   "P0.d_A_last": 0.990000000000002,
-   "P0.d_F_last": -1.0100000000000016,
-   "P3.d_A_inc": 1.3456037537883532,
-   "P3.d_A_last": 2.599999999999998,
-   "P3.d_F_last": -0.10000000000000142
+   "P0.d_A_inc": 0.7164563492063607,
+   "P0.d_A_last": 1.7099999999999973,
+   "P0.d_F_last": 1.5999999999999996,
+   "P3.d_A_inc": 0.9426577058991903,
+   "P3.d_A_last": 1.6600000000000001,
+   "P3.d_F_last": 0.5499999999999989
   },
-  "verdict": "STAGE_PASSED"
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T17:39:22Z",
- "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "8fdab12208c43377fb4032af8444a0113f12ea68",
- "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
+ "last_updated_utc": "2026-12-29T17:43:18Z",
+ "last_verified_evidence_commit": "07de2973df9bbe95f644dd31e78ef76cc39824bd",
+ "last_verified_live_commit": "c635dc5da41565e75f11b439bfeb4b79885d67c0",
+ "last_verified_sync_commit": "07de2973df9bbe95f644dd31e78ef76cc39824bd",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -148,8 +149,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 20944,
- "snapshot_seq": 4415,
+ "snapshot_event_seq": 20966,
+ "snapshot_seq": 4416,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -3,7 +3,7 @@
 - 候选：`C101` PVQ（pooled-view query readout，仅评估侧读出头改造；父 C074 TTFC），code SHA `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`，base `4ec168c2c4ebd968e782191fa9a85cae0dc082bf`，branch `ar/C101-10ep`
 - 手动晋级：`manual_promotion_skip_30ep_gate`（用户授权；10ep `STAGE_PASSED`、30ep `ALGORITHM_GATE_FAILED` 证据原样保留）
 - 200ep 实验：`EXP-C101-200ep-1-f580b345`，stage config = 200ep × seeds {0,1} × protocols {P0,P3}，4/4 cells `COMPLETED`，gate policy `v3_strict`
-- **基线身份**：对照 **B0-H6WEIGHT 200ep**（`tools/autoresearch/reference/b0_200ep.json`），**非 Official-B0**；以下为诊断交付，不冒充 Official-B0 结论
+- **基线身份（2026-12-29 已定论，不再讨论）**：对照 **B0-H6WEIGHT 200ep**（`tools/autoresearch/reference/b0_200ep.json`）。B0-H6WEIGHT 即 Official BiCyc B0 经超参搜索后性能更好的版本，是唯一正式验收基线；不存在独立的 Official-B0 身份缺口。
 - 证据：`autoresearch-evidence@62b0c696`（Controller 自动同步 verified=True）；本分支 `evidence/C101-PVQ-200ep` 为完整代码/矩阵/逐任务分解/telemetry 归档
 - 手动科研队列：严格 SCC 重派 `MR-20261229T005135Z-821278` 已由 Controller 绑定到 `candidate_C109_01_cbe0d948`（C109/C110，`auto_resume=true`，6 个 anchor 强制），`waiting_for_slot`/pending
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T12:25:51Z
+Generated (snapshot): 2026-12-29T12:28:02Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T12:25:51Z
 |---|---|
 | controller_run_id | `7929a505c52f4a45b8460581e3e52649` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T12:23:31Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T12:25:31Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ed55033bf215` |
+| last_verified_live_commit (previous) | `eef5bdb82055` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-29T12:25:51Z
 
 | field | value |
 |---|---|
-| current_candidate | **C116** |
+| current_candidate | **C115** |
 | parent_candidate | C074 |
-| candidate_code_sha | `a2bf6297db95d052c418ff218bed7ac2bf17fb83` |
-| direction / hypothesis | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio / At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs// |
+| candidate_code_sha | `96a8e502f3e1ccd89833c7e3d317efcbbfd8f63f` |
+| direction / hypothesis | Protocol-invariant stored-class-state activation of LEBT routing and APG protect / The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-depen |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-29T12:25:51Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C116 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
+| A | True | 10EP | C115 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T12:25:51Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6087)
+## Latest events (last 12 of 6098)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20509 | 2026-12-29T12:23:49Z | CELL_QUEUED | C116 | 10ep | P0_s0 | QUEUED |
-| 20510 | 2026-12-29T12:23:49Z | CELL_STARTED | C116 | 10ep | P0_s0 | RUNNING |
-| 20511 | 2026-12-29T12:23:49Z | CELL_QUEUED | C116 | 10ep | P3_s0 | QUEUED |
-| 20512 | 2026-12-29T12:23:49Z | CELL_STARTED | C116 | 10ep | P3_s0 | RUNNING |
-| 20513 | 2026-12-29T12:23:56Z | STAGE_STARTED | C116 | 10ep | None | RUNNING |
-| 20514 | 2026-12-29T12:24:46Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
-| 20515 | 2026-12-29T12:24:51Z | VALIDATION_FAILURE_CLASSIFIED | C116 | 10ep | None | INFRA_RETRYING |
-| 20516 | 2026-12-29T12:24:51Z | CELL_FAILED | C116 | 10ep | P0_s0 | FAILED_INFRA |
-| 20517 | 2026-12-29T12:24:51Z | CELL_RETRYING | C116 | 10ep | P0_s0 | RETRYING |
-| 20518 | 2026-12-29T12:24:51Z | CELL_FAILED | C116 | 10ep | P3_s0 | FAILED_INFRA |
-| 20519 | 2026-12-29T12:24:51Z | CELL_RETRYING | C116 | 10ep | P3_s0 | RETRYING |
 | 20520 | 2026-12-29T12:25:52Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
+| 20521 | 2026-12-29T12:26:51Z | CELL_QUEUED | C115 | 10ep | P0_s0 | QUEUED |
+| 20522 | 2026-12-29T12:26:51Z | CELL_STARTED | C115 | 10ep | P0_s0 | RUNNING |
+| 20523 | 2026-12-29T12:26:51Z | CELL_QUEUED | C115 | 10ep | P3_s0 | QUEUED |
+| 20524 | 2026-12-29T12:26:51Z | CELL_STARTED | C115 | 10ep | P3_s0 | RUNNING |
+| 20525 | 2026-12-29T12:26:58Z | STAGE_STARTED | C115 | 10ep | None | RUNNING |
+| 20526 | 2026-12-29T12:27:53Z | RESEARCH_MEMORY_SYNCED | C115 | 10ep | None | SYNCED |
+| 20527 | 2026-12-29T12:28:01Z | VALIDATION_FAILURE_CLASSIFIED | C115 | 10ep | None | INFRA_RETRYING |
+| 20528 | 2026-12-29T12:28:01Z | CELL_FAILED | C115 | 10ep | P0_s0 | FAILED_INFRA |
+| 20529 | 2026-12-29T12:28:01Z | CELL_RETRYING | C115 | 10ep | P0_s0 | RETRYING |
+| 20530 | 2026-12-29T12:28:01Z | CELL_FAILED | C115 | 10ep | P3_s0 | FAILED_INFRA |
+| 20531 | 2026-12-29T12:28:01Z | CELL_RETRYING | C115 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

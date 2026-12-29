@@ -127,5 +127,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C118 | C074 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_failed | `1ce95caf2ad8` | - | - | - | knowledge_archive/C118.md | `-` |
 | C119 | C074 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | `8dd3d15f5e3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C119.md | `4a428475041c` |
 | C120 | C074 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage30_failed | `98630fa47059` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C120.md | `07de2973df9b` |
-| C121 | C120 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
-| C122 | C120 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C121 | C120 | boundary transport closure: support-trust-region variable projection (direction  | stage10_running | `d6e0243b3989` | - | - | - | knowledge_archive/C121.md | `-` |
+| C122 | C120 | boundary transport closure: alternating variable projection of the refit (direct | stage10_running | `4befe30fe9cf` | - | - | - | knowledge_archive/C122.md | `-` |

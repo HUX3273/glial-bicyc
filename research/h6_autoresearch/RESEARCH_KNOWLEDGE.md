@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=114; latest=C114; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=116; latest=C116; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C107 [agent_retry|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
-- C108 [agent_waiting|-] sha=- | 因果: [direction C] Composition-aware Gaussian transport and mom | 干预: -
 - C109 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fb8c6940be1f | 因果: Symmetric removal of each objective's opposing component ( | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook after CE/KD/ | 变化: if <g_c,g_k><0: g_c_perp=g_c-(d/||g_k||^2)g_k, g
 - C110 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6389063a75e3 | 因果: Adding a bounded, scale-free, label-aware class-conditiona | 干预: bicyc_apg.Appr.train_backbone total_loss on features_kd; new h | 变化: L_RGF = mean_i(1-<u_i,m_{y_i}>) + mean_{c<c'}(1-
 - C111 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=bc059cbae313 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
 - C112 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6269463618e5 | 因果: Replacing the cloud-moment closure by the tangent-linear ( | 干预: Stored old-class sufficient-statistics write in bicyc_lebt.App | 变化: (mean(A(X)), cov(A(X))) -> (A(mu), sym(J Sigma J
 - C113 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=ce8380ebdec8 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
-- C114 [stage10_running|-] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
+- C114 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
+- C115 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C116 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C111] C112 TLGC hypothesis that replacing the QMC cloud-moment closure with the tangent-linear closure (A_g(mu), sym(J Sigma J^T)) reduc
@@ -25,7 +25,6 @@
 - [C111] Does the exact manual target FNIR (C113) reproduce its 10ep six-positive-delta / P3 15-of-20 coverage outcome or cross 16/20 under
 - [C111] Does C114 PVT (pooled two-view training statistic + pooled frozen teacher) lift late-task immediate acquisition I_t on P3 t14/t19
 - [C111] What is the batch-level view-chord magnitude (pvt_view_chord_mean) and pooled old-teacher delta (pvt_old_pool_delta_mean) on real
-
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

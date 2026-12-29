@@ -1,0 +1,8 @@
+candidate_id: C101
+candidate_sha: 08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b
+base_sha: 4ec168c2c4ebd968e782191fa9a85cae0dc082bf
+branch: ar/C101-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C101-10ep
+Kind: PVQ (pooled-view query readout, eval-only; parent C074 TTFC)
+stage: 200ep seeds 0,1 protocols P0,P3 gate_policy v3_strict
+Manual promotion: user-authorized manual_promotion_skip_30ep_gate (10ep STAGE_PASSED; 30ep ALGORITHM_GATE_FAILED preserved)

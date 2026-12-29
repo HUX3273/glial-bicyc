@@ -1,0 +1,1415 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C101-impl.md b/research/h6_autoresearch/candidate_cards/C101-impl.md
+new file mode 100644
+index 00000000..f28e2ef0
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C101-impl.md
+@@ -0,0 +1,88 @@
++# C101 — PVQ: pooled-view query readout (implementation card)
++
++- **cid**: C101
++- **variant_key**: A (`variant_worktrees[0]`)
++- **base**: `4ec168c2c4ebd968e782191fa9a85cae0dc082bf` (C074 `3e2b5361` + harness sync)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++
++## Core hypothesis
++
++H6-AR's class memory is a two-view pooled Gaussian (`create_distributions`
++pools `f(x)` and `f(flip(x))` into one sample, stores the pooled mean and
++covariance, and the readout normalises the stored mean).  The C074 parent
++(TTFC) scores a query as `0.5[q_c(u_+) + q_c(u_-)]` over the two *separately
++normalised* views.  Exact algebra gives
++
++```
++0.5[q_c(u_+) + q_c(u_-)] = q_c((u_+ + u_-)/2) + 0.25 (u_+ - u_-)^T P_c (u_+ - u_-),
++```
++
++so TTFC retains a class-dependent flip-chord penalty proportional to the
++class's own view displacement and normalises views before averaging, which
++does not commute with the prototype's average-then-normalise convention.
++
++**PVQ** scores the L2-normalised pooled raw query feature once, with the
++unchanged prototypes and precision matrices:
++
++```
++z_pool(x) = 0.5 (f(x) + f(flip(x))),  u_pool = normalize(z_pool),
++s_c^{PVQ}(x) = q_c(u_pool(x)).
++```
++
++## Mathematical mechanism
++
++- Cancels the systematic view offset exactly (`0.5(mu^+ + mu^-) = mu`) and
++  matches the prototype's averaging-then-normalising convention.
++- Removes the class-dependent chord term `0.25 delta^T P_c delta` (leading
++  order `d_c^T P_c d_c / (4 ||mu_c||^2)`).
++- Pools within-view query noise before the quadratic form: for two
++  equal-covariance views `z_pool` has covariance `Sigma_w/2`, so the expected
++  true-class noise term is halved relative to TTFC while wrong-class mean
++  separation is unchanged.
++- Reduces bit-for-bit to TTFC and the parent when `f(flip x) = f(x)`.
++- Parameter-free, eval-only; no training path, prototype, covariance,
++  `covs_inverted`, transport or metric matrix change; no task index / class
++  count / protocol literal.
++
++## Code changes
++
++- `src/approach/h6_c101_pvq.py` (new): `flag_enabled` (`GLIA_H6_PVQ=0` kill
++  switch), `parent_single_view_dist`, `pooled_view_stats`,
++  `pooled_two_view_dist` (returns PVQ score, TTFC reference score, stats).
++- `src/approach/bicyc.py`: import; in `Appr.eval` bayes branch add the PVQ
++  branch ahead of TTFC (H6-AR enables both; PVQ takes precedence) and keep
++  the C074 TTFC accumulators populated for existing telemetry.
++- `src/approach/h6_invariant_ops.py`: appended-last
++  `use_pooled_view_query_readout: bool = False`.
++- `src/approach/glia61/config.py`: `use_pooled_view_query_readout=True` on
++  `H6-AR` only; `FROZEN_H6_EFF` hash unchanged.
++- `src/approach/bicyc_lebt_apg.py`: `post_train_process` emits one
++  `h6_c101_pvq` record per stage (`pvq_active`, `pvq_queries_delta`,
++  `pvq_changed_delta`, `pvq_changed_frac_delta`,
++  `pvq_pool_shift_mean_delta`, `pvq_flip_dist_mean_delta`) via `_apg_emit`.
++- `tests/test_h6_c101_pvq.py`: 11 CPU tests (V1–V8 contract).
++- `tests/test_h6_c074_ttfc.py`: minimal adaptation so the two TTFC
++  eval-integration tests construct `dataclasses.replace(candidate_h6_config
++  ("H6-AR"), use_pooled_view_query_readout=False)` and keep isolating C074.
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Stored prototypes and covariances are two-view pooled Gaussians (average raw two-view features then normalise in the readout), while C074 TTFC scores the mean of the quadratic form over separately normalised views and therefore keeps a class-dependent flip-chord penalty 0.25 delta^T P_c delta and a non-commuting normalisation order. Scoring the L2-normalised pooled raw query feature once with the unchanged prototypes/precisions matches the prototype convention, removes the class-dependent chord term, and halves the true-class query-noise score contribution, sharpening cross-task arbitration on the thin cells.", "falsifier": "pvq_changed_frac_delta == 0 or pvq_pool_shift_mean_delta == 0 on all stages (inert); or active PVQ yet any of six P0/P3 10ep/30ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or thin cells t8/t13/t14/t19 and P0 t5/t9 fail to move while other cells flip negative.", "activation_counts": ["apg", "lebt"], "effect_counters": {}} -->
++
++## Verification contract summary
++
++- V1 flag only on H6-AR + env kill switch; V2 exact normalised/unnormalised
++  PVQ and TTFC scores vs independent reference; V3 exact chord algebra;
++  V4 identical views reduce to parent/TTFC bit-for-bit; V5 pooled-view stats
++  exact on unequal-norm views; V6 changed-decision count/frac exact;
++  V7 eval integration through `bicyc.Appr.eval` (PVQ accuracy, kill switch,
++  flip-invariant identity, counter accumulation); V8 source wiring.
++- Server CPU: fresh exact-named dir, base archive + changed-file overlay,
++  SHA256 per file, remote AST, new tests + 15-module related regression;
++  results in `research_evidence.md` §5 / bundle `verification_plan`.
++
++## Falsifier summary
++
++Inert (`pvq_changed_frac_delta == 0` / pool shift 0), active but
++non-binding (any signed delta <= 0 or coverage shortfall), thin cells fail
++to move while other cells flip negative, or protocol-specific / long-horizon
++reversal. Formal 10ep seed0 screen, 30ep seed0 confirmation and 200ep seeds
++[0,1] are Controller-owned.
+diff --git a/research/h6_autoresearch/variants/C101/research_evidence.md b/research/h6_autoresearch/variants/C101/research_evidence.md
+new file mode 100644
+index 00000000..32c905c4
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C101/research_evidence.md
+@@ -0,0 +1,143 @@
++# C101 PVQ — research evidence, source map and startup read manifest
++
++## 1. Startup Read Manifest (files actually read this session)
++
++| # | path / ref | what was read | category | completeness |
++|---|---|---|---|---|
++| 1 | `autoresearch-lifecycle/memory_snapshots/ms_625f96b2b07706d4/RESEARCH_CONSTITUTION.md` | whole file (39 lines) | constraint | full |
++| 2 | `autoresearch-lifecycle/memory_snapshots/ms_625f96b2b07706d4/H6_CURRENT_ARCHITECTURE.md` | whole file (48 lines) | source navigation | full |
++| 3 | `autoresearch-lifecycle/memory/RESEARCH_KNOWLEDGE.md` (live, frontier sha256 `f0faeb61…`) | whole file including `CURRENT_RESEARCH_FRONTIER` | historical hypothesis index | full |
++| 4 | `autoresearch-lifecycle/memory_snapshots/ms_625f96b2b07706d4/mechanism_fingerprints.json` | queried entries C001–C102 for recent mechanism fingerprints (C074,C076,C081–C100 etc.) | history query | partial (selected records) |
++| 5 | `autoresearch-lifecycle/memory_snapshots/ms_625f96b2b07706d4/candidate_history.json` | printed all 10 records (C093–C102) | history | full for snapshot |
++| 6 | `memory_snapshots/ms_625f96b2b07706d4/knowledge_archive/` | C046, C063, C073 (headers/full), C085–C092, C094, C099 selected sections | history | partial |
++| 7 | `glial-bicyc/autoresearch-lifecycle/state.json` (read-only) | candidate statuses/hypotheses C001–C102 | queue/history | partial (fields used) |
++| 8 | `worktree 4ec168c2` `src/approach/bicyc_lebt.py` | full (1756 lines) | source | full |
++| 9 | `src/approach/bicyc_lebt_apg.py` | full (703 lines) | source | full |
++| 10 | `src/approach/bicyc.py` | full (782 lines) | source | full |
++| 11 | `src/approach/bicyc_apg.py` | full (1102 lines) | source | full |
++| 12 | `src/approach/h6_invariant_ops.py` | full (1169 lines) | source | full |
++| 13 | `src/approach/h6_c074_ttfc.py` | full (157 lines) | source (parent mechanism) | full |
++| 14 | `src/approach/glia61/config.py` | full (379 lines) | config contract | full |
++| 15 | `fsccl74/run_h6_reset.py` | full (649 lines) | runner / eval patch | full |
++| 16 | `src/approach/lebt_controller.py` | lines 420–1198, 2440–2597 + method outline | source (LEBT build/wrap) | partial |
++| 17 | `src/approach/pgq_state.py` | lines 1–480 (design/QMC functions/QuadratureState) | source (transport) | partial |
++| 18 | `src/approach/apg_geometry.py` | lines 1–386 (APG operator / routing) | source (APG) | partial |
++| 19 | `src/approach/h6_affine_support.py` | full (65 lines) | source | full |
++| 20 | `src/official_metrics.py` | lines 1–70 (metric definition) | evaluator | full for metrics |
++| 21 | `tools/autoresearch/h6_verify.py` (base) | grep/selected lines on B0 reference & coverage rule | evaluator/gate | partial |
++| 22 | `tools/autoresearch/stage_config.json` (read-only) | keys + `server` block | live config | partial (read-only) |
++| 23 | `tests/test_h6_c074_ttfc.py` (base) | lines 1–260+ | tests | near full |
++| 24 | `tests/test_h6_ar_foundation.py` | grep of assertions | tests | partial |
++| 25 | git read-only `git show dba21753` | C100 commit, `src/approach/h6_c100_mskd.py`, wiring diff | failed-reference evidence/code | full for shown files |
++| 26 | git read-only evidence `816064d0` (C100 10ep), `3c5770b7` (C099 10ep), `7fe1d03e` (C074 10ep), `2624a7a9` (C074 30ep), `ea46f2e8` (C076 10ep), `f5bb8265` (C085 30ep), `bbfe0462` (C082 30ep) | result.json / metrics.json / report.md / diag_counts / acc_tag matrices | raw evidence | partial (metrics & key fields) |
++| 27 | git read-only `git show 6cbba1d9` | C076 commit diff stat and `h6_c076_vmmp.py` | view-geometry family prior | partial |
++| 28 | `research/analysis/C074_200ep_taskwise_acquisition_posttraining_analysis.md` (commit `dbb76175`) | lines 1–150 | long-horizon evidence | partial |
++| 29 | `_run_server_cpu_test_c099.py` | full | prior test harness | full |
++| 30 | `_claim_evolve_C101.json` | full | task/claim metadata | full |
++
++Missing / not read / notes:
++- `task.manual_research` / `task.user_requirements` are `null` in the claimed task
++  JSON — this round has no binding manual research requirement.
++- `task.memory_snapshot_dir` (ms_625f96b2b07706d4) was read directly; the
++  `history_ref` snapshot ms_6c72d53784be2d2b was not opened (only referenced by
++  path in task.candidate); the live memory frontier sha matches the pinned one
++  (`stale=false` in the claim, `live_frontier_sha256 == pinned_frontier_sha256`).
++- Full `mechanism_fingerprints.json` was not dumped into context; specific
++  entries were queried by script (C074–C102 and keyword searches).
++- `src/approach/r346_capsule.py`, `r358_diag.py`, `r359_state.py`,
++  `h6_margin.py`, `h6_support_probes.py`, `h6_adapter_metric.py`,
++  `glial_mask.py`, `dose_schedule.py` were not read in full (all default-off /
++  telemetry-only on H6-AR; their active effect is documented by prior audits in
++  `knowledge_archive`).
++- `tools/autoresearch/*.py` except targeted greps were not read.
++- No GPU training was performed by the Worker; all formal experiments are
++  Controller-owned.
++
++## 2. Source map (base `4ec168c2`)
++
++- `src/approach/bicyc.py:550-595` — `create_distributions`: for each class,
++  `class_features` is filled with both `f(images)` and
++  `f(torch.flip(images, dims=(3,)))` (pooled two-view sample, 1000 features
++  per CIFAR-100 class); `mu = class_features.mean(0)`,
++  `cov_raw = torch.cov(class_features.T)`.  `train_loop` stores
++  `covs_inverted = inv(norm_cov(sym(shrink_cov(covs, 3))))` when
++  `is_normalization`.
++- `src/approach/bicyc.py:682-742` — `eval`: bayes branch; C074 TTFC branch
++  (`h6_c074_ttfc.flag_enabled(_ttfc_cfg)`) scores
++  `0.5*(d_c(u_+)+d_c(u_-))`; else parent single-view `d_c(u_+)`.
++- `fsccl74/run_h6_reset.py:81-101` — `patch_eval_official`: LEBT-active stages
++  evaluate through `bicyc.Appr.eval` (the canonical `acc_tag` path).
++- `src/approach/h6_c074_ttfc.py` — TTFC `two_view_dist`,
++  `flip_displacement_stats`, `decision_change_stats`.
++- `src/approach/glia61/config.py:354-362` — H6-AR config entry (now adds
++  `use_pooled_view_query_readout=True`).
++- `src/approach/h6_invariant_ops.py:157` — `H6InvariantConfig` tail (new
++  appended-last field).
++- `src/approach/bicyc_lebt_apg.py:420-457` — `post_train_process` TTFC
++  telemetry block; C101 emits its own `h6_c101_pvq` record next to it via
++  `_apg_emit`.
++
++## 3. Historical evidence (numbers re-read from evidence branch)
++
++- C074 TTFC 10ep (`7fe1d03e`): P0 A_last 19.52 vs B0 17.53, A_inc 30.86 vs
++  30.09, F_last 8.50 vs 10.24 → deltas +1.990/+0.767/+1.740, coverage 8/10,
++  terminal deltas `[4.2, 0.9, 3.4, 1.6, 3.7, -0.4, 6.5, 0.5, 1.2, -1.7]`.
++  P3 A_last 9.20 vs 7.42, A_inc 21.87 vs 20.95, F_last 12.10 vs 12.78 →
++  +1.780/+0.924/+0.680, coverage 16/20, terminal deltas `[1.0, 2.0, 1.0, 1.6,
++  5.2, 0.6, 7.2, 2.0, -0.8, 3.8, 1.0, 0.0, 8.6, -2.6, -1.0, 0.6, 3.2, 1.0,
++  4.2, -3.0]`.
++- C074 30ep (`2624a7a9`): P0 +1.36/+1.198/-0.23 cov 7/10; P3
++  +2.41/+1.192/+0.52 cov 14/20.
++- C074 200ep (`7f08d218`/analysis `dbb76175`): P0 A_last -0.16, cov 6/10; P3
++  F_last +5.19 (worse), cov 9–10/20, late-task immediate deficit ≈ -16 pp.
++- C076 VMMP 10ep (`ea46f2e8`): P0 +1.94/+0.767/+1.77 cov 8/10; P3
++  +1.77/+0.974/+0.59 cov 16/20; 30ep P3 cov 18/20, P0 cov 7/10 d_F -0.35.
++- C099 Pareto feature merge 10ep (`3c5770b7`): P0 +1.54/+0.196/+1.95 cov
++  6/10; P3 +1.91/+0.912/+0.34 cov 15/20 (all six deltas positive, coverage
++  shortfall).
++- C100 MSKD 10ep (`816064d0`): P0 +1.02/+0.541/+0.98 cov 6/10; P3
++  -1.45/-0.661/-2.25 cov 8/20; telemetry `c100_parent_mse_mean` 2.104 (P0) /
++  38.36 (P3), `c100_feature_power_mean` 16.38 / 121.34, `c100_w2_ratio_mean`
++  0.712 / 0.773 (in `per_seed/*/metrics.json` `diag_counts`).
++- Readout-edit precedent on the C015 parent: C046 precision-trace
++  equalisation P0 cov 6/10, P3 cov 16/20; C054 tangent projection P0 8/10, P3
++  15/20; C072 centroid P0 7/10, P3 15/20 with negative d_F_last.
++- C074 test convention: H6-AR config is used by `tests/test_h6_c074_ttfc.py`
++  as the TTFC-on carrier; with C101 PVQ enabled on H6-AR the two TTFC
++  eval-integration tests now explicitly disable PVQ via `dataclasses.replace`
++  so they still isolate C074.
++
++## 4. Novelty check (mechanism-level, not name-level)
++
++- `C074 TTFC`: query score averaged over two separately normalised views.
++  Same prototypes/metric; keeps the class-dependent flip-chord term and
++  normalise-then-average order.  Distinct mathematical object.
++- `C076 VMMP`: two view-conditioned Gaussian components stored and transported
++  per class; state representation change.  C101 keeps the parent pooled state.
++- `C060 VMWB`: changes the *birth estimator* (unflipped mean + within-view
++  covariance); prototype-side only.
++- `C071/C072/C046/C054/C043`: additive log-volume prior / centroid centring /
++  precision-trace rescaling / tangent covariance projection / pooled
++  correlation shrinkage — all edit the metric matrix `P_c` or add a class
++  prior.  C101 leaves `P_c`, `m_c`, covariances and state untouched.
++- No candidate in C001–C100 pools the raw two-view query features before L2
++  normalisation and scores the pooled feature once (C074's spec explicitly
++  notes it is not a fused-vector distance).
++- C101 vs sibling C102 (WCA, training-side whitened anchor): different
++  failure object (query estimator convention vs anchor metric geometry),
++  different code path (eval readout vs `_distill_routed` loss), different
++  observables and falsifiers; independent activation mechanisms.
++
++## 5. Server CPU verification (round r1, task evolve_C101_01_d9837949)
++
++- Independent fresh remote dir /tmp/h6_c101_task_c101_r1; base = git archive
++  4ec168c2c4ebd968e782191fa9a85cae0dc082bf; overlay = 12 payload files
++  (C101 code/tests/research); per-file SHA256: 0 mismatches; remote AST rc=0.
++- New tests test_h6_c101_pvq: 11/11 OK (rc=0).
++- 15-module related regression: 108 tests, 107 pass + 1 pre-existing failure
++  test_h6_ar_foundation.test_variant_registered_and_equal_to_clean_foundation
++  (H6-AR config vs QMC-GC-C003 equality; reproduced on pristine base in prior
++  audits); rc=1.
++- Remote dir removed (rm -rf ... rc=0); result JSON saved at
++  D:/Desktop/H6 generalization/_evidence_C101/server_test_C101_r1.json.
++- Formal 10ep/30ep/200ep Gate outcomes are Controller-owned and not yet known.
+diff --git a/research/h6_autoresearch/variants/C101/research_pseudocode.md b/research/h6_autoresearch/variants/C101/research_pseudocode.md
+new file mode 100644
+index 00000000..7d17e866
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C101/research_pseudocode.md
+@@ -0,0 +1,127 @@
++# C101 PVQ — statement-level pseudocode
++
++All new statements are eval-time only.  `B` = query batch size, `S` = 64,
++`C` = number of seen classes.  `normalize(x) = x / max(||x||_2, 1e-12)`.
++
++## 1. Module `h6_c101_pvq.py`
++
++```
++ENV_FLAG = "GLIA_H6_PVQ"
++
++function flag_enabled(cfg):
++    if os.environ.get(ENV_FLAG, "").strip() == "0": return False
++    if cfg is None: return False
++    return bool(getattr(cfg, "use_pooled_view_query_readout", False))
++
++
++function parent_single_view_dist(z [B,S], means [C,S], covs_inverted [C,S,S], normalize_flag):
++    with no_grad:
++        if normalize_flag:
++            q = normalize(z)                          # [B,S]
++            m = normalize(means)                      # [C,S]
++            diff = q[:, None, :] - m[None, :, :]      # [B,C,S]
++        else:
++            diff = z[:, None, :] - means[None, :, :]
++        tmp = diff.unsqueeze(2) @ covs_inverted[None] # [B,C,1,S]
++        d   = (tmp @ diff.unsqueeze(3)).squeeze(2).squeeze(2)   # [B,C]
++        return d
++
++
++function pooled_view_stats(z_pos [B,S], z_neg [B,S], z_pool [B,S]):
++    if any is None: return zeros (pvq_queries=0, ...)
++    with no_grad:
++        ua = normalize(z_pos); ub = normalize(z_neg); up = normalize(z_pool)
++        shift = ||up - 0.5*(ua + ub)||_2 per row
++        chord = ||ua - ub||_2 per row
++        return {
++          pvq_queries          = B,
++          pvq_pool_shift_mean  = mean(shift),
++          pvq_pool_shift_rel   = mean(shift) / max(mean(||up||), 1e-12),
++          pvq_flip_dist_mean   = mean(chord),
++        }
++
++
++function pooled_two_view_dist(z_pos [B,S], z_neg [B,S], means [C,S], covs_inverted [C,S,S], normalize_flag):
++    validate z_pos.shape == z_neg.shape and ndim == 2 else raise ValueError
++    with no_grad:
++        z_pool  = 0.5 * (z_pos.float() + z_neg.float())        # raw feature pooling
++        d_pvq   = parent_single_view_dist(z_pool, means, covs_inverted, normalize_flag)
++        d_pos   = parent_single_view_dist(z_pos,  means, covs_inverted, normalize_flag)
++        d_neg   = parent_single_view_dist(z_neg,  means, covs_inverted, normalize_flag)
++        d_ttfc  = 0.5 * (d_pos + d_neg)                        # telemetry reference only
++        stats   = pooled_view_stats(z_pos, z_neg, z_pool)
++        changed = (argmin(d_pvq, axis=1) != argmin(d_ttfc, axis=1))
++        stats["pvq_changed_count"] = sum(changed)
++        stats["pvq_changed_frac"]  = mean(changed)
++        return d_pvq, d_ttfc, stats
++```
++
++## 2. `bicyc.Appr.eval` — bayes branch (replaces the single if/else)
++
++```
++_ttfc_hooks = getattr(self, "_h6_hooks", None)
++_ttfc_cfg   = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
++
++if h6_c101_pvq.flag_enabled(_ttfc_cfg):                 # PVQ mode (H6-AR default)
++    z_pos = features
++    z_neg = self.model(torch.flip(images, dims=(3,)))
++    dist, d_ttfc, pst = h6_c101_pvq.pooled_two_view_dist(
++        z_pos, z_neg, self.means, self.covs_inverted, self.is_normalization)
++    d_pos = h6_c101_pvq.parent_single_view_dist(
++        z_pos, self.means, self.covs_inverted, self.is_normalization)
++    try:                                                 # telemetry only
++        st = h6_c074_ttfc.flip_displacement_stats(z_pos, z_neg)
++        self._ttfc_eval_queries   += B
++        self._ttfc_eval_pair_sum  += st.ttfc_flip_dist_mean * B
++        self._ttfc_eval_changed   += sum(argmin(d_pos) != argmin(dist))
++        self._pvq_eval_queries    += B
++        self._pvq_eval_changed    += pst["pvq_changed_count"]
++        self._pvq_eval_shift_sum  += pst["pvq_pool_shift_mean"] * B
++        self._pvq_eval_flip_sum   += pst["pvq_flip_dist_mean"] * B
++    except Exception: pass
++elif h6_c074_ttfc.flag_enabled(_ttfc_cfg):               # C074 TTFC (unchanged)
++    ... existing two_view_dist branch ...
++else:                                                    # parent single-view
++    ... existing parent branch ...
++
++tag_preds = argmin(dist, axis=1)                         # dist is PVQ in PVQ mode
++taw_preds = argmin(dist[:, offset:offset+classes_in_tasks[t]], axis=1) + offset
++```
++
++Invariants:
++- If `z_pos == z_neg` then `z_pool == z_pos`, `d_pvq == d_ttfc == d_parent`
++  bit-for-bit.
++- No state, prototype, covariance, `covs_inverted`, transport, loss or
++  training path is written by any of the new statements.
++
++## 3. `bicyc_lebt_apg.Appr.post_train_process` — telemetry block
++
++```
++if h6_c101_pvq.flag_enabled(_ttfc_cfg):
++    try:
++        dq   = max(0, pvq_eval_queries  - pvq_reported_queries)
++        dch  = max(0, pvq_eval_changed  - pvq_reported_changed)
++        dsh  = max(0, pvq_eval_shift_sum - pvq_reported_shift_sum)
++        dfl  = max(0, pvq_eval_flip_sum  - pvq_reported_flip_sum)
++        update *_reported_* to totals
++        record = {
++          "event": "h6_c101_pvq", "phase": "task_end", "task": t,
++          "pvq_active": 1,
++          "pvq_queries_delta": dq,
++          "pvq_changed_delta": dch,
++          "pvq_changed_frac_delta": dch/dq if dq>0 else 0,
++          "pvq_pool_shift_mean_delta": dsh/dq if dq>0 else 0,
++          "pvq_flip_dist_mean_delta": dfl/dq if dq>0 else 0,
++        }
++        self._apg_emit(record)
++        print("[c101-pvq] ...")
++    except Exception: print("[c101-pvq] telemetry skipped")
++```
++
++## 4. Config
++
++```
++H6InvariantConfig:  use_pooled_view_query_readout: bool = False   # appended last
++glia61/config.py  :  H6-AR dict(..., use_pooled_view_query_readout=True)
++FROZEN_H6_EFF unchanged (hash 2d93f81d...b287)
++```
+diff --git a/research/h6_autoresearch/variants/C101/research_spec.md b/research/h6_autoresearch/variants/C101/research_spec.md
+new file mode 100644
+index 00000000..d61bdb1d
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C101/research_spec.md
+@@ -0,0 +1,322 @@
++# C101 — PVQ: Pooled-View Query Readout of the Canonical Classifier
++
++- **candidate_id**: `C101` (variant_key **A**, `variant_worktrees[0]`)
++- **base commit**: `4ec168c2c4ebd968e782191fa9a85cae0dc082bf` (C074 `3e2b5361` + harness sync `b54ff770`)
++- **status**: IMPLEMENTATION_READY (engineering only; formal experiments Controller-owned)
++- **kind**: evolve (failed reference C100; sibling failure C099)
++
++---
++
++## 1. Scientific question and hypothesis
++
++H6-AR's stored class memory is a **two-view pooled Gaussian**.  In
++`bicyc.Appr.create_distributions` (bicyc.py:550-595) every training image of a
++class contributes both clean-view features `f(x)` and `f(flip(x))` to one
++per-class buffer; the stored prototype is the pooled mean
++`mu_c = mean_{pool} z` and the stored covariance is the pooled covariance
++`Sigma_c = cov_{pool} z`.  At evaluation the canonical readout
++(`bicyc.Appr.eval`, reached through `patch_eval_official` in
++`fsccl74/run_h6_reset.py:81-101`) L2-normalises the query and the stored
++prototype and scores `q_c(u) = (u - m_c)^T P_c (u - m_c)` with
++`m_c = normalize(mu_c)` and `P_c = inv(norm_cov(shrink_cov(Sigma_c, 3)))`.
++
++The C074 base (TTFC) scores each query by the mean of that quadratic form
++over the query's two **separately L2-normalised** views:
++
++```
++s_c^{TTFC}(x) = 0.5 [ q_c(u_+) + q_c(u_-) ],
++u_+ = normalize(f(x)),  u_- = normalize(f(flip(x))).
++```
++
++For any symmetric PSD `P_c` the exact identity
++
++```
++0.5 [q_c(u_+) + q_c(u_-)] = q_c(u_bar) + 0.25 (u_+ - u_-)^T P_c (u_+ - u_-),
++u_bar = (u_+ + u_-)/2
++```
++
++shows two residuals that TTFC leaves in the query estimator:
++
++1. **Class-dependent flip-chord penalty.**  TTFC adds
++   `0.25 delta^T P_c delta` with `delta = u_+ - u_-` on top of the pooled
++   score.  Its leading term is `0.25 d_c^T P_c d_c / ||mu_c||^2`, where
++   `d_c` is the class's systematic flip displacement: classes whose flip
++   moves features strongly (or whose precision is large along the flip axis)
++   are penalised systematically, independent of where the query is.
++2. **Non-commuting estimator conventions.**  TTFC normalises each view
++   *before* averaging (mean of normalised views), whereas the stored
++   prototype is normalise(mean of raw two-view features).  The two
++   operations do not commute when the two views have different feature
++   norms; the mismatch is a class-dependent angular bias on the pool axis.
++
++**Hypothesis (PVQ).**  The readout-consistent query statistic for a pooled
++two-view Gaussian memory is the L2-normalised **pooled raw query feature**
++
++```
++z_pool(x) = 0.5 (f(x) + f(flip(x))),   u_pool(x) = z_pool(x) / ||z_pool(x)||,
++s_c^{PVQ}(x) = q_c(u_pool(x)),
++```
++
++scored once with the unchanged stored prototypes and precision matrices.
++PVQ (i) uses exactly the prototype's averaging-then-normalising convention;
++(ii) eliminates the class-dependent flip-chord penalty; (iii) pools the two
++views' within-view noise before the quadratic form (the mean is the
++sufficient statistic of two equal-covariance Gaussian observations), which
++reduces the expected true-class score noise relative to wrong-class scores
++while still cancelling the systematic view offset exactly (the midpoint of
++the view means equals the pooled mean).  It is parameter-free, eval-only,
++protocol-agnostic and reduces bit-for-bit to the parent readout (and to
++TTFC) whenever `f(flip(x)) == f(x)`.
++
++**Why this is not a variant of an already-falsified family.**
++C074 TTFC averages *scores* over separately normalised views; C076 VMMP
++models a two-component view mixture with two transported components;
++C060 VMWB changed the *birth moment* estimator; C071/C072/C046/C054/C043
++edit additive priors, the origin, or the metric matrix.  PVQ changes none of
++these objects: prototypes `m_c`, covariances, `covs_inverted`, transport,
++training and prototypes are untouched; the object is the **query feature
++pooling** `z_pool = 0.5(z_+ + z_-)` before normalisation, which no candidate
++in C001–C100 implements (C074's own spec explicitly considered and rejected
++a fused query vector).  C101 does not propose a new loss, mask, transport
++or state write.
++
++**Cross-protocol argument.**  Both protocols build every class prototype by
++pooling two views in `create_distributions` and evaluate queries with the
++same readout; the pooling rule is identical for every class, stage and
++protocol (no task index, no class count, no protocol literal, no scalar),
++and acts on every stage including the pre-onset tasks t0–t4, so it is
++orthogonal to the boundary-transport channel.  It targets the recurring
++cross-task arbitration losses documented for the C074 base: P3 t8/t13
++(relative retention) and t14/t19 (acquisition), P0 t5/t9.
++
++---
++
++## 2. Historical evidence basis (facts, numbers, references)
++
++- Parent C074 TTFC 10ep seed0 v3_strict PASS: P0 `+1.990/+0.767/+1.740`,
++  coverage 8/10 (uncovered t5 -0.4, t9 -1.7); P3 `+1.780/+0.924/+0.680`,
++  coverage 16/20 (uncovered t8 -0.8, t13 -2.6, t14 -1.0, t19 -3.0; t11 tie
++  0.0 covered).  Evidence `7fe1d03e`.
++- Parent C074 fails long horizon: 30ep P0 `+1.36/+1.198/-0.23` cov 7/10, P3
++  `+2.41/+1.192/+0.52` cov 14/20; 200ep P0 A_last -0.16 cov 6/10, P3 F_last
++  +5.19 (worse) cov 9–10/20 with T11–T19 immediate deficit ≈ -16 pp
++  (`research/analysis/C074_200ep_taskwise_acquisition_posttraining_analysis.md`).
++- C076 VMMP (two-component view mixture, transport+readout) 10ep PASS P0
++  8/10 P3 16/20; 30ep P3 18/20 cov, P0 d_F_last -0.35 cov 7/10 (`ea46f2e8`,
++  `63c974e3`).  C076's 10ep per-task deltas are nearly identical to C074's,
++  showing view-model changes can preserve the trajectory while moving thin
++  cells.
++- C060 VMWB (unflipped-mean + within-view covariance *at birth*) 10ep FAIL:
++  P0 cov 7/10, P3 cov 14/20 — fixes the prototype side, not the query side.
++- Readout-side candidates on the C015 parent: C071 log-volume FAIL
++  catastrophic (0/10, 3/20); C072 centroid FAIL (7/10, 15/20, F negative);
++  C046 precision-trace equalisation FAIL (6/10, 16/20); C054 tangent
++  projection FAIL (8/10, 15/20); C043 pooled correlation FAIL (4/10, 14/20).
++  These edit the metric matrix or additive priors; PVQ edits the query
++  feature convention only.
++- Source facts (base `4ec168c2`):
++  - `bicyc.py:550-595` `create_distributions`: pools `self.model(images)`
++    and `self.model(torch.flip(images, dims=(3,)))` into one per-class
++    buffer; `mu = class_features.mean(dim=0)`, `cov_raw = torch.cov(...)`.
++  - `bicyc.py:682-742` `eval`: single `features = self.model(images)`;
++    `is_normalization=True` (runner `--normalize`) normalises features and
++    means; `dist = diff^T covs_inverted diff`; `argmin`.
++  - `bicyc.py:700-735` C074 TTFC branch: `two_view_dist` over the two
++    normalised views.
++  - `fsccl74/run_h6_reset.py:81-101` `patch_eval_official`: LEBT-active
++    stages evaluate with `bicyc.Appr.eval` — the canonical `acc_tag` path.
++  - `glia61/config.py:354-362`: H6-AR enables TTFC
++    (`use_two_view_flip_consistent_readout=True`).
++
++---
++
++## 3. Mathematical derivation
++
++### 3.1 Stored memory convention
++
++For class `c`, let the pooled training sample be `{z_i^+ = f(x_i), z_i^- =
++f(flip x_i)}_{i=1..n}` (n = 500 CIFAR-100 train images → 1000 features).
++The stored state is
++
++```
++mu_c   = (1/2n) sum_i (z_i^+ + z_i^-)
++Sigma_c = cov_pool({z_i^+, z_i^-})
++```
++
++and the readout prototype is `m_c = normalize(mu_c)`.
++
++### 3.2 The three query rules and their exact relation
++
++Let `q_c(u) = (u - m_c)^T P_c (u - m_c)` with `P_c` symmetric PD.
++
++```
++parent : s_c^{P}(x)   = q_c(u_+)                                      [u_+ only]
++TTFC   : s_c^{T}(x)   = 0.5 [q_c(u_+) + q_c(u_-)]
++PVQ    : s_c^{V}(x)   = q_c( normalize( 0.5 (z_+ + z_-) ) )
++```
++
++Write `delta = u_+ - u_-` and `u_bar = (u_+ + u_-)/2`.  Because the linear
++terms cancel in pairs,
++
++```
++s_c^{T}(x) - q_c(u_bar) = 0.25 delta^T P_c delta  >= 0.
++```
++
++The two differences between `q_c(u_bar)` and `s_c^{V}` are the
++normalisation order: `u_bar = 0.5(normalize(z_+) + normalize(z_-))` vs
++`u_pool = normalize(0.5(z_+ + z_-))`.  By the triangle inequality they
++coincide whenever `||z_+|| = ||z_-||`; otherwise their difference is
++`O(| ||z_+|| - ||z_-|| | / ||z_pool||)` and has zero mean on a symmetric
++view distribution only after pooling raw features first.
++
++### 3.3 Expected score of the true class
++
++Let the true class have view-conditional means `mu^± = mu ± d/2` and shared
++within-view covariance `Sigma_w`.  For a query from class `c`:
++
++- TTFC: `E[s_c^{T}] = tr(P_c Sigma_w)/||mu||^2 + (d^T P_c d)/(4 ||mu||^2)`
++  plus the wrong-class terms; the second term is a class-dependent constant
++  penalty proportional to the flip displacement.
++- PVQ: `z_pool = mu + 0.5(eps_+ + eps_-)` has covariance
++  `Sigma_w/2` and zero systematic offset (`0.5(mu^+ + mu^-) = mu`), so
++
++```
++E[s_c^{V}] = 0.5 tr(P_c Sigma_w)/||mu||^2 + O(||d||^4)
++```
++
++The query-noise contribution of the true class is halved and the
++class-dependent `d`-chord penalty is removed.  For a wrong class `k` the
++mean separation terms are unchanged by view averaging (both rules cancel
++the systematic offset in the mean).  The result is a sharper, class-neutral
++margin for the true class — the property needed on the thin arbitration
++cells (P3 t8/t13/t14/t19; P0 t5/t9).
++
++### 3.4 Properties / invariants
++
++1. `f(flip x) = f(x)` for all x ⇒ `dist_PVQ = dist_TTFC = dist_parent`
++   bit-for-bit (V4).
++2. No training path, prototype, covariance, `covs_inverted`, transport or
++   metric matrix is touched: the change is exactly one evaluation-time
++   estimator convention (query only).
++3. Scale-invariant in the same way as the parent: `normalize` removes any
++   positive feature rescaling.
++4. Parameter-free; no task index, class count or protocol literal; the same
++   rule applies to every class and stage.
++
++---
++
++## 4. Mechanism path and code mapping
++
++- New `src/approach/h6_c101_pvq.py`:
++  - `flag_enabled(cfg)`: True iff `cfg.use_pooled_view_query_readout` and
++    `GLIA_H6_PVQ != "0"` (kill switch).
++  - `parent_single_view_dist(z, means, covs_inverted, normalize)`: exact
++    parent quadratic form.
++  - `pooled_view_stats(z_pos, z_neg, z_pool)`: `pvq_queries`,
++    `pvq_pool_shift_mean` = mean `||u_pool - 0.5(u_+ + u_-)||`,
++    `pvq_pool_shift_rel`, `pvq_flip_dist_mean` = mean `||u_+ - u_-||`.
++  - `pooled_two_view_dist(z_pos, z_neg, means, covs_inverted, normalize)`:
++    returns `(dist_pvq, dist_ttfc, stats)`; `dist_pvq` is
++    `q_c(normalize(0.5(z_+ + z_-)))`; `dist_ttfc` is the paired TTFC score;
++    stats add `pvq_changed_count`, `pvq_changed_frac`.
++- `src/approach/bicyc.py` (`Appr.eval`, bayes branch): import module.  When
++  `h6_c101_pvq.flag_enabled(_ttfc_cfg)`, compute `z_neg =
++  self.model(torch.flip(images, dims=(3,)))`, `dist, _d_ttfc, _pst =
++  pooled_two_view_dist(...)`, use `dist` for `argmin`, and keep the C074
++  TTFC accumulators (`_ttfc_eval_*`) plus the PVQ accumulators
++  (`_pvq_eval_queries`, `_pvq_eval_changed`, `_pvq_eval_shift_sum`,
++  `_pvq_eval_flip_sum`) populated.  Else if TTFC is enabled keep the
++  existing TTFC branch unchanged; else the parent branch unchanged.
++- `src/approach/h6_invariant_ops.py`: appended-last
++  `use_pooled_view_query_readout: bool = False`.
++- `src/approach/glia61/config.py`: `use_pooled_view_query_readout=True`
++  added on H6-AR only (`FROZEN_H6_EFF` hash unchanged).
++- `src/approach/bicyc_lebt_apg.py`: `post_train_process` emits one
++  `h6_c101_pvq` record per stage via `_apg_emit` (fields `pvq_active`,
++  `pvq_queries_delta`, `pvq_changed_delta`, `pvq_changed_frac_delta`,
++  `pvq_pool_shift_mean_delta`, `pvq_flip_dist_mean_delta`) and prints a
++  diagnostic line.
++- `tests/test_h6_c101_pvq.py`: V1–V8 CPU contract tests.
++- `tests/test_h6_c074_ttfc.py`: minimal adaptation — the two TTFC
++  eval-integration tests construct their config with
++  `dataclasses.replace(candidate_h6_config("H6-AR"),
++  use_pooled_view_query_readout=False)` so they continue to isolate the
++  C074 readout from the new C101 query mode.
++
++---
++
++## 5. Verification Contract
++
++- V1 flag: present only on H6-AR; default `H6InvariantConfig` False;
++  `GLIA_H6_PVQ=0` disables.
++- V2 exactness: `pooled_two_view_dist` equals an independent float
++  reference for both `normalize=True/False`; TTFC arm equals
++  `0.5(q(u_+)+q(u_-))` exactly.
++- V3 algebra: `0.5(q(a)+q(b)) = q((a+b)/2) + 0.25 (a-b)^T P (a-b)`
++  (unnormalised quadratic form) verified numerically.
++- V4 identity: `z_+ = z_-` ⇒ PVQ == TTFC == parent and
++  `pvq_changed_count == 0`.
++- V5 stats: `pvq_pool_shift_mean` equals the mean norm difference between
++  `normalize(0.5(z_++z_-))` and `0.5(normalize(z_+)+normalize(z_-))` on
++  constructed unequal-norm views; chord mean exact.
++- V6 decision-change count/frac exact against manual argmin comparison.
++- V7 eval integration through `bicyc.Appr.eval` on a flip-sensitive dummy
++  model: PVQ accuracy equals the manual pooled-distance argmin; kill
++  switch falls back to TTFC (`GLIA_H6_TTFC` on); flip-invariant model makes
++  PVQ and parent agree; counters accumulate.
++- V8 source wiring assertions.
++- Server CPU: fresh exact-named dir `/tmp/h6_c101_task_c101_r1`, base
++  `git archive 4ec168c2`, overlay of the candidate's changed files, SHA256
++  verified per file, remote AST rc=0, new tests and the 15-module related
++  regression list; dir removed afterwards.  Results are recorded in
++  `research_evidence.md`.
++
++---
++
++## 6. Predicted effects, failure and falsification conditions
++
++- **P0**: Parent C074 profile `+1.990/+0.767/+1.740`, coverage 8/10.  PVQ
++  should at minimum preserve the trajectory (same prototypes/state) and
++  lift the thin acquisition cells (t5/t9) through the sharper pooled query
++  score; target six signed deltas > 0, coverage ≥ 8/10.  Telemetry:
++  `pvq_changed_frac_delta` non-trivial, `pvq_pool_shift_mean_delta` > 0.
++- **P3**: Parent `+1.780/+0.924/+0.680`, coverage 16/20 (t8/t13/t14/t19
++  uncovered).  Prediction: removing the class-dependent flip-chord penalty
++  and halving query noise should move at least the marginal retention cells
++  (t8/t13) and acquisition cells (t14/t19) upward; target six deltas > 0
++  and coverage ≥ 16/20.  Main risk: pooled features average away
++  view-specific class evidence and change borderline decisions
++  unfavourably on the 15–16 covered cells.
++- **Long horizon**: PVQ is stateless and parameter-free; the 30ep/200ep
++  behaviour is the parent trajectory observed through a cleaner query
++  estimator.  It cannot fix the C074 long-horizon training drift alone; if
++  query noise is a meaningful share of the terminal/gap margins, the
++  improvement should persist across budgets because the estimator rule is
++  identical at every stage.
++- **Falsification conditions**:
++  1. Inert: `pvq_changed_frac_delta == 0` on all stages (or
++     `pvq_pool_shift_mean_delta == 0` and identical decisions), so the
++     pooling convention is a no-op and the hypothesis is untested.
++  2. Active but non-binding: non-zero changed fraction/scores yet any of
++     the six P0/P3 10ep/30ep seed0 signed deltas ≤ 0 or terminal coverage
++     < 8/10 (P0) / < 16/20 (P3).
++  3. Query pooling destroys view-specific evidence: P3 t8/t13/t14/t19 do
++     not improve while other thin cells flip negative (coverage drops
++     below parent even at positive aggregates).
++  4. Protocol-specific or long-horizon reversal not explainable by the
++     stateless estimator (e.g. PVQ passes 10ep but P0/P3 deltas turn
++     negative at 30ep while the state is unchanged).
++
++---
++
++## 7. Experiment plan (Controller-owned)
++
++- 10ep seed0 P0/P3 canonical screen against matched B0 (v3_strict gates,
++  live `stage_config.json` / `task.gates` authority).  Read `diag_counts`
++  first: `pvq_active`, `pvq_queries_delta`, `pvq_changed_frac_delta`,
++  `pvq_pool_shift_mean_delta`, `pvq_flip_dist_mean_delta`, plus the TTFC
++  counters; then the per-task terminal delta vector (thin cells P0 t5/t9,
++  P3 t8/t11/t13/t14/t19).
++- 30ep seed0 confirmation and 200ep seeds [0,1] only if Controller promotes;
++  per-stage PVQ telemetry should be stationary (no task-index dependence).
++- Stop / reject if inert or any gate condition fails.
+diff --git a/research/h6_autoresearch/variants/C101/scientific_fields.json b/research/h6_autoresearch/variants/C101/scientific_fields.json
+new file mode 100644
+index 00000000..da374f48
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C101/scientific_fields.json
+@@ -0,0 +1,35 @@
++{
++  "scientific_hypothesis": "H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a query as the mean of the canonical quadratic form over the two separately L2-normalised views. For symmetric PSD P_c, 0.5[q_c(u+)+q_c(u-)] = q_c((u++u-)/2) + 0.25 (u+-u-)^T P_c (u+-u-), so TTFC keeps a class-dependent flip-chord penalty proportional to the class's own view displacement (and normalises views before averaging, which does not commute with the prototype's average-then-normalise convention). Hypothesis (PVQ): scoring the L2-normalised pooled raw query feature z_pool = 0.5(f(x)+f(flip x)) once with the unchanged stored prototypes/precisions removes that class-dependent chord penalty, matches the prototype's estimator convention exactly, and pools within-view query noise before the quadratic form (the mean is the sufficient statistic of two equal-covariance observations), sharpening the true-class margin and lifting the thin cross-task arbitration cells (P3 t8/t13/t14/t19, P0 t5/t9) at zero training cost and zero state change.",
++  "mathematical_derivation": "Stored memory: mu_c = mean over pooled {f(x_i), f(flip x_i)}, Sigma_c = pooled covariance, m_c = normalize(mu_c), P_c = inv(norm_cov(shrink_cov(Sigma_c,3))). Query rules: parent s_c^P = q_c(u_+); TTFC s_c^T = 0.5[q_c(u_+)+q_c(u_-)]; PVQ s_c^V = q_c(normalize(0.5(z_+ + z_-))). Exact identity: s_c^T - q_c((u_++u_-)/2) = 0.25 (u_+-u_-)^T P_c (u_+-u_-) >= 0. Under view-conditional means mu +/- d/2 and shared within-view covariance Sigma_w, z_pool = mu + 0.5(eps_+ + eps_-) has covariance Sigma_w/2 and zero systematic offset, so E[s_c^V] = 0.5 tr(P_c Sigma_w)/||mu||^2 + O(||d||^4) versus E[s_c^T] = tr(P_c Sigma_w)/||mu||^2 + d^T P_c d/(4||mu||^2): the true-class query noise penalty is halved and the class-dependent chord term is removed; wrong-class mean separation is unchanged because both rules cancel the systematic view offset. Properties: for z_+ = z_- PVQ equals TTFC and the parent bit-for-bit; scale-invariant like the parent; parameter-free, eval-only; no task index/class count/protocol literal.",
++  "mechanism_design": "New module src/approach/h6_c101_pvq.py: flag_enabled(cfg) (H6InvariantConfig.use_pooled_view_query_readout + GLIA_H6_PVQ=0 kill switch), parent_single_view_dist, pooled_view_stats (pvq_queries, pvq_pool_shift_mean = mean ||normalize(z_pool) - 0.5(normalize(z_+)+normalize(z_-))||, pvq_pool_shift_rel, pvq_flip_dist_mean), pooled_two_view_dist(z_pos,z_neg,means,covs_inverted,normalize) -> (dist_pvq, dist_ttfc, stats including pvq_changed_count/frac). bicyc.Appr.eval bayes branch: when PVQ flag enabled, compute z_neg = model(flip(images)), use dist = q_c(normalize(0.5(z_++z_-))) for argmin, and keep C074 TTFC accumulators (_ttfc_eval_*) plus PVQ accumulators (_pvq_eval_queries/_changed/_shift_sum/_flip_sum) populated; otherwise existing TTFC branch, otherwise parent. h6_invariant_ops.H6InvariantConfig gains appended-last use_pooled_view_query_readout=False; glia61/config.py sets it True on H6-AR only; bicyc_lebt_apg.post_train_process emits one h6_c101_pvq record per stage via _apg_emit and resets reported totals. tests/test_h6_c101_pvq.py covers V1-V8; tests/test_h6_c074_ttfc.py eval-integration pair uses dataclasses.replace(..., use_pooled_view_query_readout=False) to isolate C074. No training path, prototype, covariance, transport, metric matrix or optimizer change.",
++  "predicted_effects": {
++    "P0": "Parent C074 profile +1.990/+0.767/+1.740, coverage 8/10 (uncovered t5 -0.4, t9 -1.7). PVQ is stateless so the training trajectory is identical; the sharper pooled query score should at least preserve the trajectory and lift the thin acquisition cells t5/t9; target six signed deltas > 0 and coverage >= 8/10 with non-zero pvq_changed_frac_delta and pvq_pool_shift_mean_delta.",
++    "P3": "Parent +1.780/+0.924/+0.680, coverage 16/20 (uncovered t8 -0.8, t13 -2.6, t14 -1.0, t19 -3.0; t11 tie). Removing the class-dependent flip-chord penalty and halving query noise should move marginal retention cells t8/t13 and acquisition cells t14/t19 upward; target six positive deltas and coverage >= 16/20. Main risk: pooling averages away view-specific evidence and flips thin covered cells (15-16 covered tasks have margins 0.0-1.6 pp).",
++    "long_horizon": "PVQ is stateless and parameter-free, so at 30ep/200ep it observes the parent trajectory through a cleaner query estimator. It cannot by itself fix C074's long-horizon training drift (within-class scatter growth, late-task collapse) but if query noise is a stable share of terminal margins the same-direction gain should persist across budgets with stationary telemetry; a 10ep pass followed by 30ep/200ep reversal bounds the readout-estimator share of the long-horizon loss."
++  },
++  "falsification_conditions": [
++    "Inert: pvq_changed_frac_delta == 0 or pvq_pool_shift_mean_delta == 0 on every stage (pooling convention is a no-op; hypothesis untested).",
++    "Active but non-binding: non-zero changed fraction / scores yet any of the six P0/P3 10ep/30ep seed0 signed deltas <= 0, or terminal coverage below 8/10 (P0) / 16/20 (P3).",
++    "Query pooling destroys view-specific evidence: P3 t8/t13/t14/t19 fail to improve while other thin cells flip negative so coverage drops below the parent.",
++    "Protocol-specific or long-horizon reversal of the stateless estimator (e.g. 10ep pass but P0/P3 deltas negative at 30ep while prototypes/state rules are unchanged)."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Stored prototypes and covariances are two-view pooled Gaussians (average raw two-view features then normalise in the readout), while C074 TTFC scores the mean of the quadratic form over separately normalised views and therefore keeps a class-dependent flip-chord penalty 0.25 delta^T P_c delta and a non-commuting normalisation order. Scoring the L2-normalised pooled raw query feature once with the unchanged prototypes/precisions matches the prototype convention, removes the class-dependent chord term, and halves the true-class query-noise score contribution, sharpening cross-task arbitration on the thin cells.",
++    "falsifier": "pvq_changed_frac_delta == 0 or pvq_pool_shift_mean_delta == 0 on all stages (inert); or active PVQ yet any of six P0/P3 10ep/30ep seed0 signed deltas <= 0 or terminal coverage < 8/10 (P0) / < 16/20 (P3); or thin cells t8/t13/t14/t19 and P0 t5/t9 fail to move while other cells flip negative.",
++    "activation_counts": [
++      "apg",
++      "lebt"
++    ],
++    "effect_counters": {}
++  },
++  "mechanism_fingerprint": {
++    "failure_source": "Query-estimator convention residual in the canonical readout: stored prototypes/covariances are two-view pooled Gaussians (mean of raw two-view features, then normalised), while the C074 base averages the quadratic form over the two separately L2-normalised query views; by exact algebra this keeps a class-dependent flip-chord penalty 0.25 (u+-u-)^T P_c (u+-u-) and a normalise-then-average order that does not commute with the prototype's average-then-normalise convention, biasing cross-task arbitration on thin cells.",
++    "core_hypothesis": "Scoring the L2-normalised pooled raw two-view query feature z_pool = 0.5(f(x)+f(flip x)) once with the unchanged stored prototypes and precision matrices removes the class-dependent flip-chord term and pools within-view query noise before the quadratic form, sharpening the true-class margin and lifting thin-cell terminal accuracy without touching training or state.",
++    "intervened_mechanism": "bicyc.Appr.eval bayes-branch query scoring (canonical acc_tag readout); new h6_c101_pvq.pooled_two_view_dist; H6InvariantConfig.use_pooled_view_query_readout enabled on H6-AR; h6_c101_pvq telemetry emitted via bicyc_lebt_apg.post_train_process.",
++    "key_math_change": "s_c(x)=0.5[q_c(u_+)+q_c(u_-)] -> s_c(x)=q_c(normalize(0.5(z_+ + z_-))) with the same m_c, P_c, means, covariances and metric; difference is exactly the removed class-dependent chord term plus the normalisation-order shift; identical when z_+=z_-.",
++    "expected_path": "Removing the class-dependent flip-chord penalty and halving true-class query-noise score variance -> larger class-neutral margins on borderline queries -> terminal accuracy rises on recurring thin cells (P3 t8/t13/t14/t19, P0 t5/t9) with unchanged training trajectory.",
++    "falsifying_prediction": "pvq_changed_frac_delta == 0 / pool_shift 0 (inert); or active PVQ but any six P0/P3 signed deltas <= 0 or coverage < 8/10 P0 / < 16/20 P3; or thin cells do not move / other cells flip negative.",
++    "verification_result": "Server CPU r1 (fresh /tmp/h6_c101_task_c101_r1, base 4ec168c2 archive + 12-file payload, SHA256 0 mismatches): remote AST rc=0; test_h6_c101_pvq 11/11 OK rc=0; 15-module related regression 108 tests 107 pass + 1 pre-existing test_h6_ar_foundation failure (reproduced on pristine base); remote dir removed rc=0. Local: AST ok, new tests 11/11. Formal 10ep/30ep/200ep Controller experiments pending."
++  },
++  "research_notes": "Candidate A of evolve_C101_01_d9837949 (failed reference C100 MSKD, sibling C099 ParetoFeature), base 4ec168c2 = C074 + harness. Task carries no manual_research. Readout-side, eval-only, stateless mechanism; independent of sibling C102 WCA (training-side anchor metric). Formal 10ep/30ep/200ep experiments Controller-owned."
++}
+diff --git a/src/approach/bicyc.py b/src/approach/bicyc.py
+index 5882c77d..5392823a 100644
+--- a/src/approach/bicyc.py
++++ b/src/approach/bicyc.py
+@@ -14,6 +14,7 @@ from .models.resnet18 import resnet18
+ from .incremental_learning import Inc_Learning_Appr
+ from .criterions.ce import CE
+ from . import h6_c074_ttfc
++from . import h6_c101_pvq
+ 
+ 
+ # -------------------- Rotation augmentation (PASS-style) --------------------
+@@ -707,7 +708,38 @@ class Appr(Inc_Learning_Appr):
+                 # parent arithmetic bit-for-bit.
+                 _ttfc_hooks = getattr(self, "_h6_hooks", None)
+                 _ttfc_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
+-                if h6_c074_ttfc.flag_enabled(_ttfc_cfg):
++                if h6_c101_pvq.flag_enabled(_ttfc_cfg):
++                    # C101 PVQ: pooled-view query readout.  Pool the raw
++                    # two-view query feature before L2 normalisation and score
++                    # once against the unchanged pooled prototypes/precisions.
++                    # The TTFC score is computed alongside for paired telemetry
++                    # and the C074 accumulators are kept populated.
++                    _z_pos = features
++                    _z_neg = self.model(torch.flip(images, dims=(3,)))
++                    dist, _d_ttfc, _pst = h6_c101_pvq.pooled_two_view_dist(
++                        _z_pos, _z_neg, self.means, self.covs_inverted,
++                        self.is_normalization)
++                    _d_pos = h6_c101_pvq.parent_single_view_dist(
++                        _z_pos, self.means, self.covs_inverted,
++                        self.is_normalization)
++                    try:
++                        _st = h6_c074_ttfc.flip_displacement_stats(_z_pos, _z_neg)
++                        _nb = int(_z_pos.shape[0])
++                        self._ttfc_eval_queries = float(getattr(self, "_ttfc_eval_queries", 0.0)) + float(_nb)
++                        self._ttfc_eval_pair_sum = float(getattr(self, "_ttfc_eval_pair_sum", 0.0)) \
++                            + float(_st["ttfc_flip_dist_mean"]) * float(_nb)
++                        self._ttfc_eval_changed = float(getattr(self, "_ttfc_eval_changed", 0.0)) \
++                            + float((torch.argmin(_d_pos, dim=1) != torch.argmin(dist, dim=1)).float().sum())
++                        self._pvq_eval_queries = float(getattr(self, "_pvq_eval_queries", 0.0)) + float(_nb)
++                        self._pvq_eval_changed = float(getattr(self, "_pvq_eval_changed", 0.0)) \
++                            + float(_pst["pvq_changed_count"])
++                        self._pvq_eval_shift_sum = float(getattr(self, "_pvq_eval_shift_sum", 0.0)) \
++                            + float(_pst["pvq_pool_shift_mean"]) * float(_nb)
++                        self._pvq_eval_flip_sum = float(getattr(self, "_pvq_eval_flip_sum", 0.0)) \
++                            + float(_pst["pvq_flip_dist_mean"]) * float(_nb)
++                    except Exception:
++                        pass
++                elif h6_c074_ttfc.flag_enabled(_ttfc_cfg):
+                     _z_pos = features
+                     _z_neg = self.model(torch.flip(images, dims=(3,)))
+                     dist, (_d_pos, _d_neg) = h6_c074_ttfc.two_view_dist(
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b01..6cd9bb87 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
+ from approach.pgq_state import validate_quadrature_config
+ from approach import r359_state
+ from approach import h6_c074_ttfc
++from approach import h6_c101_pvq
+ 
+ 
+ _FUSION_TO_BASE = {
+@@ -455,6 +456,45 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C101 PVQ: per-stage pooled-view readout telemetry --------------
++        # Emit the pooling-versus-view-averaging decision change and convention
++        # gap since the previous stage.  Telemetry only; the readout itself runs
++        # inside bicyc.Appr.eval.
++        if h6_c101_pvq.flag_enabled(_ttfc_cfg):
++            try:
++                _pq_tot = float(getattr(self, "_pvq_eval_queries", 0.0))
++                _pch_tot = float(getattr(self, "_pvq_eval_changed", 0.0))
++                _psh_tot = float(getattr(self, "_pvq_eval_shift_sum", 0.0))
++                _pfl_tot = float(getattr(self, "_pvq_eval_flip_sum", 0.0))
++                _pq_prev = float(getattr(self, "_pvq_reported_queries", 0.0))
++                _pch_prev = float(getattr(self, "_pvq_reported_changed", 0.0))
++                _psh_prev = float(getattr(self, "_pvq_reported_shift_sum", 0.0))
++                _pfl_prev = float(getattr(self, "_pvq_reported_flip_sum", 0.0))
++                _dpq = max(0.0, _pq_tot - _pq_prev)
++                _dpch = max(0.0, _pch_tot - _pch_prev)
++                _dpsh = max(0.0, _psh_tot - _psh_prev)
++                _dpfl = max(0.0, _pfl_tot - _pfl_prev)
++                self._pvq_reported_queries = _pq_tot
++                self._pvq_reported_changed = _pch_tot
++                self._pvq_reported_shift_sum = _psh_tot
++                self._pvq_reported_flip_sum = _pfl_tot
++                _prec = {
++                    "event": "h6_c101_pvq",
++                    "phase": "task_end",
++                    "task": int(t),
++                    "pvq_active": 1,
++                    "pvq_queries_delta": _dpq,
++                    "pvq_changed_delta": _dpch,
++                    "pvq_changed_frac_delta": (_dpch / _dpq) if _dpq > 0 else 0.0,
++                    "pvq_pool_shift_mean_delta": (_dpsh / _dpq) if _dpq > 0 else 0.0,
++                    "pvq_flip_dist_mean_delta": (_dpfl / _dpq) if _dpq > 0 else 0.0,
++                }
++                self._apg_emit(_prec)
++                print(f"[c101-pvq] task {int(t)} queries_delta={_dpq:.0f} "
++                      f"changed_frac={_prec['pvq_changed_frac_delta']:.4g} "
++                      f"pool_shift={_prec['pvq_pool_shift_mean_delta']:.4g}", flush=True)
++            except Exception as _pvq_e:       # telemetry must never break a run
++                print(f"[c101-pvq] telemetry skipped: {_pvq_e!r}", flush=True)
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d8703..6849e97b 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_pooled_view_query_readout=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c101_pvq.py b/src/approach/h6_c101_pvq.py
+new file mode 100644
+index 00000000..ec80ad5d
+--- /dev/null
++++ b/src/approach/h6_c101_pvq.py
+@@ -0,0 +1,151 @@
++# -*- coding: utf-8 -*-
++"""C101 PVQ — pooled-view query readout.
++
++H6-AR's stored class memory is a two-view pooled Gaussian:
++``bicyc.Appr.create_distributions`` pools ``f(x)`` and ``f(flip(x))`` of the
++clean training images into one sample and stores the mean ``mu_c`` and
++covariance ``Sigma_c`` of that pooled sample.  The canonical readout
++(``bicyc.Appr.eval`` with ``is_normalization=True``) L2-normalises both the
++query feature and the stored prototype and evaluates the quadratic form
++
++    q_c(u) = (u - m_c)^T P_c (u - m_c),   m_c = normalize(mu_c).
++
++The C074 parent (TTFC) scores a query by the mean of this quadratic form over
++the two *separately* normalised views:
++
++    s_c^{TTFC}(x) = 0.5 [ q_c(u_+) + q_c(u_-) ],
++    u_+ = normalize(f(x)),  u_- = normalize(f(flip(x))).
++
++For any symmetric PSD ``P_c`` the exact algebraic identity
++
++    0.5 [q_c(u_+) + q_c(u_-)] = q_c(u_bar) + 0.25 (u_+ - u_-)^T P_c (u_+ - u_-)
++
++holds, with ``u_bar = (u_+ + u_-)/2``.  TTFC therefore keeps a *class
++dependent* flip-chord penalty ``0.25 delta^T P_c delta`` (``delta = u_+ - u_-``)
++on top of the pooled score, and it normalises each view *before* averaging
++while the stored prototype is ``normalize(mean_raw_two_view_feature)`` -- the
++two estimator conventions do not commute.
++
++PVQ scores the L2-normalised pooled raw query feature once with the unchanged
++stored prototypes and precision matrices:
++
++    z_pool(x) = 0.5 (f(x) + f(flip(x))),
++    u_pool(x) = z_pool(x) / ||z_pool(x)||,
++    s_c^{PVQ}(x) = q_c(u_pool(x)).
++
++Properties
++----------
++* Exactly the prototype's averaging-then-normalising convention: the query
++  statistic is formed by the same reduction that built the stored memory.
++* Removes the class-dependent flip-chord term from the discriminant.
++* Pools the two views' within-view noise before the quadratic form (the
++  sample mean is the sufficient statistic of two equal-covariance Gaussian
++  observations), lowering the true-class score noise relative to wrong
++  classes while still cancelling the systematic view offset.
++* Parameter-free, eval-only (no training path, state, prototype, covariance
++  or metric change); reduces bit-for-bit to the parent readout (and to TTFC)
++  when ``f(flip(x)) == f(x)``.
++
++The module exposes ``flag_enabled`` (``H6InvariantConfig`` flag
++``use_pooled_view_query_readout`` plus the ``GLIA_H6_PVQ=0`` kill switch),
++``parent_single_view_dist``, ``pooled_two_view_dist`` and ``pooled_view_stats``.
++"""
++from __future__ import annotations
++
++import os
++from typing import Dict, Tuple
++
++import torch
++import torch.nn.functional as F
++
++ENV_FLAG = "GLIA_H6_PVQ"
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the PVQ flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_pooled_view_query_readout", False))
++
++
++@torch.no_grad()
++def parent_single_view_dist(z: torch.Tensor, means: torch.Tensor,
++                            covs_inverted: torch.Tensor, normalize: bool):
++    """Exact parent single-view normalized/un-normalized Mahalanobis score."""
++    if normalize:
++        diff = (F.normalize(z, p=2, dim=-1).unsqueeze(1)
++                - F.normalize(means, p=2, dim=-1).unsqueeze(0))
++    else:
++        diff = z.unsqueeze(1) - means.unsqueeze(0)
++    res = diff.unsqueeze(2) @ covs_inverted.unsqueeze(0)
++    res = res @ diff.unsqueeze(3)
++    return res.squeeze(2).squeeze(2)
++
++
++@torch.no_grad()
++def pooled_view_stats(z_pos: torch.Tensor, z_neg: torch.Tensor,
++                      z_pool: torch.Tensor) -> Dict[str, float]:
++    """Direct observables of the pooling-then-normalising convention gap.
++
++    ``pvq_pool_shift_mean`` is the mean norm of the difference between the
++    L2-normalised pooled raw feature and the mean of the separately
++    normalised views (the exact convention gap between PVQ and TTFC).
++    ``pvq_flip_dist_mean`` is the mean chord between the two normalised views.
++    """
++    out = {
++        "pvq_queries": 0,
++        "pvq_pool_shift_mean": 0.0,
++        "pvq_pool_shift_rel": 0.0,
++        "pvq_flip_dist_mean": 0.0,
++    }
++    if z_pos is None or z_neg is None or z_pool is None:
++        return out
++    a = z_pos.detach().float().reshape(-1, z_pos.shape[-1])
++    b = z_neg.detach().float().reshape(-1, z_neg.shape[-1])
++    p = z_pool.detach().float().reshape(-1, z_pool.shape[-1])
++    n = min(int(a.shape[0]), int(b.shape[0]), int(p.shape[0]))
++    if n < 1:
++        return out
++    ua = F.normalize(a[:n], p=2, dim=1)
++    ub = F.normalize(b[:n], p=2, dim=1)
++    up = F.normalize(p[:n], p=2, dim=1)
++    shift = (up - 0.5 * (ua + ub)).norm(dim=1)
++    chord = (ua - ub).norm(dim=1)
++    out.update({
++        "pvq_queries": int(n),
++        "pvq_pool_shift_mean": float(shift.mean()),
++        "pvq_pool_shift_rel": float(shift.mean() / max(float(up.norm(dim=1).mean()), 1e-12)),
++        "pvq_flip_dist_mean": float(chord.mean()),
++    })
++    return out
++
++
++@torch.no_grad()
++def pooled_two_view_dist(z_pos: torch.Tensor, z_neg: torch.Tensor,
++                         means: torch.Tensor, covs_inverted: torch.Tensor,
++                         normalize: bool):
++    """Return ``(dist_pvq, dist_ttfc, stats)`` for the pooled-view readout.
++
++    ``dist_pvq[b, c] = q_c(normalize(0.5 (z_+ + z_-)))`` and
++    ``dist_ttfc[b, c] = 0.5 (q_c(normalize(z_+)) + q_c(normalize(z_-)))``.
++    The PVQ score is returned as the decision score; TTFC is returned only for
++    paired telemetry (decision-change counting).
++    """
++    if z_pos.ndim != 2 or z_neg.ndim != 2 or z_pos.shape != z_neg.shape:
++        raise ValueError(
++            "pooled_two_view_dist expects matching [B,S] tensors, got %s / %s" % (
++                tuple(z_pos.shape), tuple(z_neg.shape)))
++    z_pool = 0.5 * (z_pos.float() + z_neg.float())
++    dist_pvq = parent_single_view_dist(z_pool, means, covs_inverted, normalize)
++    d_pos = parent_single_view_dist(z_pos, means, covs_inverted, normalize)
++    d_neg = parent_single_view_dist(z_neg, means, covs_inverted, normalize)
++    dist_ttfc = 0.5 * (d_pos + d_neg)
++    stats = pooled_view_stats(z_pos, z_neg, z_pool)
++    if dist_pvq.numel() > 0:
++        changed = (torch.argmin(dist_pvq, dim=1) != torch.argmin(dist_ttfc, dim=1))
++        stats["pvq_changed_count"] = float(changed.float().sum())
++        stats["pvq_changed_frac"] = float(changed.float().mean())
++    else:
++        stats["pvq_changed_count"] = 0.0
++        stats["pvq_changed_frac"] = 0.0
++    return dist_pvq, dist_ttfc, stats
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e..b5395ce8 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,15 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C101 PVQ: pooled-view query readout.  Stored prototypes are two-view
++    # pooled Gaussians (average raw two-view feature, then normalise in the
++    # readout).  When this flag is on, the readout pools the query's two raw
++    # view features *before* L2 normalisation and scores the pooled feature
++    # once against the unchanged prototypes and metric matrices.  Eval
++    # readout only; no training, prototype, transport or covariance change.
++    # Appended last to preserve positional dataclass layout.
++    use_pooled_view_query_readout: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/tests/test_h6_c074_ttfc.py b/tests/test_h6_c074_ttfc.py
+index 2441f205..eb07d567 100644
+--- a/tests/test_h6_c074_ttfc.py
++++ b/tests/test_h6_c074_ttfc.py
+@@ -36,6 +36,12 @@ from approach.glia61.config import candidate_h6_config  # noqa: E402
+ from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
+ 
+ 
++def _ttfc_only_cfg():
++    """H6-AR config with C101 PVQ disabled: isolates the C074 TTFC readout."""
++    from dataclasses import replace
++    return replace(candidate_h6_config("H6-AR"), use_pooled_view_query_readout=False)
++
++
+ class _FlipSensitiveModel(nn.Module):
+     """Deterministic model whose features change under horizontal flip."""
+ 
+@@ -225,7 +231,7 @@ class TestC074TTFC(unittest.TestCase):
+         _, _, acc_off = bicyc_mod.Appr.eval(dummy, 0, loader)
+         self.assertAlmostEqual(float(acc_off), exp_off, places=6)
+ 
+-        dummy._h6_hooks.cfg = candidate_h6_config("H6-AR")
++        dummy._h6_hooks.cfg = _ttfc_only_cfg()
+         _, _, acc_on = bicyc_mod.Appr.eval(dummy, 0, loader)
+         self.assertAlmostEqual(float(acc_on), exp_on, places=6)
+         self.assertGreaterEqual(float(getattr(dummy, "_ttfc_eval_queries", 0.0)), float(images.shape[0]))
+@@ -236,7 +242,7 @@ class TestC074TTFC(unittest.TestCase):
+         os.environ["GLIA_H6_TTFC"] = "0"
+         try:
+             dummy2 = _DummyReadout(model, means, precs, normalize=True,
+-                                   hooks_cfg=candidate_h6_config("H6-AR"))
++                                   hooks_cfg=_ttfc_only_cfg())
+             _, _, acc_kill = bicyc_mod.Appr.eval(dummy2, 0, loader)
+             self.assertAlmostEqual(float(acc_kill), exp_off, places=6)
+             self.assertEqual(float(getattr(dummy2, "_ttfc_eval_queries", 0.0)), 0.0)
+diff --git a/tests/test_h6_c101_pvq.py b/tests/test_h6_c101_pvq.py
+new file mode 100644
+index 00000000..7a1a1199
+--- /dev/null
++++ b/tests/test_h6_c101_pvq.py
+@@ -0,0 +1,328 @@
++"""C101 PVQ: pooled-view query readout contract tests (CPU only).
++
++Covers:
++  V1  the flag exists only on the H6-AR H6InvariantConfig entry and honours
++      the GLIA_H6_PVQ=0 kill switch;
++  V2  pooled_two_view_dist equals the exact parent quadratic form evaluated
++      on the pooled raw query feature, in both normalised and unnormalised
++      paths, and returns the exact TTFC score alongside;
++  V3  the exact algebraic identity
++      0.5(q(u+)+q(u-)) = q((u++u-)/2) + 0.25 (u+-u-)^T P (u+-u-)
++      holds for the unnormalised quadratic form;
++  V4  identical views make PVQ and TTFC bit-identical to the parent readout;
++  V5  pooled_view_stats exact on constructed tensors (convention gap, chord);
++  V6  changed-decision count/frac exact against manual argmin comparison;
++  V7  eval integration through bicyc.Appr.eval: PVQ ON with the H6-AR config
++      returns the manual pooled-distance accuracy and populates the PVQ
++      counters; the TTFC accumulators stay populated; the kill switch restores
++      the parent single-view accuracy; a flip-invariant model makes PVQ ==
++      parent bit-identical;
++  V8  source wiring: bicyc.Appr.eval gates on h6_c101_pvq.flag_enabled and
++      calls pooled_two_view_dist; bicyc_lebt_apg emits the h6_c101_pvq record;
++      glia61/config.py enables the flag on H6-AR only.
++"""
++import os
++import sys
++import unittest
++from pathlib import Path
++
++import torch
++import torch.nn as nn
++import torch.nn.functional as F
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach import h6_c101_pvq as PVQ  # noqa: E402
++from approach.glia61.config import candidate_h6_config  # noqa: E402
++from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
++
++
++class _FlipSensitiveModel(nn.Module):
++    """Deterministic model whose features change under horizontal flip."""
++
++    def __init__(self, dim=6, img=8, seed=0):
++        super().__init__()
++        g = torch.Generator().manual_seed(seed)
++        self.w = nn.Parameter(torch.randn(dim, 3 * img * img, generator=g),
++                              requires_grad=False)
++
++    def forward(self, x):
++        return x.reshape(x.shape[0], -1) @ self.w.t()
++
++
++class _FlipInvariantModel(nn.Module):
++    """Deterministic model invariant to horizontal flip (symmetric weights)."""
++
++    def __init__(self, dim=4, img=8, seed=0):
++        super().__init__()
++        g = torch.Generator().manual_seed(seed)
++        w = torch.randn(dim, 3, img, img, generator=g)
++        self.w = nn.Parameter(0.5 * (w + torch.flip(w, dims=(3,))),
++                              requires_grad=False)
++
++    def forward(self, x):
++        return torch.einsum("bchw,dchw->bd", x, self.w)
++
++
++def _parent_precision(dim, seed):
++    g = torch.Generator().manual_seed(int(seed))
++    a = torch.randn(dim, dim, generator=g)
++    cov = a @ a.T / dim + 0.4 * torch.eye(dim)
++    eye = torch.eye(dim)
++    c = cov + 3.0 * torch.mean(torch.diagonal(cov)) * eye + 1e-8 * eye
++    std = torch.sqrt(torch.diagonal(c) + 1e-12)
++    c = c / (std.unsqueeze(1) * std.unsqueeze(0) + 1e-12)
++    return torch.linalg.inv(c)
++
++
++def _parent_dist(features, means, precs, normalize=True):
++    if normalize:
++        diff = (F.normalize(features, p=2, dim=-1).unsqueeze(1)
++                - F.normalize(means, p=2, dim=-1).unsqueeze(0))
++    else:
++        diff = features.unsqueeze(1) - means.unsqueeze(0)
++    res = diff.unsqueeze(2) @ precs.unsqueeze(0)
++    res = res @ diff.unsqueeze(3)
++    return res.squeeze(2).squeeze(2)
++
++
++class _DummyReadout:
++    """Minimal carrier for bicyc.Appr.eval (bayes branch)."""
++
++    def __init__(self, model, means, precs, normalize=True, hooks_cfg=None):
++        self.device = torch.device("cpu")
++        self.model = model
++        self.means = means.detach().clone()
++        self.covs_inverted = precs.detach().clone()
++        self.classifier = "bayes"
++        self.is_normalization = bool(normalize)
++        self.classes_in_tasks = [int(means.shape[0])]
++        self.task_offset = [0]
++
++        class _H:
++            pass
++        self._h6_hooks = _H()
++        self._h6_hooks.cfg = hooks_cfg
++
++
++class TestC101PVQ(unittest.TestCase):
++    def test_config_flag_only_on_h6_ar(self):
++        ar = candidate_h6_config("H6-AR")
++        self.assertTrue(bool(ar.use_pooled_view_query_readout))
++        self.assertFalse(bool(H6InvariantConfig().use_pooled_view_query_readout))
++        self.assertIsNone(candidate_h6_config("legacy"))
++        # other registered variants keep the flag off
++        for name in ("QMC-GC", "QMC-GC-C003", "C015"):
++            self.assertFalse(bool(candidate_h6_config(name).use_pooled_view_query_readout))
++
++    def test_flag_enabled_respects_env_override(self):
++        cfg = candidate_h6_config("H6-AR")
++        old = os.environ.pop("GLIA_H6_PVQ", None)
++        try:
++            self.assertTrue(PVQ.flag_enabled(cfg))
++            self.assertFalse(PVQ.flag_enabled(None))
++            self.assertFalse(PVQ.flag_enabled(H6InvariantConfig()))
++            os.environ["GLIA_H6_PVQ"] = "0"
++            self.assertFalse(PVQ.flag_enabled(cfg))
++        finally:
++            os.environ.pop("GLIA_H6_PVQ", None)
++            if old is not None:
++                os.environ["GLIA_H6_PVQ"] = old
++
++    def test_pooled_two_view_dist_exact_normalised(self):
++        g = torch.Generator().manual_seed(3)
++        dim, n, nb = 6, 5, 7
++        z_pos = torch.randn(nb, dim, generator=g)
++        z_neg = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 10 + c) for c in range(n)])
++        d_pvq, d_ttfc, st = PVQ.pooled_two_view_dist(
++            z_pos, z_neg, means, precs, True)
++        ref_pool = _parent_dist(0.5 * (z_pos + z_neg), means, precs, normalize=True)
++        ref_pos = _parent_dist(z_pos, means, precs, normalize=True)
++        ref_neg = _parent_dist(z_neg, means, precs, normalize=True)
++        self.assertTrue(bool(torch.allclose(d_pvq, ref_pool, atol=1e-6)))
++        self.assertTrue(bool(torch.allclose(d_ttfc, 0.5 * (ref_pos + ref_neg), atol=1e-6)))
++        self.assertEqual(st["pvq_queries"], nb)
++        self.assertGreater(st["pvq_pool_shift_mean"], 0.0)
++
++    def test_pooled_two_view_dist_exact_unnormalised(self):
++        g = torch.Generator().manual_seed(4)
++        dim, n, nb = 5, 4, 6
++        z_pos = torch.randn(nb, dim, generator=g)
++        z_neg = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 20 + c) for c in range(n)])
++        d_pvq, d_ttfc, _ = PVQ.pooled_two_view_dist(
++            z_pos, z_neg, means, precs, False)
++        ref_pool = _parent_dist(0.5 * (z_pos + z_neg), means, precs, normalize=False)
++        ref_pos = _parent_dist(z_pos, means, precs, normalize=False)
++        ref_neg = _parent_dist(z_neg, means, precs, normalize=False)
++        self.assertTrue(bool(torch.allclose(d_pvq, ref_pool, atol=1e-6)))
++        self.assertTrue(bool(torch.allclose(d_ttfc, 0.5 * (ref_pos + ref_neg), atol=1e-6)))
++
++    def test_exact_chord_algebra(self):
++        # 0.5(q(a)+q(b)) = q((a+b)/2) + 0.25 (a-b)^T P (a-b) for the quadratic
++        # form without normalisation (linear terms cancel).
++        g = torch.Generator().manual_seed(5)
++        dim, n, nb = 6, 3, 8
++        a = torch.randn(nb, dim, generator=g)
++        b = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 30 + c) for c in range(n)])
++        d_pvq, d_ttfc, _ = PVQ.pooled_two_view_dist(a, b, means, precs, False)
++        delta = a - b
++        chord = torch.einsum("bd,cde,be->bc", delta, precs, delta)
++        self.assertTrue(bool(torch.allclose(d_ttfc, d_pvq + 0.25 * chord, atol=1e-5)))
++
++    def test_identical_views_reduce_to_parent(self):
++        g = torch.Generator().manual_seed(6)
++        dim, n, nb = 6, 5, 9
++        z = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 40 + c) for c in range(n)])
++        d_pvq, d_ttfc, st = PVQ.pooled_two_view_dist(z, z.clone(), means, precs, True)
++        ref = _parent_dist(z, means, precs, normalize=True)
++        self.assertTrue(bool(torch.equal(torch.argmin(d_pvq, dim=1),
++                                         torch.argmin(ref, dim=1))))
++        self.assertTrue(bool(torch.allclose(d_pvq, ref, atol=1e-6)))
++        self.assertTrue(bool(torch.allclose(d_ttfc, ref, atol=1e-6)))
++        self.assertAlmostEqual(st["pvq_pool_shift_mean"], 0.0, places=6)
++        self.assertEqual(st["pvq_changed_count"], 0.0)
++
++    def test_pooled_view_stats_exact(self):
++        # uneven view norms make averaging-then-normalising differ from
++        # normalising-then-averaging (nonzero convention gap)
++        c = 2 ** 0.5 / 2.0
++        z_pos = torch.tensor([[1.0, 0.0], [2.0, 0.0]])
++        z_neg = torch.tensor([[3.0 * c, 3.0 * c], [4.0 * c, 4.0 * c]])
++        z_pool = 0.5 * (z_pos + z_neg)
++        st = PVQ.pooled_view_stats(z_pos, z_neg, z_pool)
++        self.assertEqual(st["pvq_queries"], 2)
++        ua = F.normalize(z_pos, p=2, dim=1)
++        ub = F.normalize(z_neg, p=2, dim=1)
++        up = F.normalize(z_pool, p=2, dim=1)
++        self.assertAlmostEqual(st["pvq_flip_dist_mean"],
++                               float((ua - ub).norm(dim=1).mean()), places=5)
++        self.assertAlmostEqual(st["pvq_pool_shift_mean"],
++                               float((up - 0.5 * (ua + ub)).norm(dim=1).mean()), places=5)
++        self.assertGreater(st["pvq_pool_shift_mean"], 0.0)
++        empty = PVQ.pooled_view_stats(None, None, None)
++        self.assertEqual(empty["pvq_queries"], 0)
++
++    def test_changed_decision_count_exact(self):
++        g = torch.Generator().manual_seed(7)
++        dim, n, nb = 4, 3, 10
++        z_pos = torch.randn(nb, dim, generator=g)
++        z_neg = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 50 + c) for c in range(n)])
++        d_pvq, d_ttfc, st = PVQ.pooled_two_view_dist(
++            z_pos, z_neg, means, precs, True)
++        changed = (torch.argmin(d_pvq, dim=1) != torch.argmin(d_ttfc, dim=1))
++        self.assertEqual(st["pvq_changed_count"], float(changed.sum()))
++        self.assertAlmostEqual(st["pvq_changed_frac"], float(changed.float().mean()), places=7)
++
++    def _loader(self, n_images=12, img=8, seed=7):
++        g = torch.Generator().manual_seed(seed)
++        images = torch.randn(n_images, 3, img, img, generator=g)
++        targets = torch.arange(n_images) % 4
++        return [(images, targets)]
++
++    def test_eval_integration_pooled_readout(self):
++        try:
++            import torchmetrics  # noqa: F401
++        except ModuleNotFoundError:
++            self.skipTest("torchmetrics unavailable in this environment")
++        from approach import bicyc as bicyc_mod
++        dim, n = 6, 4
++        model = _FlipSensitiveModel(dim=dim, img=8, seed=11)
++        g = torch.Generator().manual_seed(12)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 60 + c) for c in range(n)])
++        loader = self._loader()
++        images, targets = loader[0]
++
++        z_pos = model(images)
++        z_neg = model(torch.flip(images, dims=(3,)))
++        d_pos = _parent_dist(z_pos, means, precs, normalize=True)
++        d_pool = _parent_dist(0.5 * (z_pos + z_neg), means, precs, normalize=True)
++        d_two = 0.5 * (d_pos + _parent_dist(z_neg, means, precs, normalize=True))
++        exp_parent = float((torch.argmin(d_pos, dim=1) == targets).float().mean())
++        exp_pool = float((torch.argmin(d_pool, dim=1) == targets).float().mean())
++        self.assertFalse(bool(torch.allclose(d_pool, d_two)))
++
++        # base config: PVQ off, TTFC off -> parent single-view readout
++        dummy = _DummyReadout(model, means, precs, normalize=True,
++                              hooks_cfg=H6InvariantConfig())
++        _, _, acc_off = bicyc_mod.Appr.eval(dummy, 0, loader)
++        self.assertAlmostEqual(float(acc_off), exp_parent, places=6)
++
++        # H6-AR config carries both TTFC and PVQ; PVQ takes precedence
++        dummy_pvq = _DummyReadout(model, means, precs, normalize=True,
++                                  hooks_cfg=candidate_h6_config("H6-AR"))
++        _, _, acc_pvq = bicyc_mod.Appr.eval(dummy_pvq, 0, loader)
++        self.assertAlmostEqual(float(acc_pvq), exp_pool, places=6)
++        self.assertGreaterEqual(float(getattr(dummy_pvq, "_pvq_eval_queries", 0.0)),
++                                float(images.shape[0]))
++        self.assertGreaterEqual(float(getattr(dummy_pvq, "_pvq_eval_changed", 0.0)), 0.0)
++        # C074 TTFC accumulators remain populated for the existing telemetry
++        self.assertGreaterEqual(float(getattr(dummy_pvq, "_ttfc_eval_queries", 0.0)),
++                                float(images.shape[0]))
++
++        # kill switch -> parent single-view path even with the H6-AR config
++        old = os.environ.pop("GLIA_H6_TTFC", None)  # keep TTFC default (on but bypassed)
++        os.environ["GLIA_H6_PVQ"] = "0"
++        try:
++            dummy_kill = _DummyReadout(model, means, precs, normalize=True,
++                                       hooks_cfg=candidate_h6_config("H6-AR"))
++            _, _, acc_kill = bicyc_mod.Appr.eval(dummy_kill, 0, loader)
++            # with PVQ disabled in H6-AR, TTFC is still enabled -> two-view avg
++            exp_two = float((torch.argmin(d_two, dim=1) == targets).float().mean())
++            self.assertAlmostEqual(float(acc_kill), exp_two, places=6)
++            self.assertEqual(float(getattr(dummy_kill, "_pvq_eval_queries", 0.0)), 0.0)
++        finally:
++            os.environ.pop("GLIA_H6_PVQ", None)
++            if old is not None:
++                os.environ["GLIA_H6_TTFC"] = old
++
++    def test_eval_integration_flip_invariant_identity(self):
++        try:
++            import torchmetrics  # noqa: F401
++        except ModuleNotFoundError:
++            self.skipTest("torchmetrics unavailable in this environment")
++        from approach import bicyc as bicyc_mod
++        dim, n = 4, 4
++        model = _FlipInvariantModel(dim=dim, img=8, seed=21)
++        g = torch.Generator().manual_seed(22)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 70 + c) for c in range(n)])
++        loader = self._loader(seed=23)
++        d1 = _DummyReadout(model, means, precs, normalize=True,
++                           hooks_cfg=H6InvariantConfig())
++        d2 = _DummyReadout(model, means, precs, normalize=True,
++                           hooks_cfg=candidate_h6_config("H6-AR"))
++        _, _, a1 = bicyc_mod.Appr.eval(d1, 0, loader)
++        _, _, a2 = bicyc_mod.Appr.eval(d2, 0, loader)
++        self.assertAlmostEqual(float(a1), float(a2), places=7)
++        self.assertAlmostEqual(float(getattr(d2, "_pvq_eval_changed", 0.0)), 0.0, places=6)
++
++    def test_source_wiring(self):
++        src = (ROOT / "src" / "approach")
++        bicyc_txt = (src / "bicyc.py").read_text(encoding="utf-8")
++        self.assertIn("from . import h6_c101_pvq", bicyc_txt)
++        self.assertIn("h6_c101_pvq.flag_enabled(_ttfc_cfg)", bicyc_txt)
++        self.assertIn("h6_c101_pvq.pooled_two_view_dist", bicyc_txt)
++        apg_txt = (src / "bicyc_lebt_apg.py").read_text(encoding="utf-8")
++        self.assertIn("from approach import h6_c101_pvq", apg_txt)
++        self.assertIn('"event": "h6_c101_pvq"', apg_txt)
++        cfg_txt = (src / "glia61" / "config.py").read_text(encoding="utf-8")
++        self.assertEqual(cfg_txt.count("use_pooled_view_query_readout=True"), 1)
++        ops_txt = (src / "h6_invariant_ops.py").read_text(encoding="utf-8")
++        self.assertIn("use_pooled_view_query_readout: bool = False", ops_txt)
++
++
++if __name__ == "__main__":
++    unittest.main()

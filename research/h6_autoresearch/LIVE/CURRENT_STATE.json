@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "a_map_continuity",
- "candidate_hypothesis": "[direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries",
+ "candidate_code_sha": "dd94c7fd1af28cb9aa0dcaae0d938fbbf469fdab",
+ "candidate_direction": "A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase",
+ "candidate_hypothesis": "The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0.9, weight_decay 5e-4), but restarts with an empty optimizer state, discarding the adapter's task-phase momentum buffer. Carrying b_0 = b_T from the task-phase optimizer into the boundary-refit optimizer is the exact continuation of first-order optimizer state on identical parameters and removes the cold-start transient of the first refit steps; because the refit step budget is protocol-dependent (85 vs 40 steps at 10ep, 255 vs 120 at 30ep) and P3 has 19 vs 9 boundaries, removing this transient should stabilise boundary transport maps and lift long-horizon retention/coverage without changing any loss, schedule or hyperparameter.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -40,7 +40,7 @@
  },
  "completed_cells": 0,
  "controller_error": null,
- "controller_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
+ "controller_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
  "controller_status": "RECOVERING",
  "current_candidate": "C117",
  "current_cell_status": "RETRYING",
@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T13:39:42Z",
+ "heartbeat_utc": "2026-12-29T13:47:25Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -58,15 +58,15 @@
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": null,
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
-   "evolve_task_id": "evolve_C117_01_d74004b2",
+   "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": null,
-   "pending_postmortem": "C115",
-   "state": "IMPLEMENTING",
-   "total_cells": 0
+   "pending_postmortem": null,
+   "state": "10EP",
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -108,9 +108,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T13:39:44Z",
+ "last_updated_utc": "2026-12-29T13:47:26Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "71bed8cbe62d910616e1700c5f9a9b6a53c8617c",
+ "last_verified_live_commit": "f2562a49f16ada7bfe3607c762c52bdba6d891fd",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -118,11 +118,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
- "predecessor_run_id": "7929a505c52f4a45b8460581e3e52649",
+ "predecessor_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
  "schema_version": 1,
- "snapshot_controller_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
- "snapshot_event_seq": 20618,
- "snapshot_seq": 4351,
+ "snapshot_controller_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
+ "snapshot_event_seq": 20626,
+ "snapshot_seq": 4353,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -135,6 +135,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

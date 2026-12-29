@@ -3339,23 +3339,44 @@ def _ensure_candidate_harness_current(state, cand):
     creates a clean harness-sync commit on a dedicated branch (scientific diff
     unchanged) and updates cand["candidate_sha"] so the experiment worktree is
     clean, carries the active harness, and is re-audited under the new rules.
+    Idempotent: retries reuse an existing valid harness branch instead of
+    failing on "branch already exists".
     """
     import shutil as _shutil
     snap = _harness_snapshot()
     old_sha = str(cand.get("candidate_sha") or "")
     if not old_sha:
         return False
-    stale = False
-    for rel, data in sorted(snap.items()):
-        blob = subprocess.run(["git", "cat-file", "blob", "%s:tools/autoresearch/%s" % (old_sha, rel)],
-                              cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if blob.returncode != 0 or blob.stdout != data:
-            stale = True
-            break
-    if not stale:
+    def _tree_harness_ok(commit):
+        for rel, data in sorted(snap.items()):
+            blob = subprocess.run(["git", "cat-file", "blob", "%s:tools/autoresearch/%s" % (commit, rel)],
+                                  cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if blob.returncode != 0 or blob.stdout != data:
+                return False
+        return True
+    if _tree_harness_ok(old_sha):
         return False
     cid = cand["id"]
     branch = "harness/%s-%s" % (cid, old_sha[:8])
+    existing = subprocess.run(["git", "rev-parse", "--verify", branch],
+                              cwd=str(ROOT), capture_output=True, text=True)
+    if existing.returncode == 0:
+        tip = (existing.stdout or "").strip()
+        sci_diff = subprocess.run(["git", "diff", "--name-only", old_sha, tip],
+                                  cwd=str(ROOT), capture_output=True, text=True)
+        paths = [x.strip() for x in (sci_diff.stdout or "").splitlines() if x.strip()]
+        if _tree_harness_ok(tip) and all(x.startswith("tools/autoresearch/") for x in paths):
+            cand["harness_rebased_from"] = cand.get("harness_rebased_from") or old_sha
+            cand["candidate_sha"] = tip
+            cand["branch"] = branch
+            cand["harness_managed_files"] = sorted(set((cand.get("harness_managed_files") or [])
+                                                       + ["tools/autoresearch/" + rel for rel in snap]))
+            cand["updated_at"] = utc()
+            save_state(state)
+            log_event(state, "candidate_harness_rebased", candidate_id=cid, code_sha=tip,
+                      event_result="REUSED_BRANCH", details={"from_sha": old_sha, "branch": branch})
+            return True
+        subprocess.run(["git", "branch", "-f", branch, old_sha], cwd=str(ROOT), check=True)
     rebase_wt = LIFECYCLE / "harness_rebase_wt" / cid
     rebase_wt.parent.mkdir(parents=True, exist_ok=True)
     _remove_worktree(rebase_wt)
@@ -3373,10 +3394,13 @@ def _ensure_candidate_harness_current(state, cand):
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
         subprocess.run(["git", "add", "--", "tools/autoresearch"], cwd=str(rebase_wt), check=True)
-        subprocess.run(["git", "-c", "user.name=autoresearch", "-c", "user.email=autoresearch@local",
-                        "commit", "-q", "-m",
-                        "chore(harness): sync authoritative harness for %s re-audit" % cid],
-                       cwd=str(rebase_wt), check=True)
+        st = subprocess.run(["git", "status", "--porcelain"], cwd=str(rebase_wt),
+                            capture_output=True, text=True, check=True)
+        if (st.stdout or "").strip():
+            subprocess.run(["git", "-c", "user.name=autoresearch", "-c", "user.email=autoresearch@local",
+                            "commit", "-q", "-m",
+                            "chore(harness): sync authoritative harness for %s re-audit" % cid],
+                           cwd=str(rebase_wt), check=True)
         new_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(rebase_wt),
                                  capture_output=True, text=True, check=True).stdout.strip()
     finally:

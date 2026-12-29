@@ -7,92 +7,99 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "de910c71261112facf23df2005eb93f4ed865781",
- "candidate_direction": "A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase",
- "candidate_hypothesis": "The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0.9, weight_decay 5e-4), but restarts with an empty optimizer state, discarding the adapter's task-phase momentum buffer. Carrying b_0 = b_T from the task-phase optimizer into the boundary-refit optimizer is the exact continuation of first-order optimizer state on identical parameters and removes the cold-start transient of the first refit steps; because the refit step budget is protocol-dependent (85 vs 40 steps at 10ep, 255 vs 120 at 30ep) and P3 has 19 vs 9 boundaries, removing this transient should stabilise boundary transport maps and lift long-horizon retention/coverage without changing any loss, schedule or hyperparameter.",
+ "candidate_code_sha": "1325050c60e33ccd40f37bcd7850419d0e5025bb",
+ "candidate_direction": "A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh",
+ "candidate_hypothesis": "The H6-AR boundary A-map refit minimizes unweighted pair MSE on current-task features q_t, but the fitted map is applied to stored old-class Gaussians p_old = (1/C) sum_c N(mu_c, Sigma_c) which occupy a different part of the old feature space (covariate shift / support extrapolation). Reweighting each real pair by the bounded density-ratio responsibility w(z)=p_old(z)/(p_old(z)+q_t(z)) in (0,1) makes the self-normalized refit risk a consistent estimator of the transport risk under the old/current overlap distribution r(z) ∝ p_old q_t/(p_old+q_t), reducing old-support extrapolation error and cumulative boundary drift without new probes, losses or hyperparameters.",
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 3,
+    "attempt": 4,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: verify rc=-1",
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:34:09Z"
+    "updated_utc": "2026-12-29T14:46:21Z"
    },
    "P3_s0": {
-    "attempt": 3,
+    "attempt": 4,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: verify rc=-1",
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:34:09Z"
+    "updated_utc": "2026-12-29T14:46:21Z"
    }
   }
  },
  "completed_cells": 0,
  "controller_error": null,
- "controller_run_id": "263cace953d2414abf0dc1e88b4b1617",
+ "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "controller_status": "RECOVERING",
- "current_candidate": "C117",
- "current_cell_status": "RUNNING",
- "current_error": null,
+ "current_candidate": "C118",
+ "current_cell_status": "RETRYING",
+ "current_error": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T14:37:38Z",
+ "heartbeat_utc": "2026-12-29T14:46:20Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 17,
+      "attempt": 4,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": "EXPERIMENT_INCOMPLETE: verify rc=2",
+      "error": "EXPERIMENT_INCOMPLETE: verify rc=-1",
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
       "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T14:32:06Z"
+      "updated_utc": "2026-12-29T14:46:21Z"
      },
      "P3_s0": {
-      "attempt": 17,
+      "attempt": 4,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": "EXPERIMENT_INCOMPLETE: verify rc=2",
+      "error": "EXPERIMENT_INCOMPLETE: verify rc=-1",
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
       "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T14:32:06Z"
+      "updated_utc": "2026-12-29T14:46:21Z"
      }
     }
    },
    "completed_cells": 0,
-   "current_candidate": "C117",
+   "current_candidate": "C118",
    "current_cell_status": "RETRYING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C118",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
+    "stage": "10ep",
+    "timestamp": "2026-12-29T14:46:21Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -135,9 +142,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T14:37:40Z",
+ "last_updated_utc": "2026-12-29T14:46:22Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "11f13c12182963c79004a21fb87ce3e3a9377e08",
+ "last_verified_live_commit": "1b263a53893877feae59f6aa0634a2086944ad4a",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -145,11 +152,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
- "predecessor_run_id": "2bb863597edf4ef4bd1ffbf430241776",
+ "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
- "snapshot_controller_run_id": "263cace953d2414abf0dc1e88b4b1617",
- "snapshot_event_seq": 20784,
- "snapshot_seq": 4367,
+ "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
+ "snapshot_event_seq": 20809,
+ "snapshot_seq": 4370,
  "stage_seed_policy": {
   "10ep": [
    0

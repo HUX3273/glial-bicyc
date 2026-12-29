@@ -1,28 +1,25 @@
-# Candidate C119
+# Candidate C120
 
-- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `transport_composition (hint, binding false) -> pivot: anchor influence shape on `  gate_policy: `v4_dual_channel`
-- parent: `C074` (C119)  parent_sha: `3e2b536147e6`
-- branch: `harness/C119-8dd3d15f`  candidate_code_sha: `8dd3d15f5e3d5a8f259b492520c6e1388ffc147a`
-- hypothesis: The H6-AR backbone-reaching anchor L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 has a linear (MSE) influence function in the residual norm, so a heavy tail of large-residual current-task samples dominates the batch anchor gradient; those samples are exactly the acquisition-conflict samples whose new-model features deviate most from the frozen old frame, and their unbounded pull is the channel by which the anchor's equal-dimension sufficiency conflict drives the 200ep diagonal collapse on LEBT-active tasks. Replacing the linear influence by a concave, monotone, scale-free Huberized surrogate rho(r) = 2*kappa*s^2*(sqrt(1 + r/(kappa*s^2)) - 1) with detached batch scale s^2 = mean_i r_i and fixed kappa = 4 keeps the parent MSE dose on the bulk (samples with r <= mean(r) keep gradient weight >= 0.894) while capping the per-sample influence at 2*sqrt(kappa) times the RMS residual, reducing the acquisition tax of the anchor on LEBT-active tasks without giving up its retention protection across P0 and P3 and at every budget.
-- created_utc: 2026-12-29T16:18:34Z  updated_utc: 2026-12-29T17:40:11Z
+- status: `stage30_running`  stage_status: `30ep_confirmation`
+- direction: `transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc`  gate_policy: `v4_dual_channel`
+- parent: `C074` (C120)  parent_sha: `3e2b536147e6`
+- branch: `harness/C120-98630fa4`  candidate_code_sha: `98630fa470593443708fd9c676bf51085263d65a`
+- hypothesis: The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; C116 showed that one extra refit epoch lifts all six 10ep signed deltas while its plateau rule never fired). Because the adapter's output layer is linear in its hidden features, replacing the SGD-endpoint last Linear layer by the exact ridge least-squares (variable-projection) solution given the SGD-trained hidden features - computed in float64 from one deterministic streamed pass of normal equations over the boundary pairs with a scale-free ridge and a monotone guard - attains the exact least-squares optimum of the linear block of the refit objective in zero extra optimizer steps, producing a strictly better fit of the deployed transport map to the same objective without changing the trunk, pairs, losses, epochs, optimizer, masks, state write or readout.
+- created_utc: None  updated_utc: 2026-12-29T17:43:20Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `8dd3d15f5e3d` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `8dd3d15f5e3d` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `98630fa47059` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `98630fa47059` |
 
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.1965
-- deltas: `{"P0": {"d_A_inc": 0.7164563492063607, "d_A_last": 1.7099999999999973, "d_F_last": 1.5999999999999996}, "P3": {"d_A_inc": 0.9426577058991903, "d_A_last": 1.6600000000000001, "d_F_last": 0.5499999999999989}}`
-- coverage: `{"P0": "7/10", "P3": "15/20"}`
-- vector: `{"P0.d_A_inc": 0.7164563492063607, "P0.d_A_last": 1.7099999999999973, "P0.d_F_last": 1.5999999999999996, "P3.d_A_inc": 0.9426577058991903, "P3.d_A_last": 1.6600000000000001, "P3.d_F_last": 0.5499999999999989}`
-
-## Failure reason
-10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < 16/20 (80%)
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.4781
+- deltas: `{"P0": {"d_A_inc": 0.6065555555555626, "d_A_last": 2.259999999999998, "d_F_last": 1.8800000000000008}, "P3": {"d_A_inc": 1.8217869314637873, "d_A_last": 2.42, "d_F_last": -0.120000000000001}}`
+- coverage: `{"P0": "9/10", "P3": "13/20"}`
+- vector: `{"P0.d_A_inc": 0.6065555555555626, "P0.d_A_last": 2.259999999999998, "P0.d_F_last": 1.8800000000000008, "P3.d_A_inc": 1.8217869314637873, "P3.d_A_last": 2.42, "P3.d_F_last": -0.120000000000001}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `8dd3d15f5e3d` | keep_or_complete | 1.1965 | ALGORITHM_GATE_FAILED | native Executor candidate |
+| 1 | `98630fa47059` | keep | 1.4781 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

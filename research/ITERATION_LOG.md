@@ -5829,3 +5829,10 @@ PR #44（80% 严格终局覆盖率规则，`EXPERIMENT_PROTOCOL.md` §9 及 R353
   - C102 `/tmp/h6_c101_task_c102_r1`：11 payload 文件，`test_h6_c102_wca` 10/10 OK (rc=0)；同一 15 模块回归 107/108 + 同一既有失败。
 - **Preflight / submit**：`--variant-index 0`、`--variant-index 1`、聚合三次均 `ok=true, tree_ok=true, schema_ok=true, pin_ok=true`、无 warnings/forbidden hits；单次 `submit` 返回 `ok=true, errors=[]`，`status=done`；临时 `_out` 已删除。正式 10ep/30ep/200ep 结果待 Controller 调度，尚无任何 Gate 结论。
 - **证据留存**：`_evidence_C101/server_test_C101_r1.json`、`_evidence_C101/server_test_C102_r1.json`；两候选各自 worktree 内含 `research/h6_autoresearch/variants/{C101,C102}/` 四件套与 `candidate_cards/{C101,C102}-impl.md`（含 H6_MECHANISM_EVIDENCE）。
+
+## 2026-12-29 08:40 — 向 Brain 汇报 C101 SCC 手动轮次（含合规缺口）+ C103/C104 结果
+
+- **合规缺口**：`MR-20261228T182246Z-fe351a`（Brain C101 H6-AR-SCC，原文 SHA `2bd1eceb…`）虽正确注入并绑定 `evolve_C103_01_a56365a2`，但 **SCC 分支 `candidate/H6-AR-SymmetricConflict` @ `57dd9d82` 未被移植/测试**（C103/C104 代码树无 `h6_symmetric_conflict.py`、遥测无 `scc_*`）。原因是自动科研先生成 `evolve_C101_01_d9837949`（自动 C101=PVQ、C102=WCA），Worker 把自动 C101 30ep 失败误当成 Brain 的 SCC 失败，转而执行原文 fallback 方向（检查 CE/KD 目标本身），产出 C103 DMA 与 C104 UAC。SCC 假设目前既未证实也未证伪，需重派严格验证。
+- 自动 C101 PVQ 上下文：10ep STAGE_PASSED（P0 +0.8278/+2.06/+1.60 8/10；P3 +0.9653/+1.77/+0.59 16/20）；30ep ALGORITHM_GATE_FAILED（P0 +1.2150/+1.05/−0.92 6/10；P3 +1.3204/+2.59/−0.01 16/20）。C102 WCA 10ep FAILED（P3 d_F_last −0.13、13/20）。
+- 实际手动轮次（vs B0-H6WEIGHT 诊断筛查，非 Official-B0）：C103 `af0f3e6c` DMA 10ep P0 +0.7084/+1.35/−1.33 cov 6/10、P3 +1.0117/+2.16/−3.15 cov 12/20（mean I +4.680 但 F_last 反向恶化，acquisition 释放过猛）；C104 `71740bf9` UAC 10ep P0 +0.7625/+1.95/+1.78 cov 8/10、P3 +0.9636/+1.73/+0.50 cov 15/20（仍差 1 任务）。两者均未晋级 30/200ep。
+- 导出分支 `evidence/SCC-MANUAL-C103-C104-10ep` @ `75483517`（基于 `evidence/PARETO-C099-C100-10ep` `521baf11`），顶层 `SCC_MANUAL_ROUND_C103_C104_BRAIN_REPORT.md` 明确合规缺口、自动 C101 PVQ 上下文、C103/C104 完整代码/矩阵/全量遥测（服务器 diag SHA 抽检 4/4+4/4 一致），并建议重派 SCC 严格验证（避免自动/手动编号冲突）。

@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T10:33:06Z
+Generated (snapshot): 2026-12-29T10:43:43Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `3282f223d3214a5a9bc7a9754985721e` |
+| controller_run_id | `25b9af4532e545ad8f23fe4e9c670f14` |
 | controller_status | **RECOVERING** |
-| heartbeat_utc | 2026-12-29T10:33:06Z |
+| heartbeat_utc | 2026-12-29T10:43:43Z |
 | heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ef05e648411f` |
+| last_verified_live_commit (previous) | `824f602e4110` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -30,10 +30,10 @@ Generated (snapshot): 2026-12-29T10:33:06Z
 | parent_candidate | C074 |
 | candidate_code_sha | `-` |
 | direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
-| current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
-| current_cell_status | ARCHIVED |
+| current_stage | 30ep |
+| current_protocol / seed | None / None |
+| cells completed / total | **0 / 0** |
+| current_cell_status | None |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T09:58:50Z", "candidate": "C114", "decision_id": "D0126", "evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 12/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 1.823777777777778, "P0.d_A_last": 2.66, "P0.d_F_last": 0.7799999999999994, "P3.d_A_inc": 1.0743870249977086, "P3.d_A_last": 1.040000000000001, "P3.d_F_last": 0.4299999999999997}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -46,13 +46,6 @@ Generated (snapshot): 2026-12-29T10:33:06Z
 | A | True | IMPLEMENTING | C115 | - | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
-
-| cell | protocol | seed | state | attempt | trial_sha | error |
-|---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `af9d604fdabb` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `af9d604fdabb` |  |
-
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
@@ -61,7 +54,7 @@ Generated (snapshot): 2026-12-29T10:33:06Z
 | C110 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.3994); P0.d_A_last not > 0 (-1.4500); P |
 | C111 | open_direction: functional-nullspace innovation reinvestment on the APG-attenuat | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (8 |
-| C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
+| C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage30_manual_pending | STAGE_PASSED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | affine_support_anchor | agent_waiting | - | - | - |  |
 | C116 | affine_support_anchor | agent_waiting | - | - | - |  |
@@ -204,22 +197,22 @@ Generated (snapshot): 2026-12-29T10:33:06Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5847)
+## Latest events (last 12 of 5869)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20269 | 2026-12-29T10:24:26Z | STATE_TRANSITION | C115 | 10ep | None | STOPPED |
-| 20270 | 2026-12-29T10:24:26Z | CONTROLLER_STOPPED | C115 | 10ep | None | STOPPED |
-| 20271 | 2026-12-29T10:25:48Z | STATE_TRANSITION | C115 | 10ep | None | RECOVERING |
-| 20272 | 2026-12-29T10:25:48Z | CONTROLLER_STARTED | C115 | 10ep | None | RECOVERING |
-| 20273 | 2026-12-29T10:26:09Z | STATE_TRANSITION | C115 | 10ep | None | IDLE |
-| 20274 | 2026-12-29T10:26:10Z | STATE_TRANSITION | C115 | 10ep | None | DESIGNING_CANDIDATE |
-| 20275 | 2026-12-29T10:26:10Z | STATE_TRANSITION | C115 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 20276 | 2026-12-29T10:26:10Z | EVOLVE_TASK_WAITING | C115 | 10ep | None | WAITING |
-| 20277 | 2026-12-29T10:32:37Z | STATE_TRANSITION | C115 | 10ep | None | STOPPED |
-| 20278 | 2026-12-29T10:32:37Z | CONTROLLER_STOPPED | C115 | 10ep | None | STOPPED |
-| 20279 | 2026-12-29T10:33:06Z | STATE_TRANSITION | C115 | 10ep | None | RECOVERING |
-| 20280 | 2026-12-29T10:33:06Z | CONTROLLER_STARTED | C115 | 10ep | None | RECOVERING |
+| 20291 | 2026-12-29T10:41:12Z | STATE_TRANSITION | C113 | 30ep | None | STOPPED |
+| 20292 | 2026-12-29T10:41:12Z | CONTROLLER_STOPPED | C113 | 30ep | None | STOPPED |
+| 20293 | 2026-12-29T10:41:44Z | STATE_TRANSITION | C113 | 30ep | None | RECOVERING |
+| 20294 | 2026-12-29T10:41:44Z | CONTROLLER_STARTED | C113 | 30ep | None | RECOVERING |
+| 20295 | 2026-12-29T10:41:58Z | STATE_TRANSITION | C113 | 30ep | None | IDLE |
+| 20296 | 2026-12-29T10:41:58Z | STATE_TRANSITION | C113 | 30ep | None | DESIGNING_CANDIDATE |
+| 20297 | 2026-12-29T10:41:58Z | STATE_TRANSITION | C113 | 30ep | None | IMPLEMENTING_CANDIDATE |
+| 20298 | 2026-12-29T10:41:58Z | EVOLVE_TASK_WAITING | C113 | 10ep | None | WAITING |
+| 20299 | 2026-12-29T10:42:42Z | STATE_TRANSITION | C113 | 30ep | None | STOPPED |
+| 20300 | 2026-12-29T10:42:42Z | CONTROLLER_STOPPED | C113 | 30ep | None | STOPPED |
+| 20301 | 2026-12-29T10:43:43Z | STATE_TRANSITION | C115 | 30ep | None | RECOVERING |
+| 20302 | 2026-12-29T10:43:43Z | CONTROLLER_STARTED | C115 | 30ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

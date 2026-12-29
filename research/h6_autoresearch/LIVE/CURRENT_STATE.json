@@ -40,8 +40,8 @@
  },
  "completed_cells": 2,
  "controller_error": null,
- "controller_run_id": "7662a6196cf84f4dac1080d4c20ad2d7",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_run_id": "3282f223d3214a5a9bc7a9754985721e",
+ "controller_status": "RECOVERING",
  "current_candidate": "C115",
  "current_cell_status": "ARCHIVED",
  "current_error": null,
@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T10:29:18Z",
+ "heartbeat_utc": "2026-12-29T10:33:06Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -112,9 +112,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T10:29:32Z",
+ "last_updated_utc": "2026-12-29T10:33:07Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "5e88c8f4bd6fdd7e0499e10d0bbb697a8d77febd",
+ "last_verified_live_commit": "ef05e648411fc3b8ea0464814222c94fc99d628c",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -122,11 +122,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
- "predecessor_run_id": "76fad4b102e547209002623563c0ca8d",
+ "predecessor_run_id": "7662a6196cf84f4dac1080d4c20ad2d7",
  "schema_version": 1,
- "snapshot_controller_run_id": "7662a6196cf84f4dac1080d4c20ad2d7",
- "snapshot_event_seq": 20276,
- "snapshot_seq": 4293,
+ "snapshot_controller_run_id": "3282f223d3214a5a9bc7a9754985721e",
+ "snapshot_event_seq": 20280,
+ "snapshot_seq": 4295,
  "stage_seed_policy": {
   "10ep": [
    0

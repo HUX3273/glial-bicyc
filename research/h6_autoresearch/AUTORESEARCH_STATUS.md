@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T10:28:31Z
+Generated (snapshot): 2026-12-29T10:33:06Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `7662a6196cf84f4dac1080d4c20ad2d7` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T10:25:48Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| controller_run_id | `3282f223d3214a5a9bc7a9754985721e` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-29T10:33:06Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `5e88c8f4bd6f` |
+| last_verified_live_commit (previous) | `ef05e648411f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -204,14 +204,10 @@ Generated (snapshot): 2026-12-29T10:28:31Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5843)
+## Latest events (last 12 of 5847)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20265 | 2026-12-29T10:05:34Z | EVOLVE_TASK_WAITING | C115 | 10ep | None | WAITING |
-| 20266 | 2026-12-29T10:08:39Z | LIVE_SYNC_PENDING | C115 | 10ep | None | SYNC_PENDING |
-| 20267 | 2026-12-29T10:13:05Z | LIVE_SYNC_VERIFIED | C115 | 10ep | None | SYNCED |
-| 20268 | 2026-12-29T10:21:39Z | EVOLVE_TASK_WAITING | C115 | 10ep | None | WAITING |
 | 20269 | 2026-12-29T10:24:26Z | STATE_TRANSITION | C115 | 10ep | None | STOPPED |
 | 20270 | 2026-12-29T10:24:26Z | CONTROLLER_STOPPED | C115 | 10ep | None | STOPPED |
 | 20271 | 2026-12-29T10:25:48Z | STATE_TRANSITION | C115 | 10ep | None | RECOVERING |
@@ -220,6 +216,10 @@ Generated (snapshot): 2026-12-29T10:28:31Z
 | 20274 | 2026-12-29T10:26:10Z | STATE_TRANSITION | C115 | 10ep | None | DESIGNING_CANDIDATE |
 | 20275 | 2026-12-29T10:26:10Z | STATE_TRANSITION | C115 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 20276 | 2026-12-29T10:26:10Z | EVOLVE_TASK_WAITING | C115 | 10ep | None | WAITING |
+| 20277 | 2026-12-29T10:32:37Z | STATE_TRANSITION | C115 | 10ep | None | STOPPED |
+| 20278 | 2026-12-29T10:32:37Z | CONTROLLER_STOPPED | C115 | 10ep | None | STOPPED |
+| 20279 | 2026-12-29T10:33:06Z | STATE_TRANSITION | C115 | 10ep | None | RECOVERING |
+| 20280 | 2026-12-29T10:33:06Z | CONTROLLER_STARTED | C115 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

@@ -693,6 +693,7 @@ def evaluate_gate(stage, result, cfg=None, policy=None, recompute_canonical=True
                     return out
                 out["channel_b_reasons"] = b_reasons
             if stage == "200ep":
+                out["verdict"] = STAGE_PASSED if not strict_reasons else ALGORITHM_GATE_FAILED
                 out["channel"] = "A_formal_performance_passed" if not strict_reasons else "A_formal_performance_failed"
                 out["research_asset"] = research_asset_classification(result, out, stage, cfg)
                 out["promotion_priority"] = promotion_priority(result, out, stage, cfg)

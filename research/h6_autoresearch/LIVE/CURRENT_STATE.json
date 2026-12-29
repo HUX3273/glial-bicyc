@@ -13,7 +13,7 @@
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 13,
+    "attempt": 16,
     "cell_id": "P0_s0",
     "epochs": 10,
     "error": "controller interrupted; retry same cell",
@@ -22,10 +22,10 @@
     "stage": "10ep",
     "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:14:11Z"
+    "updated_utc": "2026-12-29T14:21:22Z"
    },
    "P3_s0": {
-    "attempt": 13,
+    "attempt": 16,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": "controller interrupted; retry same cell",
@@ -34,13 +34,13 @@
     "stage": "10ep",
     "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:14:11Z"
+    "updated_utc": "2026-12-29T14:21:22Z"
    }
   }
  },
  "completed_cells": 0,
  "controller_error": null,
- "controller_run_id": "553bf93c013a41f89448eef228513c93",
+ "controller_run_id": "2bb863597edf4ef4bd1ffbf430241776",
  "controller_status": "RECOVERING",
  "current_candidate": "C117",
  "current_cell_status": "RETRYING",
@@ -49,13 +49,13 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T14:14:10Z",
+ "heartbeat_utc": "2026-12-29T14:21:22Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 13,
+      "attempt": 16,
       "cell_id": "P0_s0",
       "epochs": 10,
       "error": null,
@@ -64,10 +64,10 @@
       "stage": "10ep",
       "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T14:06:10Z"
+      "updated_utc": "2026-12-29T14:19:34Z"
      },
      "P3_s0": {
-      "attempt": 13,
+      "attempt": 16,
       "cell_id": "P3_s0",
       "epochs": 10,
       "error": null,
@@ -76,7 +76,7 @@
       "stage": "10ep",
       "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T14:06:10Z"
+      "updated_utc": "2026-12-29T14:19:34Z"
      }
     }
    },
@@ -135,9 +135,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T14:14:11Z",
+ "last_updated_utc": "2026-12-29T14:21:24Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "048f3c4f6055b6efe30b4cb9ce45710d623158ad",
+ "last_verified_live_commit": "83149f758b63af6c94d71df92da5c9a0f69615d4",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -145,11 +145,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
- "predecessor_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
+ "predecessor_run_id": "553bf93c013a41f89448eef228513c93",
  "schema_version": 1,
- "snapshot_controller_run_id": "553bf93c013a41f89448eef228513c93",
- "snapshot_event_seq": 20722,
- "snapshot_seq": 4361,
+ "snapshot_controller_run_id": "2bb863597edf4ef4bd1ffbf430241776",
+ "snapshot_event_seq": 20749,
+ "snapshot_seq": 4363,
  "stage_seed_policy": {
   "10ep": [
    0

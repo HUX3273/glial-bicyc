@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:14:11Z
+Generated (snapshot): 2026-12-29T14:21:22Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `553bf93c013a41f89448eef228513c93` |
+| controller_run_id | `2bb863597edf4ef4bd1ffbf430241776` |
 | controller_status | **RECOVERING** |
-| heartbeat_utc | 2026-12-29T14:14:10Z |
+| heartbeat_utc | 2026-12-29T14:21:22Z |
 | heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `048f3c4f6055` |
+| last_verified_live_commit (previous) | `83149f758b63` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-29T14:14:11Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 13 | `` | controller interrupted; retry same cell |
-| P3_s0 | P3 | 0 | RETRYING | 13 | `` | controller interrupted; retry same cell |
+| P0_s0 | P0 | 0 | RETRYING | 16 | `` | controller interrupted; retry same cell |
+| P3_s0 | P3 | 0 | RETRYING | 16 | `` | controller interrupted; retry same cell |
 
 ## Recent candidate outcomes
 
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T14:14:11Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6289)
+## Latest events (last 12 of 6316)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20711 | 2026-12-29T14:06:10Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
-| 20712 | 2026-12-29T14:06:10Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
-| 20713 | 2026-12-29T14:06:10Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
-| 20714 | 2026-12-29T14:06:20Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
-| 20715 | 2026-12-29T14:06:21Z | CONTROLLER_BLOCKED | C117 | 10ep | None | BLOCKED |
-| 20716 | 2026-12-29T14:06:21Z | STATE_TRANSITION | C117 | 10ep | None | PAUSED |
-| 20717 | 2026-12-29T14:14:10Z | STATE_TRANSITION | C117 | 10ep | None | RECOVERING |
-| 20718 | 2026-12-29T14:14:10Z | CONTROLLER_STARTED | C117 | 10ep | None | RECOVERING |
-| 20719 | 2026-12-29T14:14:11Z | CELL_FAILED | C117 | 10ep | P0_s0 | FAILED_INFRA |
-| 20720 | 2026-12-29T14:14:11Z | CELL_RETRYING | C117 | 10ep | P0_s0 | RETRYING |
-| 20721 | 2026-12-29T14:14:11Z | CELL_FAILED | C117 | 10ep | P3_s0 | FAILED_INFRA |
-| 20722 | 2026-12-29T14:14:11Z | CELL_RETRYING | C117 | 10ep | P3_s0 | RETRYING |
+| 20738 | 2026-12-29T14:19:34Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
+| 20739 | 2026-12-29T14:19:34Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20740 | 2026-12-29T14:19:34Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20741 | 2026-12-29T14:19:45Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
+| 20742 | 2026-12-29T14:20:28Z | STATE_TRANSITION | C117 | 10ep | None | STOPPED |
+| 20743 | 2026-12-29T14:20:28Z | CONTROLLER_STOPPED | C117 | 10ep | None | STOPPED |
+| 20744 | 2026-12-29T14:21:22Z | STATE_TRANSITION | C117 | 10ep | None | RECOVERING |
+| 20745 | 2026-12-29T14:21:22Z | CONTROLLER_STARTED | C117 | 10ep | None | RECOVERING |
+| 20746 | 2026-12-29T14:21:22Z | CELL_FAILED | C117 | 10ep | P0_s0 | FAILED_INFRA |
+| 20747 | 2026-12-29T14:21:22Z | CELL_RETRYING | C117 | 10ep | P0_s0 | RETRYING |
+| 20748 | 2026-12-29T14:21:22Z | CELL_FAILED | C117 | 10ep | P3_s0 | FAILED_INFRA |
+| 20749 | 2026-12-29T14:21:22Z | CELL_RETRYING | C117 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

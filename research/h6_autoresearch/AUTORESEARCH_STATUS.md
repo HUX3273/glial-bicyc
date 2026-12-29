@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T10:05:14Z
+Generated (snapshot): 2026-12-29T10:05:30Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-29T10:05:14Z
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T09:57:11Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T10:05:14Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `f139af4a3b15` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8026ee618430367508d5fdcd57d5469cc25c85b8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 8026ee618430367508d5fdcd57d5469cc25c85b8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 
+ |
 
 ## Current candidate & experiment
 
@@ -204,12 +206,10 @@ Generated (snapshot): 2026-12-29T10:05:14Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5831)
+## Latest events (last 12 of 5833)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20253 | 2026-12-29T09:58:50Z | DECISION_RECORDED | C114 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 20254 | 2026-12-29T09:58:50Z | GATE_FAILED | C114 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20255 | 2026-12-29T09:58:51Z | STATE_TRANSITION | C114 | 10ep | None | EVALUATING_10EP_GATE |
 | 20256 | 2026-12-29T09:58:51Z | STATE_TRANSITION | C114 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 20257 | 2026-12-29T09:58:51Z | CANDIDATE_ARCHIVED | C114 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -220,6 +220,8 @@ Generated (snapshot): 2026-12-29T10:05:14Z
 | 20262 | 2026-12-29T10:02:00Z | EVOLVE_TASK_QUEUED | C115 | 10ep | None | WAITING |
 | 20263 | 2026-12-29T10:05:15Z | LIVE_SYNC_VERIFIED | C115 | 10ep | None | SYNCED |
 | 20264 | 2026-12-29T10:05:27Z | RESEARCH_MEMORY_SYNCED | C115 | 10ep | None | SYNCED |
+| 20265 | 2026-12-29T10:05:34Z | EVOLVE_TASK_WAITING | C115 | 10ep | None | WAITING |
+| 20266 | 2026-12-29T10:08:39Z | LIVE_SYNC_PENDING | C115 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

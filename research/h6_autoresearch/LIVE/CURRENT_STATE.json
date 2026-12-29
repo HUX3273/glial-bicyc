@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "6269463618e5d3f01990f39cbf901099f41d8c39",
- "candidate_direction": "composition-aware Gaussian transport and moment-closure accumulation (boundary s",
- "candidate_hypothesis": "H6-AR transports each stored old-class Gaussian through the nonlinear routed boundary adapter A_g by writing the deterministic QMC cloud moments (mean(A_g(X)), cov(A_g(X))). For a nonlinear map this moment-matched closure equals the first-order tangent flow plus per-hop curvature terms: a non-negative covariance dispersion Cov(r(X)) and a Jensen mean drift E[r(X)] that are re-created at every hop and compound across the 15-19 LEBT boundaries of P3 (vs 5 of P0), distorting the stored precision and prototype directions consumed by the canonical readout and LEBT/APG state. Replacing the closure rule by the tangent-linear (extended-Kalman) Gaussian closure (A_g(mu_c), sym(J_c Sigma_c J_c^T)) with J_c = dA_g/dz at the class centre removes the per-hop curvature dispersion and Jensen drift and composes exactly for the first-order flow, reducing protocol-length-dependent state drift and improving old-class terminal retention and coverage.",
+ "candidate_code_sha": null,
+ "candidate_direction": "open_direction",
+ "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "6269463618e5d3f01990f39cbf901099f41d8c39",
-    "updated_utc": "2026-12-29T07:53:11Z"
+    "trial_sha": "bc059cbae313fd94e8d3050dcd8fec51fb8146e5",
+    "updated_utc": "2026-12-29T07:57:49Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,89 +33,39 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "6269463618e5d3f01990f39cbf901099f41d8c39",
-    "updated_utc": "2026-12-29T07:53:11Z"
+    "trial_sha": "bc059cbae313fd94e8d3050dcd8fec51fb8146e5",
+    "updated_utc": "2026-12-29T07:57:49Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "76fad4b102e547209002623563c0ca8d",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C112",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C113",
  "current_cell_status": "ARCHIVED",
- "current_error": "10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%)",
+ "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-29T07:55:39Z",
+ "heartbeat_utc": "2026-12-29T08:02:40Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "6269463618e5d3f01990f39cbf901099f41d8c39",
-      "updated_utc": "2026-12-29T07:53:11Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "6269463618e5d3f01990f39cbf901099f41d8c39",
-      "updated_utc": "2026-12-29T07:53:11Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C112",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C113",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C112",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 13/20 < 16/20 (80%)",
-    "stage": "10ep",
-    "timestamp": "2026-12-29T07:53:11Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-29T07:53:11Z",
-    "candidate": "C112",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v3_strict",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.5114523809523916,
-     "P0.d_A_last": 1.3299999999999983,
-     "P0.d_F_last": 0.04999999999999716,
-     "P3.d_A_inc": -0.06679853024512639,
-     "P3.d_A_last": 0.5300000000000002,
-     "P3.d_F_last": 1.129999999999999
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "POSTMORTEM",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -142,27 +92,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-29T07:53:11Z",
-  "candidate": "C112",
-  "decision_id": "D0123",
-  "evidence_commit": "b6942fe7dd39e069b95c8245c8723562c8e8893e",
+  "at": "2026-12-29T07:57:50Z",
+  "candidate": "C111",
+  "decision_id": "D0124",
+  "evidence_commit": "b9b55b3d974fc23f54612e38034d6b2c296bec16",
   "gate_pass": false,
   "gate_policy": "v3_strict",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.5114523809523916,
-   "P0.d_A_last": 1.3299999999999983,
-   "P0.d_F_last": 0.04999999999999716,
-   "P3.d_A_inc": -0.06679853024512639,
-   "P3.d_A_last": 0.5300000000000002,
-   "P3.d_F_last": 1.129999999999999
+   "P0.d_A_inc": 0.8107499999999987,
+   "P0.d_A_last": 2.049999999999997,
+   "P0.d_F_last": 1.6400000000000006,
+   "P3.d_A_inc": 0.9768260211151087,
+   "P3.d_A_last": 1.6099999999999994,
+   "P3.d_F_last": 0.3899999999999988
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T07:55:59Z",
- "last_verified_evidence_commit": "b6942fe7dd39e069b95c8245c8723562c8e8893e",
- "last_verified_live_commit": "4ac43fe10eb6da155876287f7b63c4a467b7b8b9",
- "last_verified_sync_commit": "b6942fe7dd39e069b95c8245c8723562c8e8893e",
+ "last_updated_utc": "2026-12-29T08:02:42Z",
+ "last_verified_evidence_commit": "b9b55b3d974fc23f54612e38034d6b2c296bec16",
+ "last_verified_live_commit": "bf1b926136b732d849efb90940cc76961d6bf3f7",
+ "last_verified_sync_commit": "b9b55b3d974fc23f54612e38034d6b2c296bec16",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -172,8 +122,8 @@
  "predecessor_run_id": "a05060a3435542b7939f4bde1794537d",
  "schema_version": 1,
  "snapshot_controller_run_id": "76fad4b102e547209002623563c0ca8d",
- "snapshot_event_seq": 20174,
- "snapshot_seq": 4270,
+ "snapshot_event_seq": 20200,
+ "snapshot_seq": 4271,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -187,5 +137,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

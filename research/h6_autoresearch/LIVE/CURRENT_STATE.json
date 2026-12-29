@@ -65,17 +65,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C121",
  "current_cell_status": "ARCHIVED",
- "current_error": null,
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-29T19:24:20Z",
+ "heartbeat_utc": "2026-12-29T19:26:51Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -135,21 +135,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T19:24:44Z",
+ "last_updated_utc": "2026-12-29T19:27:20Z",
  "last_verified_evidence_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e",
  "last_verified_live_commit": "8e7fec822b5354fe71548a00e0ad7282985355f3",
  "last_verified_sync_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 21007,
- "snapshot_seq": 4444,
+ "snapshot_event_seq": 21008,
+ "snapshot_seq": 4445,
  "stage_seed_policy": {
   "10ep": [
    0

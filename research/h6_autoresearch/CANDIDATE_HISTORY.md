@@ -128,4 +128,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C119 | C074 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | `8dd3d15f5e3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C119.md | `4a428475041c` |
 | C120 | C074 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage30_failed | `98630fa47059` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C120.md | `07de2973df9b` |
 | C121 | C120 | boundary transport closure: support-trust-region variable projection (direction  | stage30_running | `d6e0243b3989` | STAGE_PASSED | - | - | knowledge_archive/C121.md | `43ad89cc6630` |
-| C122 | C120 | boundary transport closure: alternating variable projection of the refit (direct | stage10_running | `4befe30fe9cf` | - | - | - | knowledge_archive/C122.md | `-` |
+| C122 | C120 | boundary transport closure: alternating variable projection of the refit (direct | stage30_running | `4befe30fe9cf` | STAGE_PASSED | - | - | knowledge_archive/C122.md | `0950248a2be4` |

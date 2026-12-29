@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T06:40:34Z
+Generated (snapshot): 2026-12-29T06:46:50Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T06:40:34Z
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T06:34:58Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T06:40:59Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `91a36225c301` |
+| last_verified_live_commit (previous) | `46324f546a46` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -200,12 +200,10 @@ Generated (snapshot): 2026-12-29T06:40:34Z
 | D0121 | 2026-12-29T06:33:21Z | C109 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fe24343ec9c6` |
 | D0122 | 2026-12-29T06:36:30Z | C110 | 10ep | ALGORITHM_GATE_FAILED | 0 | `1a3155165ec4` |
 
-## Latest events (last 12 of 5706)
+## Latest events (last 12 of 5708)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20128 | 2026-12-29T06:36:30Z | GATE_EVALUATED | C110 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 20129 | 2026-12-29T06:36:30Z | DECISION_RECORDED | C110 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20130 | 2026-12-29T06:36:30Z | GATE_FAILED | C110 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20131 | 2026-12-29T06:36:31Z | STATE_TRANSITION | C110 | 10ep | None | EVALUATING_10EP_GATE |
 | 20132 | 2026-12-29T06:36:31Z | STATE_TRANSITION | C110 | 10ep | None | CREATING_NEXT_CANDIDATE |
@@ -216,6 +214,8 @@ Generated (snapshot): 2026-12-29T06:40:34Z
 | 20137 | 2026-12-29T06:39:13Z | CANDIDATE_CREATED | C111 | 10ep | None | created |
 | 20138 | 2026-12-29T06:39:19Z | EVOLVE_TASK_QUEUED | C111 | 10ep | None | WAITING |
 | 20139 | 2026-12-29T06:41:27Z | RESEARCH_MEMORY_SYNCED | C111 | 10ep | None | SYNCED |
+| 20140 | 2026-12-29T06:41:30Z | EVOLVE_TASK_WAITING | C111 | 10ep | None | WAITING |
+| 20141 | 2026-12-29T06:44:39Z | MANUAL_RESEARCH_WAITING | C111 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

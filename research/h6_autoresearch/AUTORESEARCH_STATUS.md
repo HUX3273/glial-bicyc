@@ -5,31 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T00:23:37Z
+Generated (snapshot): 2026-12-29T00:27:07Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T00:19:20Z |
-| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-29T00:23:50Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `db031fa6f6d2` |
+| last_verified_live_commit (previous) | `9f079a3d14b9` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C106** |
+| current_candidate | **C107** |
 | parent_candidate | C074 |
-| candidate_code_sha | `dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a` |
-| direction / hypothesis | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) / Every stored prototype (old transported or newborn) is a two-view pooled statistic: create_distributions builds class means and covariances from the concatenati |
+| candidate_code_sha | `-` |
+| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-29T00:23:37Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C106 | 10ep | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| A | True | IMPLEMENTING | C107 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-29T00:23:37Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C099 | manual research MR-20261228T151336Z-aabfdb: CE/KD directional conflict at the sh | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 6/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C100 | independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.6610); P3.d_A_last not > 0 (-1.4500); P |
 | C101 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.2150476190476098, "d_A_last": 1.049999 |
 | C102 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.1300); coverage P3 seed0 13/20 < 16/20 |
 | C103 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-1.3300); P3.d_F_last not > 0 (-3.1500);  |
 | C104 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C105 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C106 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
+| C107 | transport_composition | agent_waiting | - | - | - |  |
+| C108 | transport_composition | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -197,22 +197,22 @@ Generated (snapshot): 2026-12-29T00:23:37Z
 | D0118 | 2026-12-29T00:18:21Z | C105 | 10ep | ALGORITHM_GATE_FAILED | 6 | `056b6d8bfd3a` |
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 
-## Latest events (last 12 of 5582)
+## Latest events (last 12 of 5588)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20004 | 2026-12-29T00:21:18Z | EVIDENCE_LOCAL_VALIDATED | C106 | 10ep | None | LOCAL_VALIDATED |
-| 20005 | 2026-12-29T00:22:15Z | EVIDENCE_REMOTE_VERIFIED | C106 | 10ep | None | REMOTE_VERIFIED |
-| 20006 | 2026-12-29T00:22:15Z | EVIDENCE_ARCHIVED | C106 | 10ep | None | ARCHIVED |
-| 20007 | 2026-12-29T00:22:16Z | CELL_ARCHIVED | C106 | 10ep | P0_s0 | ARCHIVED |
-| 20008 | 2026-12-29T00:22:16Z | CELL_ARCHIVED | C106 | 10ep | P3_s0 | ARCHIVED |
-| 20009 | 2026-12-29T00:22:16Z | GATE_EVALUATED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20010 | 2026-12-29T00:22:16Z | DECISION_RECORDED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20011 | 2026-12-29T00:22:16Z | GATE_FAILED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20012 | 2026-12-29T00:22:16Z | STATE_TRANSITION | C106 | 10ep | None | EVALUATING_10EP_GATE |
 | 20013 | 2026-12-29T00:22:16Z | STATE_TRANSITION | C106 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 20014 | 2026-12-29T00:22:16Z | CANDIDATE_ARCHIVED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20015 | 2026-12-29T00:24:02Z | RESEARCH_MEMORY_SYNCED | C106 | 10ep | None | SYNCED |
+| 20016 | 2026-12-29T00:24:04Z | STATE_TRANSITION | C106 | 10ep | None | DESIGNING_CANDIDATE |
+| 20017 | 2026-12-29T00:24:04Z | STATE_TRANSITION | C106 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 20018 | 2026-12-29T00:24:04Z | CANDIDATE_CREATED | C107 | 10ep | None | created |
+| 20019 | 2026-12-29T00:24:12Z | EVOLVE_TASK_QUEUED | C107 | 10ep | None | WAITING |
+| 20020 | 2026-12-29T00:25:48Z | RESEARCH_MEMORY_SYNCED | C107 | 10ep | None | SYNCED |
+| 20021 | 2026-12-29T00:25:49Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

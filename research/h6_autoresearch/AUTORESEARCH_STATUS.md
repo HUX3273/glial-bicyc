@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T16:04:11Z
+Generated (snapshot): 2026-12-29T16:07:39Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T16:04:11Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T16:00:58Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T16:04:58Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `4a106b559121` |
+| last_verified_live_commit (previous) | `84fb550ee84f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '109a6f9dc98450951dd7327296891a5f954d2135:refs/heads/autoresearch-live']' timed out after 300 seconds |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
@@ -204,11 +204,10 @@ Generated (snapshot): 2026-12-29T16:04:11Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6456)
+## Latest events (last 12 of 6457)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20878 | 2026-12-29T15:57:34Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 | 20879 | 2026-12-29T16:01:32Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
 | 20880 | 2026-12-29T16:01:32Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
 | 20881 | 2026-12-29T16:01:32Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
@@ -220,6 +219,7 @@ Generated (snapshot): 2026-12-29T16:04:11Z
 | 20887 | 2026-12-29T16:03:45Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
 | 20888 | 2026-12-29T16:03:45Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
 | 20889 | 2026-12-29T16:03:45Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
+| 20890 | 2026-12-29T16:05:26Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

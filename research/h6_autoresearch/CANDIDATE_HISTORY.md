@@ -113,3 +113,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C104 | C074 | affine_support_anchor | stage10_failed | `71740bf94f3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C104.md | `996c0bda116b` |
 | C105 | C074 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_failed | `0a13211ab497` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C105.md | `056b6d8bfd3a` |
 | C106 | C074 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | `dc3cbc1edcab` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C106.md | `8ee8b9e38bc2` |
+| C107 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
+| C108 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |

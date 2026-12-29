@@ -37,7 +37,7 @@ Do not merge SCC, SGCP/SBGCP, Pareto, margin losses, UAC, BRAS, 2VBR, LBMT or an
 
 ## C. Required Stage 0 tests
 
-Add tests/test_h6_functional_innovation.py and test:
+Run and extend the already-added tests/test_h6_functional_innovation.py; it currently covers the PSD/permutation, analytic CE gradient, identity APG, attenuation-subspace, boundedness and fail-closed checks. Add the missing finite-difference margin-Jacobian and full training-hook isolation tests. Required checks:
 1. Old margin Fisher finite, symmetric PSD, invariant to permutation of stored class order.
 2. Jacobian agrees with finite differences of actual normalized Mahalanobis margin at each stored class centre.
 3. Empirical CE per-example gradients match autograd for exact H6 linear head and mean-reduced CE.

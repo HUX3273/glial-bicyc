@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c115_state_gate
 
 
 _FUSION_TO_BASE = {
@@ -247,6 +248,41 @@ class Appr(LEBTAppr, APGAppr):
         self._install_apg_support_prior(t)
         if self.task_proj > 0.0:
             self._build_task_conditioned_basis(t, trn_loader)
+        # ---- C115 SGAT telemetry ------------------------------------------
+        # Emit the stored-class-state gate status once per task (state only:
+        # n_old is the number of stored old-class Gaussians before this task).
+        _c115_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c115_state_gate.flag_enabled(_c115_cfg):
+            try:
+                _c115_n_old = (int(self.means.shape[0])
+                               if getattr(self, "means", None) is not None else 0)
+                _c115_thr_l, _c115_thr_a = h6_c115_state_gate.thresholds(_c115_cfg)
+                self._apg_emit(h6_c115_state_gate.gate_record(
+                    t=int(t), n_old=_c115_n_old,
+                    lebt_on=bool(getattr(self, "lebt_active", False)),
+                    apg_on=bool(self._apg_gate_open(int(t))),
+                    lebt_threshold=_c115_thr_l, apg_threshold=_c115_thr_a,
+                    lebt_fixed_start=int(self.lebt_start_task),
+                    apg_fixed_start=int(self.apg_start_task)))
+            except Exception as _c115e:
+                print(f"[c115-state-gate] telemetry skipped: {_c115e!r}", flush=True)
+
+    def _apg_gate_open(self, t):
+        """C115 SGAT: stored-class-state APG gate when the flag is on.
+
+        With the flag off (or for non-fixed onset modes) the parent index rule
+        is used unchanged.  With the flag on, the routing opens once the number
+        of stored old-class Gaussians reaches the configured reference state
+        (60 classes, the stored count at the verified P0 onset t=6).
+        """
+        _cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c115_state_gate.flag_enabled(_cfg) and self.apg_onset == "fixed":
+            means = getattr(self, "means", None)
+            n_old = int(means.shape[0]) if means is not None else 0
+            _, _thr_a = h6_c115_state_gate.thresholds(_cfg)
+            return h6_c115_state_gate.apg_gate_by_state(
+                n_old, _thr_a, int(t), int(self.apg_end_task))
+        return super()._apg_gate_open(t)
 
     def _install_apg_support_prior(self, t):
         """Install C014's per-direction support prior or fail closed.

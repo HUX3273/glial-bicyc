@@ -156,6 +156,17 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C115 SGAT: protocol-invariant stored-class-state gated activation.  When
+    # enabled, the LEBT transport router and the APG plastic-channel protection
+    # open once the number of stored old-class Gaussians reaches the reference
+    # stored state of the verified P0 onset (50 and 60 classes) instead of the
+    # hard-coded task indices 5 and 6.  P0 reproduces the frozen reference
+    # bit-for-bit; P3 opens the same mechanisms at the same stored-class state
+    # (tasks 10 and 12).  Appended last to preserve positional layout.
+    use_state_gated_activation: bool = False
+    state_gate_lebt_classes: int = 50
+    state_gate_apg_classes: int = 60
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

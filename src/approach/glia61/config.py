@@ -359,7 +359,11 @@ def candidate_h6_config(name: str):
                       quadrature_state_mode="qmc_gaussian_closure",
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
                       use_apg_support_refresh=True,
-                      use_two_view_flip_consistent_readout=True),
+                      use_two_view_flip_consistent_readout=True,
+                      # C115 SGAT: stored-class-state gated activation of
+                      # LEBT (>=50 old classes) and APG (>=60 old classes);
+                      # identity on P0, opens at the same stored state on P3.
+                      use_state_gated_activation=True),
     }
     if key not in table:
         raise ValueError(

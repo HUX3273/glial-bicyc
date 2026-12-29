@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c115_state_gate
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -525,7 +526,16 @@ class Appr(OfficialAppr):
             self._lebt_ready_log.append({"task": int(t), "n_old_engrams": n_old_engrams,
                                          "need": need, "active": bool(self.lebt_active)})
         else:
-            self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
+            _c115_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+            if h6_c115_state_gate.flag_enabled(_c115_cfg):
+                # C115 SGAT: protocol-invariant stored-class-state activation.
+                # The threshold is the old-class count at the verified P0 onset
+                # (50), so P0 is the identity and P3 opens at the same state.
+                _c115_thr, _ = h6_c115_state_gate.thresholds(_c115_cfg)
+                self.lebt_active = h6_c115_state_gate.lebt_active_by_state(
+                    n_old_e, self.lebt_mode, _c115_thr)
+            else:
+                self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
 

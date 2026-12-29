@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T05:06:50Z
+Generated (snapshot): 2026-12-29T05:13:41Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
-| controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-29T05:02:48Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-29T05:07:49Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `57a712356a9c` |
+| last_verified_live_commit (previous) | `2c8e0cc00315` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,47 +26,45 @@ Generated (snapshot): 2026-12-29T05:06:50Z
 
 | field | value |
 |---|---|
-| current_candidate | **C101** |
+| current_candidate | **C109** |
 | parent_candidate | C074 |
-| candidate_code_sha | `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` |
-| direction / hypothesis | query-estimator convention completion of the two-view pooled readout (eval-side, / H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a  |
-| current_stage | 200ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 4** |
-| current_cell_status | RUNNING |
+| candidate_code_sha | `-` |
+| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| current_stage | 10ep |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-29T01:27:44Z", "candidate": "C101", "decision_id": "D0115", "evidence_commit": "bd00624669b6129edbc4d5a3e092ced62a4dc0b5", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.9200)", "P3.d_F_last not > 0 (-0.0100)", "coverage P0 seed0 6/10 < 8/10 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.2150476190476027, "P0.d_A_last": 1.0499999999999972, "P0.d_F_last": -0.9200000000000017, "P3.d_A_inc": 1.3204383476001098, "P3.d_A_last": 2.59, "P3.d_F_last": -0.010000000000001563}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
-| last_verified_evidence_commit | `8ee8b9e38bc2` |
+| last_stage_gate | `{"at": "2026-12-29T05:12:18Z", "candidate": "C101", "decision_id": "D0120", "evidence_commit": "62b0c696d8040ec5a3c34ffff0f81571f9346127", "gate_pass": false, "gate_policy": "v3_strict", "stage": "200ep", "vector": {"P0.d_A_inc": 1.0537678571428657, "P0.d_A_last": 0.2150000000000034, "P0.d_F_last": 0.9699999999999971, "P3.d_A_inc": 0.34240460857082056, "P3.d_A_last": 0.20500000000000185, "P3.d_F_last": 4.765000000000001}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `62b0c696d804` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | C101 | 200ep | - |
+| A | True | IMPLEMENTING | C109 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (200ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P0_s1 | P0 | 1 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
-| P3_s1 | P3 | 1 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `08d06ee8c598` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `08d06ee8c598` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C101 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage200_running | STAGE_PASSED | ALGORITHM_GATE_FAILED | - |  |
-| C102 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_F_last not > 0 (-0.1300); coverage P3 seed0 13/20 < 16/20 |
 | C103 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_F_last not > 0 (-1.3300); P3.d_F_last not > 0 (-3.1500);  |
 | C104 | affine_support_anchor | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C105 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C106 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C107 | transport_composition | agent_retry | - | - | - |  |
 | C108 | transport_composition | agent_waiting | - | - | - |  |
+| C109 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C110 | lebt_basis_geometry | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -177,6 +175,7 @@ Generated (snapshot): 2026-12-29T05:06:50Z
 | C099 | 10ep | SYNCED | True | `3c5770b7cfd9` | 69 |
 | C100 | 10ep | SYNCED | True | `816064d0408c` | 69 |
 | C101 | 10ep | SYNCED | True | `9ec88b99b5d7` | 69 |
+| C101 | 200ep | SYNCED | True | `62b0c696d804` | 79 |
 | C101 | 30ep | SYNCED | True | `bd00624669b6` | 69 |
 | C102 | 10ep | SYNCED | True | `9abe4081bd98` | 69 |
 | C103 | 10ep | SYNCED | True | `644edfdcd3d3` | 69 |
@@ -188,7 +187,6 @@ Generated (snapshot): 2026-12-29T05:06:50Z
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0110 | 2026-12-28T16:23:24Z | C098 | 10ep | ALGORITHM_GATE_FAILED | 6 | `04123d535c8b` |
 | D0111 | 2026-12-28T17:57:41Z | C099 | 10ep | ALGORITHM_GATE_FAILED | 6 | `3c5770b7cfd9` |
 | D0112 | 2026-12-28T18:00:24Z | C100 | 10ep | ALGORITHM_GATE_FAILED | 3 | `816064d0408c` |
 | D0113 | 2026-12-28T19:57:33Z | C101 | 10ep | STAGE_PASSED | 6 | `9ec88b99b5d7` |
@@ -198,23 +196,24 @@ Generated (snapshot): 2026-12-29T05:06:50Z
 | D0117 | 2026-12-28T22:39:55Z | C104 | 10ep | ALGORITHM_GATE_FAILED | 6 | `996c0bda116b` |
 | D0118 | 2026-12-29T00:18:21Z | C105 | 10ep | ALGORITHM_GATE_FAILED | 6 | `056b6d8bfd3a` |
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
+| D0120 | 2026-12-29T05:12:18Z | C101 | 200ep | ALGORITHM_GATE_FAILED | 6 | `62b0c696d804` |
 
-## Latest events (last 12 of 5616)
+## Latest events (last 12 of 5644)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20038 | 2026-12-29T01:33:46Z | STATE_TRANSITION | C101 | 200ep | None | ERROR_RECOVERY |
-| 20039 | 2026-12-29T01:33:46Z | STATE_TRANSITION | C101 | 200ep | None | RUNNING_200EP |
-| 20040 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P0_s0 | QUEUED |
-| 20041 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P0_s0 | RUNNING |
-| 20042 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P0_s1 | QUEUED |
-| 20043 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P0_s1 | RUNNING |
-| 20044 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P3_s0 | QUEUED |
-| 20045 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P3_s0 | RUNNING |
-| 20046 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P3_s1 | QUEUED |
-| 20047 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P3_s1 | RUNNING |
-| 20048 | 2026-12-29T01:34:55Z | STAGE_STARTED | C101 | 200ep | None | RUNNING |
-| 20049 | 2026-12-29T01:37:56Z | LIVE_SYNC_VERIFIED | C101 | 200ep | None | SYNCED |
+| 20066 | 2026-12-29T05:12:18Z | GATE_EVALUATED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 20067 | 2026-12-29T05:12:18Z | DECISION_RECORDED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 20068 | 2026-12-29T05:12:18Z | GATE_FAILED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 20069 | 2026-12-29T05:12:18Z | DECISION_PUBLISHED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 20070 | 2026-12-29T05:12:18Z | STATE_TRANSITION | C101 | 200ep | None | CREATING_NEXT_CANDIDATE |
+| 20071 | 2026-12-29T05:12:18Z | CANDIDATE_ARCHIVED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 20072 | 2026-12-29T05:12:21Z | STATE_TRANSITION | C101 | 200ep | None | DESIGNING_CANDIDATE |
+| 20073 | 2026-12-29T05:12:21Z | STATE_TRANSITION | C101 | 200ep | None | IMPLEMENTING_CANDIDATE |
+| 20074 | 2026-12-29T05:12:21Z | CANDIDATE_CREATED | C109 | 10ep | None | created |
+| 20075 | 2026-12-29T05:12:32Z | MANUAL_RESEARCH_DISPATCHED | C109 | 10ep | None | DISPATCHED |
+| 20076 | 2026-12-29T05:12:32Z | AGENT_STARTED | C109 | 10ep | None | RUNNING |
+| 20077 | 2026-12-29T05:12:32Z | AGENT_TASK_QUEUED | C109 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

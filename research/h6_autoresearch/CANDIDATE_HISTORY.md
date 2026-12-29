@@ -116,4 +116,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C107 | C074 | transport_composition | agent_retry | `-` | - | - | - | - | `-` |
 | C108 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
 | C109 | C074 | manual_research: strict manual target C101 H6-AR-SCC (Symmetric Conflict-Compone | stage10_failed | `fb8c6940be1f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C109.md | `fe24343ec9c6` |
-| C110 | C074 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_running | `6389063a75e3` | - | - | - | knowledge_archive/C110.md | `-` |
+| C110 | C074 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_failed | `6389063a75e3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C110.md | `1a3155165ec4` |

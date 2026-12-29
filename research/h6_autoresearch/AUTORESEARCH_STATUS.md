@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T11:54:43Z
+Generated (snapshot): 2026-12-29T11:58:10Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T11:54:43Z
 |---|---|
 | controller_run_id | `7929a505c52f4a45b8460581e3e52649` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T11:51:28Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T11:54:28Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b3b524a55191` |
+| last_verified_live_commit (previous) | `42e12cb257ad` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-29T11:54:43Z
 
 | field | value |
 |---|---|
-| current_candidate | **C115** |
+| current_candidate | **C116** |
 | parent_candidate | C074 |
-| candidate_code_sha | `96a8e502f3e1ccd89833c7e3d317efcbbfd8f63f` |
-| direction / hypothesis | Protocol-invariant stored-class-state activation of LEBT routing and APG protect / The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-depen |
+| candidate_code_sha | `a2bf6297db95d052c418ff218bed7ac2bf17fb83` |
+| direction / hypothesis | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio / At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs// |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-29T11:54:43Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C115 | 10ep | - |
+| A | True | 10EP | C116 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 4 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 4 | `` |  |
+| P0_s0 | P0 | 0 | RUNNING | 5 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 5 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,7 +63,7 @@ Generated (snapshot): 2026-12-29T11:54:43Z
 | C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (8 |
 | C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage200_manual_pending | STAGE_PASSED | STAGE_PASSED | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
-| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_running | - | - | - |  |
+| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_verify_retry | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T11:54:43Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5971)
+## Latest events (last 12 of 5983)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20393 | 2026-12-29T11:51:42Z | CELL_FAILED | C115 | 10ep | P3_s0 | FAILED_INFRA |
-| 20394 | 2026-12-29T11:51:42Z | CELL_RETRYING | C115 | 10ep | P3_s0 | RETRYING |
-| 20395 | 2026-12-29T11:51:49Z | VALIDATION_FAILURE_CLASSIFIED | C116 | 10ep | None | INFRA_RETRYING |
-| 20396 | 2026-12-29T11:51:49Z | CELL_FAILED | C116 | 10ep | P0_s0 | FAILED_INFRA |
-| 20397 | 2026-12-29T11:51:49Z | CELL_RETRYING | C116 | 10ep | P0_s0 | RETRYING |
-| 20398 | 2026-12-29T11:51:49Z | CELL_FAILED | C116 | 10ep | P3_s0 | FAILED_INFRA |
-| 20399 | 2026-12-29T11:51:49Z | CELL_RETRYING | C116 | 10ep | P3_s0 | RETRYING |
-| 20400 | 2026-12-29T11:52:49Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
-| 20401 | 2026-12-29T11:54:43Z | CELL_QUEUED | C115 | 10ep | P0_s0 | QUEUED |
-| 20402 | 2026-12-29T11:54:43Z | CELL_STARTED | C115 | 10ep | P0_s0 | RUNNING |
-| 20403 | 2026-12-29T11:54:43Z | CELL_QUEUED | C115 | 10ep | P3_s0 | QUEUED |
-| 20404 | 2026-12-29T11:54:43Z | CELL_STARTED | C115 | 10ep | P3_s0 | RUNNING |
+| 20405 | 2026-12-29T11:54:51Z | STAGE_STARTED | C115 | 10ep | None | RUNNING |
+| 20406 | 2026-12-29T11:56:07Z | RESEARCH_MEMORY_SYNCED | C115 | 10ep | None | SYNCED |
+| 20407 | 2026-12-29T11:56:24Z | VALIDATION_FAILURE_CLASSIFIED | C115 | 10ep | None | INFRA_RETRYING |
+| 20408 | 2026-12-29T11:56:24Z | CELL_FAILED | C115 | 10ep | P0_s0 | FAILED_INFRA |
+| 20409 | 2026-12-29T11:56:24Z | CELL_RETRYING | C115 | 10ep | P0_s0 | RETRYING |
+| 20410 | 2026-12-29T11:56:24Z | CELL_FAILED | C115 | 10ep | P3_s0 | FAILED_INFRA |
+| 20411 | 2026-12-29T11:56:24Z | CELL_RETRYING | C115 | 10ep | P3_s0 | RETRYING |
+| 20412 | 2026-12-29T11:58:08Z | RESEARCH_MEMORY_SYNCED | C115 | 10ep | None | SYNCED |
+| 20413 | 2026-12-29T11:58:10Z | CELL_QUEUED | C116 | 10ep | P0_s0 | QUEUED |
+| 20414 | 2026-12-29T11:58:10Z | CELL_STARTED | C116 | 10ep | P0_s0 | RUNNING |
+| 20415 | 2026-12-29T11:58:10Z | CELL_QUEUED | C116 | 10ep | P3_s0 | QUEUED |
+| 20416 | 2026-12-29T11:58:10Z | CELL_STARTED | C116 | 10ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

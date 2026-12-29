@@ -1,0 +1,335 @@
+{
+ "candidate": "C113",
+ "sha": "ce8380ebdec8d7ef8db5270e2b04002fe54dceb0",
+ "stage": "200ep",
+ "cells": [
+  {
+   "protocol": "P0",
+   "seed": 0,
+   "remote_run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/ce8380ebdec8/200ep/P0_s0/attempt1/H6-RESET_s0_ce8380ebdec8_0d81adeab69c_AR200ep_ce8380e_P0_s0"
+  },
+  {
+   "protocol": "P0",
+   "seed": 1,
+   "remote_run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/ce8380ebdec8/200ep/P0_s1/attempt1/H6-RESET_s1_ce8380ebdec8_0d81adeab69c_AR200ep_ce8380e_P0_s1"
+  },
+  {
+   "protocol": "P3",
+   "seed": 0,
+   "remote_run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/ce8380ebdec8/200ep/P3_s0/attempt1/H6-RESET_s0_ce8380ebdec8_0d81adeab69c_AR200ep_ce8380e_P3_s0"
+  },
+  {
+   "protocol": "P3",
+   "seed": 1,
+   "remote_run_dir": "/data/hxz/fsccl74_h6_autoresearch/ar_runs/ce8380ebdec8/200ep/P3_s1/attempt1/H6-RESET_s1_ce8380ebdec8_0d81adeab69c_AR200ep_ce8380e_P3_s1"
+  }
+ ],
+ "files": [
+  {
+   "path": "code/C113_code_and_docs.tar.gz",
+   "size": 593674,
+   "sha256": "60149271974cd986ec9cc4b74fe8a4eeb6c49edaa229109b8aceeb3efb86220a"
+  },
+  {
+   "path": "code/C113_scientific_only.patch",
+   "size": 129977,
+   "sha256": "4441c3e8a4359925dbb962cffeb3c605380d87ae97de32d78f70c346f06ffe5b"
+  },
+  {
+   "path": "code/identity.txt",
+   "size": 247,
+   "sha256": "a21c538d8bfecb8391005d7630c9d7d555cbf68e253083c5516a18d83a13c897"
+  },
+  {
+   "path": "matrices/result.json",
+   "size": 46103,
+   "sha256": "9eb53eb006993460e7e3db3a4f39e51e1a824799d78800225340b95f34769be3"
+  },
+  {
+   "path": "matrices/taskwise_decomposition.json",
+   "size": 18803,
+   "sha256": "d5ddc292c19d9e3e02f29b06a0dac7c6931244d58057a0ba7a21c4043a57b366"
+  },
+  {
+   "path": "matrices/taskwise_report.md",
+   "size": 5645,
+   "sha256": "d87b96b79509b4030fbdb2040f1a61b8a5dca921a7a7e3d86385bcabc1256683"
+  },
+  {
+   "path": "telemetry/P0/seed0/config_hash.json",
+   "size": 977,
+   "sha256": "246cdc016e49e3dac2489f3d4f5efae771fb06233d2fb0fb30215aa4948e6cfc"
+  },
+  {
+   "path": "telemetry/P0/seed0/diag/apg_s0.jsonl",
+   "size": 9751812,
+   "sha256": "c4d723a92383010efd2dec63dd2a85364e537e3aed4654a675dd3a0497a6e732",
+   "lines": 7656
+  },
+  {
+   "path": "telemetry/P0/seed0/diag/lebt_s0.jsonl",
+   "size": 10609,
+   "sha256": "3b43c4359a4d66bfd10374cb6b82bffa6c5e7bf44cb17000ef157ba308eb4104",
+   "lines": 10
+  },
+  {
+   "path": "telemetry/P0/seed0/diag/pgq_eval_s0.jsonl",
+   "size": 103889,
+   "sha256": "3dc49c0ab4f568bbd5cd8c00b5a2da23c5ce972981c44655a194b2e3c3b3b630",
+   "lines": 55
+  },
+  {
+   "path": "telemetry/P0/seed0/diag/pgq_s0.jsonl",
+   "size": 89857,
+   "sha256": "ebcd0fa38f0a357874c5b34cdc09ab6bab6cacb6f3b0444fcb7abb638c577e1c",
+   "lines": 19
+  },
+  {
+   "path": "telemetry/P0/seed0/effective_config.json",
+   "size": 810,
+   "sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed"
+  },
+  {
+   "path": "telemetry/P0/seed0/env.json",
+   "size": 2695,
+   "sha256": "417f97d51db80057f69fdc3ea2ca823ea833cc8ca9547795f29086286e61344e"
+  },
+  {
+   "path": "telemetry/P0/seed0/identity_audit.json",
+   "size": 2302,
+   "sha256": "ee977ded45c37eefd0e9dc09b31605a01da3842d1a21cd9c43484cbbea82ebbe"
+  },
+  {
+   "path": "telemetry/P0/seed0/run_record.json",
+   "size": 2131,
+   "sha256": "5a447804ddf5a49eb0056ca36c9ecba032923ae10d0d753a82fca60e50466ae2"
+  },
+  {
+   "path": "telemetry/P0/seed0/runtime_identity.json",
+   "size": 1378,
+   "sha256": "5ee19536e85d4a8c85ac75fcba6fc677675d239a77e3c8b0941ede1688ecf68b"
+  },
+  {
+   "path": "telemetry/P0/seed0/source_manifest.json",
+   "size": 5954,
+   "sha256": "87c572e0ebc26c87e236c3f4113fc69f1147615938054db0a01af74c5d774484"
+  },
+  {
+   "path": "telemetry/P0/seed0/summary.json",
+   "size": 4018,
+   "sha256": "f805d17d19b9088d2c03a19a1daa1fa627a89c886397790f80a64819c46c51f1"
+  },
+  {
+   "path": "telemetry/P0/seed0/telemetry.json",
+   "size": 27139,
+   "sha256": "a6764a12f20d731e53e4b00e6552432022c4ef9847ec4391499bc2525a20bec9"
+  },
+  {
+   "path": "telemetry/P0/seed1/config_hash.json",
+   "size": 977,
+   "sha256": "246cdc016e49e3dac2489f3d4f5efae771fb06233d2fb0fb30215aa4948e6cfc"
+  },
+  {
+   "path": "telemetry/P0/seed1/diag/apg_s1.jsonl",
+   "size": 9750786,
+   "sha256": "b3259bb8859e2edc82b0a09de7efbdf90a6546608031c75b44a1b4a3178697f7",
+   "lines": 7656
+  },
+  {
+   "path": "telemetry/P0/seed1/diag/lebt_s1.jsonl",
+   "size": 10618,
+   "sha256": "d01958d085c840dc025d8623e47891e23ed02bb1da17205fde2fbf44ddc05f24",
+   "lines": 10
+  },
+  {
+   "path": "telemetry/P0/seed1/diag/pgq_eval_s1.jsonl",
+   "size": 103801,
+   "sha256": "f5fadff7193629189322004922ca16e2312fdf791a0b394cad61a86289b28cf2",
+   "lines": 55
+  },
+  {
+   "path": "telemetry/P0/seed1/diag/pgq_s1.jsonl",
+   "size": 89834,
+   "sha256": "1645e8e9206eedf6dab4ef3e3dd775307557bf4618c1554083d7939b9ee752f9",
+   "lines": 19
+  },
+  {
+   "path": "telemetry/P0/seed1/effective_config.json",
+   "size": 810,
+   "sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed"
+  },
+  {
+   "path": "telemetry/P0/seed1/env.json",
+   "size": 2695,
+   "sha256": "dd7e0e977a2412267c0505a16cd1e0e910e2c10bdba61c2d564bbe3b9583a264"
+  },
+  {
+   "path": "telemetry/P0/seed1/identity_audit.json",
+   "size": 2302,
+   "sha256": "b9cf8148dddb47a4e6ec3e983b3f680bb40012a1d47ceb8a97fe558f5800d7d4"
+  },
+  {
+   "path": "telemetry/P0/seed1/run_record.json",
+   "size": 2131,
+   "sha256": "3807a69ace1bca0d78b31826c6acb89100fc5f4e1f8782262e92926978ede06e"
+  },
+  {
+   "path": "telemetry/P0/seed1/runtime_identity.json",
+   "size": 1378,
+   "sha256": "b0c5451400e3b290bb2cbdb65f4bad63830a00ac25eccf1df5533ca8008d91b6"
+  },
+  {
+   "path": "telemetry/P0/seed1/source_manifest.json",
+   "size": 5954,
+   "sha256": "49b4963ffe0e523ee636a7e04b64f546562d4e36190fb06114ed634a837760ab"
+  },
+  {
+   "path": "telemetry/P0/seed1/summary.json",
+   "size": 3894,
+   "sha256": "b5ac48d6e7a59ef63b2b89720d29b09081b8d83c06b4dbdff8aa9a33d27173fa"
+  },
+  {
+   "path": "telemetry/P0/seed1/telemetry.json",
+   "size": 27261,
+   "sha256": "4e73bd81693d12a5cee5b97c37dd260237cc79505ec31bcc42d9f291925c9ba1"
+  },
+  {
+   "path": "telemetry/P3/seed0/config_hash.json",
+   "size": 977,
+   "sha256": "246cdc016e49e3dac2489f3d4f5efae771fb06233d2fb0fb30215aa4948e6cfc"
+  },
+  {
+   "path": "telemetry/P3/seed0/diag/apg_s0.jsonl",
+   "size": 22875708,
+   "sha256": "26cc7ed3377c80506223c2c03e4249819e32d4a2a23e8512c45cc1f1a677f0ed",
+   "lines": 17696
+  },
+  {
+   "path": "telemetry/P3/seed0/diag/lebt_s0.jsonl",
+   "size": 23322,
+   "sha256": "b45b28b59af63c93f1637623fd29d0ea49dc5828c13df125dd9e7be605964e01",
+   "lines": 20
+  },
+  {
+   "path": "telemetry/P3/seed0/diag/pgq_eval_s0.jsonl",
+   "size": 279935,
+   "sha256": "59e4af1759768187307af6da8006e37b997e6a8c8b0d3aa06b7495ca052774a5",
+   "lines": 210
+  },
+  {
+   "path": "telemetry/P3/seed0/diag/pgq_s0.jsonl",
+   "size": 180614,
+   "sha256": "a7a938a69b1e701ba4eecede7b0139197cfdba1a6806951688c6e2a07b71e4b4",
+   "lines": 39
+  },
+  {
+   "path": "telemetry/P3/seed0/effective_config.json",
+   "size": 810,
+   "sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed"
+  },
+  {
+   "path": "telemetry/P3/seed0/env.json",
+   "size": 2695,
+   "sha256": "2ad54308c0f2ab88116ab6537db1e862d90507fa4884187b8ff6f4318f672ac2"
+  },
+  {
+   "path": "telemetry/P3/seed0/identity_audit.json",
+   "size": 2302,
+   "sha256": "b81108c75c2a17b4552ad6c8d8b0c656e47c3aff60dd8f6c11fcd1cb76e49cda"
+  },
+  {
+   "path": "telemetry/P3/seed0/run_record.json",
+   "size": 2131,
+   "sha256": "a5d18c2139a596509e6ca88207a941607e0eca349b3ca57c6d91ee9b43984dc9"
+  },
+  {
+   "path": "telemetry/P3/seed0/runtime_identity.json",
+   "size": 1437,
+   "sha256": "02a35453cf2081f762e096159e1b7927da0ac1424bc28e7c7d0b8953a68b5098"
+  },
+  {
+   "path": "telemetry/P3/seed0/source_manifest.json",
+   "size": 5954,
+   "sha256": "c50e51e4be020d70ae77f039870cc63866d1367b1084fbfd139554a8b837f731"
+  },
+  {
+   "path": "telemetry/P3/seed0/summary.json",
+   "size": 9232,
+   "sha256": "d7ac8014a77b920678629ad18ad5dfcbcf531c1df276eb89b4db510bcf3fe3e5"
+  },
+  {
+   "path": "telemetry/P3/seed0/telemetry.json",
+   "size": 113991,
+   "sha256": "7dcf0cd1e037f18513cbd3023ec74a9ac92ebcf437f4a84062c30a0fab893a0c"
+  },
+  {
+   "path": "telemetry/P3/seed1/config_hash.json",
+   "size": 977,
+   "sha256": "246cdc016e49e3dac2489f3d4f5efae771fb06233d2fb0fb30215aa4948e6cfc"
+  },
+  {
+   "path": "telemetry/P3/seed1/diag/apg_s1.jsonl",
+   "size": 22876887,
+   "sha256": "eb54161c79877406eca3f85e1825a2f7bcb9609e99771fe8f4e5f050ca15bf72",
+   "lines": 17696
+  },
+  {
+   "path": "telemetry/P3/seed1/diag/lebt_s1.jsonl",
+   "size": 23354,
+   "sha256": "c5e42b1ffa6697b03a0ebe511d9b1a207c4304d01ecb9a639b6c11bc10f03a4b",
+   "lines": 20
+  },
+  {
+   "path": "telemetry/P3/seed1/diag/pgq_eval_s1.jsonl",
+   "size": 279746,
+   "sha256": "95bf101c46bb0426283a65a355219b7303a28cdaa33bfb26167ea33e69b4833a",
+   "lines": 210
+  },
+  {
+   "path": "telemetry/P3/seed1/diag/pgq_s1.jsonl",
+   "size": 180559,
+   "sha256": "a86a37486a4a881f703dad0816666caad36c254cee880f286ab1dad1e7f04842",
+   "lines": 39
+  },
+  {
+   "path": "telemetry/P3/seed1/effective_config.json",
+   "size": 810,
+   "sha256": "456cadc5224d94eb7f2bb5d632caa90f16737183efb22846d94a72153c22f6ed"
+  },
+  {
+   "path": "telemetry/P3/seed1/env.json",
+   "size": 2695,
+   "sha256": "e54b92fc472b72f95dae099f4e59852e4852e4dde01de3c364128030258ba6d2"
+  },
+  {
+   "path": "telemetry/P3/seed1/identity_audit.json",
+   "size": 2302,
+   "sha256": "663a1b99c518930b00c25d08b06f7115ae3c62f4b994fbf71f84321253ec350e"
+  },
+  {
+   "path": "telemetry/P3/seed1/run_record.json",
+   "size": 2131,
+   "sha256": "abc92791a51227eb2c649cd71878a217313e9e991ba273198869be973e19b885"
+  },
+  {
+   "path": "telemetry/P3/seed1/runtime_identity.json",
+   "size": 1437,
+   "sha256": "eadc88001c3a84d7d8628dad698129228378286ddedb7284918feb665dfbd36f"
+  },
+  {
+   "path": "telemetry/P3/seed1/source_manifest.json",
+   "size": 5954,
+   "sha256": "b94f9833c4a375289ec87b0c285de3a3d95e0b078ae460aa0496e3d7567d402a"
+  },
+  {
+   "path": "telemetry/P3/seed1/summary.json",
+   "size": 9262,
+   "sha256": "e582e4d76bdc4c6c7ececdf9707f2a264adba35da7b2c2895063d314e734bf31"
+  },
+  {
+   "path": "telemetry/P3/seed1/telemetry.json",
+   "size": 114007,
+   "sha256": "2d2abc43e7f422dbdf5fd96c830d1690d112809089fb692ac0ce09b48fdb49fa"
+  }
+ ]
+}

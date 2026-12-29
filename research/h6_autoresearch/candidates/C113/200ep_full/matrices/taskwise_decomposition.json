@@ -1,0 +1,718 @@
+{
+ "definition": {
+  "I": "candidate diagonal - matched B0 diagonal",
+  "D": "candidate final - matched B0 final = I + R",
+  "R": "(candidate final - candidate diagonal) - (B0 final - B0 diagonal)",
+  "Tail": "last 30% tasks (P0 t7-t9, P3 t14-t19), evaluation-only"
+ },
+ "comparisons": {
+  "C113_200ep_P0_s0": {
+   "mean_D": -0.41000000000000014,
+   "mean_I": -0.9699999999999989,
+   "mean_R": 0.5599999999999987,
+   "coverage": 6,
+   "TailD": -4.833333333333336,
+   "TailI": -4.7,
+   "TailR": -0.13333333333333522,
+   "TailCoverage": 0.0,
+   "tasks": [
+    {
+     "task": 0,
+     "tail": false,
+     "I": 0.29999999999999716,
+     "R": 4.3999999999999915,
+     "D": 4.699999999999989,
+     "candidate_immediate": 95.39999999999999,
+     "baseline_immediate": 95.1,
+     "candidate_terminal": 60.3,
+     "baseline_terminal": 55.60000000000001
+    },
+    {
+     "task": 1,
+     "tail": false,
+     "I": 3.4000000000000057,
+     "R": -2.4000000000000057,
+     "D": 1.0,
+     "candidate_immediate": 72.5,
+     "baseline_immediate": 69.1,
+     "candidate_terminal": 38.2,
+     "baseline_terminal": 37.2
+    },
+    {
+     "task": 2,
+     "tail": false,
+     "I": 1.5,
+     "R": 2.8000000000000043,
+     "D": 4.300000000000004,
+     "candidate_immediate": 77.4,
+     "baseline_immediate": 75.9,
+     "candidate_terminal": 54.400000000000006,
+     "baseline_terminal": 50.1
+    },
+    {
+     "task": 3,
+     "tail": false,
+     "I": 0.7000000000000028,
+     "R": -3.3999999999999986,
+     "D": -2.6999999999999957,
+     "candidate_immediate": 63.7,
+     "baseline_immediate": 63.0,
+     "candidate_terminal": 40.300000000000004,
+     "baseline_terminal": 43.0
+    },
+    {
+     "task": 4,
+     "tail": false,
+     "I": 3.0,
+     "R": -2.6999999999999957,
+     "D": 0.30000000000000426,
+     "candidate_immediate": 76.8,
+     "baseline_immediate": 73.8,
+     "candidate_terminal": 61.1,
+     "baseline_terminal": 60.8
+    },
+    {
+     "task": 5,
+     "tail": false,
+     "I": -1.1999999999999957,
+     "R": 2.8999999999999986,
+     "D": 1.7000000000000028,
+     "candidate_immediate": 61.6,
+     "baseline_immediate": 62.8,
+     "candidate_terminal": 48.6,
+     "baseline_terminal": 46.9
+    },
+    {
+     "task": 6,
+     "tail": false,
+     "I": -3.299999999999997,
+     "R": 4.399999999999999,
+     "D": 1.1000000000000014,
+     "candidate_immediate": 65.2,
+     "baseline_immediate": 68.5,
+     "candidate_terminal": 59.0,
+     "baseline_terminal": 57.9
+    },
+    {
+     "task": 7,
+     "tail": true,
+     "I": -5.599999999999994,
+     "R": -1.9000000000000057,
+     "D": -7.5,
+     "candidate_immediate": 55.1,
+     "baseline_immediate": 60.699999999999996,
+     "candidate_terminal": 46.800000000000004,
+     "baseline_terminal": 54.300000000000004
+    },
+    {
+     "task": 8,
+     "tail": true,
+     "I": -4.200000000000003,
+     "R": 1.5,
+     "D": -2.700000000000003,
+     "candidate_immediate": 60.0,
+     "baseline_immediate": 64.2,
+     "candidate_terminal": 57.3,
+     "baseline_terminal": 60.0
+    },
+    {
+     "task": 9,
+     "tail": true,
+     "I": -4.300000000000004,
+     "R": 0.0,
+     "D": -4.300000000000004,
+     "candidate_immediate": 60.4,
+     "baseline_immediate": 64.7,
+     "candidate_terminal": 60.4,
+     "baseline_terminal": 64.7
+    }
+   ]
+  },
+  "C113_200ep_P0_s1": {
+   "mean_D": 0.5999999999999993,
+   "mean_I": -0.970000000000001,
+   "mean_R": 1.5700000000000003,
+   "coverage": 6,
+   "TailD": -3.5333333333333363,
+   "TailI": -5.233333333333341,
+   "TailR": 1.7000000000000053,
+   "TailCoverage": 0.0,
+   "tasks": [
+    {
+     "task": 0,
+     "tail": false,
+     "I": 0.20000000000000284,
+     "R": 0.29999999999999716,
+     "D": 0.5,
+     "candidate_immediate": 95.8,
+     "baseline_immediate": 95.6,
+     "candidate_terminal": 59.4,
+     "baseline_terminal": 58.9
+    },
+    {
+     "task": 1,
+     "tail": false,
+     "I": 2.8000000000000114,
+     "R": -3.400000000000013,
+     "D": -0.6000000000000014,
+     "candidate_immediate": 73.0,
+     "baseline_immediate": 70.19999999999999,
+     "candidate_terminal": 38.5,
+     "baseline_terminal": 39.1
+    },
+    {
+     "task": 2,
+     "tail": false,
+     "I": 2.700000000000003,
+     "R": 0.29999999999999716,
+     "D": 3.0,
+     "candidate_immediate": 76.2,
+     "baseline_immediate": 73.5,
+     "candidate_terminal": 54.0,
+     "baseline_terminal": 51.0
+    },
+    {
+     "task": 3,
+     "tail": false,
+     "I": 2.299999999999997,
+     "R": 7.105427357601002e-15,
+     "D": 2.3000000000000043,
+     "candidate_immediate": 63.9,
+     "baseline_immediate": 61.6,
+     "candidate_terminal": 44.0,
+     "baseline_terminal": 41.699999999999996
+    },
+    {
+     "task": 4,
+     "tail": false,
+     "I": 1.2999999999999972,
+     "R": 4.399999999999999,
+     "D": 5.699999999999996,
+     "candidate_immediate": 73.3,
+     "baseline_immediate": 72.0,
+     "candidate_terminal": 60.8,
+     "baseline_terminal": 55.1
+    },
+    {
+     "task": 5,
+     "tail": false,
+     "I": -1.2000000000000028,
+     "R": 5.600000000000001,
+     "D": 4.399999999999999,
+     "candidate_immediate": 60.9,
+     "baseline_immediate": 62.1,
+     "candidate_terminal": 49.7,
+     "baseline_terminal": 45.300000000000004
+    },
+    {
+     "task": 6,
+     "tail": false,
+     "I": -2.0999999999999943,
+     "R": 3.3999999999999986,
+     "D": 1.3000000000000043,
+     "candidate_immediate": 66.7,
+     "baseline_immediate": 68.8,
+     "candidate_terminal": 59.5,
+     "baseline_terminal": 58.199999999999996
+    },
+    {
+     "task": 7,
+     "tail": true,
+     "I": -5.70000000000001,
+     "R": -0.7999999999999972,
+     "D": -6.500000000000007,
+     "candidate_immediate": 56.99999999999999,
+     "baseline_immediate": 62.7,
+     "candidate_terminal": 49.5,
+     "baseline_terminal": 56.00000000000001
+    },
+    {
+     "task": 8,
+     "tail": true,
+     "I": -7.20000000000001,
+     "R": 5.900000000000013,
+     "D": -1.2999999999999972,
+     "candidate_immediate": 56.39999999999999,
+     "baseline_immediate": 63.6,
+     "candidate_terminal": 59.0,
+     "baseline_terminal": 60.3
+    },
+    {
+     "task": 9,
+     "tail": true,
+     "I": -2.8000000000000043,
+     "R": 0.0,
+     "D": -2.8000000000000043,
+     "candidate_immediate": 60.699999999999996,
+     "baseline_immediate": 63.5,
+     "candidate_terminal": 60.699999999999996,
+     "baseline_terminal": 63.5
+    }
+   ]
+  },
+  "C113_200ep_P3_s0": {
+   "mean_D": 0.21000000000000033,
+   "mean_I": -6.83,
+   "mean_R": 7.040000000000001,
+   "coverage": 10,
+   "TailD": -7.666666666666669,
+   "TailI": -15.266666666666666,
+   "TailR": 7.599999999999997,
+   "TailCoverage": 0.0,
+   "tasks": [
+    {
+     "task": 0,
+     "tail": false,
+     "I": 0.6000000000000085,
+     "R": 14.199999999999989,
+     "D": 14.799999999999997,
+     "candidate_immediate": 99.2,
+     "baseline_immediate": 98.6,
+     "candidate_terminal": 61.4,
+     "baseline_terminal": 46.6
+    },
+    {
+     "task": 1,
+     "tail": false,
+     "I": 1.799999999999983,
+     "R": 5.600000000000023,
+     "D": 7.400000000000002,
+     "candidate_immediate": 81.39999999999999,
+     "baseline_immediate": 79.60000000000001,
+     "candidate_terminal": 31.2,
+     "baseline_terminal": 23.799999999999997
+    },
+    {
+     "task": 2,
+     "tail": false,
+     "I": -3.000000000000007,
+     "R": 12.600000000000001,
+     "D": 9.599999999999998,
+     "candidate_immediate": 61.6,
+     "baseline_immediate": 64.60000000000001,
+     "candidate_terminal": 21.2,
+     "baseline_terminal": 11.600000000000001
+    },
+    {
+     "task": 3,
+     "tail": false,
+     "I": 1.1999999999999957,
+     "R": 12.600000000000001,
+     "D": 13.799999999999997,
+     "candidate_immediate": 59.599999999999994,
+     "baseline_immediate": 58.4,
+     "candidate_terminal": 41.0,
+     "baseline_terminal": 27.200000000000003
+    },
+    {
+     "task": 4,
+     "tail": false,
+     "I": 2.4000000000000057,
+     "R": 7.199999999999996,
+     "D": 9.600000000000001,
+     "candidate_immediate": 64.2,
+     "baseline_immediate": 61.8,
+     "candidate_terminal": 40.6,
+     "baseline_terminal": 31.0
+    },
+    {
+     "task": 5,
+     "tail": false,
+     "I": -1.7999999999999972,
+     "R": 6.399999999999999,
+     "D": 4.600000000000001,
+     "candidate_immediate": 66.4,
+     "baseline_immediate": 68.2,
+     "candidate_terminal": 45.4,
+     "baseline_terminal": 40.8
+    },
+    {
+     "task": 6,
+     "tail": false,
+     "I": -1.6000000000000014,
+     "R": 4.0,
+     "D": 2.3999999999999986,
+     "candidate_immediate": 56.39999999999999,
+     "baseline_immediate": 57.99999999999999,
+     "candidate_terminal": 42.4,
+     "baseline_terminal": 40.0
+    },
+    {
+     "task": 7,
+     "tail": false,
+     "I": 1.6000000000000014,
+     "R": -1.0,
+     "D": 0.6000000000000014,
+     "candidate_immediate": 55.00000000000001,
+     "baseline_immediate": 53.400000000000006,
+     "candidate_terminal": 27.200000000000003,
+     "baseline_terminal": 26.6
+    },
+    {
+     "task": 8,
+     "tail": false,
+     "I": -5.0,
+     "R": 4.800000000000004,
+     "D": -0.19999999999999574,
+     "candidate_immediate": 65.8,
+     "baseline_immediate": 70.8,
+     "candidate_terminal": 49.2,
+     "baseline_terminal": 49.4
+    },
+    {
+     "task": 9,
+     "tail": false,
+     "I": -4.799999999999983,
+     "R": 4.799999999999983,
+     "D": 0.0,
+     "candidate_immediate": 65.4,
+     "baseline_immediate": 70.19999999999999,
+     "candidate_terminal": 46.800000000000004,
+     "baseline_terminal": 46.800000000000004
+    },
+    {
+     "task": 10,
+     "tail": false,
+     "I": -2.6000000000000014,
+     "R": 1.4000000000000057,
+     "D": -1.1999999999999957,
+     "candidate_immediate": 57.199999999999996,
+     "baseline_immediate": 59.8,
+     "candidate_terminal": 39.800000000000004,
+     "baseline_terminal": 41.0
+    },
+    {
+     "task": 11,
+     "tail": false,
+     "I": -11.799999999999997,
+     "R": 6.199999999999999,
+     "D": -5.599999999999998,
+     "candidate_immediate": 39.6,
+     "baseline_immediate": 51.4,
+     "candidate_terminal": 30.8,
+     "baseline_terminal": 36.4
+    },
+    {
+     "task": 12,
+     "tail": false,
+     "I": -10.399999999999999,
+     "R": 11.600000000000001,
+     "D": 1.2000000000000028,
+     "candidate_immediate": 50.6,
+     "baseline_immediate": 61.0,
+     "candidate_terminal": 44.6,
+     "baseline_terminal": 43.4
+    },
+    {
+     "task": 13,
+     "tail": false,
+     "I": -11.600000000000009,
+     "R": 4.8000000000000185,
+     "D": -6.79999999999999,
+     "candidate_immediate": 56.39999999999999,
+     "baseline_immediate": 68.0,
+     "candidate_terminal": 50.2,
+     "baseline_terminal": 56.99999999999999
+    },
+    {
+     "task": 14,
+     "tail": true,
+     "I": -15.199999999999996,
+     "R": 11.599999999999994,
+     "D": -3.6000000000000014,
+     "candidate_immediate": 46.2,
+     "baseline_immediate": 61.4,
+     "candidate_terminal": 49.0,
+     "baseline_terminal": 52.6
+    },
+    {
+     "task": 15,
+     "tail": true,
+     "I": -9.799999999999997,
+     "R": 9.399999999999991,
+     "D": -0.4000000000000057,
+     "candidate_immediate": 50.2,
+     "baseline_immediate": 60.0,
+     "candidate_terminal": 49.8,
+     "baseline_terminal": 50.2
+    },
+    {
+     "task": 16,
+     "tail": true,
+     "I": -13.200000000000003,
+     "R": 4.400000000000006,
+     "D": -8.799999999999997,
+     "candidate_immediate": 51.0,
+     "baseline_immediate": 64.2,
+     "candidate_terminal": 55.60000000000001,
+     "baseline_terminal": 64.4
+    },
+    {
+     "task": 17,
+     "tail": true,
+     "I": -19.799999999999997,
+     "R": 7.599999999999994,
+     "D": -12.200000000000003,
+     "candidate_immediate": 32.800000000000004,
+     "baseline_immediate": 52.6,
+     "candidate_terminal": 35.8,
+     "baseline_terminal": 48.0
+    },
+    {
+     "task": 18,
+     "tail": true,
+     "I": -17.4,
+     "R": 12.599999999999994,
+     "D": -4.800000000000004,
+     "candidate_immediate": 44.4,
+     "baseline_immediate": 61.8,
+     "candidate_terminal": 51.2,
+     "baseline_terminal": 56.00000000000001
+    },
+    {
+     "task": 19,
+     "tail": true,
+     "I": -16.200000000000003,
+     "R": 0.0,
+     "D": -16.200000000000003,
+     "candidate_immediate": 45.4,
+     "baseline_immediate": 61.6,
+     "candidate_terminal": 45.4,
+     "baseline_terminal": 61.6
+    }
+   ]
+  },
+  "C113_200ep_P3_s1": {
+   "mean_D": 0.37000000000000116,
+   "mean_I": -8.06,
+   "mean_R": 8.430000000000001,
+   "coverage": 10,
+   "TailD": -7.666666666666664,
+   "TailI": -16.2,
+   "TailR": 8.533333333333333,
+   "TailCoverage": 0.16666666666666666,
+   "tasks": [
+    {
+     "task": 0,
+     "tail": false,
+     "I": -0.20000000000000284,
+     "R": 14.799999999999997,
+     "D": 14.599999999999994,
+     "candidate_immediate": 98.6,
+     "baseline_immediate": 98.8,
+     "candidate_terminal": 66.8,
+     "baseline_terminal": 52.2
+    },
+    {
+     "task": 1,
+     "tail": false,
+     "I": 1.4000000000000057,
+     "R": 4.3999999999999915,
+     "D": 5.800000000000001,
+     "candidate_immediate": 82.8,
+     "baseline_immediate": 81.39999999999999,
+     "candidate_terminal": 32.2,
+     "baseline_terminal": 26.400000000000002
+    },
+    {
+     "task": 2,
+     "tail": false,
+     "I": 3.999999999999986,
+     "R": 4.6000000000000085,
+     "D": 8.600000000000001,
+     "candidate_immediate": 69.6,
+     "baseline_immediate": 65.60000000000001,
+     "candidate_terminal": 22.8,
+     "baseline_terminal": 14.2
+    },
+    {
+     "task": 3,
+     "tail": false,
+     "I": 0.3999999999999986,
+     "R": 11.399999999999999,
+     "D": 11.8,
+     "candidate_immediate": 60.8,
+     "baseline_immediate": 60.4,
+     "candidate_terminal": 38.6,
+     "baseline_terminal": 26.8
+    },
+    {
+     "task": 4,
+     "tail": false,
+     "I": -0.20000000000000284,
+     "R": 14.000000000000007,
+     "D": 13.800000000000004,
+     "candidate_immediate": 67.2,
+     "baseline_immediate": 67.4,
+     "candidate_terminal": 46.800000000000004,
+     "baseline_terminal": 33.0
+    },
+    {
+     "task": 5,
+     "tail": false,
+     "I": -3.4000000000000057,
+     "R": 1.6000000000000085,
+     "D": -1.7999999999999972,
+     "candidate_immediate": 64.8,
+     "baseline_immediate": 68.2,
+     "candidate_terminal": 40.6,
+     "baseline_terminal": 42.4
+    },
+    {
+     "task": 6,
+     "tail": false,
+     "I": -8.399999999999991,
+     "R": 12.399999999999999,
+     "D": 4.000000000000007,
+     "candidate_immediate": 51.800000000000004,
+     "baseline_immediate": 60.199999999999996,
+     "candidate_terminal": 40.400000000000006,
+     "baseline_terminal": 36.4
+    },
+    {
+     "task": 7,
+     "tail": false,
+     "I": -2.200000000000003,
+     "R": 0.0,
+     "D": -2.200000000000003,
+     "candidate_immediate": 52.6,
+     "baseline_immediate": 54.800000000000004,
+     "candidate_terminal": 23.799999999999997,
+     "baseline_terminal": 26.0
+    },
+    {
+     "task": 8,
+     "tail": false,
+     "I": -2.200000000000003,
+     "R": 7.400000000000006,
+     "D": 5.200000000000003,
+     "candidate_immediate": 69.19999999999999,
+     "baseline_immediate": 71.39999999999999,
+     "candidate_terminal": 54.0,
+     "baseline_terminal": 48.8
+    },
+    {
+     "task": 9,
+     "tail": false,
+     "I": -8.399999999999991,
+     "R": 14.399999999999991,
+     "D": 6.0,
+     "candidate_immediate": 65.2,
+     "baseline_immediate": 73.6,
+     "candidate_terminal": 52.2,
+     "baseline_terminal": 46.2
+    },
+    {
+     "task": 10,
+     "tail": false,
+     "I": -4.600000000000001,
+     "R": 2.6000000000000014,
+     "D": -2.0,
+     "candidate_immediate": 56.599999999999994,
+     "baseline_immediate": 61.199999999999996,
+     "candidate_terminal": 40.0,
+     "baseline_terminal": 42.0
+    },
+    {
+     "task": 11,
+     "tail": false,
+     "I": -19.400000000000013,
+     "R": 11.00000000000001,
+     "D": -8.400000000000002,
+     "candidate_immediate": 36.199999999999996,
+     "baseline_immediate": 55.60000000000001,
+     "candidate_terminal": 30.8,
+     "baseline_terminal": 39.2
+    },
+    {
+     "task": 12,
+     "tail": false,
+     "I": -12.199999999999996,
+     "R": 13.999999999999993,
+     "D": 1.7999999999999972,
+     "candidate_immediate": 49.2,
+     "baseline_immediate": 61.4,
+     "candidate_terminal": 47.0,
+     "baseline_terminal": 45.2
+    },
+    {
+     "task": 13,
+     "tail": false,
+     "I": -8.600000000000001,
+     "R": 4.800000000000004,
+     "D": -3.799999999999997,
+     "candidate_immediate": 60.199999999999996,
+     "baseline_immediate": 68.8,
+     "candidate_terminal": 54.0,
+     "baseline_terminal": 57.8
+    },
+    {
+     "task": 14,
+     "tail": true,
+     "I": -8.0,
+     "R": 6.0,
+     "D": -2.0,
+     "candidate_immediate": 53.0,
+     "baseline_immediate": 61.0,
+     "candidate_terminal": 50.0,
+     "baseline_terminal": 52.0
+    },
+    {
+     "task": 15,
+     "tail": true,
+     "I": -13.200000000000003,
+     "R": 14.799999999999997,
+     "D": 1.5999999999999943,
+     "candidate_immediate": 49.4,
+     "baseline_immediate": 62.6,
+     "candidate_terminal": 47.8,
+     "baseline_terminal": 46.2
+    },
+    {
+     "task": 16,
+     "tail": true,
+     "I": -12.399999999999999,
+     "R": 3.8000000000000043,
+     "D": -8.599999999999994,
+     "candidate_immediate": 52.800000000000004,
+     "baseline_immediate": 65.2,
+     "candidate_terminal": 55.00000000000001,
+     "baseline_terminal": 63.6
+    },
+    {
+     "task": 17,
+     "tail": true,
+     "I": -27.8,
+     "R": 13.400000000000002,
+     "D": -14.399999999999999,
+     "candidate_immediate": 29.599999999999998,
+     "baseline_immediate": 57.4,
+     "candidate_terminal": 38.2,
+     "baseline_terminal": 52.6
+    },
+    {
+     "task": 18,
+     "tail": true,
+     "I": -19.799999999999997,
+     "R": 13.200000000000003,
+     "D": -6.599999999999994,
+     "candidate_immediate": 43.2,
+     "baseline_immediate": 63.0,
+     "candidate_terminal": 50.6,
+     "baseline_terminal": 57.199999999999996
+    },
+    {
+     "task": 19,
+     "tail": true,
+     "I": -15.999999999999993,
+     "R": 0.0,
+     "D": -15.999999999999993,
+     "candidate_immediate": 43.6,
+     "baseline_immediate": 59.599999999999994,
+     "candidate_terminal": 43.6,
+     "baseline_terminal": 59.599999999999994
+    }
+   ]
+  }
+ }
+}

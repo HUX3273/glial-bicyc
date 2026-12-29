@@ -1,0 +1,5 @@
+candidate_id: C113 (manual C111 PVQ-FNIR)
+candidate_sha: ce8380ebdec8d7ef8db5270e2b04002fe54dceb0
+base_sha: 3e2b536147e6
+manual_target: brain/C111-PVQ-FNIR @ bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b
+manual_request: MR-20261229T064436Z-849563

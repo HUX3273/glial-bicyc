@@ -42,6 +42,7 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C111 10ep (ALGORITHM_GATE_FAILED)): "Evolve round for failed reference C111 (PVQ-FNIR, sha bc059cba) and sibling C112 (TLGC, sha 62694636), both on parent C074 (3e2b5361) and both 10ep seed0 v3_strict ALGORITHM_GATE_FAILED with valid canonical matrices (not runtime crashes). C111 was the exact manual target MR-20261229T064436Z-849563 (brain/C111-PVQ-FNIR @ bf657daa): P0 d_A_last +2.050, d_A_inc"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
+- RESOLVED BASELINE IDENTITY (2026-12-29, closed): B0-H6WEIGHT is the official BiCyc B0 after hyperparameter search and is the better-performing version of Official-B0. It is the sole official acceptance comparator for all gates; no separate Official-B0 identity gap exists and this must not be re-litigated.
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
 - C088 AQW sibling 10ep seed0 failed only on P3 coverage 15/20 < 16/20 with all six signed deltas positive (task failure_context). [ref: C087 10ep]
@@ -89,6 +90,7 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - Which mechanism lifts the recurring P3 terminal cells t5/t8/t13/t14/t19 without sacrificing early tasks, given that many 10ep all-positive candidates miss 16/20 by one or two cells? [ref: C111 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
+- Do not re-open the Official-B0 vs B0-H6WEIGHT baseline identity question or request a separate Official-B0 comparison; B0-H6WEIGHT is the resolved official acceptance baseline.
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]

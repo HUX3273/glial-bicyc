@@ -10,9 +10,9 @@
 - C112 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6269463618e5 | 因果: Replacing the cloud-moment closure by the tangent-linear ( | 干预: Stored old-class sufficient-statistics write in bicyc_lebt.App | 变化: (mean(A(X)), cov(A(X))) -> (A(mu), sym(J Sigma J
 - C113 [stage200_manual_pending|10ep:STAGE_PASSED,30ep:STAGE_PASSED] sha=ce8380ebdec8 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
 - C114 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
-- C115 [stage10_failed|-] sha=96a8e502f3e1 | 因果: Replacing the task-index activation indicators with a stor | 干预: Activation gates: bicyc_lebt.Appr.pre_train_process lebt_activ | 变化: lebt_active = 1[t>=5] -> 1[n_old(t)>=50]; apg_ga
-- C116 [stage10_failed|-] sha=a2bf6297db95 | 因果: Fitting the boundary operator to a fixed convergence state | 干预: Epoch bound and stopping rule of the two boundary adapter refi | 变化: for epoch in range(nepochs // 2) -> for epoch in
-- C117 [stage10_running|-] sha=dd94c7fd1af2 | 因果: Carrying the task-phase adapter SGD momentum buffer into t | 干预: Adapter SGD momentum buffer transfer from bicyc_apg.Appr.train | 变化: b_0^refit = b_T^task (same theta=adapter_module,
+- C115 [stage10_manual_pending|-] sha=f673b3004a9c | 因果: Replacing the task-index activation indicators with a stor | 干预: Activation gates: bicyc_lebt.Appr.pre_train_process lebt_activ | 变化: lebt_active = 1[t>=5] -> 1[n_old(t)>=50]; apg_ga
+- C116 [stage10_manual_pending|-] sha=c1601b5e5629 | 因果: Fitting the boundary operator to a fixed convergence state | 干预: Epoch bound and stopping rule of the two boundary adapter refi | 变化: for epoch in range(nepochs // 2) -> for epoch in
+- C117 [stage10_verify_retry|-] sha=dd94c7fd1af2 | 因果: Carrying the task-phase adapter SGD momentum buffer into t | 干预: Adapter SGD momentum buffer transfer from bicyc_apg.Appr.train | 变化: b_0^refit = b_T^task (same theta=adapter_module,
 - C118 [stage10_running|-] sha=b035a0aae5cd | 因果: Reweighting real boundary-refit pairs by the bounded densi | 干预: Per-sample weighting of the primary pair-MSE term in bicyc_leb | 变化: loss_cur = mean_i ||A(z_old,i)-z_new,i||^2 -> su
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

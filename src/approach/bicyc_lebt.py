@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c117_amoc
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -740,6 +741,16 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        # ---- C117 AMOC: restore the adapter's task-phase SGD momentum --------
+        _c117_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c117_on = h6_c117_amoc.flag_enabled(_c117_cfg)
+        _c117_info = {"restored_buffers": 0, "param_count": 0, "momentum_norm": 0.0,
+                      "param_norm": 0.0, "predicted_offset_norm": 0.0}
+        _c117_before = None
+        if _c117_on:
+            _c117_info = h6_c117_amoc.restore_module_momentum(
+                optimizer, adapter, getattr(self, "_h6_c117_adapter_momentum", None))
+            _c117_before = h6_c117_amoc.snapshot_module_params(adapter)
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
@@ -765,6 +776,7 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
+        _c117_steps = 0
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -799,9 +811,23 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                _c117_steps += 1
             lr_scheduler.step()
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _c117_on:
+            try:
+                _c117_upd = h6_c117_amoc.module_update_norm(adapter, _c117_before)
+                _c117_rec = h6_c117_amoc.telemetry_record(
+                    _c117_info, int(t), self.nepochs // 2, _c117_steps, _c117_upd)
+                _c117_emit = getattr(self, "_apg_emit", None)
+                if _c117_emit is not None:
+                    _c117_emit(_c117_rec)
+                print(f"[c117-amoc] task {int(t)} restored={_c117_rec['c117_restored_buffers']} "
+                      f"mom_norm={_c117_rec['c117_momentum_norm']:.4g} "
+                      f"upd_norm={_c117_upd:.4g}", flush=True)
+            except Exception as _c117e:
+                print(f"[c117-amoc] telemetry skipped: {_c117e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1241,6 +1267,16 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[LEBT adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        # ---- C117 AMOC: restore the adapter's task-phase SGD momentum --------
+        _c117_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _c117_on = h6_c117_amoc.flag_enabled(_c117_cfg)
+        _c117_info = {"restored_buffers": 0, "param_count": 0, "momentum_norm": 0.0,
+                      "param_norm": 0.0, "predicted_offset_norm": 0.0}
+        _c117_before = None
+        if _c117_on:
+            _c117_info = h6_c117_amoc.restore_module_momentum(
+                optimizer, adapter, getattr(self, "_h6_c117_adapter_momentum", None))
+            _c117_before = h6_c117_amoc.snapshot_module_params(adapter)
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         old_means = self.means.clone()
@@ -1320,6 +1356,7 @@ class Appr(OfficialAppr):
         if r358_diag.enabled():
             diag_pairs_old = []
             diag_pairs_new = []
+        _c117_steps = 0
         for epoch in range(self.nepochs // 2):
             adapter.train()
             for images, targets in trn_loader:
@@ -1445,6 +1482,7 @@ class Appr(OfficialAppr):
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
+                _c117_steps += 1
             lr_scheduler.step()
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
@@ -1452,6 +1490,19 @@ class Appr(OfficialAppr):
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _c117_on:
+            try:
+                _c117_upd = h6_c117_amoc.module_update_norm(adapter, _c117_before)
+                _c117_rec = h6_c117_amoc.telemetry_record(
+                    _c117_info, int(t), self.nepochs // 2, _c117_steps, _c117_upd)
+                _c117_emit = getattr(self, "_apg_emit", None)
+                if _c117_emit is not None:
+                    _c117_emit(_c117_rec)
+                print(f"[c117-amoc] task {int(t)} restored={_c117_rec['c117_restored_buffers']} "
+                      f"mom_norm={_c117_rec['c117_momentum_norm']:.4g} "
+                      f"upd_norm={_c117_upd:.4g}", flush=True)
+            except Exception as _c117e:
+                print(f"[c117-amoc] telemetry skipped: {_c117e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()

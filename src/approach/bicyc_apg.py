@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c117_amoc
 
 from approach.apg_geometry import (
     APG,
@@ -187,6 +188,9 @@ class Appr(OfficialAppr):
         })
         self._func_ckpt_count = 0
 
+        # C117 AMOC: latest task-phase adapter momentum snapshot (CPU buffers)
+        # captured at the end of train_backbone for the boundary refit.
+        self._h6_c117_adapter_momentum = None
         # FSCCL-40: the glia20 controller is kept intact; this is a separate
         # state-consequent controller with a time-aligned observe/act path.
         # Without GLIA_FSCCL40_ARM the H6 path is bit-for-bit unchanged.
@@ -1076,6 +1080,16 @@ class Appr(OfficialAppr):
             if int(epoch + 1) in self._func_ckpt_epochs:
                 self._save_func_checkpoint(t, int(epoch + 1))
 
+        # C117 AMOC: capture the adapter's SGD momentum buffer on the exact
+        # parameter vector that the boundary refit will warm-start from.
+        _c117_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c117_amoc.flag_enabled(_c117_cfg):
+            try:
+                self._h6_c117_adapter_momentum = h6_c117_amoc.capture_module_momentum(
+                    optimizer, adapter)
+            except Exception as _c117e:      # telemetry/state must never break a run
+                self._h6_c117_adapter_momentum = None
+                print(f"[c117-amoc] capture skipped: {_c117e!r}", flush=True)
         self.distiller_module = copy.deepcopy(distiller).eval()
         self.adapter_module = copy.deepcopy(adapter).eval()
         # R358 telemetry only: preserve the current task's trained CE head for

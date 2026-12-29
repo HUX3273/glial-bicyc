@@ -156,6 +156,14 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C117 AMOC: carry the task-trained adapter's SGD momentum buffer into the
+    # boundary-refit optimizer.  The refit warm-starts from the exact adapter
+    # weights and uses the same SGD hyperparameters; restoring the momentum is
+    # the exact continuation of first-order optimizer state across the
+    # task-phase -> boundary-refit split.  Off by default -> parent bit-identical.
+    # Appended last to preserve positional dataclass layout.
+    use_amap_momentum_continuity: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

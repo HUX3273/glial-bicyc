@@ -359,7 +359,10 @@ def candidate_h6_config(name: str):
                       quadrature_state_mode="qmc_gaussian_closure",
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
                       use_apg_support_refresh=True,
-                      use_two_view_flip_consistent_readout=True),
+                      use_two_view_flip_consistent_readout=True,
+                      # C117 AMOC: continue the adapter's task-phase SGD
+                      # momentum into the boundary refit optimizer.
+                      use_amap_momentum_continuity=True),
     }
     if key not in table:
         raise ValueError(

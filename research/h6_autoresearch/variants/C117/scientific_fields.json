@@ -1,0 +1,38 @@
+{
+  "scientific_hypothesis": "The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0.9, weight_decay 5e-4), but restarts with an empty optimizer state, discarding the adapter's task-phase momentum buffer. Carrying b_0 = b_T from the task-phase optimizer into the boundary-refit optimizer is the exact continuation of first-order optimizer state on identical parameters and removes the cold-start transient of the first refit steps; because the refit step budget is protocol-dependent (85 vs 40 steps at 10ep, 255 vs 120 at 30ep) and P3 has 19 vs 9 boundaries, removing this transient should stabilise boundary transport maps and lift long-horizon retention/coverage without changing any loss, schedule or hyperparameter.",
+  "mechanism_design": "New module src/approach/h6_c117_amoc.py: flag_enabled(cfg) (H6InvariantConfig.use_amap_momentum_continuity, True on H6-AR only; GLIA_H6_C117=0 kill switch), capture_module_momentum(optimizer, module) (all-or-none validated CPU float32 snapshot of the four adapter momentum buffers at end of bicyc_apg.Appr.train_backbone), restore_module_momentum(optimizer, module, saved) (installs buffers into the fresh get_adapter_optimizer SGD state before the first boundary-refit step, fail-closed on missing/shape/non-finite, returns restored_buffers/momentum_norm/param_norm/predicted_offset_norm), snapshot_module_params, module_update_norm, telemetry_record. bicyc_apg.Appr.__init__ stores _h6_c117_adapter_momentum=None; train_backbone captures after the task loop; bicyc_lebt.Appr._adapt_unrouted_quadrature and _adapt_routed restore after get_adapter_optimizer, count steps, and emit one h6_c117_amoc record per boundary via _apg_emit. H6InvariantConfig gains appended-last field use_amap_momentum_continuity=False; glia61/config.py enables it on H6-AR only. Loss, epochs, LR schedule, warm start, prototype transport and readout unchanged.",
+  "mathematical_derivation": "PyTorch SGD (no dampening, no nesterov): on the first step b_1=g_1, then b_k=mu b_{k-1}+g_k, theta_k=theta_{k-1}-eta b_k with mu=0.9, eta=0.01, lambda=5e-4, g_k = grad L_k + lambda theta_{k-1}. Task phase leaves theta_T and b_T = mu b_{T-1}+g_T. The boundary refit starts at theta_0=theta_T exactly (strict adapter_module warm start). Cold start has b_1^cold=g_1; AMOC preloads b_0=b_T so b_1^warm=mu b_T + g_1. Holding refit gradients fixed, delta b_k = b_k^warm - b_k^cold = mu^k b_T and theta_K^warm - theta_K^cold = -eta * sum_{k=1..K} mu^k b_T = -eta * mu(1-mu^K)/(1-mu) b_T -> -0.09 b_T as K->inf. The offset decays geometrically (mu^k: 0.35 at k=10, 0.12 at k=20, 0.015 at k=40) and is zero at k=0; it is a continuation of the identical SGD state, not a change of objective, dose or schedule.",
+  "predicted_effects": {
+    "P0": "10ep seed0 screen: all six signed deltas remain positive near the C074 reference (P0 8/10, +0.767/+1.990/+1.740) with a small positive shift from the improved refit start; coverage >= 8/10. Telemetry c117_active=1, c117_restored_buffers=4, c117_momentum_norm>0, c117_predicted_offset_norm ~= 0.09*c117_momentum_norm on every boundary t>=1, and c117_refit_steps=85 at 10ep.",
+    "P3": "10ep seed0 screen: larger relative effect than P0 because P3 boundaries have half the refit steps (40 vs 85, 8 vs 17 batches/epoch); all six deltas > 0, coverage >= 16/20, expected lift of thin cells t8/t11/t13/t14/t19; c117_restored_buffers=4 on 19 boundaries.",
+    "long_horizon": "Boundary repair recurs at every boundary and P3 has 2x more boundaries; predicted improvement grows with chain length and targets C074's long-horizon failures: 30ep P0 d_F_last -0.23 with coverage 7/10, P3 coverage 14/20, and 200ep P0 coverage 6/10 / P3 9-10/20. Diagnostics: per-boundary c117_momentum_norm, c117_predicted_offset_norm and c117_refit_update_norm; expected unchanged or higher update norm with lower early-epoch refit loss variance."
+  },
+  "falsification_conditions": [
+    "Inert/miswired: c117_active==0 or c117_restored_buffers==0 or c117_momentum_norm==0 on every cell/boundary; or c117_param_count!=4.",
+    "No measurable effect: 10ep canonical vector and coverage identical to C074 within rounding while telemetry is active, or no difference in early refit trajectory between carried and cold momentum.",
+    "Harmful: any of the six 10ep signed deltas <= 0, or coverage P0 < 8/10 or P3 < 16/20, or P3 d_F_last/d_A_inc degrades materially relative to C074.",
+    "Hyperparameter drift: effective refit lr/weight_decay/momentum or epoch count differs from parent (must remain 0.01/5e-4/0.9 and nepochs//2)."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "The boundary A-map refit restarts SGD with an empty momentum buffer even though it warm-starts the exact task-trained adapter weights and uses the same SGD law; carrying the adapter's task-phase momentum buffer into the boundary refit is exact optimizer-state continuation and removes a protocol-amplified cold-start transient.",
+    "falsifier": "c117_active==0 or c117_restored_buffers==0 or c117_momentum_norm==0 on all cells/boundaries (empty op); or 10ep canonical vector/coverage identical to C074 with active telemetry; or any 10ep signed delta <= 0 or coverage below 8/10 and 16/20.",
+    "activation_counts": [
+      "c117_active",
+      "lebt",
+      "apg"
+    ],
+    "effect_counters": {
+      "c117_restored_buffers": 1,
+      "c117_param_count": 1
+    }
+  },
+  "mechanism_fingerprint": {
+    "failure_source": "The boundary refit optimizer is recreated with empty state at every boundary, discarding the adapter momentum accumulated on the exact same parameter vector during the task phase; the cold-start transient is larger relative to the short P3 refit budget (40 vs 85 steps at 10ep) and recurs at 19 vs 9 boundaries.",
+    "core_hypothesis": "Carrying the task-phase adapter SGD momentum buffer into the boundary-refit optimizer is exact first-order optimizer-state continuity on identical parameters/hyperparameters and stabilises boundary transport, especially on P3 and long chains.",
+    "intervened_mechanism": "Adapter SGD momentum buffer transfer from bicyc_apg.Appr.train_backbone's optimizer to get_adapter_optimizer's fresh optimizer in bicyc_lebt.Appr._adapt_unrouted_quadrature and _adapt_routed; H6-AR config flag use_amap_momentum_continuity; new module h6_c117_amoc.py; per-boundary h6_c117_amoc telemetry.",
+    "key_math_change": "b_0^refit = b_T^task (same theta=adapter_module, mu=0.9, eta=0.01, wd=5e-4) -> delta theta_k = -eta mu(1-mu^k)/(1-mu) b_T -> -0.09 b_T, decaying geometrically; no loss/schedule/epoch change.",
+    "expected_path": "Early boundary-refit updates inherit the low-pass task-phase descent direction instead of one minibatch gradient -> lower initial update variance / better map fit at equal steps -> less cumulative old-class transport drift -> higher retention F_last and terminal coverage, larger on P3.",
+    "falsifying_prediction": "No momentum restored or zero norm on all cells; identical 10ep canonical vector/coverage with active telemetry; any 10ep delta <= 0 or coverage P0<8/10 or P3<16/20.",
+    "verification_result": "Server CPU verification (independent fresh exact-named dirs /tmp/h6_c117task_c117_r1 and /tmp/h6_c117task_c117_r2 for the final payload, base 9d4ac14e git archive + 11-file payload, payload SHA256 0 mismatches, local+remote AST rc=0): tests/test_h6_c117_amoc.py 6/6 OK (rc=0); 16-module related regression 112/112 OK (rc=0); remote dirs removed. Formal 10ep/30ep/200ep Controller experiments pending."
+  }
+}

@@ -36,6 +36,12 @@ from approach.glia61.config import candidate_h6_config  # noqa: E402
 from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
 
 
+def _ttfc_only_cfg():
+    """H6-AR config with C101 PVQ disabled: isolates the C074 TTFC readout."""
+    from dataclasses import replace
+    return replace(candidate_h6_config("H6-AR"), use_pooled_view_query_readout=False)
+
+
 class _FlipSensitiveModel(nn.Module):
     """Deterministic model whose features change under horizontal flip."""
 
@@ -225,7 +231,7 @@ class TestC074TTFC(unittest.TestCase):
         _, _, acc_off = bicyc_mod.Appr.eval(dummy, 0, loader)
         self.assertAlmostEqual(float(acc_off), exp_off, places=6)
 
-        dummy._h6_hooks.cfg = candidate_h6_config("H6-AR")
+        dummy._h6_hooks.cfg = _ttfc_only_cfg()
         _, _, acc_on = bicyc_mod.Appr.eval(dummy, 0, loader)
         self.assertAlmostEqual(float(acc_on), exp_on, places=6)
         self.assertGreaterEqual(float(getattr(dummy, "_ttfc_eval_queries", 0.0)), float(images.shape[0]))
@@ -236,7 +242,7 @@ class TestC074TTFC(unittest.TestCase):
         os.environ["GLIA_H6_TTFC"] = "0"
         try:
             dummy2 = _DummyReadout(model, means, precs, normalize=True,
-                                   hooks_cfg=candidate_h6_config("H6-AR"))
+                                   hooks_cfg=_ttfc_only_cfg())
             _, _, acc_kill = bicyc_mod.Appr.eval(dummy2, 0, loader)
             self.assertAlmostEqual(float(acc_kill), exp_off, places=6)
             self.assertEqual(float(getattr(dummy2, "_ttfc_eval_queries", 0.0)), 0.0)

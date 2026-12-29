@@ -156,6 +156,24 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C101 PVQ: pooled-view query readout.  Stored prototypes are two-view
+    # pooled Gaussians (average raw two-view feature, then normalise in the
+    # readout).  When this flag is on, the readout pools the query's two raw
+    # view features *before* L2 normalisation and scores the pooled feature
+    # once against the unchanged prototypes and metric matrices.  Eval
+    # readout only; no training, prototype, transport or covariance change.
+    # Appended last to preserve positional dataclass layout.
+    use_pooled_view_query_readout: bool = False
+
+    # C111 FNIR: functional-nullspace innovation reinvestment.  APG attenuates
+    # part of the current-task CE feature gradient; FNIR reinvests at most the
+    # attenuated component, bounded and filtered by the generalized spectrum of
+    # the current-task empirical CE Fisher against the stored old-class
+    # Mahalanobis decision-margin Fisher.  Training-side CE feature-gradient
+    # hook only; KD, AC, heads, adapters, LEBT, transport and readout unchanged.
+    # Appended last to preserve positional dataclass layout.
+    use_functional_innovation_reinvestment: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

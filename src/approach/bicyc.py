@@ -14,6 +14,7 @@ from .models.resnet18 import resnet18
 from .incremental_learning import Inc_Learning_Appr
 from .criterions.ce import CE
 from . import h6_c074_ttfc
+from . import h6_c101_pvq
 
 
 # -------------------- Rotation augmentation (PASS-style) --------------------
@@ -707,7 +708,38 @@ class Appr(Inc_Learning_Appr):
                 # parent arithmetic bit-for-bit.
                 _ttfc_hooks = getattr(self, "_h6_hooks", None)
                 _ttfc_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
-                if h6_c074_ttfc.flag_enabled(_ttfc_cfg):
+                if h6_c101_pvq.flag_enabled(_ttfc_cfg):
+                    # C101 PVQ: pooled-view query readout.  Pool the raw
+                    # two-view query feature before L2 normalisation and score
+                    # once against the unchanged pooled prototypes/precisions.
+                    # The TTFC score is computed alongside for paired telemetry
+                    # and the C074 accumulators are kept populated.
+                    _z_pos = features
+                    _z_neg = self.model(torch.flip(images, dims=(3,)))
+                    dist, _d_ttfc, _pst = h6_c101_pvq.pooled_two_view_dist(
+                        _z_pos, _z_neg, self.means, self.covs_inverted,
+                        self.is_normalization)
+                    _d_pos = h6_c101_pvq.parent_single_view_dist(
+                        _z_pos, self.means, self.covs_inverted,
+                        self.is_normalization)
+                    try:
+                        _st = h6_c074_ttfc.flip_displacement_stats(_z_pos, _z_neg)
+                        _nb = int(_z_pos.shape[0])
+                        self._ttfc_eval_queries = float(getattr(self, "_ttfc_eval_queries", 0.0)) + float(_nb)
+                        self._ttfc_eval_pair_sum = float(getattr(self, "_ttfc_eval_pair_sum", 0.0)) \
+                            + float(_st["ttfc_flip_dist_mean"]) * float(_nb)
+                        self._ttfc_eval_changed = float(getattr(self, "_ttfc_eval_changed", 0.0)) \
+                            + float((torch.argmin(_d_pos, dim=1) != torch.argmin(dist, dim=1)).float().sum())
+                        self._pvq_eval_queries = float(getattr(self, "_pvq_eval_queries", 0.0)) + float(_nb)
+                        self._pvq_eval_changed = float(getattr(self, "_pvq_eval_changed", 0.0)) \
+                            + float(_pst["pvq_changed_count"])
+                        self._pvq_eval_shift_sum = float(getattr(self, "_pvq_eval_shift_sum", 0.0)) \
+                            + float(_pst["pvq_pool_shift_mean"]) * float(_nb)
+                        self._pvq_eval_flip_sum = float(getattr(self, "_pvq_eval_flip_sum", 0.0)) \
+                            + float(_pst["pvq_flip_dist_mean"]) * float(_nb)
+                    except Exception:
+                        pass
+                elif h6_c074_ttfc.flag_enabled(_ttfc_cfg):
                     _z_pos = features
                     _z_neg = self.model(torch.flip(images, dims=(3,)))
                     dist, (_d_pos, _d_neg) = h6_c074_ttfc.two_view_dist(

@@ -1,0 +1,49 @@
+{
+  "candidate_id": "C111",
+  "manual_target": {
+    "request_id": "MR-20261229T064436Z-849563",
+    "source_branch": "brain/C111-PVQ-FNIR",
+    "source_commit": "bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b",
+    "required_config": "H6-AR-FNIR",
+    "required_files": [
+      "src/approach/h6_functional_innovation.py",
+      "tests/test_h6_functional_innovation.py"
+    ],
+    "required_telemetry": "h6_functional_innovation",
+    "parent": "C101 PVQ 08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b"
+  },
+  "scientific_hypothesis": "H6-AR's only backbone-reaching acquisition objective on LEBT/APG-active tasks is a task-local linear-head CE whose feature gradient is attenuated by the APG protection operator P (activity covariance (I+beta K)^-1/2 plus the old-class projection I - 0.475 Q Q^T on top-16 stored class-mean directions). Part of the suppressed CE gradient is functionally redundant for the stored old-class Gaussian Mahalanobis decision margins yet discriminative for the current task. Reinvesting only that component, bounded by the suppressed gradient budget and filtered by the generalized spectrum of the current-task empirical CE Fisher against the local old-margin Jacobian Fisher of the stored Gaussians, recovers late-task immediate acquisition on top of the frozen C101 PVQ readout parent without touching KD, anti-collapse, heads, adapters, LEBT masks, Gaussian transport or the readout, thereby preserving PVQ's long-horizon relative retention.",
+  "mechanism_design": "New src/approach/h6_functional_innovation.py (byte-identical to Brain branch bf657daa) implements old_readout_margin_fisher(means, precisions, normalize), empirical_ce_fisher(logits, targets, classifier_weight) and functional_innovation_reinvestment(routed_ce_grad, logits, targets, classifier_weight, apg_operator, old_fisher). In bicyc_apg.Appr.train_backbone, after CE/KD/AC and before total_loss.backward(), when the H6InvariantConfig flag use_functional_innovation_reinvestment is on, features.requires_grad is true, t>0 and the APG plastic route actually ran (features_cls is not features and features_kd is not features), the exact routed CE feature gradient is obtained with torch.autograd.grad(cls_loss, features, retain_graph=True), F_old is built once per task from stored means and covs_inverted with self.is_normalization and cached, the helper returns a detached correction, and a temporary backward hook adds it to the shared feature gradient (appended to the existing handles list removed in train_backbone's finally). Fail-closed on non-linear/smoothed head, non-finite gradient, non-symmetric P, route mismatch, zero Fisher trace or any exception. Emits event h6_functional_innovation per profile batch and a per-task aggregate. C101 PVQ (h6_c101_pvq.py + bicyc.py eval branch + bicyc_lebt_apg telemetry) is ported verbatim from 08d06ee8 as the frozen parent; H6-AR and its exact alias H6-AR-FNIR carry use_pooled_view_query_readout=True and use_functional_innovation_reinvestment=True (Controller runs --h6-variant H6-AR).",
+  "mathematical_derivation": "Let z in R^S (S=64), y in {0..C-1}, W in R^{C x S} the linear CE head with zero smoothing, p_i = softmax(W z_i). Exact per-example CE feature gradient g_i = W^T (p_i - e_{y_i}), g_CE = (1/B) sum_i g_i. With symmetric PSD APG operator P = U diag(p_k) U^T, D_att = U diag((1-p_k)_+) U^T and g_lost = D_att g_CE. Stored old-class Gaussians give u_c = mu_c/||mu_c||, m_j = mu_j/||mu_j||, scores q_j(u) = (u-m_j)^T Lambda_j (u-m_j) with Lambda_j = covs_inverted[j]. For each old class c, j(c) = argmin_{j != c} q_j(u_c); the local margin m_c(u) = q_{j(c)}(u) - q_c(u) has gradient 2 Lambda_{j(c)} (u_c - u_{j(c)}) at u_c (since grad q_c(u_c)=0), pulled back through normalisation: J_c = (1/||mu_c||)(I - u_c u_c^T) 2 Lambda_{j(c)}(u_c - u_{j(c)}), F_old = (1/C_old) sum_c J_c^T J_c PSD. F_new = (1/B) sum_i g_i g_i^T. Trace-normalise Fbar = F/tr(F), R = Fbar_old + I/S, A = R^{-1/2} Fbar_new R^{-1/2} = Q diag(lambda_k) Q^T, gate h_k = lambda_k/(1+lambda_k) in [0,1). Correction g_corr = D_att R^{-1/2} Q diag(h_k) Q^T R^{1/2} g_lost, rescaled by min(1, ||g_lost||/||g_corr||), rows zeroed where <g_CE[i], g_corr[i]> < 0, and added to the routed CE gradient: g_CE,new = g_routed + g_corr. The outer D_att confines the correction to APG-attenuated axes; ||g_corr||_F <= ||g_lost||_F; the correction is a detached constant at the feature tensor so head, distiller, adapter and KD/AC parameter gradients are unchanged.",
+  "predicted_effects": {
+    "P0": "On P0 (10 tasks x 10 classes; APG routing active from t>=6) the correction should raise the immediate (diagonal) accuracy of late tasks (t7-t9, especially t9) and protect the thin terminal cells t5/t9, while keeping all six signed deltas positive vs matched Official B0 and terminal coverage >= 8/10; FNIR activation and correction norm must be non-zero on routed batches.",
+    "P3": "On P3 (20 tasks x 5 classes; 15 LEBT-active tasks) the long chain of APG suppression accumulates; reinvesting old-margin-null current-Fisher directions should most help the acquisition-shaped late tasks (t14/t19) and not worsen the retention cells t8/t13, targeting all six signed deltas > 0 and terminal coverage >= 16/20 at 10ep, with no F_last or coverage degradation vs the exact C101 PVQ parent.",
+    "long_horizon": "The mechanism is scale-free and has no task-index or protocol schedule, so if the acquisition deficit of PVQ is an APG-suppression effect it should persist at 30ep seed0 and 200ep seeds 0/1 without eroding PVQ's relative-retention gain (R_t); however 10ep/30ep/200ep benefits are unverified until Controller-scheduled experiments return, and C074/C101 history warns that 10ep passes do not imply long-horizon success."
+  },
+  "falsification_conditions": [
+    "Signature (a) no APG attenuation: fnir_lost_norm_mean ~ 0 on routed batches (no gradient source to reinvest).",
+    "Signature (b) old Fisher full-rank / no low-sensitivity directions: fnir_old_rank ~ 64 and fnir_mean_gate / fnir_corr_norm_mean ~ 0.",
+    "Signature (c) current Fisher has no novel directions: fnir_max_gen_eig / fnir_mean_gate ~ 0 with zero correction.",
+    "Signature (d) CE safety mask removes most corrections: fnir_negative_sample_frac ~ 1.",
+    "Signature (e) acquisition improves but retention degrades: F_last worse or coverage lost relative to matched B0 or exact PVQ parent.",
+    "Signature (f) active correction (fnir_active=1, fnir_corr_norm_mean > 0) but no late-task immediate acquisition I_t or coverage change.",
+    "Any 10ep seed0 v3_strict gate failure: any of the six P0/P3 signed deltas <= 0 or P0 coverage < 8/10 or P3 coverage < 16/20; any 30ep/200ep gate failure per live task.gates.",
+    "Any change to KD, AC, head/distiller/adapter parameter gradients, LEBT, transport, readout, optimizer or schedule beyond the CE-only feature-gradient correction; any task-index/protocol-specific behavior."
+  ],
+  "mechanism_evidence": {
+    "hypothesis": "Part of the APG-attenuated CE feature gradient is functionally invisible to stored old-class Gaussian decision margins but discriminative for the current task; bounded reinvestment filtered by the generalized spectrum of current-task empirical CE Fisher against old-margin Jacobian Fisher recovers late-task acquisition without touching retention paths or the PVQ readout.",
+    "falsifier": "No APG attenuation (fnir_lost_norm ~ 0), or no generalized innovation (fnir_mean_gate / fnir_max_gen_eig ~ 0), or safety mask removes corrections (fnir_negative_sample_frac ~ 1), or active correction (fnir_active=1, fnir_corr_norm>0) yet any 10ep P0/P3 signed delta <= 0 or coverage below 8/10 / 16/20 or no late-task I_t improvement.",
+    "activation_counts": ["apg", "fnir_active"],
+    "effect_counters": {
+      "fnir_lost_norm": 0.0001,
+      "fnir_corr_norm": 0.0001,
+      "fnir_mean_gate": 0.0001
+    }
+  },
+  "read_manifest": {
+    "snapshot_id": "ms_84a6b15d31b08609",
+    "frontier_sha256": "6fc7a2ce0b65d54dfc74d5e3bc6a76467ce32d9c4c14e5bfcec2bcd42a9c8b99",
+    "stale": false,
+    "manual_research_binding": "task.manual_research=null; user request MR-20261229T064436Z-849563 read from autoresearch-lifecycle/manual_research_request.json and treated as binding for C111"
+  }
+}

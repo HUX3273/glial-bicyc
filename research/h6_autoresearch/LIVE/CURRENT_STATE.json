@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1.",
+ "controller_error": null,
  "controller_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
- "controller_status": "ERROR_RECOVERY",
+ "controller_status": "PAUSED",
  "current_candidate": "C117",
  "current_cell_status": "RUNNING",
- "current_error": "Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1.",
+ "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T14:05:57Z",
+ "heartbeat_utc": "2026-12-29T14:09:27Z",
  "lanes": {
   "A": {
    "cells": {
@@ -135,9 +135,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T14:06:11Z",
+ "last_updated_utc": "2026-12-29T14:09:58Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "bc825a20336ea49d0ab5b982ab70e1d9cf033753",
+ "last_verified_live_commit": "e07d56b95c5d91e86d8453a5423fc8e394dc7171",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -148,8 +148,8 @@
  "predecessor_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
  "schema_version": 1,
  "snapshot_controller_run_id": "d8c7e6eaaaed4f10aa20abb626174612",
- "snapshot_event_seq": 20713,
- "snapshot_seq": 4359,
+ "snapshot_event_seq": 20716,
+ "snapshot_seq": 4360,
  "stage_seed_policy": {
   "10ep": [
    0

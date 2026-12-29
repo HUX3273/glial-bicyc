@@ -5,22 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:06:10Z
+Generated (snapshot): 2026-12-29T14:09:56Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d8c7e6eaaaed4f10aa20abb626174612` |
-| controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2026-12-29T14:02:26Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| controller_status | **PAUSED** |
+| heartbeat_utc | 2026-12-29T14:05:57Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `bc825a20336e` |
+| last_verified_live_commit (previous) | `e07d56b95c5d` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1. |
-| current_error (lane A mirror) | Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1. |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -204,13 +204,10 @@ Generated (snapshot): 2026-12-29T14:06:10Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6280)
+## Latest events (last 12 of 6283)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20702 | 2026-12-29T14:03:53Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
-| 20703 | 2026-12-29T14:03:53Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
-| 20704 | 2026-12-29T14:04:00Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
 | 20705 | 2026-12-29T14:05:01Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
 | 20706 | 2026-12-29T14:05:01Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
 | 20707 | 2026-12-29T14:05:01Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
@@ -220,6 +217,9 @@ Generated (snapshot): 2026-12-29T14:06:10Z
 | 20711 | 2026-12-29T14:06:10Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
 | 20712 | 2026-12-29T14:06:10Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
 | 20713 | 2026-12-29T14:06:10Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20714 | 2026-12-29T14:06:20Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
+| 20715 | 2026-12-29T14:06:21Z | CONTROLLER_BLOCKED | C117 | 10ep | None | BLOCKED |
+| 20716 | 2026-12-29T14:06:21Z | STATE_TRANSITION | C117 | 10ep | None | PAUSED |
 
 ## Next planned transition / notes
 

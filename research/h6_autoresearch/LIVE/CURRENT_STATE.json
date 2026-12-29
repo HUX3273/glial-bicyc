@@ -40,8 +40,8 @@
  },
  "completed_cells": 0,
  "controller_error": null,
- "controller_run_id": "7929a505c52f4a45b8460581e3e52649",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
+ "controller_status": "RECOVERING",
  "current_candidate": "C117",
  "current_cell_status": "RETRYING",
  "current_error": null,
@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T13:32:47Z",
+ "heartbeat_utc": "2026-12-29T13:39:42Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -58,15 +58,15 @@
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": "10ep",
+   "current_stage": null,
    "enabled": true,
    "error": null,
-   "evolve_task_id": null,
+   "evolve_task_id": "evolve_C117_01_d74004b2",
    "lane_id": "A",
    "last_stage_gate": null,
-   "pending_postmortem": null,
+   "pending_postmortem": "C115",
    "state": "IMPLEMENTING",
-   "total_cells": 2
+   "total_cells": 0
   },
   "B": {
    "cells": {},
@@ -108,9 +108,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T13:32:58Z",
+ "last_updated_utc": "2026-12-29T13:39:44Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "03d66d21942971a3df8397fc0ab9fdd978252655",
+ "last_verified_live_commit": "71bed8cbe62d910616e1700c5f9a9b6a53c8617c",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -118,11 +118,11 @@
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
- "predecessor_run_id": "25b9af4532e545ad8f23fe4e9c670f14",
+ "predecessor_run_id": "7929a505c52f4a45b8460581e3e52649",
  "schema_version": 1,
- "snapshot_controller_run_id": "7929a505c52f4a45b8460581e3e52649",
- "snapshot_event_seq": 20614,
- "snapshot_seq": 4349,
+ "snapshot_controller_run_id": "be7d645ff7de4a58903fbed78cc3cd1f",
+ "snapshot_event_seq": 20618,
+ "snapshot_seq": 4351,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -135,6 +135,6 @@
    0
   ]
  },
- "total_cells": 2,
+ "total_cells": 0,
  "worker_wakeup_requested": false
 }

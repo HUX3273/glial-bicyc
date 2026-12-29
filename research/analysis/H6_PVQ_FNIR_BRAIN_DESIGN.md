@@ -67,7 +67,7 @@ This is a generalized-eigenvalue filter, not a fixed-rank cutoff, task-index sch
 Let P=U diag(p_k) U^T be the symmetric APG operator. The suppressed-only component is
 g_lost=U diag((1-p_k)_+) U^T g_CE.
 Directions APG already amplifies are never reinjected. In the whitened innovation metric:
-g_corr=R^-1/2 Q diag(h_k) Q^T R^1/2 g_lost.
+g_corr=D_att R^-1/2 Q diag(h_k) Q^T R^1/2 g_lost, where D_att=U diag((1-p_k)_+) U^T is applied again on the output so the correction remains entirely inside APG-attenuated eigenspace.
 Then:
 1. cap ||g_corr||_F <= ||g_lost||_F;
 2. for each example, set its correction to zero if g_i^T g_corr_i < 0;

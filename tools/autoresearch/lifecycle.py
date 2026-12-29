@@ -3382,7 +3382,7 @@ def _ensure_candidate_harness_current(state, cand):
     _remove_worktree(rebase_wt)
     if rebase_wt.exists():
         _shutil.rmtree(str(rebase_wt), ignore_errors=True)
-    p = subprocess.run(["git", "worktree", "add", "-b", branch, str(rebase_wt), old_sha],
+    p = subprocess.run(["git", "worktree", "add", "-B", branch, str(rebase_wt), old_sha],
                        cwd=str(ROOT), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
     if p.returncode != 0:

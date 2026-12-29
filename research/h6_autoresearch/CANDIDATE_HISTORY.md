@@ -121,7 +121,7 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C112 | C074 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | `6269463618e5` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C112.md | `b6942fe7dd39` |
 | C113 | C074 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage200_manual_pending | `ce8380ebdec8` | STAGE_PASSED | STAGE_PASSED | - | knowledge_archive/C113.md | `0d294edf6bd6` |
 | C114 | C074 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | `af9d604fdabb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C114.md | `fdf93c9ca31f` |
-| C115 | C074 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_failed | `96a8e502f3e1` | - | - | - | knowledge_archive/C115.md | `-` |
-| C116 | C074 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_failed | `a2bf6297db95` | - | - | - | knowledge_archive/C116.md | `-` |
-| C117 | C074 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_running | `dd94c7fd1af2` | - | - | - | knowledge_archive/C117.md | `-` |
+| C115 | C074 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | `f673b3004a9c` | - | - | - | knowledge_archive/C115.md | `-` |
+| C116 | C074 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | `c1601b5e5629` | - | - | - | knowledge_archive/C116.md | `-` |
+| C117 | C074 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_verify_retry | `dd94c7fd1af2` | - | - | - | knowledge_archive/C117.md | `-` |
 | C118 | C074 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_running | `b035a0aae5cd` | - | - | - | knowledge_archive/C118.md | `-` |

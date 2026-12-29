@@ -12,20 +12,17 @@
 - C114 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
 - C115 [stage10_failed|-] sha=96a8e502f3e1 | 因果: Replacing the task-index activation indicators with a stor | 干预: Activation gates: bicyc_lebt.Appr.pre_train_process lebt_activ | 变化: lebt_active = 1[t>=5] -> 1[n_old(t)>=50]; apg_ga
 - C116 [stage10_failed|-] sha=a2bf6297db95 | 因果: Fitting the boundary operator to a fixed convergence state | 干预: Epoch bound and stopping rule of the two boundary adapter refi | 变化: for epoch in range(nepochs // 2) -> for epoch in
-- C117 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C118 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C117 [stage10_running|-] sha=dd94c7fd1af2 | 因果: Carrying the task-phase adapter SGD momentum buffer into t | 干预: Adapter SGD momentum buffer transfer from bicyc_apg.Appr.train | 变化: b_0^refit = b_T^task (same theta=adapter_module,
+- C118 [stage10_running|-] sha=b035a0aae5cd | 因果: Reweighting real boundary-refit pairs by the bounded densi | 干预: Per-sample weighting of the primary pair-MSE term in bicyc_leb | 变化: loss_cur = mean_i ||A(z_old,i)-z_new,i||^2 -> su
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C114] C114 PVT hypothesis that training on the pooled two-view statistic (student and frozen old teacher) lifts late-task acquisition an
-- [C114] C113/C111 FNIR hypothesis that bounded reinvestment of the APG-suppressed CE component clears the P3 coverage gate is falsified at
-- [C114] Do not re-submit C114 PVT (pooled two-view training statistic + pooled old teacher) as a coverage fix without a materially new mec
-- [C114] Do not tune FNIR coefficients/rank/gate after the C111/C113 10ep coverage miss, and do not re-submit C112 TLGC tangent-linear clos
+- [C115] C115 SGAT hypothesis that replacing fixed task-index activation of LEBT/APG with stored-class-count thresholds (LEBT n_old>=50, AP
+- [C115] C116's implicit 10ep expectation that the plateau stopping rule would actively terminate refits is falsified by its own telemetry:
+- [C115] Do not re-submit C115 SGAT (stored-class-count gated LEBT n_old>=50 / APG n_old>=60 delaying P3 onset to tasks 10/12): canonical 1
+- [C115] Do not place C116 HIBR in do_not_repeat or describe it as algorithm-falsified or crashed: its raw canonical 10ep artifact is STAGE
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C114] Which mechanism lifts the four recurring P3 cells t8/t13/t14/t19 (and P0 t5/t9) by at least 2 pp without losing the existing +4..+
-- [C114] Does aligning LEBT/APG activation to the stored-class state (C115: n_old >= 50/60) lift P3 coverage while leaving P0 bit-identical
-- [C114] Does capping the boundary adapter refit at a horizon-invariant convergence state (C116: <= 6 epochs) remove the 30ep/200ep forgett
-
+- [C115] What is the exact root cause of the experiment_identity_hash mismatch between candidate-worktree verify artifacts and the Controll
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

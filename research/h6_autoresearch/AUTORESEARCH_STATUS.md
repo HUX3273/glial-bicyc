@@ -5,33 +5,31 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:24:09Z
+Generated (snapshot): 2026-12-29T14:31:21Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `2bb863597edf4ef4bd1ffbf430241776` |
-| controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-29T14:21:22Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-29T14:25:23Z |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `83149f758b63` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `b417b9c181ff` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_f704f349 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_f704f349 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C117** |
+| current_candidate | **C118** |
 | parent_candidate | C074 |
-| candidate_code_sha | `88a34df14ceb5cb318460c2c5fc4fcb712f3d265` |
-| direction / hypothesis | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase / The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0. |
+| candidate_code_sha | `954b2af78d86f8760e9302f839c180b2e12e0270` |
+| direction / hypothesis | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh / The H6-AR boundary A-map refit minimizes unweighted pair MSE on current-task features q_t, but the fitted map is applied to stored old-class Gaussians p_old = ( |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2026-12-29T14:24:09Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C117 | 10ep | - |
+| A | True | 10EP | C118 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 17 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 17 | `` |  |
+| P0_s0 | P0 | 0 | RUNNING | 2 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 2 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -66,7 +64,7 @@ Generated (snapshot): 2026-12-29T14:24:09Z
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
 | C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_running | - | - | - |  |
-| C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_verify_retry | - | - | - |  |
+| C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -206,22 +204,22 @@ Generated (snapshot): 2026-12-29T14:24:09Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6323)
+## Latest events (last 12 of 6333)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20745 | 2026-12-29T14:21:22Z | CONTROLLER_STARTED | C117 | 10ep | None | RECOVERING |
-| 20746 | 2026-12-29T14:21:22Z | CELL_FAILED | C117 | 10ep | P0_s0 | FAILED_INFRA |
-| 20747 | 2026-12-29T14:21:22Z | CELL_RETRYING | C117 | 10ep | P0_s0 | RETRYING |
-| 20748 | 2026-12-29T14:21:22Z | CELL_FAILED | C117 | 10ep | P3_s0 | FAILED_INFRA |
-| 20749 | 2026-12-29T14:21:22Z | CELL_RETRYING | C117 | 10ep | P3_s0 | RETRYING |
-| 20750 | 2026-12-29T14:21:51Z | STATE_TRANSITION | C117 | 10ep | None | IDLE |
-| 20751 | 2026-12-29T14:24:02Z | RESEARCH_MEMORY_SYNCED | C117 | 10ep | None | SYNCED |
-| 20752 | 2026-12-29T14:24:09Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
-| 20753 | 2026-12-29T14:24:09Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
-| 20754 | 2026-12-29T14:24:09Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
 | 20755 | 2026-12-29T14:24:09Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
 | 20756 | 2026-12-29T14:25:18Z | LIVE_SYNC_PENDING | C117 | 10ep | None | SYNC_PENDING |
+| 20757 | 2026-12-29T14:27:36Z | STATE_TRANSITION | C117 | 10ep | None | ERROR_RECOVERY |
+| 20758 | 2026-12-29T14:27:36Z | STATE_TRANSITION | C117 | 10ep | None | RUNNING_10EP |
+| 20759 | 2026-12-29T14:27:36Z | STAGE_STARTED | C117 | 10ep | None | RUNNING |
+| 20760 | 2026-12-29T14:27:43Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
+| 20761 | 2026-12-29T14:27:43Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
+| 20762 | 2026-12-29T14:27:43Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
+| 20763 | 2026-12-29T14:27:43Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
+| 20764 | 2026-12-29T14:29:55Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
+| 20765 | 2026-12-29T14:31:21Z | LIVE_SYNC_VERIFIED | C118 | 10ep | None | SYNCED |
+| 20766 | 2026-12-29T14:32:04Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "af9d604fdabb68bf51831fd80f1ae8f2fe51ba72",
- "candidate_direction": "open_direction: training-side pooled-view statistic parity with the C101 PVQ rea",
- "candidate_hypothesis": "C101 PVQ scores the canonical readout on the pooled two-view query statistic z_pool = 0.5 (f(x) + f(flip x)) and builds stored prototypes with the same pooled estimator, while the training path optimises only the single-view feature f(x) (CE, anti-collapse, new->old anchor, cycles) and evaluates the frozen old teacher on the unflipped view only. This estimator-coordinate mismatch is a training-side loss channel for new-task information entering the shared representation: the view-chord component is uncontrolled gradient noise and the anchor fixed point does not coincide with the stored pooled prototypes. Training on the pooled two-view statistic (z_new = 0.5(f(x)+f(flip x))) and on the pooled frozen teacher (z_old = 0.5(f_old(x)+f_old(flip x))) should lower view-noise variance in the acquisition and anchor gradients, make the representation flip-consistent by training, and align the anchor target with the stored memory, improving late-task immediate acquisition on top of the frozen C101 PVQ readout without touching losses, weights, masks, APG, transport or readout.",
+ "candidate_code_sha": "ce8380ebdec8d7ef8db5270e2b04002fe54dceb0",
+ "candidate_direction": "manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa)",
+ "candidate_hypothesis": "Exact manual target C111 PVQ-FNIR (request MR-20261229T064436Z-849563, brain/C111-PVQ-FNIR @ bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b): on H6-AR the only backbone-reaching acquisition objective on LEBT/APG-active tasks is a task-local linear-head CE whose feature gradient is attenuated by the APG protection operator P; part of the suppressed CE gradient is functionally redundant for the stored old-class Gaussian Mahalanobis decision margins yet discriminative for the current task. Bounded reinvestment of that component, filtered by the generalized spectrum of the current-task empirical CE Fisher against the local old-margin Jacobian Fisher of the stored Gaussians, should recover late-task immediate acquisition on top of the frozen C101 PVQ readout without touching KD, anti-collapse, heads, adapters, LEBT, Gaussian transport or the readout, preserving PVQ long-horizon relative retention.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T09:13:20Z"
+    "state": "COMPLETED",
+    "trial_sha": "ce8380ebdec8d7ef8db5270e2b04002fe54dceb0",
+    "updated_utc": "2026-12-29T09:52:10Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T09:13:20Z"
+    "state": "COMPLETED",
+    "trial_sha": "ce8380ebdec8d7ef8db5270e2b04002fe54dceb0",
+    "updated_utc": "2026-12-29T09:52:10Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "76fad4b102e547209002623563c0ca8d",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C114",
- "current_cell_status": "RUNNING",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C113",
+ "current_cell_status": "COMPLETED",
  "current_error": null,
- "current_protocol": "P0",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-29T09:43:58Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-29T09:52:10Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T09:13:20Z"
+      "state": "COMPLETED",
+      "trial_sha": "ce8380ebdec8d7ef8db5270e2b04002fe54dceb0",
+      "updated_utc": "2026-12-29T09:52:10Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T09:13:20Z"
+      "state": "COMPLETED",
+      "trial_sha": "ce8380ebdec8d7ef8db5270e2b04002fe54dceb0",
+      "updated_utc": "2026-12-29T09:52:10Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C114",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C113",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -136,9 +136,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T09:44:04Z",
+ "last_updated_utc": "2026-12-29T09:52:13Z",
  "last_verified_evidence_commit": "b9b55b3d974fc23f54612e38034d6b2c296bec16",
- "last_verified_live_commit": "1dd2f7e3d0743fd85259b9bd86e5533ec23d5d47",
+ "last_verified_live_commit": "27228aa262fb13d572a9de9d0c8036add32a19ce",
  "last_verified_sync_commit": "b9b55b3d974fc23f54612e38034d6b2c296bec16",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -149,8 +149,8 @@
  "predecessor_run_id": "a05060a3435542b7939f4bde1794537d",
  "schema_version": 1,
  "snapshot_controller_run_id": "76fad4b102e547209002623563c0ca8d",
- "snapshot_event_seq": 20219,
- "snapshot_seq": 4285,
+ "snapshot_event_seq": 20225,
+ "snapshot_seq": 4286,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T05:19:52Z
+Generated (snapshot): 2026-12-29T05:23:23Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T05:19:52Z
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T05:14:20Z |
+| heartbeat_utc | 2026-12-29T05:19:50Z |
 | heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `ac94d8fd2746` |
+| last_verified_live_commit (previous) | `722432d901a0` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -198,11 +198,10 @@ Generated (snapshot): 2026-12-29T05:19:52Z
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 | D0120 | 2026-12-29T05:12:18Z | C101 | 200ep | ALGORITHM_GATE_FAILED | 6 | `62b0c696d804` |
 
-## Latest events (last 12 of 5646)
+## Latest events (last 12 of 5647)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20068 | 2026-12-29T05:12:18Z | GATE_FAILED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20069 | 2026-12-29T05:12:18Z | DECISION_PUBLISHED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 20070 | 2026-12-29T05:12:18Z | STATE_TRANSITION | C101 | 200ep | None | CREATING_NEXT_CANDIDATE |
 | 20071 | 2026-12-29T05:12:18Z | CANDIDATE_ARCHIVED | C101 | 200ep | None | ALGORITHM_GATE_FAILED |
@@ -214,6 +213,7 @@ Generated (snapshot): 2026-12-29T05:19:52Z
 | 20077 | 2026-12-29T05:12:32Z | AGENT_TASK_QUEUED | C109 | 10ep | None | WAITING |
 | 20078 | 2026-12-29T05:14:42Z | RESEARCH_MEMORY_SYNCED | C109 | 10ep | None | SYNCED |
 | 20079 | 2026-12-29T05:14:44Z | AGENT_TASK_WAITING | C109 | 10ep | None | WAITING |
+| 20080 | 2026-12-29T05:22:09Z | AGENT_TASK_WAITING | C109 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

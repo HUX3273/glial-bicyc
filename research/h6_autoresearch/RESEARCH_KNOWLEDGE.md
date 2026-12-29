@@ -12,23 +12,21 @@
 - C110 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6389063a75e3 | 因果: Adding a bounded, scale-free, label-aware class-conditiona | 干预: bicyc_apg.Appr.train_backbone total_loss on features_kd; new h | 变化: L_RGF = mean_i(1-<u_i,m_{y_i}>) + mean_{c<c'}(1-
 - C111 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=bc059cbae313 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
 - C112 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6269463618e5 | 因果: Replacing the cloud-moment closure by the tangent-linear ( | 干预: Stored old-class sufficient-statistics write in bicyc_lebt.App | 变化: (mean(A(X)), cov(A(X))) -> (A(mu), sym(J Sigma J
-- C113 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C114 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C113 [stage10_running|-] sha=ce8380ebdec8 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
+- C114 [stage10_running|-] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C110] C110 RGF hypothesis that adding a bounded, scale-free, label-aware class-conditional angular Fisher objective (within-class compac
-- [C110] C109 SCC is NOT falsified by its 10ep outcome: all six signed deltas are positive and only P3 coverage 14/20 missed the gate; its
-- [C110] Do not re-submit C110 RGF or any additive full-rank class-conditional angular loss on raw features at weight 1.0; it destroyed all
-- [C110] Do not describe C109 SCC as falsified; it failed only P3 coverage 14/20 with six positive deltas, and its mechanism remains an ope
+- [C111] C112 TLGC hypothesis that replacing the QMC cloud-moment closure with the tangent-linear closure (A_g(mu), sym(J Sigma J^T)) reduc
+- [C111] C111 FNIR hypothesis is NOT listed as falsified: the operator was active on all routed batches and all six signed deltas were posi
+- [C111] Do not tune FNIR coefficients, rank or gate form after the C111 10ep coverage miss; the manual taskbook forbids tuning after a fai
+- [C111] Do not re-submit C112 TLGC tangent-linear closure replacing QMC cloud moments without a materially new mechanism (P3 d_A_inc -0.06
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C110] On real H6-AR batches, how much CE gradient energy does APG attenuate (fnir_lost_norm), what is the generalized innovation spectru
-- [C110] Does FNIR recover late-task immediate acquisition I_t on P3 t14/t19 and preserve PVQ relative retention R_t/F_last at 10ep, 30ep a
-- [C110] On real P0/P3 boundaries, is the QMC Gaussian closure materially different from the tangent-linear closure (c112_mu_innov_mean, c1
+- [C111] Does the exact manual target FNIR (C113) reproduce its 10ep six-positive-delta / P3 15-of-20 coverage outcome or cross 16/20 under
+- [C111] Does C114 PVT (pooled two-view training statistic + pooled frozen teacher) lift late-task immediate acquisition I_t on P3 t14/t19
+- [C111] What is the batch-level view-chord magnitude (pvt_view_chord_mean) and pooled old-teacher delta (pvt_old_pool_delta_mean) on real
 
 ### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
-- C107 [agent_retry]: [direction C] Composition-aware Gaussian transport and moment-closure accumulation
-- C108 [agent_waiting]: [direction C] Composition-aware Gaussian transport and moment-closure accumulation
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

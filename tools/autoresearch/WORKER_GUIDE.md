@@ -61,6 +61,9 @@ Read this file, `autoresearch-lifecycle/LEDGER.md`, and the reports under
   (lower). `F_last = P_w - A_last` identically; report `P_w` context too.
 * Official baseline: protocol/budget/seed-matched **B0-H6WEIGHT**
   (`lambda_bi=2.95`) stored in `tools/autoresearch/reference/b0_{10ep,30ep,200ep}.json`.
+  B0-H6WEIGHT is the official BiCyc B0 after hyperparameter search and is the
+  better-performing version of Official-B0; baseline identity is RESOLVED and
+  closed, with no separate Official-B0 comparison required.
   Never modify it, the evaluator, the datasets, the splits, or the runner's
   frozen argv.
 * `search_score` (used only for search ranking / keep-vs-revert) =

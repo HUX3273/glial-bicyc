@@ -12,7 +12,7 @@
 - C102 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=33db17df462f | 因果: Measuring the same paired residual in the Mahalanobis metr | 干预: bicyc_lebt.Appr._distill_routed default L_new2old branch (the  | 变化: L_new2old = (1/(B S)) sum_b r_b^T I r_b -> (1/(B
 - C103 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af0f3e6c171b | 因果: protecting the readout's old-class argmin decision structu | 干预: the default anchor branch of bicyc_lebt.Appr._distill_routed ( | 变化: L_new2old: mean_b ||D_g(z_new_b) - z_old_b||^2 -
 - C104 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=71740bf94f3d | 因果: a plasticity regularizer computed on a filtered proxy view | 干预: the anti-collapse call site of bicyc_apg.Appr.train_backbone ( | 变化: ac: loss_ac(P z, beta) -> loss_ac(z, beta); the 
-- C105 [stage10_running|-] sha=0a13211ab497 | 因果: rebuilding the new-space basis U_new (with M_A, P_A, W_cyc | 干预: LEBTController new-space A-router state (U_new, ca_new, ov_new | 变化: U_new, P_A: HypergraphBasis(Z_pre = f_old(D_t), 
+- C105 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=0a13211ab497 | 因果: rebuilding the new-space basis U_new (with M_A, P_A, W_cyc | 干预: LEBTController new-space A-router state (U_new, ca_new, ov_new | 变化: U_new, P_A: HypergraphBasis(Z_pre = f_old(D_t), 
 - C106 [stage10_running|-] sha=dc3cbc1edcab | 因果: pooling both sides of every boundary-refit pair over the t | 干预: the per-batch paired feature construction inside bicyc_lebt.Ap | 变化: (z_old, z_new) = (f_old(x), f_t(x)) -> (0.5(f_ol
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
@@ -22,7 +22,6 @@
 - [C104] Do not describe C104 as an algorithmically falsified design: it failed only the P3 coverage count (15/20) with all six deltas posi
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C104] Is the C104 routed-vs-unrouted collapse gap positive on real batches, and does the C104 relocation close one P3 terminal cell at 3
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

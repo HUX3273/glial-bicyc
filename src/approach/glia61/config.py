@@ -359,8 +359,16 @@ def candidate_h6_config(name: str):
                       quadrature_state_mode="qmc_gaussian_closure",
                       use_amap_separability_apg=True, amap_separability_scale=1.0,
                       use_apg_support_refresh=True,
-                      use_two_view_flip_consistent_readout=True),
+                      use_two_view_flip_consistent_readout=True,
+                      use_pooled_view_query_readout=True,
+                      use_pooled_view_consistent_training=True),
     }
+    # C114 PVT: the Controller evaluates candidates with --h6-variant H6-AR
+    # (stage_config candidate_variant), so both the frozen C101 PVQ readout
+    # flag and the C114 pooled-view training switch are enabled on the
+    # registered H6-AR entry.  H6-AR-PVT is kept as an exact identical alias
+    # for the candidate's independent identity.
+    table["H6-AR-PVT"] = dict(table["H6-AR"])
     if key not in table:
         raise ValueError(
             f"unknown h6_variant {key!r}; expected legacy or one of "
@@ -376,4 +384,4 @@ def candidate_h6_config_ids():
     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
+            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "H6-AR-PVT", "REF_PROBE"]

@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c101_pvq
 
 
 _FUSION_TO_BASE = {
@@ -455,6 +456,45 @@ class Appr(LEBTAppr, APGAppr):
                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
             except Exception as _ttfc_e:      # telemetry must never break a run
                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
+        # ---- C101 PVQ: per-stage pooled-view readout telemetry --------------
+        # Emit the pooling-versus-view-averaging decision change and convention
+        # gap since the previous stage.  Telemetry only; the readout itself runs
+        # inside bicyc.Appr.eval.
+        if h6_c101_pvq.flag_enabled(_ttfc_cfg):
+            try:
+                _pq_tot = float(getattr(self, "_pvq_eval_queries", 0.0))
+                _pch_tot = float(getattr(self, "_pvq_eval_changed", 0.0))
+                _psh_tot = float(getattr(self, "_pvq_eval_shift_sum", 0.0))
+                _pfl_tot = float(getattr(self, "_pvq_eval_flip_sum", 0.0))
+                _pq_prev = float(getattr(self, "_pvq_reported_queries", 0.0))
+                _pch_prev = float(getattr(self, "_pvq_reported_changed", 0.0))
+                _psh_prev = float(getattr(self, "_pvq_reported_shift_sum", 0.0))
+                _pfl_prev = float(getattr(self, "_pvq_reported_flip_sum", 0.0))
+                _dpq = max(0.0, _pq_tot - _pq_prev)
+                _dpch = max(0.0, _pch_tot - _pch_prev)
+                _dpsh = max(0.0, _psh_tot - _psh_prev)
+                _dpfl = max(0.0, _pfl_tot - _pfl_prev)
+                self._pvq_reported_queries = _pq_tot
+                self._pvq_reported_changed = _pch_tot
+                self._pvq_reported_shift_sum = _psh_tot
+                self._pvq_reported_flip_sum = _pfl_tot
+                _prec = {
+                    "event": "h6_c101_pvq",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "pvq_active": 1,
+                    "pvq_queries_delta": _dpq,
+                    "pvq_changed_delta": _dpch,
+                    "pvq_changed_frac_delta": (_dpch / _dpq) if _dpq > 0 else 0.0,
+                    "pvq_pool_shift_mean_delta": (_dpsh / _dpq) if _dpq > 0 else 0.0,
+                    "pvq_flip_dist_mean_delta": (_dpfl / _dpq) if _dpq > 0 else 0.0,
+                }
+                self._apg_emit(_prec)
+                print(f"[c101-pvq] task {int(t)} queries_delta={_dpq:.0f} "
+                      f"changed_frac={_prec['pvq_changed_frac_delta']:.4g} "
+                      f"pool_shift={_prec['pvq_pool_shift_mean_delta']:.4g}", flush=True)
+            except Exception as _pvq_e:       # telemetry must never break a run
+                print(f"[c101-pvq] telemetry skipped: {_pvq_e!r}", flush=True)
         _hooks = getattr(self, "_h6_hooks", None)
         _apg = getattr(self, "_apg", None)
         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)

@@ -156,6 +156,24 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C101 PVQ: pooled-view query readout.  Stored prototypes are two-view
+    # pooled Gaussians (average raw two-view feature, then normalise in the
+    # readout).  When this flag is on, the readout pools the query's two raw
+    # view features *before* L2 normalisation and scores the pooled feature
+    # once against the unchanged prototypes and metric matrices.  Eval
+    # readout only; no training, prototype, transport or covariance change.
+    # Appended last to preserve positional dataclass layout.
+    use_pooled_view_query_readout: bool = False
+
+    # C114 PVT: pooled-view consistent training.  The C101 PVQ readout scores
+    # the pooled two-view statistic 0.5 (f(x) + f(flip x)).  When this flag is
+    # on, the training path computes CE, anti-collapse, the new->old anchor and
+    # the cycles on the same pooled two-view feature, and the frozen old
+    # teacher target on the pooled two-view old feature.  No new parameters,
+    # losses, weights, masks, state writes or readout changes.  Appended last
+    # to preserve positional dataclass layout.
+    use_pooled_view_consistent_training: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

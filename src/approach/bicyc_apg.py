@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c114_pvt
 
 from approach.apg_geometry import (
     APG,
@@ -812,6 +813,53 @@ class Appr(OfficialAppr):
         if self._func_ckpt_count <= 5 or int(epoch) in (0, 1, 2, 5):
             print(f"[func-ckpt] saved {path}", flush=True)
 
+    # ------------------------------------------------------- C114 PVT hook
+    def _pvt_enabled(self) -> bool:
+        """True only when the H6 config carries the PVT flag and env allows."""
+        if str(os.environ.get("GLIA_H6_PVT", "")).strip() == "0":
+            return False
+        cfg = getattr(self, "_h6_cfg", None)
+        return bool(getattr(cfg, "use_pooled_view_consistent_training", False))
+
+    def _pvt_pool_features(self, images, features, t, epoch, batch_idx, num_batches):
+        """Pool the shared feature over the unflipped and flipped views.
+
+        Returns the pooled tensor (gradients flow 0.5 to each view) and emits
+        the h6_c114_pvt telemetry.  Any failure fails closed to the parent
+        single-view feature and records a numeric reason code.
+        """
+        self._pvt_batch_active = False
+        stats = {
+            "pvt_active": 0.0, "pvt_fail_closed": 0.0, "pvt_reason_code": 0.0,
+            "pvt_batch": float(batch_idx), "pvt_epoch": float(epoch),
+            "pvt_batch_size": float(features.shape[0]),
+            "pvt_view_chord_mean": 0.0, "pvt_pool_shift_mean": 0.0,
+            "pvt_pool_norm_ratio_mean": 0.0, "pvt_view_cosine_mean": 0.0,
+            "pvt_queries": 0.0,
+        }
+        try:
+            z_flip = self.model(torch.flip(images, dims=(3,)))
+            z_pool, hstats = h6_c114_pvt.pool_features(features, z_flip)
+            stats.update(hstats)
+            stats["pvt_active"] = 1.0
+            self._pvt_batch_active = True
+            h6_c114_pvt.accumulate(self, stats)
+            if batch_idx % 100 == 0 or batch_idx == num_batches - 1:
+                rec = {"event": "h6_c114_pvt", "phase": "batch",
+                       "task": int(t), "epoch": int(epoch), "batch": int(batch_idx)}
+                for key, val in stats.items():
+                    if isinstance(val, (int, float)) and not isinstance(val, bool):
+                        rec[key] = float(val)
+                self._apg_emit(rec)
+            return z_pool
+        except Exception as exc:
+            stats["pvt_active"] = 0.0
+            stats["pvt_fail_closed"] = 1.0
+            stats["pvt_reason_code"] = 1.0
+            h6_c114_pvt.accumulate(self, stats)
+            print(f"[c114-pvt] batch {batch_idx} failed closed: {exc!r}", flush=True)
+            return features
+
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         # Off is a *direct* super() call: B0-equivalence is structural, not a
         # reimplementation.  The on-path below mirrors bicyc.py:371-497.
@@ -878,6 +926,12 @@ class Appr(OfficialAppr):
         if 0 in self._func_ckpt_epochs:
             self._save_func_checkpoint(t, 0)
 
+        if self._pvt_enabled():
+            self._pvt_acc = {"task": int(t), "batches": 0, "active": 0, "fail": 0, "sums": {}}
+        else:
+            self._pvt_acc = None
+        self._pvt_batch_active = False
+
         for epoch in range(self.nepochs):
             self._apg_epoch = int(epoch)
             self.model.train()
@@ -915,6 +969,10 @@ class Appr(OfficialAppr):
                 refresh_before = self._apg.refresh_count
 
                 features = self.model(images)
+                self._pvt_batch_active = False
+                if self._pvt_enabled():
+                    features = self._pvt_pool_features(
+                        images, features, t, epoch, batch_idx, len(trn_loader))
                 if epoch < int(self.nepochs * 0.01):
                     features = features.detach()
 
@@ -1084,6 +1142,26 @@ class Appr(OfficialAppr):
             self._r358_head = copy.deepcopy(criterion.head).eval()
             for _p in self._r358_head.parameters():
                 _p.requires_grad_(False)
+
+        if self._pvt_enabled():
+            _pacc = getattr(self, "_pvt_acc", None)
+            if (_pacc is not None and int(_pacc.get("batches", 0)) > 0):
+                _pn = max(1, int(_pacc["batches"]))
+                _prec = {
+                    "event": "h6_c114_pvt", "phase": "task_end", "task": int(t),
+                    "pvt_batches": float(_pacc["batches"]),
+                    "pvt_activation_frac": float(_pacc["active"]) / float(_pn),
+                    "pvt_fail_closed_frac": float(_pacc["fail"]) / float(_pn),
+                }
+                for _pk, _pv in _pacc["sums"].items():
+                    _prec[str(_pk) + "_mean"] = float(_pv) / float(_pn)
+                self._apg_emit(_prec)
+                print(f"[c114-pvt] task {int(t)} batches={int(_pacc['batches'])} "
+                      f"active_frac={_prec['pvt_activation_frac']:.4g} "
+                      f"chord={_prec.get('pvt_view_chord_mean_mean', 0.0):.4g} "
+                      f"pool_shift={_prec.get('pvt_pool_shift_mean_mean', 0.0):.4g}",
+                      flush=True)
+            self._pvt_acc = None
 
         self._apg_emit({
             "event": "task_end",

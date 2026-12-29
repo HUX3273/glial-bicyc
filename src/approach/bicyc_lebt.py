@@ -61,6 +61,7 @@ from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import r358_diag
 from approach import r359_state
+from approach import h6_c114_pvt
 from approach.apg_geometry import route_gradient
 
 from .lebt_controller import LEBTController, gauss_stats, relational_kl
@@ -1040,6 +1041,16 @@ class Appr(OfficialAppr):
                 self.lambda_bi = _old_lam
         with torch.no_grad():
             z_old = self.old_model(images)
+            _pvt_hooks = getattr(self, "_h6_hooks", None)
+            _pvt_cfg = getattr(_pvt_hooks, "cfg", None) if _pvt_hooks is not None else None
+            if (h6_c114_pvt.flag_enabled(_pvt_cfg)
+                    and bool(getattr(self, "_pvt_batch_active", False))):
+                try:
+                    z_old, _pvt_ost = h6_c114_pvt.pooled_old_features(
+                        z_old, self.old_model, images)
+                    h6_c114_pvt.accumulate(self, _pvt_ost)
+                except Exception as _pvt_e:
+                    print(f"[c114-pvt] old teacher fallback: {_pvt_e!r}", flush=True)
         ctl._laa_batch(t, base_loss, z_old)
         # ECAF layers 2-4: class-conditional re-touch of the old engrams, event-gated
         # capture, and the resulting PSD-bounded opening of the D router. Runs BEFORE

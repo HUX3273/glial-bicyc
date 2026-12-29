@@ -13,7 +13,7 @@
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 11,
+    "attempt": 12,
     "cell_id": "P0_s0",
     "epochs": 10,
     "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
@@ -22,10 +22,10 @@
     "stage": "10ep",
     "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T16:10:36Z"
+    "updated_utc": "2026-12-29T16:17:23Z"
    },
    "P3_s0": {
-    "attempt": 11,
+    "attempt": 12,
     "cell_id": "P3_s0",
     "epochs": 10,
     "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
@@ -34,7 +34,7 @@
     "stage": "10ep",
     "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T16:10:36Z"
+    "updated_utc": "2026-12-29T16:17:23Z"
    }
   }
  },
@@ -49,13 +49,13 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T16:14:59Z",
+ "heartbeat_utc": "2026-12-29T16:18:29Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 11,
+      "attempt": 12,
       "cell_id": "P0_s0",
       "epochs": 10,
       "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
@@ -64,10 +64,10 @@
       "stage": "10ep",
       "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T16:10:36Z"
+      "updated_utc": "2026-12-29T16:17:23Z"
      },
      "P3_s0": {
-      "attempt": 11,
+      "attempt": 12,
       "cell_id": "P3_s0",
       "epochs": 10,
       "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
@@ -76,7 +76,7 @@
       "stage": "10ep",
       "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T16:10:36Z"
+      "updated_utc": "2026-12-29T16:17:23Z"
      }
     }
    },
@@ -93,7 +93,7 @@
     "evidence_ref": null,
     "message": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
     "stage": "10ep",
-    "timestamp": "2026-12-29T16:10:36Z"
+    "timestamp": "2026-12-29T16:17:23Z"
    },
    "evolve_task_id": null,
    "lane_id": "A",
@@ -142,9 +142,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T16:15:21Z",
+ "last_updated_utc": "2026-12-29T16:18:33Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "187062a40096af385cb2900934ff581372ab12cb",
+ "last_verified_live_commit": "9b1fa9579539ba84e8de41623923f43477461d4e",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -155,8 +155,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 20902,
- "snapshot_seq": 4392,
+ "snapshot_event_seq": 20914,
+ "snapshot_seq": 4393,
  "stage_seed_policy": {
   "10ep": [
    0

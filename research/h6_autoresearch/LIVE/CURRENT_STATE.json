@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
-    "updated_utc": "2026-12-29T00:22:16Z"
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T19:57:33Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,23 +33,99 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "dc3cbc1edcabb9b059d8b51dea75a7bae82a0c9a",
-    "updated_utc": "2026-12-29T00:22:16Z"
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T19:57:33Z"
+   }
+  },
+  "200ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T01:33:46Z"
+   },
+   "P0_s1": {
+    "attempt": 1,
+    "cell_id": "P0_s1",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P0",
+    "seed": 1,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T01:33:46Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T01:33:46Z"
+   },
+   "P3_s1": {
+    "attempt": 1,
+    "cell_id": "P3_s1",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P3",
+    "seed": 1,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T01:33:46Z"
+   }
+  },
+  "30ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "ARCHIVED",
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T20:57:53Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "ARCHIVED",
+    "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
+    "updated_utc": "2026-12-28T20:57:53Z"
    }
   }
  },
  "completed_cells": 0,
- "controller_error": "git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file\n",
+ "controller_error": null,
  "controller_run_id": "76fad4b102e547209002623563c0ca8d",
- "controller_status": "RECOVERING",
+ "controller_status": "RUNNING_200EP",
  "current_candidate": "C101",
- "current_cell_status": null,
- "current_error": "git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file\n",
- "current_protocol": null,
- "current_seed": null,
+ "current_cell_status": "RUNNING",
+ "current_error": null,
+ "current_protocol": "P0",
+ "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T01:28:32Z",
+ "heartbeat_utc": "2026-12-29T01:38:35Z",
  "lanes": {
   "A": {
    "cells": {
@@ -77,6 +153,56 @@
       "state": "ARCHIVED",
       "trial_sha": "08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b",
       "updated_utc": "2026-12-28T19:57:33Z"
+     }
+    },
+    "200ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T01:33:46Z"
+     },
+     "P0_s1": {
+      "attempt": 1,
+      "cell_id": "P0_s1",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P0",
+      "seed": 1,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T01:33:46Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T01:33:46Z"
+     },
+     "P3_s1": {
+      "attempt": 1,
+      "cell_id": "P3_s1",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P3",
+      "seed": 1,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T01:33:46Z"
      }
     },
     "30ep": {
@@ -108,9 +234,9 @@
    },
    "completed_cells": 0,
    "current_candidate": "C101",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "200ep",
    "enabled": true,
    "error": null,
@@ -183,21 +309,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T01:28:47Z",
+ "last_updated_utc": "2026-12-29T01:38:56Z",
  "last_verified_evidence_commit": "8ee8b9e38bc2f57e57580366136cc47355170548",
- "last_verified_live_commit": "85593084ba65e48d8381b137fee61dea13bbd015",
+ "last_verified_live_commit": "6c0c6c068af2d0efc9012eea0b5b78ce2ffa265d",
  "last_verified_sync_commit": "8ee8b9e38bc2f57e57580366136cc47355170548",
- "live_sync_error": "git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C074",
  "predecessor_run_id": "a05060a3435542b7939f4bde1794537d",
  "schema_version": 1,
  "snapshot_controller_run_id": "76fad4b102e547209002623563c0ca8d",
- "snapshot_event_seq": 20035,
- "snapshot_seq": 4201,
+ "snapshot_event_seq": 20049,
+ "snapshot_seq": 4202,
  "stage_seed_policy": {
   "10ep": [
    0

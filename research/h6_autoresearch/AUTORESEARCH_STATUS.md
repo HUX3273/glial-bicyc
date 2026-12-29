@@ -5,24 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T01:28:03Z
+Generated (snapshot): 2026-12-29T01:37:55Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
-| controller_status | **RECOVERING** |
-| heartbeat_utc | 2026-12-29T01:28:02Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| controller_status | **RUNNING_200EP** |
+| heartbeat_utc | 2026-12-29T01:28:32Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `85593084ba65` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `6c0c6c068af2` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file
- |
-| current_error (lane A mirror) | git update-index --add --cacheinfo 100644,eed48b37d80f32c5b67de20652eb29803248fd53,research/h6_autoresearch/LIVE/CURRENT_CANDIDATE.md failed (128): fatal: Unable to write new index file
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -33,9 +31,9 @@ Generated (snapshot): 2026-12-29T01:28:03Z
 | candidate_code_sha | `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` |
 | direction / hypothesis | query-estimator convention completion of the two-view pooled readout (eval-side, / H6-AR stores every class prototype and covariance from a two-view pooled sample (f(x) and f(flip(x)) pooled then normalised), but the C074 base (TTFC) scores a  |
 | current_stage | 200ep |
-| current_protocol / seed | None / None |
+| current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 4** |
-| current_cell_status | None |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T01:27:44Z", "candidate": "C101", "decision_id": "D0115", "evidence_commit": "bd00624669b6129edbc4d5a3e092ced62a4dc0b5", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["P0.d_F_last not > 0 (-0.9200)", "P3.d_F_last not > 0 (-0.0100)", "coverage P0 seed0 6/10 < 8/10 (80%)"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.2150476190476027, "P0.d_A_last": 1.0499999999999972, "P0.d_F_last": -0.9200000000000017, "P3.d_A_inc": 1.3204383476001098, "P3.d_A_last": 2.59, "P3.d_F_last": -0.010000000000001563}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -47,6 +45,15 @@ Generated (snapshot): 2026-12-29T01:28:03Z
 |---|---|---|---|---|---|
 | A | True | 200EP | C101 | 200ep | - |
 | B | False | IDLE | - | - | - |
+
+### Cells (200ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P0_s1 | P0 | 1 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P3_s1 | P3 | 1 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -192,22 +199,22 @@ Generated (snapshot): 2026-12-29T01:28:03Z
 | D0118 | 2026-12-29T00:18:21Z | C105 | 10ep | ALGORITHM_GATE_FAILED | 6 | `056b6d8bfd3a` |
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 
-## Latest events (last 12 of 5602)
+## Latest events (last 12 of 5616)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20024 | 2026-12-29T00:47:16Z | CONTROLLER_STOPPED | C107 | 10ep | None | STOPPED |
-| 20025 | 2026-12-29T00:50:20Z | STATE_TRANSITION | C107 | 10ep | None | RECOVERING |
-| 20026 | 2026-12-29T00:50:20Z | CONTROLLER_STARTED | C107 | 10ep | None | RECOVERING |
-| 20027 | 2026-12-29T00:51:08Z | STATE_TRANSITION | C107 | 10ep | None | IDLE |
-| 20028 | 2026-12-29T00:51:08Z | STATE_TRANSITION | C107 | 10ep | None | DESIGNING_CANDIDATE |
-| 20029 | 2026-12-29T00:51:08Z | STATE_TRANSITION | C107 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 20030 | 2026-12-29T00:51:08Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
-| 20031 | 2026-12-29T00:51:37Z | MANUAL_RESEARCH_WAITING | C107 | 10ep | None | WAITING |
-| 20032 | 2026-12-29T01:25:01Z | MANUAL_RESEARCH_WAITING | C107 | 10ep | None | WAITING |
-| 20033 | 2026-12-29T01:28:02Z | STATE_TRANSITION | C101 | 200ep | None | RECOVERING |
-| 20034 | 2026-12-29T01:28:02Z | CONTROLLER_STARTED | C101 | 200ep | None | RECOVERING |
-| 20035 | 2026-12-29T01:28:16Z | LIVE_SYNC_PENDING | C101 | 200ep | None | SYNC_PENDING |
+| 20038 | 2026-12-29T01:33:46Z | STATE_TRANSITION | C101 | 200ep | None | ERROR_RECOVERY |
+| 20039 | 2026-12-29T01:33:46Z | STATE_TRANSITION | C101 | 200ep | None | RUNNING_200EP |
+| 20040 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P0_s0 | QUEUED |
+| 20041 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P0_s0 | RUNNING |
+| 20042 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P0_s1 | QUEUED |
+| 20043 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P0_s1 | RUNNING |
+| 20044 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P3_s0 | QUEUED |
+| 20045 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P3_s0 | RUNNING |
+| 20046 | 2026-12-29T01:33:46Z | CELL_QUEUED | C101 | 200ep | P3_s1 | QUEUED |
+| 20047 | 2026-12-29T01:33:46Z | CELL_STARTED | C101 | 200ep | P3_s1 | RUNNING |
+| 20048 | 2026-12-29T01:34:55Z | STAGE_STARTED | C101 | 200ep | None | RUNNING |
+| 20049 | 2026-12-29T01:37:56Z | LIVE_SYNC_VERIFIED | C101 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -28,10 +28,15 @@ def old_readout_margin_fisher(means: torch.Tensor, precisions: torch.Tensor,
     if not (torch.isfinite(mu).all() and torch.isfinite(precision).all()):
         return zero, {"fnir_old_classes": float(c), "fnir_old_trace": 0.0,
                       "fnir_old_rank": 0.0}
-    norms = mu.norm(dim=1).clamp_min(1e-12)
+    raw_norms = mu.norm(dim=1)
+    if normalize and bool((raw_norms <= 1e-12).any()):
+        return zero, {"fnir_old_classes": float(c), "fnir_old_trace": 0.0,
+                      "fnir_old_rank": 0.0}
+    norms = raw_norms.clamp_min(1e-12)
+    precision = _sym(precision)
     u = F.normalize(mu, p=2, dim=1) if normalize else mu
     diff = u[:, None, :] - u[None, :, :]
-    weighted = torch.einsum("cjd,jde->cje", diff, _sym(precision))
+    weighted = torch.einsum("cjd,jde->cje", diff, precision)
     scores = (weighted * diff).sum(dim=-1)
     scores.fill_diagonal_(float("inf"))
     competitor = scores.argmin(dim=1)

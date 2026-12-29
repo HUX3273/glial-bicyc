@@ -123,3 +123,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C114 | C074 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | `af9d604fdabb` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C114.md | `fdf93c9ca31f` |
 | C115 | C074 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_failed | `96a8e502f3e1` | - | - | - | knowledge_archive/C115.md | `-` |
 | C116 | C074 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_failed | `a2bf6297db95` | - | - | - | knowledge_archive/C116.md | `-` |
+| C117 | C074 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
+| C118 | C074 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |

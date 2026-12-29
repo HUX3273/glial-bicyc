@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=116; latest=C116; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=118; latest=C118; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C109 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=fb8c6940be1f | 因果: Symmetric removal of each objective's opposing component ( | 干预: bicyc_apg.Appr.train_backbone feature-tensor hook after CE/KD/ | 变化: if <g_c,g_k><0: g_c_perp=g_c-(d/||g_k||^2)g_k, g
-- C110 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6389063a75e3 | 因果: Adding a bounded, scale-free, label-aware class-conditiona | 干预: bicyc_apg.Appr.train_backbone total_loss on features_kd; new h | 变化: L_RGF = mean_i(1-<u_i,m_{y_i}>) + mean_{c<c'}(1-
 - C111 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=bc059cbae313 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
 - C112 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=6269463618e5 | 因果: Replacing the cloud-moment closure by the tangent-linear ( | 干预: Stored old-class sufficient-statistics write in bicyc_lebt.App | 变化: (mean(A(X)), cov(A(X))) -> (A(mu), sym(J Sigma J
 - C113 [stage200_manual_pending|10ep:STAGE_PASSED,30ep:STAGE_PASSED] sha=ce8380ebdec8 | 因果: Bounded reinvestment of the APG-suppressed CE component, f | 干预: CE-only feature gradient at the shared 64-D feature tensor in  | 变化: g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambd
 - C114 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=af9d604fdabb | 因果: Optimising the pooled two-view statistic and using the poo | 干预: bicyc_apg.Appr.train_backbone feature computation (one extra p | 变化: z_new = f(x) -> 0.5(f(x)+f(flip x)); z_old = f_o
-- C115 [stage10_running|-] sha=96a8e502f3e1 | 因果: Replacing the task-index activation indicators with a stor | 干预: Activation gates: bicyc_lebt.Appr.pre_train_process lebt_activ | 变化: lebt_active = 1[t>=5] -> 1[n_old(t)>=50]; apg_ga
+- C115 [stage10_failed|-] sha=96a8e502f3e1 | 因果: Replacing the task-index activation indicators with a stor | 干预: Activation gates: bicyc_lebt.Appr.pre_train_process lebt_activ | 变化: lebt_active = 1[t>=5] -> 1[n_old(t)>=50]; apg_ga
 - C116 [stage10_failed|-] sha=a2bf6297db95 | 因果: Fitting the boundary operator to a fixed convergence state | 干预: Epoch bound and stopping rule of the two boundary adapter refi | 变化: for epoch in range(nepochs // 2) -> for epoch in
+- C117 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C118 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C114] C114 PVT hypothesis that training on the pooled two-view statistic (student and frozen old teacher) lifts late-task acquisition an
@@ -23,6 +23,9 @@
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
 - [C114] Which mechanism lifts the four recurring P3 cells t8/t13/t14/t19 (and P0 t5/t9) by at least 2 pp without losing the existing +4..+
+- [C114] Does aligning LEBT/APG activation to the stored-class state (C115: n_old >= 50/60) lift P3 coverage while leaving P0 bit-identical
+- [C114] Does capping the boundary adapter refit at a horizon-invariant convergence state (C116: <= 6 epochs) remove the 30ep/200ep forgett
+
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

@@ -5,37 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T19:39:40Z
+Generated (snapshot): 2026-12-29T19:44:10Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T19:35:22Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-29T19:40:23Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `21cbe38edd11` |
+| last_verified_live_commit (previous) | `2b7267fc29f6` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C120** |
-| parent_candidate | C074 |
-| candidate_code_sha | `98630fa470593443708fd9c676bf51085263d65a` |
-| direction / hypothesis | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc / The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; |
-| current_stage | 30ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_candidate | **C122** |
+| parent_candidate | C120 |
+| candidate_code_sha | `4befe30fe9cf7be8c81ec36f68a35e951c78aa6d` |
+| direction / hypothesis | boundary transport closure: alternating variable projection of the refit (direct / C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, covera |
+| current_stage | 10ep |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T18:39:09Z", "candidate": "C120", "decision_id": "D0129", "evidence_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 0.3392341269841239, "P0.d_A_last": -0.8200000000000003, "P0.d_F_last": -4.390000000000001, "P3.d_A_inc": 0.8825528323156107, "P3.d_A_last": 1.9600000000000009, "P3.d_F_last": -1.6800000000000015}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2026-12-29T19:39:40Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C120 | 30ep | - |
+| A | True | 10EP | C122 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `98630fa47059` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `98630fa47059` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -209,22 +207,22 @@ Generated (snapshot): 2026-12-29T19:39:40Z
 | D0128 | 2026-12-29T17:43:20Z | C120 | 10ep | STAGE_PASSED | 5 | `07de2973df9b` |
 | D0129 | 2026-12-29T18:39:09Z | C120 | 30ep | ALGORITHM_GATE_FAILED | 3 | `cdc9a454c46e` |
 
-## Latest events (last 12 of 6578)
+## Latest events (last 12 of 6591)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21000 | 2026-12-29T18:40:40Z | RESEARCH_MEMORY_SYNCED | C120 | 30ep | None | SYNCED |
-| 21001 | 2026-12-29T18:40:42Z | STATE_TRANSITION | C120 | 30ep | None | DESIGNING_CANDIDATE |
-| 21002 | 2026-12-29T18:40:42Z | STATE_TRANSITION | C120 | 30ep | None | IMPLEMENTING_CANDIDATE |
-| 21003 | 2026-12-29T18:40:42Z | CANDIDATE_CREATED | C121 | 10ep | None | created |
-| 21004 | 2026-12-29T18:40:46Z | EVOLVE_TASK_QUEUED | C121 | 10ep | None | WAITING |
-| 21005 | 2026-12-29T18:41:55Z | RESEARCH_MEMORY_SYNCED | C121 | 10ep | None | SYNCED |
-| 21006 | 2026-12-29T18:41:57Z | EVOLVE_TASK_WAITING | C121 | 10ep | None | WAITING |
-| 21007 | 2026-12-29T19:01:32Z | EVOLVE_TASK_WAITING | C121 | 10ep | None | WAITING |
-| 21008 | 2026-12-29T19:26:50Z | LIVE_SYNC_PENDING | C121 | 10ep | None | SYNC_PENDING |
-| 21009 | 2026-12-29T19:30:06Z | LIVE_SYNC_VERIFIED | C121 | 10ep | None | SYNCED |
-| 21010 | 2026-12-29T19:39:35Z | RESEARCH_MEMORY_SYNCED | C121 | 10ep | None | SYNCED |
-| 21011 | 2026-12-29T19:39:35Z | POSTMORTEM_RECORDED | C120 | 30ep | None | KNOWLEDGE_APPENDED |
+| 21013 | 2026-12-29T19:41:04Z | CELL_QUEUED | C121 | 10ep | P0_s0 | QUEUED |
+| 21014 | 2026-12-29T19:41:04Z | CELL_STARTED | C121 | 10ep | P0_s0 | RUNNING |
+| 21015 | 2026-12-29T19:41:04Z | CELL_QUEUED | C121 | 10ep | P3_s0 | QUEUED |
+| 21016 | 2026-12-29T19:41:04Z | CELL_STARTED | C121 | 10ep | P3_s0 | RUNNING |
+| 21017 | 2026-12-29T19:42:18Z | STATE_TRANSITION | C121 | 10ep | None | RUNNING_10EP |
+| 21018 | 2026-12-29T19:42:18Z | STAGE_STARTED | C121 | 10ep | None | RUNNING |
+| 21019 | 2026-12-29T19:42:19Z | CELL_QUEUED | C122 | 10ep | P0_s0 | QUEUED |
+| 21020 | 2026-12-29T19:42:19Z | CELL_STARTED | C122 | 10ep | P0_s0 | RUNNING |
+| 21021 | 2026-12-29T19:42:19Z | CELL_QUEUED | C122 | 10ep | P3_s0 | QUEUED |
+| 21022 | 2026-12-29T19:42:19Z | CELL_STARTED | C122 | 10ep | P3_s0 | RUNNING |
+| 21023 | 2026-12-29T19:43:23Z | STAGE_STARTED | C122 | 10ep | None | RUNNING |
+| 21024 | 2026-12-29T19:44:47Z | RESEARCH_MEMORY_SYNCED | C122 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

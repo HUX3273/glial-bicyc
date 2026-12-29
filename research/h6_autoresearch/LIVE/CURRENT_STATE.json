@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "98630fa470593443708fd9c676bf51085263d65a",
- "candidate_direction": "transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc",
- "candidate_hypothesis": "The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; C116 showed that one extra refit epoch lifts all six 10ep signed deltas while its plateau rule never fired). Because the adapter's output layer is linear in its hidden features, replacing the SGD-endpoint last Linear layer by the exact ridge least-squares (variable-projection) solution given the SGD-trained hidden features - computed in float64 from one deterministic streamed pass of normal equations over the boundary pairs with a scale-free ridge and a monotone guard - attains the exact least-squares optimum of the linear block of the refit objective in zero extra optimizer steps, producing a strictly better fit of the deployed transport map to the same objective without changing the trunk, pairs, losses, epochs, optimizer, masks, state write or readout.",
+ "candidate_code_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+ "candidate_direction": "boundary transport closure: alternating variable projection of the refit (direct",
+ "candidate_hypothesis": "C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) despite cutting the boundary-pair MSE by 96-99% and tripling the last-layer weight norm (6.5 -> 19.5/27.9). The residual pair MSE after the exact linear solve is non-zero (0.034/0.033), i.e. the nonlinear trunk is still underfit at the fixed refit budget: the closure forced the 2049 x 64 linear block to absorb that residual on low-variance hidden directions, producing a high-norm map that extrapolates badly to the stored old-class Gaussian support. Alternating variable projection on the routed refit objective (exact routed ridge solves of the last layer interleaved with trunk-only SGD epochs, last layer frozen at the current solve) moves the fit into the smooth hidden features, so the deployed transport map improves on the routed refit objective without the weight inflation and old-support extrapolation damage.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-    "updated_utc": "2026-12-29T17:43:20Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T19:42:19Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,50 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-    "updated_utc": "2026-12-29T17:43:20Z"
-   }
-  },
-  "30ep": {
-   "P0_s0": {
-    "attempt": 1,
-    "cell_id": "P0_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-    "updated_utc": "2026-12-29T18:39:09Z"
-   },
-   "P3_s0": {
-    "attempt": 1,
-    "cell_id": "P3_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-    "updated_utc": "2026-12-29T18:39:09Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-29T19:42:19Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "completed_cells": 0,
+ "controller_error": null,
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C120",
- "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
- "current_protocol": "P3",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C122",
+ "current_cell_status": "RUNNING",
+ "current_error": null,
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "30ep",
+ "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-29T19:40:23Z",
+ "heartbeat_utc": "2026-12-29T19:44:23Z",
  "lanes": {
   "A": {
    "cells": {
@@ -88,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-      "updated_utc": "2026-12-29T17:43:20Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T19:42:19Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -100,67 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-      "updated_utc": "2026-12-29T17:43:20Z"
-     }
-    },
-    "30ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-      "updated_utc": "2026-12-29T18:39:09Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "98630fa470593443708fd9c676bf51085263d65a",
-      "updated_utc": "2026-12-29T18:39:09Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-29T19:42:19Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C120",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": "30ep",
+   "completed_cells": 0,
+   "current_candidate": "C122",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-29T18:39:09Z",
-    "candidate": "C120",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v4_dual_channel",
-    "stage": "30ep",
-    "vector": {
-     "P0.d_A_inc": 0.3392341269841239,
-     "P0.d_A_last": -0.8200000000000003,
-     "P0.d_F_last": -4.390000000000001,
-     "P3.d_A_inc": 0.8825528323156107,
-     "P3.d_A_last": 1.9600000000000009,
-     "P3.d_F_last": -1.6800000000000015
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -204,21 +136,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-29T19:40:41Z",
+ "last_updated_utc": "2026-12-29T19:44:48Z",
  "last_verified_evidence_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e",
- "last_verified_live_commit": "21cbe38edd11b24134b5a8a018500e10664e917f",
+ "last_verified_live_commit": "2b7267fc29f676a7c831f7956e166f980f134a1a",
  "last_verified_sync_commit": "cdc9a454c46e77c2e207dd766f1d48c58adafc8e",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
- "parent_candidate": "C074",
+ "parent_candidate": "C120",
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 21011,
- "snapshot_seq": 4448,
+ "snapshot_event_seq": 21024,
+ "snapshot_seq": 4449,
  "stage_seed_policy": {
   "10ep": [
    0

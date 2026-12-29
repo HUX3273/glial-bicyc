@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T19:24:44Z
+Generated (snapshot): 2026-12-29T19:30:06Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T19:24:44Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T19:24:20Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T19:26:51Z |
+| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `8e7fec822b53` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `dbaf3c765e0b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_fd2c8284 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
  |
@@ -209,11 +209,10 @@ Generated (snapshot): 2026-12-29T19:24:44Z
 | D0128 | 2026-12-29T17:43:20Z | C120 | 10ep | STAGE_PASSED | 5 | `07de2973df9b` |
 | D0129 | 2026-12-29T18:39:09Z | C120 | 30ep | ALGORITHM_GATE_FAILED | 3 | `cdc9a454c46e` |
 
-## Latest events (last 12 of 6575)
+## Latest events (last 12 of 6576)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20997 | 2026-12-29T18:39:09Z | DECISION_PUBLISHED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 20998 | 2026-12-29T18:39:09Z | STATE_TRANSITION | C120 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 20999 | 2026-12-29T18:39:10Z | CANDIDATE_ARCHIVED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 21000 | 2026-12-29T18:40:40Z | RESEARCH_MEMORY_SYNCED | C120 | 30ep | None | SYNCED |
@@ -225,6 +224,7 @@ Generated (snapshot): 2026-12-29T19:24:44Z
 | 21006 | 2026-12-29T18:41:57Z | EVOLVE_TASK_WAITING | C121 | 10ep | None | WAITING |
 | 21007 | 2026-12-29T19:01:32Z | EVOLVE_TASK_WAITING | C121 | 10ep | None | WAITING |
 | 21008 | 2026-12-29T19:26:50Z | LIVE_SYNC_PENDING | C121 | 10ep | None | SYNC_PENDING |
+| 21009 | 2026-12-29T19:30:06Z | LIVE_SYNC_VERIFIED | C121 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

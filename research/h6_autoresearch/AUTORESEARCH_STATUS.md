@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T13:56:21Z
+Generated (snapshot): 2026-12-29T13:59:16Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T13:56:21Z
 |---|---|
 | controller_run_id | `d8c7e6eaaaed4f10aa20abb626174612` |
 | controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2026-12-29T13:53:26Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T13:55:56Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b493f713e9b2` |
+| last_verified_live_commit (previous) | `cc99fedd1489` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1. |
 | current_error (lane A mirror) | Command '['git', '-c', 'user.name=autoresearch', '-c', 'user.email=autoresearch@local', 'commit', '-q', '-m', 'chore(harness): sync authoritative harness for C117 re-audit']' returned non-zero exit status 1. |
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-29T13:56:21Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 4 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 4 | `` |  |
+| P0_s0 | P0 | 0 | RUNNING | 7 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 7 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T13:56:21Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6236)
+## Latest events (last 12 of 6250)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20658 | 2026-12-29T13:54:24Z | STATE_TRANSITION | C117 | 10ep | None | ERROR_RECOVERY |
-| 20659 | 2026-12-29T13:55:47Z | RESEARCH_MEMORY_SYNCED | C117 | 10ep | None | SYNCED |
-| 20660 | 2026-12-29T13:55:48Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
-| 20661 | 2026-12-29T13:55:48Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
-| 20662 | 2026-12-29T13:55:48Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
-| 20663 | 2026-12-29T13:55:48Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
-| 20664 | 2026-12-29T13:55:55Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
-| 20665 | 2026-12-29T13:56:15Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
-| 20666 | 2026-12-29T13:56:15Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
-| 20667 | 2026-12-29T13:56:15Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
-| 20668 | 2026-12-29T13:56:15Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
-| 20669 | 2026-12-29T13:56:21Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
+| 20672 | 2026-12-29T13:57:02Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20673 | 2026-12-29T13:57:02Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20674 | 2026-12-29T13:57:08Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
+| 20675 | 2026-12-29T13:58:09Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
+| 20676 | 2026-12-29T13:58:09Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
+| 20677 | 2026-12-29T13:58:09Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20678 | 2026-12-29T13:58:09Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20679 | 2026-12-29T13:58:16Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
+| 20680 | 2026-12-29T13:59:16Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
+| 20681 | 2026-12-29T13:59:16Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
+| 20682 | 2026-12-29T13:59:16Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20683 | 2026-12-29T13:59:16Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
 
 ## Next planned transition / notes
 

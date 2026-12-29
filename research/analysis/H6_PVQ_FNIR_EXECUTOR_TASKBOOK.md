@@ -60,7 +60,7 @@ Also compare against exact C101 PVQ parent 10ep cells as paired diagnostic contr
 
 Record canonical A_last/A_inc/F_last from full matrices; per-task diagonal, terminal, I_t/R_t/D_t=I_t+R_t, coverage; PVQ changed-decision fraction, flip chord, pool shift; per-task FNIR activation and all telemetry; old/new Fisher spectra/ranks; generalized eigenvalues/gates; old-energy/new-energy ratio for raw lost and corrected gradients; P0/P3 task-age curves and manifests.
 
-Promotion: all six signed deltas vs Official B0 strictly positive; coverage >=8/10 P0 and >=16/20 P3. Also require no F_last degradation vs exact PVQ parent and coverage not below PVQ parent. If any gate fails, stop; no coefficient/rank/threshold tuning.
+Promotion: all six protocol-metric gains vs Official B0 strictly positive, using ΔA_last=candidate−B0, ΔA_inc=candidate−B0, and ΔF_gain=B0_F_last−candidate_F_last; coverage >=8/10 P0 and >=16/20 P3. Also require no F_last degradation vs exact PVQ parent and coverage not below PVQ parent. If any gate fails, stop; no coefficient/rank/threshold tuning.
 
 ## E. Stage 2 — 30ep
 

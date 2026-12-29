@@ -7,82 +7,82 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "de910c71261112facf23df2005eb93f4ed865781",
- "candidate_direction": "A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase",
- "candidate_hypothesis": "The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0.9, weight_decay 5e-4), but restarts with an empty optimizer state, discarding the adapter's task-phase momentum buffer. Carrying b_0 = b_T from the task-phase optimizer into the boundary-refit optimizer is the exact continuation of first-order optimizer state on identical parameters and removes the cold-start transient of the first refit steps; because the refit step budget is protocol-dependent (85 vs 40 steps at 10ep, 255 vs 120 at 30ep) and P3 has 19 vs 9 boundaries, removing this transient should stabilise boundary transport maps and lift long-horizon retention/coverage without changing any loss, schedule or hyperparameter.",
+ "candidate_code_sha": "98630fa470593443708fd9c676bf51085263d65a",
+ "candidate_direction": "transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc",
+ "candidate_hypothesis": "The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; C116 showed that one extra refit epoch lifts all six 10ep signed deltas while its plateau rule never fired). Because the adapter's output layer is linear in its hidden features, replacing the SGD-endpoint last Linear layer by the exact ridge least-squares (variable-projection) solution given the SGD-trained hidden features - computed in float64 from one deterministic streamed pass of normal equations over the boundary pairs with a scale-free ridge and a monotone guard - attains the exact least-squares optimum of the linear block of the refit objective in zero extra optimizer steps, producing a strictly better fit of the deployed transport map to the same objective without changing the trunk, pairs, losses, epochs, optimizer, masks, state write or readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
-    "attempt": 17,
+    "attempt": 1,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": "EXPERIMENT_INCOMPLETE: verify rc=2",
+    "error": null,
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:32:06Z"
+    "updated_utc": "2026-12-29T17:01:45Z"
    },
    "P3_s0": {
-    "attempt": 17,
+    "attempt": 1,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": "EXPERIMENT_INCOMPLETE: verify rc=2",
+    "error": null,
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RETRYING",
+    "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2026-12-29T14:32:06Z"
+    "updated_utc": "2026-12-29T17:01:45Z"
    }
   }
  },
  "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C117",
- "current_cell_status": "RETRYING",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C120",
+ "current_cell_status": "RUNNING",
  "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-29T17:00:33Z",
+ "heartbeat_utc": "2026-12-29T17:04:33Z",
  "lanes": {
   "A": {
    "cells": {
     "10ep": {
      "P0_s0": {
-      "attempt": 17,
+      "attempt": 1,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": "EXPERIMENT_INCOMPLETE: verify rc=2",
+      "error": null,
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RETRYING",
+      "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T14:32:06Z"
+      "updated_utc": "2026-12-29T17:01:45Z"
      },
      "P3_s0": {
-      "attempt": 17,
+      "attempt": 1,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": "EXPERIMENT_INCOMPLETE: verify rc=2",
+      "error": null,
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RETRYING",
+      "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2026-12-29T14:32:06Z"
+      "updated_utc": "2026-12-29T17:01:45Z"
      }
     }
    },
    "completed_cells": 0,
-   "current_candidate": "C117",
-   "current_cell_status": "RETRYING",
+   "current_candidate": "C120",
+   "current_cell_status": "RUNNING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "10ep",
@@ -92,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "POSTMORTEM",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -135,9 +135,9 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-29T17:00:50Z",
+ "last_updated_utc": "2026-12-29T17:04:55Z",
  "last_verified_evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
- "last_verified_live_commit": "60f7efbd0c5c4882e0e34292c0e5f1d852c772ef",
+ "last_verified_live_commit": "75f5b1843d4248b2edf2ede0912c08425682b594",
  "last_verified_sync_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -148,8 +148,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 20925,
- "snapshot_seq": 4404,
+ "snapshot_event_seq": 20937,
+ "snapshot_seq": 4405,
  "stage_seed_policy": {
   "10ep": [
    0

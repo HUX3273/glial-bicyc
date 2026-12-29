@@ -156,6 +156,15 @@ class H6InvariantConfig:
     # change.  Appended last to preserve positional dataclass layout.
     use_two_view_flip_consistent_readout: bool = False
 
+    # C119 RHA: replace the linear (MSE) influence of the backbone-reaching
+    # anchor L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 by a concave,
+    # monotone, scale-free Huberized surrogate whose per-sample influence
+    # saturates at 2 * RMS residual norm (kappa = 4 in squared units).  Bulk
+    # samples keep the parent dose within ~11%; only the heavy tail is capped.
+    # Training-side feature-gradient shape only; no state/readout change.
+    # Appended last to preserve positional dataclass layout.
+    use_robust_huber_anchor: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

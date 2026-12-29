@@ -59,6 +59,7 @@ from approach import h6_margin
 from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
+from approach import h6_c119_rha
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -1136,7 +1137,20 @@ class Appr(OfficialAppr):
                 if "scale" in _angst:
                     ctl.probe("c022_scale", _angst["scale"])
             elif _w is None:
-                L_new2old = F.mse_loss(z_old_hat, z_old)
+                # C119 RHA: concave, scale-free bounded-influence surrogate of
+                # the per-sample squared anchor residual.  Flag off -> parent
+                # F.mse_loss bit-identical.
+                _rha_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                if h6_c119_rha.flag_enabled(_rha_cfg):
+                    _rha_res = (z_old_hat - z_old).pow(2).mean(dim=1)
+                    L_new2old, _rha_st = h6_c119_rha.huber_anchor_loss(_rha_res)
+                    _rha_acc = getattr(self, "_h6_c119_rha_acc", None)
+                    if _rha_acc is None:
+                        _rha_acc = h6_c119_rha.Stats()
+                        self._h6_c119_rha_acc = _rha_acc
+                    _rha_acc.add(_rha_st)
+                else:
+                    L_new2old = F.mse_loss(z_old_hat, z_old)
             else:
                 L_new2old = (((z_old_hat - z_old) ** 2).mean(1) * _w).mean()
         L_old2new = F.mse_loss(z_new_hat, z_new.detach())

@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c119_rha
 
 
 _FUSION_TO_BASE = {
@@ -419,6 +420,16 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # ---- C119 RHA: per-task bounded-influence anchor telemetry ----------
+        # Write-only: summarizes the realized residual scale / influence
+        # weights of the Huberized backbone anchor accumulated in _distill_routed.
+        _rha_acc = getattr(self, "_h6_c119_rha_acc", None)
+        _rha_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if _rha_acc is not None and h6_c119_rha.flag_enabled(_rha_cfg):
+            try:
+                self._apg_emit(_rha_acc.record(task=int(t)))
+            except Exception as _rha_e:       # telemetry must never break a run
+                print(f"[c119-rha] telemetry skipped: {_rha_e!r}", flush=True)
         # ---- C074 TTFC: per-stage two-view readout telemetry ----------------
         # Emit the query-side flip displacement and the fraction of eval
         # decisions changed by the two-view readout since the previous stage.

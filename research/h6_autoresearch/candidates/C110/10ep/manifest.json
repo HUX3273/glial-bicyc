@@ -1,0 +1,84 @@
+{
+ "artifacts": {
+  "report_sha256": "4223af4f8ac81c018be32805bc8f3e669032593b6d36f05ef0a7ad6f7437daaf",
+  "result_sha256": "e63215af2616f018d7169bc5850407721a8837e304ce17c0a0f73f997ffa468a"
+ },
+ "bundle_kind": "stage_result",
+ "candidate_id": "C110",
+ "code_sha": "6389063a75e360162c69e0bb32b3248bd0ca0dcd",
+ "code_source_manifest_n_files": 54,
+ "code_source_manifest_sha256": "478887cab7cac826857405f4b27a2451c35a6592e778c12ba64dd5026695e0ce",
+ "created_utc": "2026-12-29T06:35:17Z",
+ "epochs": 10,
+ "evaluator": {
+  "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
+  "path": "src/official_metrics.py",
+  "sha256": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4"
+ },
+ "evidence_scope": "single_seed_screening",
+ "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "gate_pass": false,
+ "gate_policy": "v3_strict",
+ "gate_reasons": [
+  "P0.d_A_inc not > 0 (-1.3994)",
+  "P0.d_A_last not > 0 (-1.4500)",
+  "P0.d_F_last not > 0 (-5.5200)",
+  "P3.d_A_inc not > 0 (-3.1593)",
+  "P3.d_A_last not > 0 (-2.0000)",
+  "P3.d_F_last not > 0 (-33.0800)",
+  "coverage P0 seed0 3/10 < 8/10 (80%)",
+  "coverage P3 seed0 4/20 < 16/20 (80%)"
+ ],
+ "gate_rule": "v3_strict_screening_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
+ "gate_verdict": "ALGORITHM_GATE_FAILED",
+ "historical_seed_policy": null,
+ "notes": {
+  "gate_reasons": [
+   "P0.d_A_inc not > 0 (-1.3994)",
+   "P0.d_A_last not > 0 (-1.4500)",
+   "P0.d_F_last not > 0 (-5.5200)",
+   "P3.d_A_inc not > 0 (-3.1593)",
+   "P3.d_A_last not > 0 (-2.0000)",
+   "P3.d_F_last not > 0 (-33.0800)",
+   "coverage P0 seed0 3/10 < 8/10 (80%)",
+   "coverage P3 seed0 4/20 < 16/20 (80%)"
+  ],
+  "gate_verdict": "ALGORITHM_GATE_FAILED"
+ },
+ "parent_sha": "3e2b536147e670a70c746673df5307fc30363518",
+ "protocols": [
+  "P0",
+  "P3"
+ ],
+ "remote_run": {
+  "finished_utc": "2026-12-29T06:36:31Z",
+  "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
+  "started_utc": "2026-12-29T05:58:56Z"
+ },
+ "schema_version": 1,
+ "search_score": -7.76811723351468,
+ "seed_policy_version": "v3_stage_dependent",
+ "seeds": [
+  0
+ ],
+ "source_artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\6389063a75e3\\result.json",
+ "source_snapshot": {
+  "commit": "6389063a75e360162c69e0bb32b3248bd0ca0dcd",
+  "manifest_sha256": "478887cab7cac826857405f4b27a2451c35a6592e778c12ba64dd5026695e0ce",
+  "n_files": 54,
+  "status": "INCLUDED"
+ },
+ "stage": "10ep",
+ "stage_config_sha256": "a8b73ed1144f55f67548ce3dc012058eeb3009e3c7d4436c2bc279ea9a38e54e",
+ "synthetic_fixture": false,
+ "variant": "H6-AR",
+ "vector": {
+  "P0.d_A_inc": -1.399404761904762,
+  "P0.d_A_last": -1.4500000000000028,
+  "P0.d_F_last": -5.52,
+  "P3.d_A_inc": -3.159298639183312,
+  "P3.d_A_last": -2.0,
+  "P3.d_F_last": -33.08
+ },
+ "worktree": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees/6389063a75e3"
+}

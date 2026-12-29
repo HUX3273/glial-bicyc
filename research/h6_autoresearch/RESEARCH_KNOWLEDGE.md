@@ -40,18 +40,17 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C114 10ep (ALGORITHM_GATE_FAILED)): "Evolve round for failed reference C114 (PVT, sha af9d604f, 10ep seed0) and sibling C113 (exact C111 PVQ-FNIR, sha ce8380eb, 10ep seed0), both on parent C074 (3e2b5361) and both ALGORITHM_GATE_FAILED with valid canonical matrices (not runtime crashes). C114 failed only on P3 terminal coverage 12/20 < 16/20 despite all six signed deltas positive (P0 +1.824/+2."
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C115 10ep (INFRA_RETRYING)): "Evolve round for nominal failed reference C115 (SGAT, sha 96a8e502f3e1) and sibling C116 (HIBR, sha a2bf6297db95), both on parent C074 (3e2b5361), both recorded by Controller as stage10_failed after 12 attempts INFRA_RETRYING with gate=None. Direct inspection of the canonical artifacts in autoresearch-lifecycle/verify/<sha>/result.json shows otherwise: both"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- 30ep P0 覆盖刚达下限并不能预测 200ep 的 A_last/A_inc 稳定性。 [ref: C008 200ep]
-- C114 telemetry (diag_counts P0/P3): pvt_active 1.0/1.0, pvt_activation_frac 1.0/1.0, pvt_fail_closed 0/0, pvt_view_chord_mean_mean 0.683/0.572, pvt_old_pool_delta_mean_mean 0.347/0.305, pvt_pool_norm_ratio_mean 0.971/0.992, pvt_view_cosine_mean_mean 0.885/0.968, ttfc_active 1.0, sep_loss 0.034/0.170, support_conf_mean 0.332/0.444. [ref: C114 10ep]
-- Sibling C113 (exact C111 PVQ-FNIR) 10ep seed0: P0 d_A_inc +0.811, d_A_last +2.050, d_F_last +1.640, coverage 8/10; P3 +0.977/+1.610/+0.390, coverage 15/20; single gate reason coverage P3 15/20; P3 terminal losses t5 (-0.2), t8 (-0.6), t13 (-3.4), t14 (-2.2), t19 (-3.6). [ref: C114 10ep]
-- Parent C074 10ep pass: P0 8/10 (+0.767/+1.990/+1.740), P3 16/20 (+0.924/+1.780/+0.680); 30ep fail (P0 d_F_last -0.23, coverage 7/10; P3 coverage 14/20); 200ep fail (P0 coverage 6/10; P3 coverage 9-10/20). C101 PVQ 10ep pass (P0 8/10 +0.828/+2.06/+1.60; P3 16/20 +0.965/+1.77/+0.59) then 30ep fail (P0 d_F_last -0.92, coverage 6/10). [ref: C114 10ep]
 - Across 115 verified 10ep runs the modal coverage pair is (P0 7/10, P3 15/20) or (8/10, 15/20); only 9 reach (8/10, 16/20). The H6-AR lineage terminal vector is nearly invariant: P0 losses t5/t9, P3 losses t8/t13/t14/t19 within about 1 pp across C074/C076/C082/C085/C101/C109/C111/C113. [ref: C114 10ep]
-- Source facts (base d65df5f6): H6-AR activation gates are fixed task indices GLIA_LEBT_START_TASK=5 and GLIA_APG_START_TASK=6 (bicyc_lebt.pre_train_process, bicyc_apg._apg_gate_open); LEBT old-space basis is the whitened Fisher basis of stored centres with rank <= n_old-1 and cover 0.90 / max_rank 12; APG protection basis Q is the top-16 SVD of centred ... [ref: C114 10ep]
-- Engineering verification this round (server CPU, fresh exact-named dirs): C115 11 payload files SHA256 0 mismatches, AST rc=0, new tests 10/10 OK, 17-module regression 112/112 OK; C116 10 payload files SHA256 0 mismatches, AST rc=0, new tests 11/11 OK, 17-module regression 112/112 OK; remote dirs removed. [ref: C114 10ep]
+- C115 mechanism telemetry (diag_counts): c115_gate_active=1, c115_lebt_state_threshold=50, c115_apg_state_threshold=60, c115_lebt_deferred max=1 and c115_apg_deferred max=1 on P3 (0 on P0), c115_n_old max 90 (P0) / 95 (P3); C115 P0 deferred=0 consistent with P0 bit-identical reproduction. [ref: C115 10ep]
+- C074 parent canonical metrics: 10ep P0 8/10 +0.7666/+1.9900/+1.7400, P3 16/20 +0.9240/+1.7800/+0.6800; 30ep P0 +1.198/+1.360/-0.230 cov 7/10, P3 +1.192/+2.410/+0.520 cov 14/20; 200ep P0 coverage 6/10, P3 coverage 9-10/20; recurring P3 thin cells t8/t13/t14/t19 and P0 t5/t9. [ref: C115 10ep]
+- Source facts (base 9d4ac14e): bicyc_apg.Appr.train_backbone uses get_optimizer with SGD lr=0.1 (t=0) / 0.01 (t>0), wd=5e-4, momentum=0.9 on flat_params including adapter; boundary refit in bicyc_lebt warm-starts adapter from adapter_module and uses get_adapter_optimizer SGD lr_adapter=0.01, wd=5e-4, momentum=0.9 with fresh empty state; refit loops run ... [ref: C115 10ep]
+- Code in both candidate worktrees adds real src/approach changes and independent mechanisms: C117 new h6_c117_amoc.py + bicyc_apg capture + both bicyc_lebt refit restores; C118 new h6_c118_cswr.py + both bicyc_lebt refit weighted pair losses; H6-AR config flags enabled per worktree only; no protected/tools/identity_pins edits. [ref: C115 10ep]
+- Stage-0 engineering verification (server CPU, fresh exact-named dirs, base 9d4ac14e git archive, per-file SHA256 verified): C117 r1/r2 11-file payload 0 mismatches, AST rc=0, new tests 6/6 OK, 16-module related regression 112/112 OK; C118 r1/r2 10-file payload 0 mismatches, AST rc=0, new tests 7/7 OK, 16-module related regression 112/112 OK; remote dirs ... [ref: C115 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -60,49 +59,43 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
+- = [ref: C035 30ep]
 - : [ref: C037 10ep]
 - 9 [ref: C039 10ep]
 - < [ref: C094 10ep]
-- C112 TLGC was active on every boundary (closure innovation nonzero: mu_innov 0.280/0.427, cov_rel 0.208/0.226, trace_ratio 0.933/0.950) yet P3 d_A_inc turned negative and coverage dropped to 13/20: the tangent closure traded acquisition for F_last (P0 +0.05, P3 +1.13). [ref: C111 10ep]
-- C114 PVT hypothesis that training on the pooled two-view statistic (student and frozen old teacher) lifts late-task acquisition and coverage on top of the PVQ readout is falsified at 10ep seed0 on P3: although P0 improved strongly (d_A_last +2.66 vs parent +1.99; d_A_inc +1.82 vs +0.77), P3 coverage fell to 12/20 from the parent 16/20 with new early-task ... [ref: C114 10ep]
-- C113/C111 FNIR hypothesis that bounded reinvestment of the APG-suppressed CE component clears the P3 coverage gate is falsified at 10ep seed0 (15/20 < 16/20; all six signed deltas stayed positive); this is a single-seed screen failure, and because the correction norm was only 0.24%/0.56% of the raw CE norm it does not prove the readout-margin-Fisher family ... [ref: C114 10ep]
-- The implicit claim that the shared P3 thin cells t8/t13/t14/t19 can be removed by readout-side or training-side statistic changes alone (PVQ/FNIR/PVT) is not supported: every such variant stayed within one or two cells of the parent's 16/20. [ref: C114 10ep]
-- C114 PVT was active on 100% of routed batches (pvt_active=1, pvt_activation_frac=1.0, fail_closed=0) with nonzero view chord (0.68/0.57) and pooled-teacher shift (0.35/0.30) yet reduced P3 coverage to 12/20. [ref: C114 10ep]
-- C113 FNIR was active on 100% of routed batches with zero fail-closed yet missed P3 coverage by one cell (15/20). [ref: C114 10ep]
 - H6-AR APG support prior, amap separability gate and TTFC readout were active in both cells (support_installed=1, exposure_gain max 1.0, sep_loss 0.034/0.170) without preventing the P3 thin cells. [ref: C114 10ep]
+- C115 SGAT hypothesis that replacing fixed task-index activation of LEBT/APG with stored-class-count thresholds (LEBT n_old>=50, APG n_old>=60) makes the P3 operating point protocol-invariant and improves P3 coverage is falsified at 10ep seed0 by the canonical artifact: delaying P3 LEBT onset to task 10 and APG onset to task 12 dropped P3 terminal coverage ... [ref: C115 10ep]
+- C116's implicit 10ep expectation that the plateau stopping rule would actively terminate refits is falsified by its own telemetry: c116_refit_stopped_early=0 and c116_refit_epochs_run=6 on both P0 and P3, so the realized 10ep change was solely the fixed 5->6 epoch refit extension; the plateau rule's effect remains untested at 30ep/200ep where the parent ... [ref: C115 10ep]
+- C115 state-gated activation was active on P0/P3 (c115_gate_active=1; P3 deferred flags=1) but ineffective/harmful: P0 reproduced bit-for-bit and P3 metrics/coverage failed (11/20), showing the deferred onset itself caused the P3 loss. [ref: C115 10ep]
+- C116 refit gate was active on both protocols (c116_gate_active=1, epochs_run=6=cap) but its plateau branch never fired (stopped_early=0); only the implicit 5->6 epoch extension was active and the raw canonical metrics passed the 10ep strict gate, so the mechanism was active only as an optimization-dose perturbation at 10ep. [ref: C115 10ep]
+- Inherited C074 mechanisms remained active in both raw artifacts (diag_counts: apg 358-367 / 718-737 records, lebt 10/20, pgq 19/39, pgq_eval 55/210) without removing the recurring P3 thin cells t8/t13/t14/t19 or P0 t5/t9; activation counts are not evidence of benefit. [ref: C115 10ep]
 
 ## Cross-experiment lessons
-- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
-- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
-- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- Pooled two-view training (C114 PVT) can lift P0 acquisition and A_last substantially while lowering P3 terminal coverage: aggregate mean gains and per-task coverage can move in opposite directions, so coverage must be read from the per-task terminal vector, not from the six deltas. [ref: C114 10ep]
-- C074/C076/C082/C085/C101/C109/C111/C113 all share the same P3 losing cells t8/t13/t14/t19 and P0 t5/t9 within about 1 pp: the H6-AR terminal vector is structurally fixed, so single-mechanism statistic edits mostly reshuffle noise around 14-16/20. [ref: C114 10ep]
-- The parent C074 sits exactly at the coverage threshold (8/10, 16/20); mechanisms whose 10ep trajectory perturbation is large (PVT, FNIR, SCC, TLGC, DABC) lose one to four cells, so conservative or invariance-type changes have a better chance of preserving the threshold. [ref: C114 10ep]
-- Fixed task-index activation (5/6) and budget-proportional boundary refits (nepochs//2) are protocol/budget constants inside the H6-AR entry; they violate the mechanism-generality requirement and are directly testable as invariants (C115, C116). [ref: C114 10ep]
+- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
+- C116's telemetry shows the plateau rule never fired at 10ep (stopped_early=0, epochs_run=6): the raw STAGE_PASSED must be attributed to the fixed 6-epoch cap's implicit +1 epoch extension at 10ep (5->6, +20% boundary optimization), not to convergence gating; papers/postmortems must verify mechanism activation counters before attributing causal credit. [ref: C115 10ep]
+- Boundary A-map refit optimization/objective is a sensitive but promising lever: +1 refit epoch shifted all six 10ep deltas positive in the raw C116 artifact while a harsher schedule change (C057 fractional LR milestones) failed catastrophically; protocol-dependent refit step budgets (85 vs 40 at 10ep; 255 vs 120 at 30ep) and 9 vs 19 boundaries remain the ... [ref: C115 10ep]
+- The 10ep screen sits exactly at the coverage threshold (8/10, 16/20) with a nearly invariant thin-cell vector (P3 t8/t13/t14/t19, P0 t5/t9); aggregate six-delta gains without per-task terminal coverage are insufficient, and single-seed 10ep must never be stated as long-horizon robustness. [ref: C115 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
-- Does FNIR recover late-task immediate acquisition I_t on P3 t14/t19 and preserve PVQ relative retention R_t/F_last at 10ep, 30ep and 200ep? [ref: C110 10ep]
-- Does aligning LEBT/APG activation to the stored-class state (C115: n_old >= 50/60) lift P3 coverage while leaving P0 bit-identical? [ref: C114 10ep]
-- Does capping the boundary adapter refit at a horizon-invariant convergence state (C116: <= 6 epochs) remove the 30ep/200ep forgetting/coverage degradation of the lineage? [ref: C114 10ep]
-- Why does pooled-view training (C114) improve P0 but hurt P3 early tasks t0-t2: doubled BN running-stat updates per step or halved view diversity per batch? [ref: C114 10ep]
-- Does the small FNIR correction norm (0.24%/0.56% of CE norm) explain the C111/C113 near-miss, i.e. would a materially different readout-margin mechanism with larger leverage clear 16/20? [ref: C114 10ep]
+- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
+- Why do the same razor-thin cells fail across all candidates (P0 t5/t9, P3 t8/t13/t14/t19)? [ref: C071 10ep]
+- Do C117 AMOC and C118 CSWR clear the strict 10ep seed0 gate on P0/P3, which of the recurring thin cells move, and do their boundary-level telemetry (c117_restored_buffers/momentum_norm/predicted_offset_norm; c118_weight_ess_frac/logp_gap_mean/fallback_batches) confirm non-degenerate operation on real CIFAR-100 runs? [ref: C115 10ep]
+- Does the P3 benefit of fixed-index early onset (C115 evidence) imply earlier onset could help, or was t5/6 already optimal for P0 vs P3? Why did delaying P3 activation destroy coverage while P0 remained identical? [ref: C115 10ep]
+- Why does the 10ep->30ep transition reverse aggregate gains on the H6-AR lineage (C074/C101) and which boundary-state quantity (transport map error, covariance shape, optimizer state) best predicts it? [ref: C115 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not treat six positive aggregate deltas, active counters or nonzero telemetry as coverage or gate success; do not claim 30ep/200ep robustness from a single-seed 10ep screen. [ref: C111 10ep]
-- Do not re-submit C114 PVT (pooled two-view training statistic + pooled old teacher) as a coverage fix without a materially new mechanism: it reduced P3 coverage from 16/20 to 12/20 (P3 d_A_last +1.04 vs parent +1.78, d_F_last +0.43 vs +0.68) and added early-task losses t0-t2. [ref: C114 10ep]
-- Do not tune FNIR coefficients/rank/gate after the C111/C113 10ep coverage miss, and do not re-submit C112 TLGC tangent-linear closure (P3 d_A_inc -0.067, coverage 13/20). [ref: C114 10ep]
-- Do not add additive full-rank feature-shaping losses (C110 RGF), CE/KD conflict surgery (C099/C109), APG operator edits (C087-C089), anchor metric/dose/decision edits (C094-C098, C100-C103), or boundary-refit pooling (C106) as substitutes. [ref: C114 10ep]
-- Do not describe C113/C114 as runtime crashes: both produced valid canonical matrices and failed only the P3 coverage cell (15/20, 12/20). [ref: C114 10ep]
+- Do not place C116 HIBR in do_not_repeat or describe it as algorithm-falsified or crashed: its raw canonical 10ep artifact is STAGE_PASSED (ok=true) and the controller record is an INFRA_RETRYING identity-plumbing fault; recover by fixing the harness, not by altering the algorithm. [ref: C115 10ep]
+- Do not re-submit cross-boundary momentum/second-moment carry into re-created adapter parameters (C005/C020/C025/C037 family) as a new mechanism; only same-parameter continuation (C117) is distinct. [ref: C115 10ep]
+- Do not re-submit C057 fractional boundary-refit LR milestones (catastrophic 10ep failure) or C044 within-boundary Polyak tail EMA without new mathematics. [ref: C115 10ep]
+- Do not describe C115/C116 as runtime crashes (no CANDIDATE_RUNTIME_ERROR traceback) or claim a Controller Gate verdict for them beyond the raw canonical artifacts; the controller classification is INFRA_RETRYING with gate=None. [ref: C115 10ep]
+- Do not claim 10ep single-seed pass or six positive aggregate deltas as coverage/long-horizon success; C074 passed 10ep and failed 30ep/200ep. [ref: C115 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C101 -> knowledge_archive/C101.md
-- C102 -> knowledge_archive/C102.md
 - C103 -> knowledge_archive/C103.md
 - C104 -> knowledge_archive/C104.md
 - C105 -> knowledge_archive/C105.md
@@ -113,3 +106,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C112 -> knowledge_archive/C112.md
 - C113 -> knowledge_archive/C113.md
 - C114 -> knowledge_archive/C114.md
+- C115 -> knowledge_archive/C115.md
+- C116 -> knowledge_archive/C116.md

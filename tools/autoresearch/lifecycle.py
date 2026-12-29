@@ -3398,6 +3398,22 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
         import shutil as _shutil
         cand["experiment_worktree"] = str(exp_wt)
         reuse = False
+        def _worktree_harness_ok(path):
+            snap = _harness_snapshot()
+            for rel, data in snap.items():
+                dst = path / "tools" / "autoresearch" / rel
+                if not dst.is_file() or dst.read_bytes() != data:
+                    return False
+            return True
+        def _overlay_harness(path):
+            changed = []
+            for rel, data in sorted(_harness_snapshot().items()):
+                dst = path / "tools" / "autoresearch" / rel
+                if not dst.is_file() or dst.read_bytes() != data:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_bytes(data)
+                    changed.append(rel)
+            return changed
         if exp_wt.is_dir():
             h_proc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(exp_wt),
                                     capture_output=True, text=True, timeout=30)
@@ -3405,7 +3421,7 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
                 st_proc = subprocess.run(["git", "status", "--porcelain"], cwd=str(exp_wt),
                                          capture_output=True, text=True, timeout=30)
                 if st_proc.returncode == 0 and not (st_proc.stdout or "").strip():
-                    reuse = True
+                    reuse = _worktree_harness_ok(exp_wt)
                 elif st_proc.returncode == 0:
                     # Heal non-clean residue in our dedicated experiment worktree in place
                     # (much faster than worktree removal + re-add on Windows).
@@ -3415,7 +3431,8 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
                                    capture_output=True, timeout=60)
                     st2 = subprocess.run(["git", "status", "--porcelain"], cwd=str(exp_wt),
                                          capture_output=True, text=True, timeout=30)
-                    reuse = bool(st2.returncode == 0 and not (st2.stdout or "").strip())
+                    reuse = bool(st2.returncode == 0 and not (st2.stdout or "").strip()
+                                 and _worktree_harness_ok(exp_wt))
         if not reuse:
             exp_wt.parent.mkdir(parents=True, exist_ok=True)
             _remove_worktree(exp_wt)
@@ -3431,7 +3448,12 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
                     (wt_proc.stderr or b"").decode("utf-8", "replace")[-300:])
                 save_state(state)
                 return rec
+            overlaid = _overlay_harness(exp_wt)
+            rec["exp_worktree_harness_overlaid"] = overlaid[:20]
+            log("rebuilt isolated experiment worktree %s with authoritative harness (%d files overlaid)" % (
+                exp_wt, len(overlaid)))
         rec["exp_worktree_reused"] = reuse
+        rec["exp_worktree_harness_sha"] = harness_commit()
         spec_cwd = str(exp_wt)
         spec_cmd = _experiment_command(cand, stage, policy_hint, root_dir=str(exp_wt))
         spec_env["H6_AR_ROOT"] = str(exp_wt)

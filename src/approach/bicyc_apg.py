@@ -32,6 +32,11 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach.h6_functional_innovation import (
+    empirical_ce_fisher,
+    functional_innovation_reinvestment,
+    old_readout_margin_fisher,
+)
 
 from approach.apg_geometry import (
     APG,
@@ -238,6 +243,12 @@ class Appr(OfficialAppr):
     # ------------------------------------------------------------ task hooks
     def pre_train_process(self, t, trn_loader):
         super().pre_train_process(t, trn_loader)
+        # C111 FNIR: the stored old-class statistics (means / covs_inverted)
+        # change at every task boundary; drop any per-task Fisher cache and
+        # telemetry accumulator so the next task rebuilds them from the
+        # current stored state.
+        self._fnir_old_cache = None
+        self._fnir_acc = None
         if self.apg_mode == "off":
             return
 
@@ -812,6 +823,204 @@ class Appr(OfficialAppr):
         if self._func_ckpt_count <= 5 or int(epoch) in (0, 1, 2, 5):
             print(f"[func-ckpt] saved {path}", flush=True)
 
+    # ------------------------------------------------------- C111 FNIR hook
+    def _fnir_enabled(self) -> bool:
+        """True only when the H6 config carries the FNIR flag and env allows."""
+        if str(os.environ.get("GLIA_H6_FNIR", "")).strip() == "0":
+            return False
+        cfg = getattr(self, "_h6_cfg", None)
+        return bool(getattr(cfg, "use_functional_innovation_reinvestment", False))
+
+    def _fnir_old_fisher(self, t: int):
+        """Build/cache the stored old-class margin Jacobian Fisher for task t.
+
+        Uses only the stored Gaussian sufficient statistics that the canonical
+        readout consumes (means + covs_inverted, with the runtime normalisation
+        flag).  Rebuilt when the task or the stored old-class count changes.
+        """
+        n_old = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
+        cache = getattr(self, "_fnir_old_cache", None)
+        if (cache is not None and cache.get("task") == int(t)
+                and cache.get("n_old") == n_old):
+            return cache["fisher"], cache["stats"]
+        prec = getattr(self, "covs_inverted", None)
+        zero_stats = {
+            "fnir_old_classes": float(n_old),
+            "fnir_old_trace": 0.0,
+            "fnir_old_rank": 0.0,
+            "fnir_old_margin_grad_mean": 0.0,
+        }
+        if n_old < 2 or prec is None or int(prec.shape[0]) < n_old:
+            fisher = torch.zeros((int(self.S), int(self.S)), device=self.device,
+                                 dtype=torch.float32)
+            stats = dict(zero_stats)
+        else:
+            fisher, stats = old_readout_margin_fisher(
+                self.means[:n_old].detach().float(),
+                prec[:n_old].detach().float(),
+                normalize=bool(getattr(self, "is_normalization", True)))
+            fisher = fisher.detach().to(device=self.device, dtype=torch.float32)
+            stats = dict(stats)
+        self._fnir_old_cache = {
+            "task": int(t), "n_old": int(n_old),
+            "fisher": fisher, "stats": stats,
+        }
+        return fisher, stats
+
+    def _fnir_accumulate(self, t: int, stats: dict) -> None:
+        """Accumulate numeric per-batch FNIR telemetry for the task summary."""
+        acc = getattr(self, "_fnir_acc", None)
+        if acc is None or acc.get("task") != int(t):
+            acc = {"task": int(t), "n": 0, "active": 0, "fail": 0, "sums": {}}
+            self._fnir_acc = acc
+        acc["n"] += 1
+        if float(stats.get("fnir_active", 0.0)) > 0.5:
+            acc["active"] += 1
+        if float(stats.get("fnir_fail_closed", 0.0)) > 0.5:
+            acc["fail"] += 1
+        skip = ("fnir_batch", "fnir_epoch", "fnir_batch_size", "fnir_reason_code")
+        for key, val in stats.items():
+            if key in skip or isinstance(val, (str, bool)):
+                continue
+            try:
+                fv = float(val)
+            except Exception:
+                continue
+            if fv == fv and abs(fv) != float("inf"):
+                acc["sums"][key] = float(acc["sums"].get(key, 0.0)) + fv
+
+    def _fnir_apply_correction(self, t, epoch, batch_idx, cls_loss, logits,
+                               targets, features, P_np, handles, num_batches,
+                               criterion):
+        """Bounded CE-only feature-gradient reinvestment for one batch.
+
+        The correction is computed on the exact routed CE feature gradient and
+        the stored old-class margin Fisher, added to the shared feature tensor
+        through a temporary backward hook, and removed in train_backbone's
+        existing finally block.  Every failure mode fails closed to a zero
+        correction with a numeric reason code; it never raises into training.
+        """
+        stats = {
+            "fnir_active": 0.0,
+            "fnir_fail_closed": 0.0,
+            "fnir_reason_code": 0.0,
+            "fnir_batch": float(batch_idx),
+            "fnir_epoch": float(epoch),
+            "fnir_batch_size": float(features.shape[0]),
+            "fnir_old_classes": 0.0,
+            "fnir_old_trace": 0.0,
+            "fnir_old_rank": 0.0,
+            "fnir_old_margin_grad_mean": 0.0,
+            "fnir_new_trace": 0.0,
+            "fnir_max_gen_eig": 0.0,
+            "fnir_mean_gate": 0.0,
+            "fnir_lost_norm": 0.0,
+            "fnir_corr_norm": 0.0,
+            "fnir_raw_norm": 0.0,
+            "fnir_routed_norm": 0.0,
+            "fnir_corr_raw_cos": 0.0,
+            "fnir_corr_routed_cos": 0.0,
+            "fnir_negative_sample_frac": 0.0,
+            "fnir_route_match_rel": 0.0,
+            "fnir_apg_sym_err": 0.0,
+            "fnir_lost_old_energy": 0.0,
+            "fnir_corr_old_energy": 0.0,
+            "fnir_lost_new_energy": 0.0,
+            "fnir_corr_new_energy": 0.0,
+            "fnir_old_new_ratio_lost": 0.0,
+            "fnir_old_new_ratio_corr": 0.0,
+        }
+        try:
+            head = getattr(criterion, "head", None)
+            smoothing = float(getattr(criterion, "smoothing", -1.0))
+            if not isinstance(head, torch.nn.Linear) or smoothing != 0.0:
+                stats["fnir_fail_closed"] = 1.0
+                stats["fnir_reason_code"] = 1.0
+                self._fnir_accumulate(t, stats)
+                return stats
+            routed = torch.autograd.grad(
+                cls_loss, features, retain_graph=True, create_graph=False,
+                allow_unused=True)[0]
+            if routed is None or not bool(torch.isfinite(routed).all()):
+                stats["fnir_fail_closed"] = 1.0
+                stats["fnir_reason_code"] = 2.0
+                self._fnir_accumulate(t, stats)
+                return stats
+            old_fisher, old_stats = self._fnir_old_fisher(t)
+            stats.update(old_stats)
+            stats["fnir_routed_norm"] = float(routed.detach().float().norm())
+            corr, hstats = functional_innovation_reinvestment(
+                routed.detach(), logits.detach(), targets.detach(),
+                head.weight.detach(), P_np, old_fisher)
+            stats.update(hstats)
+            stats["fnir_active"] = float(hstats.get("fnir_active", 0.0))
+            if stats["fnir_active"] > 0.5:
+                # Energy telemetry (old-margin vs current-task Fisher) on the
+                # APG-suppressed component and the correction; telemetry only.
+                try:
+                    per_ex, f_new = empirical_ce_fisher(
+                        logits.detach(), targets.detach(), head.weight.detach())
+                    raw = per_ex / float(max(1, int(features.shape[0])))
+                    stats["fnir_raw_norm"] = float(raw.norm())
+                    p_t = torch.as_tensor(P_np, device=raw.device, dtype=torch.float32)
+                    p_sym = 0.5 * (p_t + p_t.t())
+                    ev, evec = torch.linalg.eigh(p_sym)
+                    att = (1.0 - ev).clamp_min(0.0)
+                    attenuator = (evec * att.unsqueeze(0)) @ evec.t()
+                    lost = raw @ attenuator.t()
+                    f_old_f = old_fisher.to(device=raw.device, dtype=torch.float32)
+                    corr_f = corr.detach().float().to(device=raw.device)
+
+                    def _q(energy, metric):
+                        denom = float((energy * energy).sum())
+                        if denom <= 1e-12:
+                            return 0.0
+                        return float((energy * (energy @ metric)).sum() / denom)
+
+                    lo, co = _q(lost, f_old_f), _q(corr_f, f_old_f)
+                    ln, cn = _q(lost, f_new), _q(corr_f, f_new)
+                    stats["fnir_lost_old_energy"] = lo
+                    stats["fnir_corr_old_energy"] = co
+                    stats["fnir_lost_new_energy"] = ln
+                    stats["fnir_corr_new_energy"] = cn
+                    stats["fnir_old_new_ratio_lost"] = float(lo / max(ln, 1e-12))
+                    stats["fnir_old_new_ratio_corr"] = float(co / max(cn, 1e-12))
+                    rn = float(routed.detach().float().norm())
+                    cn_n = float(corr_f.norm())
+                    stats["fnir_corr_routed_cos"] = float(
+                        (routed.detach().float() * corr_f).sum()
+                        / max(rn * cn_n, 1e-12))
+                except Exception:
+                    pass
+                corr_dev = corr.to(device=features.device, dtype=features.dtype)
+                corr_dev = corr_dev.detach()
+
+                def _fnir_feature_hook(grad, _c=corr_dev):
+                    return grad + _c
+
+                handles.append(features.register_hook(_fnir_feature_hook))
+        except Exception as exc:
+            stats["fnir_active"] = 0.0
+            stats["fnir_fail_closed"] = 1.0
+            stats["fnir_reason_code"] = 3.0
+            stats["fnir_error"] = str(exc)[:160]
+        self._fnir_accumulate(t, stats)
+        if batch_idx % 100 == 0 or batch_idx == num_batches - 1:
+            rec = {
+                "event": "h6_functional_innovation",
+                "phase": "batch",
+                "task": int(t),
+                "epoch": int(epoch),
+                "batch": int(batch_idx),
+            }
+            for key, val in stats.items():
+                if isinstance(val, (int, float)) and not isinstance(val, bool):
+                    rec[key] = float(val)
+            if "fnir_error" in stats:
+                rec["fnir_error"] = str(stats["fnir_error"])
+            self._apg_emit(rec)
+        return stats
+
     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
         # Off is a *direct* super() call: B0-equivalence is structural, not a
         # reimplementation.  The on-path below mirrors bicyc.py:371-497.
@@ -951,6 +1160,21 @@ class Appr(OfficialAppr):
                         ac, _ = loss_ac(features_cls, self.beta)
                         total_loss = total_loss + self.alpha * ac
 
+                    # C111 FNIR: bounded CE-only reinvestment of APG-suppressed
+                    # functional innovations.  Activates only when the flag is
+                    # on, the tensor carries gradients and the APG plastic
+                    # route actually ran (features_cls/features_kd are the
+                    # routed views).  KD, AC, head parameters and every other
+                    # gradient path are untouched; a failure fails closed to a
+                    # zero correction and never breaks training.
+                    if (self._fnir_enabled() and int(t) > 0
+                            and bool(features.requires_grad)
+                            and features_cls is not features
+                            and features_kd is not features):
+                        self._fnir_apply_correction(
+                            t, epoch, batch_idx, cls_loss, logits, targets,
+                            features, P_np, handles, len(trn_loader), criterion)
+
                     stage_a_rec = None
                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")
                     if stage_a_path:
@@ -1084,6 +1308,31 @@ class Appr(OfficialAppr):
             self._r358_head = copy.deepcopy(criterion.head).eval()
             for _p in self._r358_head.parameters():
                 _p.requires_grad_(False)
+
+        # C111 FNIR: per-task aggregate telemetry (activation fraction,
+        # fail-closed fraction, mean norms/cosines/energies over routed batches).
+        if self._fnir_enabled():
+            _fnir_acc = getattr(self, "_fnir_acc", None)
+            if (_fnir_acc is not None and _fnir_acc.get("task") == int(t)
+                    and int(_fnir_acc.get("n", 0)) > 0):
+                _fn = max(1, int(_fnir_acc["n"]))
+                _fnrec = {
+                    "event": "h6_functional_innovation",
+                    "phase": "task_end",
+                    "task": int(t),
+                    "fnir_batches": float(_fnir_acc["n"]),
+                    "fnir_activation_frac": float(_fnir_acc["active"]) / float(_fn),
+                    "fnir_fail_closed_frac": float(_fnir_acc["fail"]) / float(_fn),
+                }
+                for _fk, _fv in _fnir_acc["sums"].items():
+                    _fnrec[str(_fk) + "_mean"] = float(_fv) / float(_fn)
+                self._apg_emit(_fnrec)
+                print(f"[c111-fnir] task {int(t)} batches={int(_fnir_acc['n'])} "
+                      f"active_frac={_fnrec['fnir_activation_frac']:.4g} "
+                      f"lost_norm={_fnrec.get('fnir_lost_norm_mean', 0.0):.4g} "
+                      f"corr_norm={_fnrec.get('fnir_corr_norm_mean', 0.0):.4g} "
+                      f"cos={_fnrec.get('fnir_corr_raw_cos_mean', 0.0):.4g}", flush=True)
+            self._fnir_acc = None
 
         self._apg_emit({
             "event": "task_end",

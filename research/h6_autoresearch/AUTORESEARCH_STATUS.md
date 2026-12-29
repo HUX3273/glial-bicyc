@@ -5,32 +5,32 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T18:40:37Z
+Generated (snapshot): 2026-12-29T18:42:56Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T18:37:14Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-29T18:40:15Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c3d425a4edeb` |
+| last_verified_live_commit (previous) | `d2e83e729766` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
-| current_error (lane A mirror) | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.8200000000000003, "d_F_last": -4.390000000000001}, "P3": {"d_A_inc": 0.8825528323156107, "d_A_last": 1.9600000000000009, "d_F_last": -1.6800000000000015}} |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C120** |
-| parent_candidate | C074 |
-| candidate_code_sha | `98630fa470593443708fd9c676bf51085263d65a` |
-| direction / hypothesis | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc / The H6-AR boundary transport refit of the 64->2048->64 GELU adapter is optimization-limited at the fixed step budget (45/95 clipped-SGD steps at 10ep for P3/P0; |
-| current_stage | 30ep |
+| current_candidate | **C121** |
+| parent_candidate | C120 |
+| candidate_code_sha | `-` |
+| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
+| current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
@@ -43,10 +43,10 @@ Generated (snapshot): 2026-12-29T18:40:37Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C120 | 30ep | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.8200000000000003, "d_F_last": -4.390 |
+| A | True | IMPLEMENTING | C121 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (30ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -57,14 +57,14 @@ Generated (snapshot): 2026-12-29T18:40:37Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage200_manual_pending | STAGE_PASSED | STAGE_PASSED | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
 | C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_failed | - | - | - | 10ep verification retries exhausted (17 attempts): EXPERIMENT_INCOMPLETE |
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_failed | - | - | - | 10ep verification retries exhausted (12 attempts): EXPERIMENT_INCOMPLETE |
 | C119 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
 | C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.820000 |
+| C121 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C122 | lebt_basis_geometry | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -207,22 +207,22 @@ Generated (snapshot): 2026-12-29T18:40:37Z
 | D0128 | 2026-12-29T17:43:20Z | C120 | 10ep | STAGE_PASSED | 5 | `07de2973df9b` |
 | D0129 | 2026-12-29T18:39:09Z | C120 | 30ep | ALGORITHM_GATE_FAILED | 3 | `cdc9a454c46e` |
 
-## Latest events (last 12 of 6567)
+## Latest events (last 12 of 6573)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20989 | 2026-12-29T18:39:08Z | EVIDENCE_REMOTE_VERIFIED | C120 | 30ep | None | REMOTE_VERIFIED |
-| 20990 | 2026-12-29T18:39:08Z | EVIDENCE_ARCHIVED | C120 | 30ep | None | ARCHIVED |
-| 20991 | 2026-12-29T18:39:08Z | STATE_TRANSITION | C120 | 30ep | None | EVALUATING_30EP_GATE |
-| 20992 | 2026-12-29T18:39:09Z | CELL_ARCHIVED | C120 | 30ep | P0_s0 | ARCHIVED |
-| 20993 | 2026-12-29T18:39:09Z | CELL_ARCHIVED | C120 | 30ep | P3_s0 | ARCHIVED |
-| 20994 | 2026-12-29T18:39:09Z | GATE_EVALUATED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 20995 | 2026-12-29T18:39:09Z | DECISION_RECORDED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 20996 | 2026-12-29T18:39:09Z | GATE_FAILED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 20997 | 2026-12-29T18:39:09Z | DECISION_PUBLISHED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 20998 | 2026-12-29T18:39:09Z | STATE_TRANSITION | C120 | 30ep | None | CREATING_NEXT_CANDIDATE |
 | 20999 | 2026-12-29T18:39:10Z | CANDIDATE_ARCHIVED | C120 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 21000 | 2026-12-29T18:40:40Z | RESEARCH_MEMORY_SYNCED | C120 | 30ep | None | SYNCED |
+| 21001 | 2026-12-29T18:40:42Z | STATE_TRANSITION | C120 | 30ep | None | DESIGNING_CANDIDATE |
+| 21002 | 2026-12-29T18:40:42Z | STATE_TRANSITION | C120 | 30ep | None | IMPLEMENTING_CANDIDATE |
+| 21003 | 2026-12-29T18:40:42Z | CANDIDATE_CREATED | C121 | 10ep | None | created |
+| 21004 | 2026-12-29T18:40:46Z | EVOLVE_TASK_QUEUED | C121 | 10ep | None | WAITING |
+| 21005 | 2026-12-29T18:41:55Z | RESEARCH_MEMORY_SYNCED | C121 | 10ep | None | SYNCED |
+| 21006 | 2026-12-29T18:41:57Z | EVOLVE_TASK_WAITING | C121 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

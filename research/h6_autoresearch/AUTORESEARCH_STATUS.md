@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T10:55:04Z
+Generated (snapshot): 2026-12-29T11:00:44Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T10:55:04Z
 |---|---|
 | controller_run_id | `25b9af4532e545ad8f23fe4e9c670f14` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T10:51:44Z |
-| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T10:55:44Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `16880606b274` |
+| last_verified_live_commit (previous) | `2a3cb0fb47d2` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-29T10:55:04Z
 
 | field | value |
 |---|---|
-| current_candidate | **C115** |
+| current_candidate | **C114** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
-| current_stage | 30ep |
-| current_protocol / seed | None / None |
-| cells completed / total | **0 / 0** |
-| current_cell_status | None |
+| candidate_code_sha | `af9d604fdabb68bf51831fd80f1ae8f2fe51ba72` |
+| direction / hypothesis | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea / C101 PVQ scores the canonical readout on the pooled two-view query statistic z_pool = 0.5 (f(x) + f(flip x)) and builds stored prototypes with the same pooled e |
+| current_stage | 10ep |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T09:58:50Z", "candidate": "C114", "decision_id": "D0126", "evidence_commit": "fdf93c9ca31fcdf2b165cc58fcba5baf532b723c", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 12/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 1.823777777777778, "P0.d_A_last": 2.66, "P0.d_F_last": 0.7799999999999994, "P3.d_A_inc": 1.0743870249977086, "P3.d_A_last": 1.040000000000001, "P3.d_F_last": 0.4299999999999997}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -43,8 +43,15 @@ Generated (snapshot): 2026-12-29T10:55:04Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C115 | - | - |
+| A | True | POSTMORTEM | C114 | 10ep | - |
 | B | False | IDLE | - | - | - |
+
+### Cells (10ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `af9d604fdabb` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `af9d604fdabb` |  |
 
 ## Recent candidate outcomes
 
@@ -56,8 +63,8 @@ Generated (snapshot): 2026-12-29T10:55:04Z
 | C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (8 |
 | C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage30_manual_pending | STAGE_PASSED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
-| C115 | affine_support_anchor | agent_waiting | - | - | - |  |
-| C116 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_running | - | - | - |  |
+| C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -197,12 +204,10 @@ Generated (snapshot): 2026-12-29T10:55:04Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5874)
+## Latest events (last 12 of 5876)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20296 | 2026-12-29T10:41:58Z | STATE_TRANSITION | C113 | 30ep | None | DESIGNING_CANDIDATE |
-| 20297 | 2026-12-29T10:41:58Z | STATE_TRANSITION | C113 | 30ep | None | IMPLEMENTING_CANDIDATE |
 | 20298 | 2026-12-29T10:41:58Z | EVOLVE_TASK_WAITING | C113 | 10ep | None | WAITING |
 | 20299 | 2026-12-29T10:42:42Z | STATE_TRANSITION | C113 | 30ep | None | STOPPED |
 | 20300 | 2026-12-29T10:42:42Z | CONTROLLER_STOPPED | C113 | 30ep | None | STOPPED |
@@ -213,6 +218,8 @@ Generated (snapshot): 2026-12-29T10:55:04Z
 | 20305 | 2026-12-29T10:45:21Z | STATE_TRANSITION | C115 | 30ep | None | DESIGNING_CANDIDATE |
 | 20306 | 2026-12-29T10:45:21Z | STATE_TRANSITION | C115 | 30ep | None | IMPLEMENTING_CANDIDATE |
 | 20307 | 2026-12-29T10:45:21Z | EVOLVE_TASK_WAITING | C115 | 10ep | None | WAITING |
+| 20308 | 2026-12-29T11:00:40Z | RESEARCH_MEMORY_SYNCED | C115 | 30ep | None | SYNCED |
+| 20309 | 2026-12-29T11:00:42Z | POSTMORTEM_RECORDED | C114 | 10ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

@@ -117,5 +117,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C108 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
 | C109 | C074 | manual_research: strict manual target C101 H6-AR-SCC (Symmetric Conflict-Compone | stage10_failed | `fb8c6940be1f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C109.md | `fe24343ec9c6` |
 | C110 | C074 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_failed | `6389063a75e3` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C110.md | `1a3155165ec4` |
-| C111 | C074 | open_direction: functional-nullspace innovation reinvestment on the APG-attenuat | stage10_running | `bc059cbae313` | - | - | - | knowledge_archive/C111.md | `-` |
+| C111 | C074 | open_direction: functional-nullspace innovation reinvestment on the APG-attenuat | stage10_failed | `bc059cbae313` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C111.md | `b9b55b3d974f` |
 | C112 | C074 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | `6269463618e5` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C112.md | `b6942fe7dd39` |

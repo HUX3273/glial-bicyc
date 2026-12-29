@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T12:33:02Z
+Generated (snapshot): 2026-12-29T12:35:58Z
 
 ## Controller
 
@@ -13,14 +13,15 @@ Generated (snapshot): 2026-12-29T12:33:02Z
 |---|---|
 | controller_run_id | `7929a505c52f4a45b8460581e3e52649` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T12:29:32Z |
-| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T12:33:02Z |
+| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `aef86c65e509` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b23b3cc81f95874396487f7b59859cc2e73da633:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
+| current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
 
 ## Current candidate & experiment
 
@@ -33,7 +34,7 @@ Generated (snapshot): 2026-12-29T12:33:02Z
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T11:48:50Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.205972222222222, "P0.d_A_last": 0.990000000000002, "P0.d_F_last": -1.0100000000000016, "P3.d_A_inc": 1.3456037537883532, "P3.d_A_last": 2.599999999999998, "P3.d_F_last": -0.10000000000000142}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -43,15 +44,15 @@ Generated (snapshot): 2026-12-29T12:33:02Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C115 | 10ep | - |
+| A | True | 10EP | C115 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 10 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 10 | `` |  |
+| P0_s0 | P0 | 0 | RETRYING | 10 | `` | INFRA_RETRYING: verify rc=0 |
+| P3_s0 | P3 | 0 | RETRYING | 10 | `` | INFRA_RETRYING: verify rc=0 |
 
 ## Recent candidate outcomes
 
@@ -63,7 +64,7 @@ Generated (snapshot): 2026-12-29T12:33:02Z
 | C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (8 |
 | C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage200_manual_pending | STAGE_PASSED | STAGE_PASSED | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
-| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_running | - | - | - |  |
+| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_verify_retry | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -204,22 +205,22 @@ Generated (snapshot): 2026-12-29T12:33:02Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6115)
+## Latest events (last 12 of 6123)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20537 | 2026-12-29T12:30:00Z | STAGE_STARTED | C116 | 10ep | None | RUNNING |
-| 20538 | 2026-12-29T12:31:01Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
-| 20539 | 2026-12-29T12:31:08Z | VALIDATION_FAILURE_CLASSIFIED | C116 | 10ep | None | INFRA_RETRYING |
-| 20540 | 2026-12-29T12:31:08Z | CELL_FAILED | C116 | 10ep | P0_s0 | FAILED_INFRA |
-| 20541 | 2026-12-29T12:31:08Z | CELL_RETRYING | C116 | 10ep | P0_s0 | RETRYING |
-| 20542 | 2026-12-29T12:31:09Z | CELL_FAILED | C116 | 10ep | P3_s0 | FAILED_INFRA |
-| 20543 | 2026-12-29T12:31:09Z | CELL_RETRYING | C116 | 10ep | P3_s0 | RETRYING |
-| 20544 | 2026-12-29T12:32:07Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
 | 20545 | 2026-12-29T12:33:02Z | CELL_QUEUED | C115 | 10ep | P0_s0 | QUEUED |
 | 20546 | 2026-12-29T12:33:02Z | CELL_STARTED | C115 | 10ep | P0_s0 | RUNNING |
 | 20547 | 2026-12-29T12:33:02Z | CELL_QUEUED | C115 | 10ep | P3_s0 | QUEUED |
 | 20548 | 2026-12-29T12:33:02Z | CELL_STARTED | C115 | 10ep | P3_s0 | RUNNING |
+| 20549 | 2026-12-29T12:33:09Z | STAGE_STARTED | C115 | 10ep | None | RUNNING |
+| 20550 | 2026-12-29T12:35:52Z | RESEARCH_MEMORY_SYNC_PENDING | C115 | 10ep | None | SYNC_PENDING |
+| 20551 | 2026-12-29T12:35:52Z | LIVE_SYNC_PENDING | C115 | 10ep | None | SYNC_PENDING |
+| 20552 | 2026-12-29T12:35:58Z | VALIDATION_FAILURE_CLASSIFIED | C115 | 10ep | None | INFRA_RETRYING |
+| 20553 | 2026-12-29T12:35:58Z | CELL_FAILED | C115 | 10ep | P0_s0 | FAILED_INFRA |
+| 20554 | 2026-12-29T12:35:58Z | CELL_RETRYING | C115 | 10ep | P0_s0 | RETRYING |
+| 20555 | 2026-12-29T12:35:58Z | CELL_FAILED | C115 | 10ep | P3_s0 | FAILED_INFRA |
+| 20556 | 2026-12-29T12:35:58Z | CELL_RETRYING | C115 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

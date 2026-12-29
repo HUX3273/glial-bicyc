@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T07:10:13Z
+Generated (snapshot): 2026-12-29T07:17:24Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `76fad4b102e547209002623563c0ca8d` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T07:04:01Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-29T07:11:02Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `dc8ac62be26e` |
+| last_verified_live_commit (previous) | `666578e179ce` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-29T07:10:13Z
 
 | field | value |
 |---|---|
-| current_candidate | **C111** |
+| current_candidate | **C112** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `6269463618e5d3f01990f39cbf901099f41d8c39` |
+| direction / hypothesis | composition-aware Gaussian transport and moment-closure accumulation (boundary s / H6-AR transports each stored old-class Gaussian through the nonlinear routed boundary adapter A_g by writing the deterministic QMC cloud moments (mean(A_g(X)),  |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T06:36:30Z", "candidate": "C110", "decision_id": "D0122", "evidence_commit": "1a3155165ec4204cd585ab71e711cd0a53ffe397", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": -1.399404761904762, "P0.d_A_last": -1.4500000000000028, "P0.d_F_last": -5.52, "P3.d_A_inc": -3.159298639183312, "P3.d_A_last": -2.0, "P3.d_F_last": -33.08}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-29T07:10:13Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C111 | 10ep | - |
+| A | True | 10EP | C112 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6389063a75e3` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6389063a75e3` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-29T07:10:13Z
 | C108 | transport_composition | agent_waiting | - | - | - |  |
 | C109 | manual_research: strict manual target C101 H6-AR-SCC (Symmetric Conflict-Compone | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 14/20 < 16/20 (80%) |
 | C110 | independent sibling hypothesis: objective fidelity of H6's new-task learning obj | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.3994); P0.d_A_last not > 0 (-1.4500); P |
-| C111 | apg_long_horizon | agent_waiting | - | - | - |  |
-| C112 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C111 | open_direction: functional-nullspace innovation reinvestment on the APG-attenuat | stage10_running | - | - | - |  |
+| C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -200,22 +200,22 @@ Generated (snapshot): 2026-12-29T07:10:13Z
 | D0121 | 2026-12-29T06:33:21Z | C109 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fe24343ec9c6` |
 | D0122 | 2026-12-29T06:36:30Z | C110 | 10ep | ALGORITHM_GATE_FAILED | 0 | `1a3155165ec4` |
 
-## Latest events (last 12 of 5709)
+## Latest events (last 12 of 5723)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20131 | 2026-12-29T06:36:31Z | STATE_TRANSITION | C110 | 10ep | None | EVALUATING_10EP_GATE |
-| 20132 | 2026-12-29T06:36:31Z | STATE_TRANSITION | C110 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 20133 | 2026-12-29T06:36:31Z | CANDIDATE_ARCHIVED | C110 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 20134 | 2026-12-29T06:39:08Z | RESEARCH_MEMORY_SYNCED | C110 | 10ep | None | SYNCED |
-| 20135 | 2026-12-29T06:39:12Z | STATE_TRANSITION | C110 | 10ep | None | DESIGNING_CANDIDATE |
-| 20136 | 2026-12-29T06:39:13Z | STATE_TRANSITION | C110 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 20137 | 2026-12-29T06:39:13Z | CANDIDATE_CREATED | C111 | 10ep | None | created |
-| 20138 | 2026-12-29T06:39:19Z | EVOLVE_TASK_QUEUED | C111 | 10ep | None | WAITING |
-| 20139 | 2026-12-29T06:41:27Z | RESEARCH_MEMORY_SYNCED | C111 | 10ep | None | SYNCED |
-| 20140 | 2026-12-29T06:41:30Z | EVOLVE_TASK_WAITING | C111 | 10ep | None | WAITING |
-| 20141 | 2026-12-29T06:44:39Z | MANUAL_RESEARCH_WAITING | C111 | 10ep | None | WAITING |
-| 20142 | 2026-12-29T07:08:51Z | MANUAL_RESEARCH_WAITING | C111 | 10ep | None | WAITING |
+| 20145 | 2026-12-29T07:15:07Z | RESEARCH_MEMORY_SYNCED | C110 | 10ep | None | SYNCED |
+| 20146 | 2026-12-29T07:15:11Z | CELL_QUEUED | C111 | 10ep | P0_s0 | QUEUED |
+| 20147 | 2026-12-29T07:15:11Z | CELL_STARTED | C111 | 10ep | P0_s0 | RUNNING |
+| 20148 | 2026-12-29T07:15:11Z | CELL_QUEUED | C111 | 10ep | P3_s0 | QUEUED |
+| 20149 | 2026-12-29T07:15:11Z | CELL_STARTED | C111 | 10ep | P3_s0 | RUNNING |
+| 20150 | 2026-12-29T07:15:29Z | STATE_TRANSITION | C111 | 10ep | None | RUNNING_10EP |
+| 20151 | 2026-12-29T07:15:29Z | STAGE_STARTED | C111 | 10ep | None | RUNNING |
+| 20152 | 2026-12-29T07:15:30Z | CELL_QUEUED | C112 | 10ep | P0_s0 | QUEUED |
+| 20153 | 2026-12-29T07:15:30Z | CELL_STARTED | C112 | 10ep | P0_s0 | RUNNING |
+| 20154 | 2026-12-29T07:15:30Z | CELL_QUEUED | C112 | 10ep | P3_s0 | QUEUED |
+| 20155 | 2026-12-29T07:15:30Z | CELL_STARTED | C112 | 10ep | P3_s0 | RUNNING |
+| 20156 | 2026-12-29T07:15:55Z | STAGE_STARTED | C112 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

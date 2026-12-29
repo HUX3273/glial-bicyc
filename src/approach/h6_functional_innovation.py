@@ -151,6 +151,9 @@ def functional_innovation_reinvestment(
     gate = eig / (1.0 + eig)
     spectral_gate = (q * gate.unsqueeze(0)) @ q.transpose(0, 1)
     correction = ((lost @ r_sqrt) @ spectral_gate) @ r_inv_sqrt
+    # Keep the output inside APG's attenuated eigenspace; the generalized
+    # metric may mix coordinates, but it must not reinject APG-amplified axes.
+    correction = correction @ attenuator.transpose(0, 1)
     corr_norm = correction.norm()
     if not torch.isfinite(corr_norm) or float(corr_norm.item()) <= 1e-12:
         return zero, stats

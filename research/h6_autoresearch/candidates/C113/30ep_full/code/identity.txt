@@ -1,0 +1,8 @@
+candidate_id: C113
+candidate_sha: ce8380ebdec8d7ef8db5270e2b04002fe54dceb0
+base_sha: 3e2b536147e6
+branch: ar/C113-10ep
+github_code_url: https://github.com/HUX3273/glial-bicyc/tree/ar/C113-10ep
+manual_target: C111 PVQ-FNIR / brain/C111-PVQ-FNIR @ bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b
+manual_request: MR-20261229T064436Z-849563
+binding: exact manual target (Controller-assigned ID C113 is a label only)

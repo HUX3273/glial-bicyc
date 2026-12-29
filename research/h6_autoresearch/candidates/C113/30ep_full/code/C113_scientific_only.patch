@@ -1,0 +1,2282 @@
+diff --git a/research/h6_autoresearch/candidate_cards/C113-impl.md b/research/h6_autoresearch/candidate_cards/C113-impl.md
+new file mode 100644
+index 000000000..5c55c5519
+--- /dev/null
++++ b/research/h6_autoresearch/candidate_cards/C113-impl.md
+@@ -0,0 +1,62 @@
++# C113 — PVQ-FNIR (Functional-Nullspace Innovation Reinvestment) — Implementation Card
++
++<!-- H6_MECHANISM_EVIDENCE {"hypothesis": "Part of the APG-attenuated current-task CE feature gradient is functionally invisible to the stored old-class Gaussian Mahalanobis decision margins yet discriminative for the current task; bounded reinvestment filtered by the generalized spectrum of current-task empirical CE Fisher against the old-margin Jacobian Fisher recovers late-task acquisition without touching KD, AC, heads, adapters, LEBT, transport or the frozen C101 PVQ readout.", "falsifier": "No APG attenuation (fnir_lost_norm ~ 0), no generalized innovation (fnir_mean_gate / fnir_max_gen_eig ~ 0), safety mask removes corrections (fnir_negative_sample_frac ~ 1), or active correction (fnir_active=1, fnir_corr_norm > 0) yet any 10ep P0/P3 signed delta <= 0 or coverage below 8/10 / 16/20 or no late-task immediate acquisition I_t improvement.", "activation_counts": ["apg", "fnir_active"], "effect_counters": {"fnir_lost_norm": 0.0001, "fnir_corr_norm": 0.0001, "fnir_mean_gate": 0.0001}} -->
++
++- **Candidate ID**: C113 (variant index 0 / A), task `evolve_C113_01_0077f7ca`
++- **Manual target**: request `MR-20261229T064436Z-849563`, branch `brain/C111-PVQ-FNIR`
++  @ `bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b` — exact re-delivery, no tuning
++- **Config**: `H6-AR-FNIR` (exact identical alias of the enabled `H6-AR` production
++  entry); flags `use_two_view_flip_consistent_readout=True`,
++  `use_pooled_view_query_readout=True` (C101 PVQ frozen parent),
++  `use_functional_innovation_reinvestment=True`
++- **New modules**: `src/approach/h6_functional_innovation.py` (FNIR helper,
++  byte-identical to Brain branch `bf657daa`), `src/approach/h6_c101_pvq.py`
++  (C101 PVQ readout parent, verbatim from `08d06ee8`)
++- **Telemetry events**: `h6_functional_innovation` (profile batch + task aggregate),
++  `h6_c101_pvq` (PVQ decision change / pool shift), `h6_c074_ttfc`
++- **Tests**: `tests/test_h6_functional_innovation.py` (11 unittest cases V1–V11),
++  `tests/test_h6_c101_pvq.py`, `tests/test_h6_c074_ttfc.py`
++- **Base**: `bcf041045a3cf692d1c5156a11b00e29fe0a0cf4` (= C074 `3e2b5361` + harness
++  `320acf09`; same tree as C111's parent `09f9b235`)
++
++## Mechanism
++
++For the current batch (`z` raw shared features, linear CE head `W`, zero smoothing):
++
++```
++g_i    = W^T (softmax(W z_i) - e_{y_i}),   g_CE = (1/B) sum_i g_i
++P      = U diag(p_k) U^T (symmetric APG operator),  D_att = U diag((1-p_k)_+) U^T
++g_lost = D_att g_CE
++J_c    = (1/||mu_c||)(I - u_c u_c^T) 2 Lambda_{j(c)} (u_c - u_{j(c)})
++F_old  = (1/C_old) sum_c J_c^T J_c      (stored old-class margin Jacobian Fisher)
++F_new  = (1/B) sum_i g_i g_i^T          (current-task empirical CE Fisher)
++R      = F_old/tr(F_old) + I/S,  A = R^{-1/2} (F_new/tr(F_new)) R^{-1/2} = Q diag(lambda_k) Q^T
++h_k    = lambda_k/(1+lambda_k)
++g_corr = D_att R^{-1/2} Q diag(h_k) Q^T R^{1/2} g_lost
++g_corr <- g_corr * min(1, ||g_lost||/||g_corr||);  rows zeroed where <g_CE[i], g_corr[i]> < 0
++g_CE,new = g_routed + g_corr   (temporary feature-tensor backward hook)
++```
++
++Wired in `bicyc_apg.Appr.train_backbone` after CE/KD/AC and before backward; the hook
++is appended to the existing `handles` list removed in the existing `finally`. The
++routed CE gradient is obtained with `torch.autograd.grad(cls_loss, features,
++retain_graph=True)`; `F_old` is built once per task from `self.means`,
++`self.covs_inverted`, `self.is_normalization`. Fail-closed on non-linear/smoothed
++head, non-finite gradient, non-symmetric P, route mismatch, zero Fisher or exception.
++
++## Prior 10ep evidence (C111, same code)
++
++C111 10ep seed0 vs Official B0: P0 +2.050/+0.811/+1.640 coverage 8/10 (pass); P3
+++1.610/+0.977/+0.390 coverage 15/20 (gate failed only on P3 coverage, one task short).
++Telemetry: active on every routed batch, fail_closed 0, old_rank 64 (full rank), APG
++suppressed 7.6%/11.8% of raw CE norm, generalized mean gate 0.117/0.058, correction
++0.24%/0.56% of raw CE norm. C113 re-delivers this exact manual target without tuning.
++
++## Independence from C114 (PVT)
++
++C113 modifies the **CE feature gradient after the fact** (functionally gated
++reinvestment of the APG-attenuated component, using stored old-class margin Jacobian
++Fisher vs batch CE Fisher). C114 changes **which feature statistic the training losses
++and frozen teacher consume** (two-view pooled statistics matching the PVQ readout
++estimator; no gradient gating, no Fisher, no APG operator use). Different failure
++source, mathematical object, action path, telemetry and falsifier.
+diff --git a/research/h6_autoresearch/variants/C113/research_evidence.md b/research/h6_autoresearch/variants/C113/research_evidence.md
+new file mode 100644
+index 000000000..f1e7d07e0
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C113/research_evidence.md
+@@ -0,0 +1,162 @@
++# C113 PVQ-FNIR — Research Evidence and Startup Read Manifest
++
++## A. Startup Read Manifest (files actually read this session)
++
++Task `evolve_C113_01_0077f7ca` (kind `evolve`, dual-variant bundle, algorithm_count=2,
++variant_candidates `[C113, C114]`, generation 1, claimed 2026-12-29T08:21:38Z),
++`worktree_base_sha = bcf041045a3cf692d1c5156a11b00e29fe0a0cf4`,
++snapshot `ms_e9b80dd64f7900d3`, `memory_freshness.stale=false`,
++`frontier_sha256=bbfb62e5cd1711aa03d1b16a0438620736a19a864105bd08e4cea5b91b973618`.
++Variant A worktree: `autoresearch-lifecycle/worktrees/evolve_C113_01_0077f7ca_g1`.
++
++| Item | Location / ref | Category | Read |
++|---|---|---|---|
++| Task record: gates (10ep/30ep/200ep v3_strict), postmortem C111, sibling summary C112, output_schema, variant_contract, manual_research, memory_freshness | `session_agent.py list` + `claim` JSON | constraint / raw evidence | full (JSON parsed) |
++| `RESEARCH_CONSTITUTION.md` | snapshot `ms_e9b80dd64f7900d3` | constraint | full (39 lines) |
++| `H6_CURRENT_ARCHITECTURE.md` | same snapshot | source navigation | full (48 lines) |
++| `RESEARCH_KNOWLEDGE.md` incl. `CURRENT_RESEARCH_FRONTIER` block | same snapshot | historical hypotheses (index) | full (119 lines) |
++| `candidate_history.json` | same snapshot | historical index | full parsed (10 entries: C105–C114) |
++| `mechanism_fingerprints.json` | same snapshot | mechanism dedup | queried C043/C044/C046/C050/C051/C052/C053/C055–C058/C060–C067/C071–C074/C076/C092–C114 + keyword scans (not full dump) |
++| `knowledge_archive/` | same snapshot | historical postmortems | C111 full; C101/C073/C063/C067/C076/C092/C093/C094/C098/C103/C104/C109/C110/C112 targeted sections and grep hits; C089–C106 headers; not all C001–C088 |
++| C111 10ep evidence: `result.json`, `report.md`, `mechanism_diagnostics/diag_counts.json` | `git show b9b55b3d974fc23f54612e38034d6b2c296bec16` (evidence branch) | raw Gate/metric evidence | full (result parsed per-task; diag all fnir fields) |
++| C112 10ep evidence: `result.json`, `diag_counts.json` | `git show b6942fe7dd39e069b95c8245c8723562c8e8893e` | sibling failure evidence | targeted (result deltas/gate, c112 counters) |
++| C101 PVQ evidence: `C101_PVQ_200EP_BRAIN_REPORT.md`, 10ep/30ep `result.json`, `200ep/mechanism_diagnostics/diag_counts.json`, `200ep_full/matrices/taskwise_report.md` | branch `evidence/C101-PVQ-200ep` | raw Gate/metric + taskwise evidence | report full; taskwise full; result/diag targeted |
++| C074 TTFC 10ep/30ep `result.json` | `origin/autoresearch-evidence` | parent evidence | targeted (deltas, coverage, terminal deltas) |
++| Brain manual target: `H6_PVQ_FNIR_EXECUTOR_TASKBOOK.md`, `src/approach/h6_functional_innovation.py`, `tests/test_h6_functional_innovation.py`, `src/approach/h6_c101_pvq.py` | `origin/brain/C111-PVQ-FNIR` @ `bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b` | user requirement / source | full for listed files |
++| C111 auto-port commit `bc059cbae313fd94e8d3050dcd8fec51fb8146e5` | local git `git show --stat`, diffs of `bicyc.py`, `bicyc_apg.py`, `bicyc_lebt_apg.py`, `glia61/config.py`, `h6_invariant_ops.py`, `pgq_state.py`, `run_h6_reset.py`, config diff; research files | historical implementation / evidence | full diffs; research files read |
++| C101 commit `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` | local git `git show` (PVQ diffs, config, invariant_ops, tests) | historical source | full diff |
++| Base tree identity | `git diff --stat 09f9b235 bcf04104` (empty => same tree), `git log bcf04104` | constraint | verified |
++| H6 source in worktree A/B at base `bcf04104` | `bicyc.py`, `bicyc_apg.py` (train_backbone, `_route_features`, `_current_operator`, pre_train_process), `bicyc_lebt.py` (`distill_bidirectional`, `_distill_routed`, `create_distributions`, `_adapt_routed` header), `bicyc_lebt_apg.py` (`eval`, `post_train_process`, `_current_operator`, `_build_old_class_basis`), `apg_geometry.py` (APG class, refresh_operator, route_gradient), `glia61/config.py` (FROZEN_H6_EFF, config table), `ar_policy.py` + `ar_policy_overrides.json`, `h6_invariant_ops.py` (H6InvariantConfig), `pgq_state.py` (VARIANT_TO_MODE), `criterions/ce.py`, `fsccl74/run_h6_reset.py` (argv/env allowlists), `lebt_controller.py` (`LEBTSpectralTransport`, `wrap`) | source facts | targeted sections (all listed) |
++| Manual research request `MR-20261229T064436Z-849563` | `task.manual_research` in claim JSON (binding=true, verification_anchors) | user requirement | full |
++| Server manual `D:\Desktop\H6 generalization\服务器使用手册.txt` | local file | environment | full (27 lines) |
++| `directions/*.md`, `CANDIDATE_HISTORY.md` full, raw B0 matrices, validation JSONs, most `knowledge_archive/C001–C088` | snapshot / lifecycle | historical | **not read** (outside dedup scope; direction F only, no fixed-direction mandate) |
++
++Missing/stale notes: no listed snapshot file was missing; `memory_freshness.stale=false`
++and `frontier_sha256` matched the live memory hash at claim (`checked_utc
++2026-12-29T08:21:48Z`). `task.agent_feedback` was null.
++
++Read-order note: the claim JSON (which carries the `CURRENT_RESEARCH_FRONTIER` block)
++was visible before source reading; tentative hypotheses were nevertheless written from
++the raw C111 10ep telemetry and source code before consulting
++`candidate_history.json`/`mechanism_fingerprints.json`:
++
++- *Tentative H1*: APG attenuation of the CE feature gradient is the acquisition loss
++  channel (manual target FNIR). Source: `P_eff` in `bicyc_lebt_apg._current_operator`
++  and `GradientPrecondition` backward `grad @ P.T`; C111 telemetry.
++- *Tentative H2* (independent, became C114): the training side optimises single-view
++  features while PVQ consumes the pooled two-view statistic; the pooled statistic is
++  never optimised, so new-task information enters the representation with view-chord
++  noise and an anchor target that does not match the stored pooled prototypes.
++  Source: `create_distributions` concatenating both views, `bicyc.py` eval PVQ branch,
++  `bicyc_apg.train_backbone` single-view `features` and `_distill_routed` `z_old =
++  self.old_model(images)`.
++
++## B. Source facts verified (base `bcf04104` = C074 `3e2b5361` + harness `320acf09`)
++
++1. `bicyc_apg.Appr.train_backbone`: `features = self.model(images)`; early-epoch
++   detach `if epoch < int(nepochs*0.01): features.detach()`; `_route_features(features,
++   t, P_np)` gives `features_cls = route_gradient(features, P)` (identity forward,
++   backward `grad @ P.T`) and `features_kd = features.view_as(features)`; CE on
++   `features_cls`; `distill_bidirectional(t, cls_loss, features_kd, ...)`;
++   `alpha * loss_ac(features_cls, beta)`; `total_loss.backward()`; handles removed in
++   `finally`; `clip_grad_norm_(flat_params, 1.0)`.
++2. `bicyc_lebt_apg.Appr._current_operator`: `P = (1-blend) I + blend P_APG`
++   (`apg_blend=0.10` via `ar_policy_overrides.json`), then mixed `apg_old_mix=0.75`
++   with `P_old = I - apg_old_proj_eff * Q_eff Q_eff^T` (`apg_old_proj=0.5`, `Q`
++   top-16 old-class between-class directions, `Q_eff = Q sqrt(pold_weights)`),
++   matching `P_eff = 0.25 P_APG + 0.75 P_old` with `0.475` if all weights 1.
++3. Only `L_new2old = MSE(D_g(z_new), z_old)` carries KD gradient into the backbone;
++   `L_old2new` has detached target `z_new`; cycle terms have detached targets; on
++   `t >= 5` `_distill_routed` is used, on `1..4` `bicyc.Appr.distill_bidirectional`.
++4. `bicyc.Appr.create_distributions` builds each new class mean/covariance from the
++   concatenation of `f(x)` and `f(flip(x))` (2N rows); `run_h6_reset.py` passes
++   `--normalize` (so `norm_cov` is applied) and `--lambda-bi 2.95`,
++   `--lambda-cycle 2.0`, `--pair-preserve --lambda-pair 0.05`, `--alpha 1.0
++   --beta 1.0`, `--lr 0.1`, `--lr-backbone 0.01`, `--lr-adapter 0.01`.
++5. `bicyc.Appr.eval` bayes branch under C101 PVQ scores
++   `q_c(normalize(0.5(z_+ + z_-)))` with `means`, `covs_inverted`,
++   `is_normalization=True`; TTFC accumulators kept for telemetry.
++6. `task.manual_research.verification_anchors` require `H6-AR-FNIR`, files
++   `src/approach/h6_functional_innovation.py` and
++   `tests/test_h6_functional_innovation.py`, telemetry `h6_functional_innovation`,
++   source branch `brain/C111-PVQ-FNIR` @ `bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b`.
++
++## C. Evidence table (raw numbers used)
++
++C111 FNIR 10ep seed0 (`b9b55b3d`, sha `bc059cba`), vs matched Official B0:
++
++| Protocol | d_A_last | d_A_inc | d_F_last | coverage | gate |
++|---|---:|---:|---:|---:|---|
++| P0 | +2.050 | +0.811 | +1.640 | 8/10 | pass |
++| P3 | +1.610 | +0.977 | +0.390 | 15/20 | fail (coverage) |
++
++P3 terminal deltas (20): `+1.8,+1.4,+1.6,+1.6,+5.8,-0.2,+7.0,+2.0,-0.6,+4.0,0.0,+0.2,
+++8.6,-3.4,-2.2,+0.4,+2.4,+0.6,+4.8,-3.6`; uncovered (D<0): t5, t8, t13, t14, t19.
++P0 terminal deltas (10): `+4.0,+1.3,+3.2,+1.6,+3.9,-1.0,+6.0,+0.8,+1.7,-1.0`;
++uncovered t5, t9.
++
++C111 FNIR telemetry (`diag_counts.json`, P0 / P3): activation frac 1.0/1.0, fail_closed
++0/0, negative_sample_frac 0/0, raw_norm_mean 0.0328/0.0390, lost_norm_mean
++0.00249/0.00461, corr_norm_mean 7.94e-5/2.17e-4, mean_gate_mean 0.1167/0.0580,
++max_gen_eig_mean 10.82/24.62, old_rank_mean 64/64, old_classes 90/95,
++old_trace_mean 1.41e-3/1.17e-3, new_trace_mean 0.277/0.389, corr_raw_cos_mean
++0.636/0.658, route_match_rel ~6.5e-8, apg_sym_err 0.
++
++C101 PVQ parent: 10ep PASS (P0 +2.06/+0.828/+1.60 cov 8/10; P3 +1.77/+0.965/+0.59 cov
++16/20); 30ep FAIL (P0 d_F_last −0.92 cov 6/10; P3 d_F_last −0.01 cov 16/20); 200ep vs
++B0-H6WEIGHT six 2-seed means positive (P0 +1.054/+0.215/+0.970, P3
+++0.342/+0.205/+4.765) but coverage P0 6/10, P3 9–10/20; task decomposition P0 I
++−1.00/R +1.22pp, P3 I −7.34/R +7.55pp.
++
++C074 TTFC parent: 10ep PASS (P0 +1.99/+0.767/+1.74 cov 8/10; P3 +1.78/+0.924/+0.68 cov
++16/20); 30ep FAIL (P0 d_F_last −0.23 cov 7/10; P3 cov 14/20); 200ep FAIL (P0 cov 6/10
++both seeds, P3 9–10/20).
++
++C112 sibling TLGC 10ep (`b6942fe7`, sha `62694636`): P0 +1.33/+0.511/+0.05 cov 7/10;
++P3 +0.53/−0.067/+1.13 cov 13/20; gate reasons coverage P0 7/10, P3 13/20, P3 d_A_inc
++not > 0; telemetry c112_mu_innov_mean 0.280/0.427, c112_cov_rel_mean 0.208/0.226,
++c112_trace_ratio_mean 0.933/0.950, classes 90/95.
++
++## D. Mechanism-level deduplication (7-field fingerprint, C113)
++
++1. failure_source: APG attenuates part of the current-task CE feature gradient along
++   old-class-protected directions; the task-local linear-head CE cannot distinguish
++   directions functionally invisible to old Mahalanobis margins from directions that
++   move old decision boundaries.
++2. core_hypothesis: bounded reinvestment of the APG-suppressed CE component filtered
++   by the generalized spectrum of current-task empirical CE Fisher vs stored old-margin
++   Jacobian Fisher recovers late-task acquisition without touching retention paths or
++   the frozen PVQ readout.
++3. intervened_mechanism: CE-only feature gradient at the shared 64-D tensor in
++   `bicyc_apg.Appr.train_backbone` via a temporary backward hook; uses exact `P_np`
++   and stored `means`/`covs_inverted`.
++4. key_math_change: `g_corr = D_att R^{-1/2} Q diag(lambda_k/(1+lambda_k)) Q^T R^{1/2}
++   g_lost` with `R = F_old/tr(F_old) + I/S`, `g_lost = D_att g_CE`, bounded by
++   `||g_lost||` and row-masked by `<g_CE,i, g_corr,i> >= 0`; `g_CE,new = g_routed +
++   g_corr`.
++5. expected_path: recover suppressed CE energy only in directions with high current CE
++   Fisher per unit old-margin sensitivity → lift late-task diagonal `I_t`, especially
++   P3 t14/t19 and P0 t9, preserving KD/AC/readout.
++6. falsifying_prediction: signatures (a)–(f) in `research_spec.md` §8.
++7. verification_result: Worker Stage 0 CPU only; formal 10ep/30ep/200ep are
++   Controller-owned. Prior C111 10ep: six positive deltas, P0 8/10, P3 15/20 (coverage
++   fail), telemetry active but correction 0.24%/0.56% of raw CE norm, old rank 64.
++
++Nearest historical mechanisms: C110 RGF additive angular loss (failed severely; not a
++gradient reinvestment); C109/C099/C065/C034 CE/KD conflict surgery (do not touch KD
++here); C087–C089 APG operator edits (operator untouched here); C100–C103/C094–C098
++anchor/readout metric edits (anchor untouched); C105/C106/C112 transport/basis edits
++(transport untouched). No previous candidate decomposes the attenuated CE gradient by
++old-readout functional sensitivity × current-batch CE Fisher.
++
++## E. Revision notes
++
++- No core mathematics was changed relative to the Brain target `bf657daa`: the helper
++  is byte-identical and the wiring is the verified C111 port.
++- Base alignment: `bcf04104` has the same tree as C111's parent `09f9b235`
++  (`git diff --stat` empty); C113's `src/approach`, `tests`, `fsccl74` diffs are
++  identical to C111 `bc059cba`.
++- Manual anchor deviation (same as C111): the Controller runs `--h6-variant H6-AR`, so
++  the flag is enabled on the registered `H6-AR` entry and `H6-AR-FNIR` is an exact
++  identical alias; a literal alias-only registration would leave FNIR off in formal
++  runs.
+diff --git a/research/h6_autoresearch/variants/C113/research_pseudocode.md b/research/h6_autoresearch/variants/C113/research_pseudocode.md
+new file mode 100644
+index 000000000..c9a34e909
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C113/research_pseudocode.md
+@@ -0,0 +1,175 @@
++# C113 PVQ-FNIR — statement-level pseudocode
++
++Task `evolve_C113_01_0077f7ca` (variant A), base `bcf04104` (= C074 `3e2b5361` +
++harness `320acf09`). All statements run in the training device / float32 unless noted.
++`cfg` is the active `H6InvariantConfig` (`self._h6_cfg`);
++`flag = use_functional_innovation_reinvestment`.
++
++## 1. Module `src/approach/h6_functional_innovation.py` (byte-identical to Brain `bf657daa`)
++
++```
++function old_readout_margin_fisher(means, precisions, normalize=True):
++    mu = detach(float(means))                      # [C,D]
++    P  = detach(float(precisions))                 # [C,D,D]
++    if C < 2: return zeros(D,D), {classes:C, trace:0, rank:0}
++    if not finite(mu,P): return zeros, {...}
++    norms = ||mu||_2 per row; if normalize and any norm <= 1e-12: return zeros, {...}
++    P = sym(P)
++    u = normalize(mu) if normalize else mu
++    scores[c,j] = (u_c - u_j)^T P_j (u_c - u_j); diag = +inf
++    j(c) = argmin_j scores[c,j]
++    for c in 0..C-1:
++        delta = u_c - u_{j(c)}
++        grad_u = 2 * P_{j(c)} @ delta
++        grad_z = (grad_u - <grad_u, u_c> * u_c) / ||mu_c||   if normalize
++                 grad_u                                      else
++        J[c] = grad_z
++    F_old = sym(J^T J / C)
++    eig = clamp(eigvalsh(F_old), min=0)
++    rank = count(eig > max(eig_max*1e-6, 1e-12))
++    return F_old, {classes:C, trace:tr(F_old), rank, margin_grad_mean:mean||J_c||}
++
++function empirical_ce_fisher(logits, targets, W):
++    residual = softmax(logits) - one_hot(targets)      # [B,C]
++    per_example = residual @ W                         # [B,D]
++    F_new = sym(per_example^T per_example / B)
++    return per_example, F_new
++
++function functional_innovation_reinvestment(g_routed, logits, targets, W, P, F_old):
++    routed = detach(float(g_routed)); B,D = shape(routed)
++    stats = zeros(defaults); if B<1 or D<1: return zeros, stats
++    per_example, F_new = empirical_ce_fisher(logits, targets, W)
++    raw = per_example / B
++    p = float(P); f_old = float(F_old)
++    if shape(p) != (D,D) or shape(f_old) != (D,D): raise ValueError
++    p_sym = sym(p); sym_err = ||p - p_sym|| / max(||p||, 1e-12)
++    if sym_err > 1e-4 or not finite(p, f_old): return zeros, stats
++    expected = raw @ p^T
++    route_err = ||expected - routed|| / max(||expected||, 1e-12)
++    if route_err > 2e-3: return zeros, stats
++    eig_p, V_p = eigh(p_sym)
++    att = clamp(1 - eig_p, min=0)
++    if max(att) <= 1e-8: return zeros, stats            # identity APG -> no-op
++    D_att = (V_p * att) @ V_p^T
++    lost = raw @ D_att^T
++    if ||lost|| <= 1e-12: return zeros, stats
++    tr_old = tr(sym(f_old)); tr_new = tr(F_new)
++    if tr_old <= 1e-12 or tr_new <= 1e-12: return zeros, stats
++    Fb_old = sym(f_old)/tr_old; Fb_new = F_new/tr_new
++    R = sym(Fb_old) + I/D
++    eig_R, V_R = eigh(R); eig_R = clamp(eig_R, min=1/D)
++    R_half = (V_R * sqrt(eig_R)) @ V_R^T
++    R_mhalf = (V_R * 1/sqrt(eig_R)) @ V_R^T
++    A = sym(R_mhalf @ Fb_new @ R_mhalf)
++    lam, Q = eigh(A); lam = clamp(lam, min=0)
++    gate = lam / (1 + lam)
++    G = (Q * gate) @ Q^T
++    corr = ((lost @ R_half) @ G) @ R_mhalf
++    corr = corr @ D_att^T                                # stay in attenuated subspace
++    corr = corr * min(1, ||lost|| / ||corr||)            # bounded budget
++    corr[row] = 0 where <raw[row], corr[row]> < 0        # per-example CE safety mask
++    if ||corr|| <= 1e-12: return zeros, stats
++    stats = {active:1, old_trace, new_trace, max_gen_eig, mean_gate,
++             lost_norm, corr_norm, corr_raw_cos, negative_sample_frac,
++             route_match_rel, apg_sym_err}
++    return corr, stats
++```
++
++## 2. `bicyc_apg.Appr` integration (identical to verified C111 port)
++
++```
++function _fnir_enabled(self):
++    if env GLIA_H6_FNIR == "0": return False
++    return bool(getattr(self._h6_cfg, "use_functional_innovation_reinvestment", False))
++
++function _fnir_old_fisher(self, t):
++    n_old = rows(self.means)
++    if cache.task == t and cache.n_old == n_old: return cache.fisher, cache.stats
++    if n_old < 2 or covs_inverted is None or rows(covs_inverted) < n_old:
++        fisher = zeros(S,S); stats = zeros
++    else:
++        fisher, stats = old_readout_margin_fisher(
++            self.means[:n_old], self.covs_inverted[:n_old], self.is_normalization)
++        fisher = fisher.to(self.device, float32)
++    cache = {task:t, n_old, fisher, stats}
++    return fisher, stats
++
++function pre_train_process(self, t, trn_loader):
++    super().pre_train_process(t, trn_loader)
++    self._fnir_old_cache = None
++    self._fnir_acc = None
++    ... existing APG init unchanged ...
++
++function train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
++    ... existing CE/KD/AC/FP block ...
++    if self._fnir_enabled() and t > 0 and features.requires_grad
++       and features_cls is not features and features_kd is not features:
++        self._fnir_apply_correction(t, epoch, batch_idx, cls_loss, logits,
++                                    targets, features, P_np, handles,
++                                    len(trn_loader), criterion)
++    ... existing stage_a / backward / finally remove(handles) ...
++
++function _fnir_apply_correction(...):
++    stats = zeros(default keys)
++    try:
++        head = criterion.head; smoothing = criterion.smoothing
++        if not isinstance(head, nn.Linear) or smoothing != 0.0:
++            stats.fail_closed = 1; stats.reason_code = 1; return stats
++        routed = autograd.grad(cls_loss, features, retain_graph=True,
++                               create_graph=False, allow_unused=True)[0]
++        if routed is None or not finite(routed):
++            stats.fail_closed = 1; stats.reason_code = 2; return stats
++        F_old, old_stats = self._fnir_old_fisher(t)
++        stats.update(old_stats)
++        corr, hstats = functional_innovation_reinvestment(
++            routed.detach(), logits.detach(), targets.detach(),
++            head.weight.detach(), P_np, F_old)
++        stats.update(hstats)
++        if stats.fnir_active > 0.5:
++            compute telemetry-only quadratic energies:
++                raw = empirical_ce_fisher(logits, targets, head.weight)[0] / B
++                D_att from eigh(sym(P_np)); lost = raw @ D_att^T
++                energies E^T F E for E in {lost, corr}, F in {F_old, F_new}
++                ratio_lost = E_old(lost)/E_new(lost); ratio_corr = E_old(corr)/E_new(corr)
++            hook = features.register_hook(lambda grad: grad + corr.detach())
++            handles.append(hook)
++    except Exception as exc:
++        stats.active = 0; stats.fail_closed = 1; stats.reason_code = 3
++        stats.fnir_error = str(exc)[:160]
++    self._fnir_accumulate(t, stats)
++    if batch_idx % 100 == 0 or batch_idx == num_batches - 1:
++        self._apg_emit({"event":"h6_functional_innovation","phase":"batch",
++                        "task":t,"epoch":epoch,"batch":batch_idx, **numeric(stats)})
++    return stats
++
++function train_backbone task end (after deepcopy of distiller/adapter):
++    if self._fnir_enabled() and self._fnir_acc.task == t and n > 0:
++        emit {"event":"h6_functional_innovation","phase":"task_end","task":t,
++              "fnir_batches":n,"fnir_activation_frac":active/n,
++              "fnir_fail_closed_frac":fail/n, <key>_mean: sum/n ...}
++        self._fnir_acc = None
++```
++
++## 3. Config / registry
++
++```
++H6-AR config: use_two_view_flip_consistent_readout=True
++              use_pooled_view_query_readout=True           # C101 PVQ frozen parent
++              use_functional_innovation_reinvestment=True  # FNIR (single new flag)
++H6-AR-FNIR = dict(H6-AR)          # exact identical alias
++pgq_state.VARIANT_TO_MODE["H6-AR-FNIR"] = "qmc_gaussian_closure"
++run_h6_reset allowlists include "H6-AR-FNIR" for GLIA_H6_RUN_SEED and PGQ diag paths
++```
++
++## 4. PVQ readout parent (frozen, verbatim from C101 `08d06ee8`)
++
++```
++function pooled_two_view_dist(z_pos, z_neg, means, covs_inverted, normalize):
++    z_pool = 0.5 * (float(z_pos) + float(z_neg))
++    dist_pvq  = parent_single_view_dist(z_pool, means, covs_inverted, normalize)
++    d_pos     = parent_single_view_dist(z_pos,  means, covs_inverted, normalize)
++    d_neg     = parent_single_view_dist(z_neg,  means, covs_inverted, normalize)
++    dist_ttfc = 0.5 * (d_pos + d_neg)
++    stats = pooled_view_stats(z_pos, z_neg, z_pool)
++    return dist_pvq, dist_ttfc, stats
++```
+diff --git a/research/h6_autoresearch/variants/C113/research_spec.md b/research/h6_autoresearch/variants/C113/research_spec.md
+new file mode 100644
+index 000000000..aed176701
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C113/research_spec.md
+@@ -0,0 +1,241 @@
++# C113 — PVQ-FNIR: Functional-Nullspace Innovation Reinvestment (exact manual target)
++
++Variant A (`variant_worktrees[0]`), candidate **C113**, task `evolve_C113_01_0077f7ca`
++(generation 1), base `bcf041045a3cf692d1c5156a11b00e29fe0a0cf4`
++(= C074 TTFC `3e2b5361` + harness sync `320acf09`; tree-identical to C111's parent).
++
++Lineage: C015 → C074 TTFC → C101 PVQ (`08d06ee8`) → C111 FNIR (`bc059cba`, 10ep
++seed0 six positive deltas / P0 8/10 / P3 15/20) → **C113 = exact re-delivery of the
++binding manual target C111 PVQ-FNIR** on the current base.
++
++Source of the manual target: request `MR-20261229T064436Z-849563`, branch
++`brain/C111-PVQ-FNIR` @ `bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b`
++(`H6_PVQ_FNIR_BRAIN_DESIGN.md`, `H6_PVQ_FNIR_EXECUTOR_TASKBOOK.md`,
++`src/approach/h6_functional_innovation.py`, `tests/test_h6_functional_innovation.py`).
++The helper module is byte-identical to the Brain branch; production wiring, config
++registration, telemetry and the extended unit tests are the same as the verified C111
++port (`bc059cba`), unmodified.
++
++## 1. Scientific problem and core hypothesis
++
++H6-AR's only backbone-reaching acquisition objective on a LEBT/APG-active task is the
++task-local linear-head cross-entropy on the **APG-routed** feature view
++`features_cls = route_gradient(features, P)` (forward identity, backward multiplies
++the CE feature gradient by `P`). On H6-AR the composite operator is
++`P_eff = 0.25 P_APG + 0.75 (I − 0.5 Q_eff Q_eff^T)` (top-16 stored old-class
++between-class directions, confidence-weighted `Q_eff`, `apg_blend=0.10`,
++`apg_beta=1.0`), plus `(1+βK)^{-1/2}` activity attenuation and `free_gain·(I−UU^T)`
++on the complement. The retention side is carried by the identity-path anchor
++`L_new2old = MSE(D_g(z_new), z_old)` with `lambda_bi = 2.95`.
++
++C101 PVQ (eval-only pooled two-view query readout) passed the 10ep screen and at
++200ep showed a strongly positive relative-retention profile on top of a large
++**immediate-acquisition deficit**: task decomposition `I = −1.00 / −7.34pp`,
++`R = +1.22 / +7.55pp` (P0/P3, vs B0-H6WEIGHT). The training trajectory of PVQ is
++bit-identical to C074, so the acquisition deficit is a training-side property of the
++H6-AR stack.
++
++**Core hypothesis (FNIR, unchanged from the manual target).** Part of the CE gradient
++that APG suppresses is *functionally redundant for the stored old-class Gaussian
++decision margins* yet *discriminative for the current task*. Reinvesting only that
++component — confined to the APG-attenuated eigenspace, bounded by the suppressed
++gradient budget, filtered by the generalized spectrum of the current-task empirical CE
++Fisher against the local old-margin Jacobian Fisher, and masked per sample against
++the raw CE descent direction — should recover late-task immediate acquisition on top
++of the frozen C101 PVQ readout without touching KD, anti-collapse, heads,
++adapters, LEBT masks, Gaussian transport or the readout.
++
++The causal object is a **functional-sensitivity × current-Fisher decomposition of the
++APG-attenuated CE gradient**; it is not CE/KD conflict surgery (C065/C099/C109), not a
++new additive loss (C110 RGF), not a fixed-rank routing basis (C003/C016/C105), not a
++boundary transport edit (C105/C106/C112), and not a readout/prototype edit
++(C046/C053/C054/C071/C072/C074/C101).
++
++## 2. Manual research requirements and compliance
++
++`task.manual_research` is present with `binding: true`, `request_id
++MR-20261229T064436Z-849563`, title
++"C111 PVQ-FNIR — exact Brain branch bf657daa", verification anchors:
++
++| Anchor | Required | Where present in C113 |
++|---|---|---|
++| config | `H6-AR-FNIR` | `glia61/config.py`: enabled on registered `H6-AR`, `H6-AR-FNIR` exact alias |
++| files | `src/approach/h6_functional_innovation.py`, `tests/test_h6_functional_innovation.py` | both byte-identical to Brain `bf657daa` / verified C111 port |
++| telemetry | `h6_functional_innovation` | emitted per profile batch and per-task aggregate from `bicyc_apg.Appr` |
++| branch / commit | `brain/C111-PVQ-FNIR` @ `bf657daa` | cited here and in `scientific_fields.json` |
++
++Requirement-by-requirement response (from the user text):
++
++| Requirement | How C113 addresses it |
++| --- | --- |
++| Keep PVQ's long-horizon relative retention while improving late-task immediate acquisition, without sacrificing early tasks, increasing forgetting, or only optimizing P3. | C113 keeps C101 PVQ code and all retention objectives unchanged and adds the FNIR CE-gradient reinvestment only. Metrics are evaluated separately for P0 and P3; per-task diagonal/terminal/I/R/D are read from the Controller matrices. |
++| Use C101-PVQ as the fixed base; do not re-prove PVQ as an independent candidate. | Worktree A ports C101 PVQ verbatim (`h6_c101_pvq.py`, `bicyc.py` eval branch, `bicyc_lebt_apg.py` PVQ telemetry, tests); the only mechanism flag beyond PVQ is `use_functional_innovation_reinvestment`. |
++| Find where new-task effective information entering the shared representation is lost; design a training-side change complementary to PVQ. | FNIR acts on the APG-routed CE feature gradient at the shared 64-D feature tensor inside `bicyc_apg.Appr.train_backbone`; the readout is untouched. |
++| Must distinguish acquisition repair, retention change, or mere trade-off shift. | FNIR telemetry (`h6_functional_innovation`: activation fraction, suppressed vs correction norm, generalized eigen spectrum, old/new Fisher trace/rank, route-match error, negative-sample fraction, old/new quadratic energies) plus Controller per-task `I_t/R_t/D_t` decomposition. |
++| Avoid merging gradient conflict, basis drift and Gaussian transport into one unattributable module. | FNIR is one isolated operator on the CE-only feature gradient; it leaves the KD gradient, LEBT routing bases and transport state unchanged. |
++| Do not simply raise CE weight, lower KD weight, or turn APG off. | `lambda_bi=2.95`, `lambda_cycle=2.0`, `lambda_pair=0.05`, `alpha=1.0`, `beta=1.0`, APG operator/schedule unchanged; the correction is bounded by `||g_lost|| ≤ ||g_CE||`. |
++| Pre-register failure signatures (a)–(f). | Listed verbatim as falsification conditions in §8. |
++| Strict manual target rule: implement the exact manual target first; no tuning after a failed stage. | C113 is the exact C111/Brain implementation, byte-identical in algorithm files and tests, delivered on the current base. The prior C111 10ep screen (all six deltas positive, coverage 15/20) is recorded in §3 and in the shared postmortem; no coefficient, rank or threshold was tuned. |
++| Promotion gates: 10ep/30ep seed0 and 200ep seeds 0/1 vs matched Official B0; no F_last or coverage degradation vs exact PVQ parent; Controller owns all formal runs. | §9 experiment plan; Worker runs no GPU training. |
++
++## 3. Prior evidence on this exact algorithm (C111, 10ep seed 0)
++
++C111 (`bc059bae313`) was run by the Controller at 10ep seed 0 vs matched Official B0:
++
++| Protocol | d_A_last | d_A_inc | d_F_last | coverage | verdict |
++|---|---:|---:|---:|---:|---|
++| P0 (10 tasks x 10 classes) | +2.050 | +0.811 | +1.640 | 8/10 | pass |
++| P3 (20 tasks x 5 classes) | +1.610 | +0.977 | +0.390 | 15/20 | **fail** (coverage P3 15/20 < 16/20) |
++
++All six signed deltas are strictly positive; the only gate reason is P3 terminal
++coverage 15/20. With coverage counted as terminal delta `D >= 0`, P3 uncovered cells
++are `t5 (−0.2), t8 (−0.6), t13 (−3.4), t14 (−2.2), t19 (−3.6)` and `t10` is a tie
++(`0.0`, counted covered); all other 14 cells are strictly positive. Relative to the
++exact C101 PVQ parent 10ep run, FNIR changed aggregate means favourably
++(C101: P0 +2.06/+0.828/+1.60, P3 +1.77/+0.965/+0.59) but **degraded several thin
++cells** (P3 t5 +0.6→−0.2, t10 +1.2→0.0, t13 −2.4→−3.4, t14 −0.8→−2.2, t19 −3.0→−3.6),
++turning the parent's 16/20 coverage into 15/20.
++
++Diagnostic telemetry from that run (`diag_counts.json`, P0 / P3 means):
++
++- `fnir_activation_frac = 1.0`, `fnir_fail_closed_frac = 0.0`,
++  `fnir_negative_sample_frac = 0.0`, `fnir_route_match_rel ≈ 6.5e-8`,
++  `fnir_apg_sym_err = 0.0` → the operator ran cleanly on every routed batch.
++- `fnir_raw_norm_mean = 0.0328 / 0.0390`, `fnir_lost_norm_mean = 0.00249 / 0.00461`
++  → APG attenuates ~7.6% / 11.8% of the CE feature-gradient norm.
++- `fnir_old_rank_mean = 64.0` on both protocols (the stored old-class margin Fisher
++  is **full rank**), `fnir_max_gen_eig_mean = 10.82 / 24.62`,
++  `fnir_mean_gate_mean = 0.1167 / 0.0580`.
++- `fnir_corr_norm_mean = 7.94e-5 / 2.17e-4` → the reinvested correction is only
++  **0.24% / 0.56% of the raw CE gradient norm** (3.2% / 4.7% of the suppressed norm),
++  with `fnir_corr_raw_cos_mean = 0.636 / 0.658`.
++
++Reading (recorded as mechanism evidence, not as falsification): the operator is
++active and well-conditioned, but the trace-normalised generalized gate over a
++full-rank old Fisher concentrates most spectral mass below the gate, leaving a very
++small correction; and APG's own suppression is only ~8–12% of CE gradient norm. The
++10ep outcome is therefore an all-positive aggregate near-miss whose thin P3 cells did
++not move in the intended direction. Per the shared do-not-repeat discipline and §5A,
++C111 is **not** described as a falsified mechanism; C113 re-delivers the exact manual
++target without tuning, and the sibling C114 (PVT) explores a genuinely different
++training-side hypothesis.
++
++## 4. Mathematical derivation (unchanged from Brain `bf657daa`)
++
++Let `z ∈ R^S` (`S=64`), `y ∈ {0..C-1}`, `W ∈ R^{C×S}` the linear CE head
++(`smoothing=0`), `p_i = softmax(W z_i)`.
++
++```
++g_i = W^T (p_i − e_{y_i}),        g_CE = (1/B) Σ_i g_i.
++```
++
++`route_gradient(z, P)` is identity forward and `grad @ P^T` backward, so the backbone
++receives `g_routed = P^T g_CE`. With symmetric PSD `P = U diag(p_k) U^T`:
++
++```
++D_att = U diag((1 − p_k)_+) U^T,     g_lost = D_att g_CE.
++```
++
++Old-readout functional sensitivity: stored old classes have means `mu_c` and readout
++precisions `Lambda_c = covs_inverted[c] = inv(norm_cov(shrink_cov(Sigma_c, 3)))`,
++`u_c = mu_c/||mu_c||`, `m_j = mu_j/||mu_j||`, `q_j(u) = (u − m_j)^T Lambda_j (u − m_j)`.
++For each old class `c`, nearest competitor `j(c) = argmin_{j != c} q_j(u_c)`; local
++margin `m_c(u) = q_{j(c)}(u) − q_c(u)`, gradient at `u_c`
++`∇_u m_c = 2 Lambda_{j(c)} (u_c − u_{j(c)})`, pulled back through normalisation:
++
++```
++J_c = (1/||mu_c||)(I − u_c u_c^T) 2 Lambda_{j(c)} (u_c − u_{j(c)}),
++F_old = (1/C_old) Σ_c J_c^T J_c          (symmetric PSD).
++```
++
++Current-task empirical CE Fisher: `F_new = (1/B) Σ_i g_i g_i^T`.
++
++```
++Fb_old = F_old/tr(F_old),  Fb_new = F_new/tr(F_new),  R = Fb_old + I/S
++A = R^{-1/2} Fb_new R^{-1/2} = Q diag(lambda_k) Q^T,   h_k = lambda_k / (1 + lambda_k)
++g_corr = D_att R^{-1/2} Q diag(h_k) Q^T R^{1/2} g_lost          (outer D_att!)
++g_corr ← g_corr · min(1, ||g_lost|| / ||g_corr||)
++g_corr[i] ← 0  where  <g_CE,i, g_corr,i> < 0
++g_CE,new = g_routed + g_corr   (temporary backward hook on the feature tensor)
++```
++
++`D_att` confines the correction to APG-attenuated axes; `||g_corr||_F <= ||g_lost||_F`;
++`g_corr` is a detached constant at the feature tensor, so classifier-head,
++distiller, adapter and KD/AC parameter gradients are untouched. Fail-closed to zero
++correction on non-linear or smoothed head, non-finite routed gradient, non-symmetric
++`P`, route mismatch (`> 2e-3`), zero Fisher traces, or any exception.
++
++## 5. Mechanism path and code map
++
++- `src/approach/h6_functional_innovation.py`: `old_readout_margin_fisher`,
++  `empirical_ce_fisher`, `functional_innovation_reinvestment` (byte-identical to
++  `brain/C111-PVQ-FNIR` @ `bf657daa`).
++- `src/approach/h6_c101_pvq.py`: frozen C101 PVQ readout (verbatim from `08d06ee8`).
++- `src/approach/bicyc_apg.py`: `_fnir_enabled`, `_fnir_old_fisher` (per-task cache
++  invalidated at boundaries), `_fnir_accumulate`, `_fnir_apply_correction`; the hook
++  is registered only when flag on, `t>0`, `features.requires_grad`, and the APG
++  plastic route actually ran (`features_cls is not features` and
++  `features_kd is not features`); hook appended to the existing `handles` list,
++  removed in `train_backbone`'s `finally`; per-task aggregate emitted at task end.
++- `src/approach/bicyc.py`: PVQ eval branch (`h6_c101_pvq.pooled_two_view_dist`,
++  TTFC accumulators preserved); no FNIR code.
++- `src/approach/bicyc_lebt_apg.py`: PVQ per-stage telemetry (`h6_c101_pvq`).
++- `src/approach/glia61/config.py`: `H6-AR` carries
++  `use_pooled_view_query_readout=True` and
++  `use_functional_innovation_reinvestment=True`; `H6-AR-FNIR = dict(H6-AR)` alias;
++  registry list updated.
++- `src/approach/h6_invariant_ops.py`: two appended `H6InvariantConfig` flags.
++- `src/approach/pgq_state.py`, `fsccl74/run_h6_reset.py`: `H6-AR-FNIR` registered in
++  the QMC-GC variant map and seed/PGQ-diag allowlists.
++- `tests/test_h6_functional_innovation.py` (11 tests, V1–V11), `tests/test_h6_c101_pvq.py`,
++  `tests/test_h6_c074_ttfc.py`.
++
++## 6. Invariants and safety properties
++
++1. Flag off (or other variant) → parent arithmetic bit-for-bit; only `H6-AR` /
++   `H6-AR-FNIR` carry the flag.
++2. Correction is CE-only: `g_routed` unchanged for KD/AC parameter gradients; head,
++   distiller, adapter, LEBT, transport, readout, optimizer, schedule unchanged.
++3. `||g_corr||_F <= ||g_lost||_F <= ||g_CE||_F`; outer `D_att` prevents re-injection
++   on APG-amplified axes; per-sample rows opposing raw CE are zeroed.
++4. No task index, protocol branch, future information or new trainable parameters.
++5. Fail-closed numeric reasons (`fnir_reason_code` 1..3), never raises into training.
++
++## 7. Verification contract (Worker Stage 0, CPU)
++
++- Python AST parse of every modified/new file.
++- `tests/test_h6_functional_innovation.py`: PSD/permutation, finite-difference margin
++  Jacobian, analytic CE gradient vs autograd, generalized filter boundedness and
++  zero-Fisher fail-closed, identity-APG zero correction, attenuated-subspace
++  confinement, budget/per-row masking, non-symmetric/route mismatch fail-closed,
++  hook isolation (only CE contribution changes) and handle lifecycle.
++- Related regression modules on CPU (16 modules, 112 tests) in a fresh independent
++  server directory with per-file SHA256 verification.
++- `H6-AR` vs `H6-AR-FNIR` config identity; PVQ flag stays active.
++
++## 8. Falsification conditions (same signatures as taskbook)
++
++- (a) `fnir_lost_norm_mean ~ 0` (no APG attenuation source).
++- (b) `fnir_old_rank_mean ~ 64` and `fnir_mean_gate` / `fnir_corr_norm_mean ~ 0`
++  (no low-sensitivity directions; observed at 10ep: rank 64, tiny correction).
++- (c) `fnir_max_gen_eig` / `fnir_mean_gate ~ 0` (no novel directions).
++- (d) `fnir_negative_sample_frac ~ 1` (CE safety mask removes corrections).
++- (e) acquisition improves but retention degrades (F_last worse or coverage lost vs
++  matched B0 or exact PVQ parent).
++- (f) active correction (`fnir_active=1`, `fnir_corr_norm_mean > 0`) but no late-task
++  immediate-acquisition `I_t` or coverage change.
++- Any 10ep seed0 v3_strict gate failure (any signed delta <= 0, P0 coverage < 8/10,
++  P3 coverage < 16/20); any later-stage gate failure per live `task.gates`.
++- Any unintended gradient path (KD/AC/head/distiller/adapter/transport/readout) or
++  task-index/protocol-specific behaviour.
++
++## 9. Experiment plan (Controller-scheduled only)
++
++- Stage 1: 10ep, seed 0, P0 and P3, `H6-AR` (identical to `H6-AR-FNIR`) vs matched
++  Official B0, `v3_strict_screening_v3seed0`.
++- Stage 2 (only if stage 1 passes): 30ep seed 0 P0/P3 confirmation.
++- Stage 3 (only if stage 2 passes): 200ep seeds [0,1] P0/P3 final acceptance.
++- Paired diagnostic against exact C101 PVQ parent cells when identities match (not an
++  acceptance baseline); inspect `h6_functional_innovation` telemetry and per-task
++  `I_t/R_t/D_t`, especially P3 t5/t8/t13/t14/t19 and P0 t5/t9.
++- Stop at first failed gate; no tuning. Worker runs no GPU training.
+diff --git a/research/h6_autoresearch/variants/C113/scientific_fields.json b/research/h6_autoresearch/variants/C113/scientific_fields.json
+new file mode 100644
+index 000000000..b415c6766
+--- /dev/null
++++ b/research/h6_autoresearch/variants/C113/scientific_fields.json
+@@ -0,0 +1,50 @@
++{
++  "candidate_id": "C113",
++  "manual_target": {
++    "request_id": "MR-20261229T064436Z-849563",
++    "source_branch": "brain/C111-PVQ-FNIR",
++    "source_commit": "bf657daaf204bb31f33a1c47e21bcf22c3d9dc6b",
++    "required_config": "H6-AR-FNIR",
++    "required_files": [
++      "src/approach/h6_functional_innovation.py",
++      "tests/test_h6_functional_innovation.py"
++    ],
++    "required_telemetry": "h6_functional_innovation",
++    "parent": "C101 PVQ 08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b"
++  },
++  "scientific_hypothesis": "On H6-AR the only backbone-reaching acquisition objective on LEBT/APG-active tasks is a task-local linear-head CE whose feature gradient is attenuated by the APG protection operator P (activity covariance (I+beta K)^-1/2 plus the old-class projection I - 0.475 Q Q^T on top-16 stored class-mean directions). Part of the suppressed CE gradient is functionally redundant for the stored old-class Gaussian Mahalanobis decision margins yet discriminative for the current task. Reinvesting only that component, bounded by the suppressed gradient budget and filtered by the generalized spectrum of the current-task empirical CE Fisher against the local old-margin Jacobian Fisher of the stored Gaussians, can recover late-task immediate acquisition on top of the frozen C101 PVQ readout without touching KD, anti-collapse, heads, adapters, LEBT masks, Gaussian transport or the readout, thereby preserving PVQ long-horizon relative retention. This is the exact manual target C111 PVQ-FNIR from brain/C111-PVQ-FNIR @ bf657daa re-delivered unchanged as C113.",
++  "mechanism_design": "New src/approach/h6_functional_innovation.py (byte-identical to Brain branch bf657daa) implements old_readout_margin_fisher(means, precisions, normalize), empirical_ce_fisher(logits, targets, classifier_weight) and functional_innovation_reinvestment(routed_ce_grad, logits, targets, classifier_weight, apg_operator, old_fisher). In bicyc_apg.Appr.train_backbone, after CE/KD/AC and before total_loss.backward(), when the H6InvariantConfig flag use_functional_innovation_reinvestment is on, features.requires_grad is true, t>0 and the APG plastic route actually ran (features_cls is not features and features_kd is not features), the exact routed CE feature gradient is obtained with torch.autograd.grad(cls_loss, features, retain_graph=True), F_old is built once per task from stored means and covs_inverted with self.is_normalization and cached, the helper returns a detached correction, and a temporary backward hook adds it to the shared feature gradient (appended to the existing handles list removed in train_backbone finally). Fail-closed on non-linear/smoothed head, non-finite gradient, non-symmetric P, route mismatch, zero Fisher trace or any exception. Emits h6_functional_innovation per profile batch and per-task aggregate. C101 PVQ (h6_c101_pvq.py + bicyc.py eval branch + bicyc_lebt_apg telemetry) is ported verbatim as the frozen parent; H6-AR and exact alias H6-AR-FNIR carry use_pooled_view_query_readout=True and use_functional_innovation_reinvestment=True (Controller runs --h6-variant H6-AR).",
++  "mathematical_derivation": "Let z in R^S (S=64), y in {0..C-1}, W in R^{C x S} the linear CE head with zero smoothing, p_i = softmax(W z_i). Exact per-example CE feature gradient g_i = W^T (p_i - e_{y_i}), g_CE = (1/B) sum_i g_i. With symmetric PSD APG operator P = U diag(p_k) U^T, D_att = U diag((1-p_k)_+) U^T and g_lost = D_att g_CE. Stored old-class Gaussians give u_c = mu_c/||mu_c||, m_j = mu_j/||mu_j||, scores q_j(u) = (u-m_j)^T Lambda_j (u-m_j) with Lambda_j = covs_inverted[j]. For each old class c, j(c) = argmin_{j != c} q_j(u_c); the local margin m_c(u) = q_{j(c)}(u) - q_c(u) has gradient 2 Lambda_{j(c)} (u_c - u_{j(c)}) at u_c (since grad q_c(u_c)=0), pulled back through normalisation: J_c = (1/||mu_c||)(I - u_c u_c^T) 2 Lambda_{j(c)} (u_c - u_{j(c)}), F_old = (1/C_old) sum_c J_c^T J_c PSD. F_new = (1/B) sum_i g_i g_i^T. Trace-normalise Fbar = F/tr(F), R = Fbar_old + I/S, A = R^{-1/2} Fbar_new R^{-1/2} = Q diag(lambda_k) Q^T, gate h_k = lambda_k/(1+lambda_k) in [0,1). Correction g_corr = D_att R^{-1/2} Q diag(h_k) Q^T R^{1/2} g_lost, rescaled by min(1, ||g_lost||/||g_corr||), rows zeroed where <g_CE[i], g_corr[i]> < 0, and added to the routed CE gradient: g_CE,new = g_routed + g_corr. The outer D_att confines the correction to APG-attenuated axes; ||g_corr||_F <= ||g_lost||_F; the correction is a detached constant at the feature tensor so head, distiller, adapter and KD/AC parameter gradients are unchanged.",
++  "predicted_effects": {
++    "P0": "With APG routing active from t>=6, the correction should raise immediate (diagonal) accuracy of late P0 tasks (t7-t9, especially t9) and protect thin terminal cells t5/t9 while keeping all six signed deltas positive vs matched Official B0 and terminal coverage >= 8/10; fnir_active and fnir_corr_norm must be non-zero on routed batches. Prior C111 10ep already showed P0 +2.050/+0.811/+1.640 with coverage 8/10.",
++    "P3": "Across 15 LEBT-active P3 tasks the reinvestment should most help acquisition-shaped late cells t14/t19 and not worsen retention cells t8/t13, targeting all six signed deltas > 0 and terminal coverage >= 16/20 at 10ep with no F_last or coverage degradation vs the exact C101 PVQ parent. Prior C111 10ep showed P3 +1.610/+0.977/+0.390 but coverage 15/20 (uncovered t5/t8/t13/t14/t19), one cell short; the exact re-delivery tests whether that screen result is reproduced or crosses the threshold.",
++    "long_horizon": "The mechanism is scale-free and has no task-index or protocol schedule; if the PVQ acquisition deficit is an APG-suppression effect it should persist at 30ep seed0 and 200ep seeds 0/1 without eroding PVQ relative retention R_t. C074/C101 history warns that a 10ep pass does not imply 30ep/200ep success; no long-horizon claim is made before Controller experiments."
++  },
++  "falsification_conditions": [
++    "Signature (a) no APG attenuation: fnir_lost_norm_mean ~ 0 on routed batches (no gradient source to reinvest).",
++    "Signature (b) old Fisher full-rank / no low-sensitivity directions: fnir_old_rank ~ 64 and fnir_mean_gate / fnir_corr_norm_mean ~ 0 (observed at C111 10ep: old_rank 64, corr 0.24-0.56% of raw CE norm).",
++    "Signature (c) current Fisher has no novel directions: fnir_max_gen_eig / fnir_mean_gate ~ 0 with zero correction.",
++    "Signature (d) CE safety mask removes most corrections: fnir_negative_sample_frac ~ 1.",
++    "Signature (e) acquisition improves but retention degrades: F_last worse or coverage lost relative to matched B0 or exact PVQ parent.",
++    "Signature (f) active correction (fnir_active=1, fnir_corr_norm_mean > 0) but no late-task immediate acquisition I_t or coverage change.",
++    "Any 10ep seed0 v3_strict gate failure: any of six P0/P3 signed deltas <= 0 or P0 coverage < 8/10 or P3 coverage < 16/20; any 30ep/200ep gate failure per live task.gates.",
++    "Any change to KD, AC, head/distiller/adapter parameter gradients, LEBT, transport, readout, optimizer or schedule beyond the CE-only feature-gradient correction; any task-index/protocol-specific behavior."
++  ],
++  "mechanism_evidence": {
++    "hypothesis": "Part of the APG-attenuated CE feature gradient is functionally invisible to stored old-class Gaussian decision margins but discriminative for the current task; bounded reinvestment filtered by the generalized spectrum of current-task empirical CE Fisher against old-margin Jacobian Fisher recovers late-task acquisition without touching retention paths or the PVQ readout.",
++    "falsifier": "No APG attenuation (fnir_lost_norm ~ 0), or no generalized innovation (fnir_mean_gate / fnir_max_gen_eig ~ 0), or safety mask removes corrections (fnir_negative_sample_frac ~ 1), or active correction (fnir_active=1, fnir_corr_norm>0) yet any 10ep P0/P3 signed delta <= 0 or coverage below 8/10 / 16/20 or no late-task immediate acquisition I_t improvement.",
++    "activation_counts": ["apg", "fnir_active"],
++    "effect_counters": {
++      "fnir_lost_norm": 0.0001,
++      "fnir_corr_norm": 0.0001,
++      "fnir_mean_gate": 0.0001
++    }
++  },
++  "research_notes": "Variant A = exact manual target C111 PVQ-FNIR (request MR-20261229T064436Z-849563, brain/C111-PVQ-FNIR @ bf657daa; config H6-AR-FNIR; files src/approach/h6_functional_innovation.py and tests/test_h6_functional_innovation.py; telemetry h6_functional_innovation). Code is byte-identical to the verified C111 port bc059cba on a tree-identical base (bcf04104 tree == 09f9b235 tree). No tuning was applied after C111's 10ep coverage miss (P3 15/20 with all six deltas positive); the exact target is re-delivered without changing its mathematics, and a genuinely independent sibling (C114 PVT) is provided as variant B.",
++  "read_manifest": {
++    "snapshot_id": "ms_e9b80dd64f7900d3",
++    "frontier_sha256": "bbfb62e5cd1711aa03d1b16a0438620736a19a864105bd08e4cea5b91b973618",
++    "stale": false,
++    "manual_research_binding": "task.manual_research present (binding=true, MR-20261229T064436Z-849563) with verification anchors; read in full from claim JSON"
++  }
++}
+diff --git a/src/approach/bicyc.py b/src/approach/bicyc.py
+index 5882c77de..5392823a1 100644
+--- a/src/approach/bicyc.py
++++ b/src/approach/bicyc.py
+@@ -14,6 +14,7 @@ from .models.resnet18 import resnet18
+ from .incremental_learning import Inc_Learning_Appr
+ from .criterions.ce import CE
+ from . import h6_c074_ttfc
++from . import h6_c101_pvq
+ 
+ 
+ # -------------------- Rotation augmentation (PASS-style) --------------------
+@@ -707,7 +708,38 @@ class Appr(Inc_Learning_Appr):
+                 # parent arithmetic bit-for-bit.
+                 _ttfc_hooks = getattr(self, "_h6_hooks", None)
+                 _ttfc_cfg = getattr(_ttfc_hooks, "cfg", None) if _ttfc_hooks is not None else None
+-                if h6_c074_ttfc.flag_enabled(_ttfc_cfg):
++                if h6_c101_pvq.flag_enabled(_ttfc_cfg):
++                    # C101 PVQ: pooled-view query readout.  Pool the raw
++                    # two-view query feature before L2 normalisation and score
++                    # once against the unchanged pooled prototypes/precisions.
++                    # The TTFC score is computed alongside for paired telemetry
++                    # and the C074 accumulators are kept populated.
++                    _z_pos = features
++                    _z_neg = self.model(torch.flip(images, dims=(3,)))
++                    dist, _d_ttfc, _pst = h6_c101_pvq.pooled_two_view_dist(
++                        _z_pos, _z_neg, self.means, self.covs_inverted,
++                        self.is_normalization)
++                    _d_pos = h6_c101_pvq.parent_single_view_dist(
++                        _z_pos, self.means, self.covs_inverted,
++                        self.is_normalization)
++                    try:
++                        _st = h6_c074_ttfc.flip_displacement_stats(_z_pos, _z_neg)
++                        _nb = int(_z_pos.shape[0])
++                        self._ttfc_eval_queries = float(getattr(self, "_ttfc_eval_queries", 0.0)) + float(_nb)
++                        self._ttfc_eval_pair_sum = float(getattr(self, "_ttfc_eval_pair_sum", 0.0)) \
++                            + float(_st["ttfc_flip_dist_mean"]) * float(_nb)
++                        self._ttfc_eval_changed = float(getattr(self, "_ttfc_eval_changed", 0.0)) \
++                            + float((torch.argmin(_d_pos, dim=1) != torch.argmin(dist, dim=1)).float().sum())
++                        self._pvq_eval_queries = float(getattr(self, "_pvq_eval_queries", 0.0)) + float(_nb)
++                        self._pvq_eval_changed = float(getattr(self, "_pvq_eval_changed", 0.0)) \
++                            + float(_pst["pvq_changed_count"])
++                        self._pvq_eval_shift_sum = float(getattr(self, "_pvq_eval_shift_sum", 0.0)) \
++                            + float(_pst["pvq_pool_shift_mean"]) * float(_nb)
++                        self._pvq_eval_flip_sum = float(getattr(self, "_pvq_eval_flip_sum", 0.0)) \
++                            + float(_pst["pvq_flip_dist_mean"]) * float(_nb)
++                    except Exception:
++                        pass
++                elif h6_c074_ttfc.flag_enabled(_ttfc_cfg):
+                     _z_pos = features
+                     _z_neg = self.model(torch.flip(images, dims=(3,)))
+                     dist, (_d_pos, _d_neg) = h6_c074_ttfc.two_view_dist(
+diff --git a/src/approach/bicyc_apg.py b/src/approach/bicyc_apg.py
+index 3bac07cdc..8331936bd 100644
+--- a/src/approach/bicyc_apg.py
++++ b/src/approach/bicyc_apg.py
+@@ -32,6 +32,11 @@ import torch
+ from approach.bicyc import Appr as OfficialAppr
+ from approach.bicyc import compute_rotations, loss_ac
+ from approach import r358_diag
++from approach.h6_functional_innovation import (
++    empirical_ce_fisher,
++    functional_innovation_reinvestment,
++    old_readout_margin_fisher,
++)
+ 
+ from approach.apg_geometry import (
+     APG,
+@@ -238,6 +243,12 @@ class Appr(OfficialAppr):
+     # ------------------------------------------------------------ task hooks
+     def pre_train_process(self, t, trn_loader):
+         super().pre_train_process(t, trn_loader)
++        # C111 FNIR: the stored old-class statistics (means / covs_inverted)
++        # change at every task boundary; drop any per-task Fisher cache and
++        # telemetry accumulator so the next task rebuilds them from the
++        # current stored state.
++        self._fnir_old_cache = None
++        self._fnir_acc = None
+         if self.apg_mode == "off":
+             return
+ 
+@@ -812,6 +823,204 @@ class Appr(OfficialAppr):
+         if self._func_ckpt_count <= 5 or int(epoch) in (0, 1, 2, 5):
+             print(f"[func-ckpt] saved {path}", flush=True)
+ 
++    # ------------------------------------------------------- C111 FNIR hook
++    def _fnir_enabled(self) -> bool:
++        """True only when the H6 config carries the FNIR flag and env allows."""
++        if str(os.environ.get("GLIA_H6_FNIR", "")).strip() == "0":
++            return False
++        cfg = getattr(self, "_h6_cfg", None)
++        return bool(getattr(cfg, "use_functional_innovation_reinvestment", False))
++
++    def _fnir_old_fisher(self, t: int):
++        """Build/cache the stored old-class margin Jacobian Fisher for task t.
++
++        Uses only the stored Gaussian sufficient statistics that the canonical
++        readout consumes (means + covs_inverted, with the runtime normalisation
++        flag).  Rebuilt when the task or the stored old-class count changes.
++        """
++        n_old = int(self.means.shape[0]) if getattr(self, "means", None) is not None else 0
++        cache = getattr(self, "_fnir_old_cache", None)
++        if (cache is not None and cache.get("task") == int(t)
++                and cache.get("n_old") == n_old):
++            return cache["fisher"], cache["stats"]
++        prec = getattr(self, "covs_inverted", None)
++        zero_stats = {
++            "fnir_old_classes": float(n_old),
++            "fnir_old_trace": 0.0,
++            "fnir_old_rank": 0.0,
++            "fnir_old_margin_grad_mean": 0.0,
++        }
++        if n_old < 2 or prec is None or int(prec.shape[0]) < n_old:
++            fisher = torch.zeros((int(self.S), int(self.S)), device=self.device,
++                                 dtype=torch.float32)
++            stats = dict(zero_stats)
++        else:
++            fisher, stats = old_readout_margin_fisher(
++                self.means[:n_old].detach().float(),
++                prec[:n_old].detach().float(),
++                normalize=bool(getattr(self, "is_normalization", True)))
++            fisher = fisher.detach().to(device=self.device, dtype=torch.float32)
++            stats = dict(stats)
++        self._fnir_old_cache = {
++            "task": int(t), "n_old": int(n_old),
++            "fisher": fisher, "stats": stats,
++        }
++        return fisher, stats
++
++    def _fnir_accumulate(self, t: int, stats: dict) -> None:
++        """Accumulate numeric per-batch FNIR telemetry for the task summary."""
++        acc = getattr(self, "_fnir_acc", None)
++        if acc is None or acc.get("task") != int(t):
++            acc = {"task": int(t), "n": 0, "active": 0, "fail": 0, "sums": {}}
++            self._fnir_acc = acc
++        acc["n"] += 1
++        if float(stats.get("fnir_active", 0.0)) > 0.5:
++            acc["active"] += 1
++        if float(stats.get("fnir_fail_closed", 0.0)) > 0.5:
++            acc["fail"] += 1
++        skip = ("fnir_batch", "fnir_epoch", "fnir_batch_size", "fnir_reason_code")
++        for key, val in stats.items():
++            if key in skip or isinstance(val, (str, bool)):
++                continue
++            try:
++                fv = float(val)
++            except Exception:
++                continue
++            if fv == fv and abs(fv) != float("inf"):
++                acc["sums"][key] = float(acc["sums"].get(key, 0.0)) + fv
++
++    def _fnir_apply_correction(self, t, epoch, batch_idx, cls_loss, logits,
++                               targets, features, P_np, handles, num_batches,
++                               criterion):
++        """Bounded CE-only feature-gradient reinvestment for one batch.
++
++        The correction is computed on the exact routed CE feature gradient and
++        the stored old-class margin Fisher, added to the shared feature tensor
++        through a temporary backward hook, and removed in train_backbone's
++        existing finally block.  Every failure mode fails closed to a zero
++        correction with a numeric reason code; it never raises into training.
++        """
++        stats = {
++            "fnir_active": 0.0,
++            "fnir_fail_closed": 0.0,
++            "fnir_reason_code": 0.0,
++            "fnir_batch": float(batch_idx),
++            "fnir_epoch": float(epoch),
++            "fnir_batch_size": float(features.shape[0]),
++            "fnir_old_classes": 0.0,
++            "fnir_old_trace": 0.0,
++            "fnir_old_rank": 0.0,
++            "fnir_old_margin_grad_mean": 0.0,
++            "fnir_new_trace": 0.0,
++            "fnir_max_gen_eig": 0.0,
++            "fnir_mean_gate": 0.0,
++            "fnir_lost_norm": 0.0,
++            "fnir_corr_norm": 0.0,
++            "fnir_raw_norm": 0.0,
++            "fnir_routed_norm": 0.0,
++            "fnir_corr_raw_cos": 0.0,
++            "fnir_corr_routed_cos": 0.0,
++            "fnir_negative_sample_frac": 0.0,
++            "fnir_route_match_rel": 0.0,
++            "fnir_apg_sym_err": 0.0,
++            "fnir_lost_old_energy": 0.0,
++            "fnir_corr_old_energy": 0.0,
++            "fnir_lost_new_energy": 0.0,
++            "fnir_corr_new_energy": 0.0,
++            "fnir_old_new_ratio_lost": 0.0,
++            "fnir_old_new_ratio_corr": 0.0,
++        }
++        try:
++            head = getattr(criterion, "head", None)
++            smoothing = float(getattr(criterion, "smoothing", -1.0))
++            if not isinstance(head, torch.nn.Linear) or smoothing != 0.0:
++                stats["fnir_fail_closed"] = 1.0
++                stats["fnir_reason_code"] = 1.0
++                self._fnir_accumulate(t, stats)
++                return stats
++            routed = torch.autograd.grad(
++                cls_loss, features, retain_graph=True, create_graph=False,
++                allow_unused=True)[0]
++            if routed is None or not bool(torch.isfinite(routed).all()):
++                stats["fnir_fail_closed"] = 1.0
++                stats["fnir_reason_code"] = 2.0
++                self._fnir_accumulate(t, stats)
++                return stats
++            old_fisher, old_stats = self._fnir_old_fisher(t)
++            stats.update(old_stats)
++            stats["fnir_routed_norm"] = float(routed.detach().float().norm())
++            corr, hstats = functional_innovation_reinvestment(
++                routed.detach(), logits.detach(), targets.detach(),
++                head.weight.detach(), P_np, old_fisher)
++            stats.update(hstats)
++            stats["fnir_active"] = float(hstats.get("fnir_active", 0.0))
++            if stats["fnir_active"] > 0.5:
++                # Energy telemetry (old-margin vs current-task Fisher) on the
++                # APG-suppressed component and the correction; telemetry only.
++                try:
++                    per_ex, f_new = empirical_ce_fisher(
++                        logits.detach(), targets.detach(), head.weight.detach())
++                    raw = per_ex / float(max(1, int(features.shape[0])))
++                    stats["fnir_raw_norm"] = float(raw.norm())
++                    p_t = torch.as_tensor(P_np, device=raw.device, dtype=torch.float32)
++                    p_sym = 0.5 * (p_t + p_t.t())
++                    ev, evec = torch.linalg.eigh(p_sym)
++                    att = (1.0 - ev).clamp_min(0.0)
++                    attenuator = (evec * att.unsqueeze(0)) @ evec.t()
++                    lost = raw @ attenuator.t()
++                    f_old_f = old_fisher.to(device=raw.device, dtype=torch.float32)
++                    corr_f = corr.detach().float().to(device=raw.device)
++
++                    def _q(energy, metric):
++                        denom = float((energy * energy).sum())
++                        if denom <= 1e-12:
++                            return 0.0
++                        return float((energy * (energy @ metric)).sum() / denom)
++
++                    lo, co = _q(lost, f_old_f), _q(corr_f, f_old_f)
++                    ln, cn = _q(lost, f_new), _q(corr_f, f_new)
++                    stats["fnir_lost_old_energy"] = lo
++                    stats["fnir_corr_old_energy"] = co
++                    stats["fnir_lost_new_energy"] = ln
++                    stats["fnir_corr_new_energy"] = cn
++                    stats["fnir_old_new_ratio_lost"] = float(lo / max(ln, 1e-12))
++                    stats["fnir_old_new_ratio_corr"] = float(co / max(cn, 1e-12))
++                    rn = float(routed.detach().float().norm())
++                    cn_n = float(corr_f.norm())
++                    stats["fnir_corr_routed_cos"] = float(
++                        (routed.detach().float() * corr_f).sum()
++                        / max(rn * cn_n, 1e-12))
++                except Exception:
++                    pass
++                corr_dev = corr.to(device=features.device, dtype=features.dtype)
++                corr_dev = corr_dev.detach()
++
++                def _fnir_feature_hook(grad, _c=corr_dev):
++                    return grad + _c
++
++                handles.append(features.register_hook(_fnir_feature_hook))
++        except Exception as exc:
++            stats["fnir_active"] = 0.0
++            stats["fnir_fail_closed"] = 1.0
++            stats["fnir_reason_code"] = 3.0
++            stats["fnir_error"] = str(exc)[:160]
++        self._fnir_accumulate(t, stats)
++        if batch_idx % 100 == 0 or batch_idx == num_batches - 1:
++            rec = {
++                "event": "h6_functional_innovation",
++                "phase": "batch",
++                "task": int(t),
++                "epoch": int(epoch),
++                "batch": int(batch_idx),
++            }
++            for key, val in stats.items():
++                if isinstance(val, (int, float)) and not isinstance(val, bool):
++                    rec[key] = float(val)
++            if "fnir_error" in stats:
++                rec["fnir_error"] = str(stats["fnir_error"])
++            self._apg_emit(rec)
++        return stats
++
+     def train_backbone(self, t, trn_loader, val_loader, num_classes_in_t):
+         # Off is a *direct* super() call: B0-equivalence is structural, not a
+         # reimplementation.  The on-path below mirrors bicyc.py:371-497.
+@@ -951,6 +1160,21 @@ class Appr(OfficialAppr):
+                         ac, _ = loss_ac(features_cls, self.beta)
+                         total_loss = total_loss + self.alpha * ac
+ 
++                    # C111 FNIR: bounded CE-only reinvestment of APG-suppressed
++                    # functional innovations.  Activates only when the flag is
++                    # on, the tensor carries gradients and the APG plastic
++                    # route actually ran (features_cls/features_kd are the
++                    # routed views).  KD, AC, head parameters and every other
++                    # gradient path are untouched; a failure fails closed to a
++                    # zero correction and never breaks training.
++                    if (self._fnir_enabled() and int(t) > 0
++                            and bool(features.requires_grad)
++                            and features_cls is not features
++                            and features_kd is not features):
++                        self._fnir_apply_correction(
++                            t, epoch, batch_idx, cls_loss, logits, targets,
++                            features, P_np, handles, len(trn_loader), criterion)
++
+                     stage_a_rec = None
+                     stage_a_path = os.environ.get("GLIA_STAGE_A_PATH", "")
+                     if stage_a_path:
+@@ -1085,6 +1309,31 @@ class Appr(OfficialAppr):
+             for _p in self._r358_head.parameters():
+                 _p.requires_grad_(False)
+ 
++        # C111 FNIR: per-task aggregate telemetry (activation fraction,
++        # fail-closed fraction, mean norms/cosines/energies over routed batches).
++        if self._fnir_enabled():
++            _fnir_acc = getattr(self, "_fnir_acc", None)
++            if (_fnir_acc is not None and _fnir_acc.get("task") == int(t)
++                    and int(_fnir_acc.get("n", 0)) > 0):
++                _fn = max(1, int(_fnir_acc["n"]))
++                _fnrec = {
++                    "event": "h6_functional_innovation",
++                    "phase": "task_end",
++                    "task": int(t),
++                    "fnir_batches": float(_fnir_acc["n"]),
++                    "fnir_activation_frac": float(_fnir_acc["active"]) / float(_fn),
++                    "fnir_fail_closed_frac": float(_fnir_acc["fail"]) / float(_fn),
++                }
++                for _fk, _fv in _fnir_acc["sums"].items():
++                    _fnrec[str(_fk) + "_mean"] = float(_fv) / float(_fn)
++                self._apg_emit(_fnrec)
++                print(f"[c111-fnir] task {int(t)} batches={int(_fnir_acc['n'])} "
++                      f"active_frac={_fnrec['fnir_activation_frac']:.4g} "
++                      f"lost_norm={_fnrec.get('fnir_lost_norm_mean', 0.0):.4g} "
++                      f"corr_norm={_fnrec.get('fnir_corr_norm_mean', 0.0):.4g} "
++                      f"cos={_fnrec.get('fnir_corr_raw_cos_mean', 0.0):.4g}", flush=True)
++            self._fnir_acc = None
++
+         self._apg_emit({
+             "event": "task_end",
+             "task": int(t),
+diff --git a/src/approach/bicyc_lebt_apg.py b/src/approach/bicyc_lebt_apg.py
+index 2f9d6b016..6cd9bb876 100644
+--- a/src/approach/bicyc_lebt_apg.py
++++ b/src/approach/bicyc_lebt_apg.py
+@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
+ from approach.pgq_state import validate_quadrature_config
+ from approach import r359_state
+ from approach import h6_c074_ttfc
++from approach import h6_c101_pvq
+ 
+ 
+ _FUSION_TO_BASE = {
+@@ -455,6 +456,45 @@ class Appr(LEBTAppr, APGAppr):
+                       f"flip_dist={_rec['ttfc_flip_dist_mean_delta']:.4g}", flush=True)
+             except Exception as _ttfc_e:      # telemetry must never break a run
+                 print(f"[c074-ttfc] telemetry skipped: {_ttfc_e!r}", flush=True)
++        # ---- C101 PVQ: per-stage pooled-view readout telemetry --------------
++        # Emit the pooling-versus-view-averaging decision change and convention
++        # gap since the previous stage.  Telemetry only; the readout itself runs
++        # inside bicyc.Appr.eval.
++        if h6_c101_pvq.flag_enabled(_ttfc_cfg):
++            try:
++                _pq_tot = float(getattr(self, "_pvq_eval_queries", 0.0))
++                _pch_tot = float(getattr(self, "_pvq_eval_changed", 0.0))
++                _psh_tot = float(getattr(self, "_pvq_eval_shift_sum", 0.0))
++                _pfl_tot = float(getattr(self, "_pvq_eval_flip_sum", 0.0))
++                _pq_prev = float(getattr(self, "_pvq_reported_queries", 0.0))
++                _pch_prev = float(getattr(self, "_pvq_reported_changed", 0.0))
++                _psh_prev = float(getattr(self, "_pvq_reported_shift_sum", 0.0))
++                _pfl_prev = float(getattr(self, "_pvq_reported_flip_sum", 0.0))
++                _dpq = max(0.0, _pq_tot - _pq_prev)
++                _dpch = max(0.0, _pch_tot - _pch_prev)
++                _dpsh = max(0.0, _psh_tot - _psh_prev)
++                _dpfl = max(0.0, _pfl_tot - _pfl_prev)
++                self._pvq_reported_queries = _pq_tot
++                self._pvq_reported_changed = _pch_tot
++                self._pvq_reported_shift_sum = _psh_tot
++                self._pvq_reported_flip_sum = _pfl_tot
++                _prec = {
++                    "event": "h6_c101_pvq",
++                    "phase": "task_end",
++                    "task": int(t),
++                    "pvq_active": 1,
++                    "pvq_queries_delta": _dpq,
++                    "pvq_changed_delta": _dpch,
++                    "pvq_changed_frac_delta": (_dpch / _dpq) if _dpq > 0 else 0.0,
++                    "pvq_pool_shift_mean_delta": (_dpsh / _dpq) if _dpq > 0 else 0.0,
++                    "pvq_flip_dist_mean_delta": (_dpfl / _dpq) if _dpq > 0 else 0.0,
++                }
++                self._apg_emit(_prec)
++                print(f"[c101-pvq] task {int(t)} queries_delta={_dpq:.0f} "
++                      f"changed_frac={_prec['pvq_changed_frac_delta']:.4g} "
++                      f"pool_shift={_prec['pvq_pool_shift_mean_delta']:.4g}", flush=True)
++            except Exception as _pvq_e:       # telemetry must never break a run
++                print(f"[c101-pvq] telemetry skipped: {_pvq_e!r}", flush=True)
+         _hooks = getattr(self, "_h6_hooks", None)
+         _apg = getattr(self, "_apg", None)
+         if (_hooks is not None and getattr(_hooks.cfg, "use_apg_support_refresh", False)
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d87039..1db165e5d 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,8 +359,15 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_pooled_view_query_readout=True,
++                      use_functional_innovation_reinvestment=True),
+     }
++    # C111 FNIR: the Controller evaluates candidates with --h6-variant H6-AR
++    # (stage_config candidate_variant), so the FNIR switch is enabled on the
++    # registered H6-AR entry.  H6-AR-FNIR is kept as an exact identical alias
++    # for the candidate's independent identity.
++    table["H6-AR-FNIR"] = dict(table["H6-AR"])
+     if key not in table:
+         raise ValueError(
+             f"unknown h6_variant {key!r}; expected legacy or one of "
+@@ -376,4 +383,4 @@ def candidate_h6_config_ids():
+     return ["legacy", "C001", "C002", "C003", "C004", "C005", "C006",
+             "C007", "C008", "C009", "C010", "C011", "C012", "C013",
+             "C014", "C015", "C016", "C018", "C019", "C020", "C021", "C022", "C023",
+-            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "REF_PROBE"]
++            "PGQ", "QMC-GC", "QMC-GC-C003", "H6-AR", "H6-AR-FNIR", "REF_PROBE"]
+diff --git a/src/approach/h6_c101_pvq.py b/src/approach/h6_c101_pvq.py
+new file mode 100644
+index 000000000..ec80ad5d3
+--- /dev/null
++++ b/src/approach/h6_c101_pvq.py
+@@ -0,0 +1,151 @@
++# -*- coding: utf-8 -*-
++"""C101 PVQ — pooled-view query readout.
++
++H6-AR's stored class memory is a two-view pooled Gaussian:
++``bicyc.Appr.create_distributions`` pools ``f(x)`` and ``f(flip(x))`` of the
++clean training images into one sample and stores the mean ``mu_c`` and
++covariance ``Sigma_c`` of that pooled sample.  The canonical readout
++(``bicyc.Appr.eval`` with ``is_normalization=True``) L2-normalises both the
++query feature and the stored prototype and evaluates the quadratic form
++
++    q_c(u) = (u - m_c)^T P_c (u - m_c),   m_c = normalize(mu_c).
++
++The C074 parent (TTFC) scores a query by the mean of this quadratic form over
++the two *separately* normalised views:
++
++    s_c^{TTFC}(x) = 0.5 [ q_c(u_+) + q_c(u_-) ],
++    u_+ = normalize(f(x)),  u_- = normalize(f(flip(x))).
++
++For any symmetric PSD ``P_c`` the exact algebraic identity
++
++    0.5 [q_c(u_+) + q_c(u_-)] = q_c(u_bar) + 0.25 (u_+ - u_-)^T P_c (u_+ - u_-)
++
++holds, with ``u_bar = (u_+ + u_-)/2``.  TTFC therefore keeps a *class
++dependent* flip-chord penalty ``0.25 delta^T P_c delta`` (``delta = u_+ - u_-``)
++on top of the pooled score, and it normalises each view *before* averaging
++while the stored prototype is ``normalize(mean_raw_two_view_feature)`` -- the
++two estimator conventions do not commute.
++
++PVQ scores the L2-normalised pooled raw query feature once with the unchanged
++stored prototypes and precision matrices:
++
++    z_pool(x) = 0.5 (f(x) + f(flip(x))),
++    u_pool(x) = z_pool(x) / ||z_pool(x)||,
++    s_c^{PVQ}(x) = q_c(u_pool(x)).
++
++Properties
++----------
++* Exactly the prototype's averaging-then-normalising convention: the query
++  statistic is formed by the same reduction that built the stored memory.
++* Removes the class-dependent flip-chord term from the discriminant.
++* Pools the two views' within-view noise before the quadratic form (the
++  sample mean is the sufficient statistic of two equal-covariance Gaussian
++  observations), lowering the true-class score noise relative to wrong
++  classes while still cancelling the systematic view offset.
++* Parameter-free, eval-only (no training path, state, prototype, covariance
++  or metric change); reduces bit-for-bit to the parent readout (and to TTFC)
++  when ``f(flip(x)) == f(x)``.
++
++The module exposes ``flag_enabled`` (``H6InvariantConfig`` flag
++``use_pooled_view_query_readout`` plus the ``GLIA_H6_PVQ=0`` kill switch),
++``parent_single_view_dist``, ``pooled_two_view_dist`` and ``pooled_view_stats``.
++"""
++from __future__ import annotations
++
++import os
++from typing import Dict, Tuple
++
++import torch
++import torch.nn.functional as F
++
++ENV_FLAG = "GLIA_H6_PVQ"
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the PVQ flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_pooled_view_query_readout", False))
++
++
++@torch.no_grad()
++def parent_single_view_dist(z: torch.Tensor, means: torch.Tensor,
++                            covs_inverted: torch.Tensor, normalize: bool):
++    """Exact parent single-view normalized/un-normalized Mahalanobis score."""
++    if normalize:
++        diff = (F.normalize(z, p=2, dim=-1).unsqueeze(1)
++                - F.normalize(means, p=2, dim=-1).unsqueeze(0))
++    else:
++        diff = z.unsqueeze(1) - means.unsqueeze(0)
++    res = diff.unsqueeze(2) @ covs_inverted.unsqueeze(0)
++    res = res @ diff.unsqueeze(3)
++    return res.squeeze(2).squeeze(2)
++
++
++@torch.no_grad()
++def pooled_view_stats(z_pos: torch.Tensor, z_neg: torch.Tensor,
++                      z_pool: torch.Tensor) -> Dict[str, float]:
++    """Direct observables of the pooling-then-normalising convention gap.
++
++    ``pvq_pool_shift_mean`` is the mean norm of the difference between the
++    L2-normalised pooled raw feature and the mean of the separately
++    normalised views (the exact convention gap between PVQ and TTFC).
++    ``pvq_flip_dist_mean`` is the mean chord between the two normalised views.
++    """
++    out = {
++        "pvq_queries": 0,
++        "pvq_pool_shift_mean": 0.0,
++        "pvq_pool_shift_rel": 0.0,
++        "pvq_flip_dist_mean": 0.0,
++    }
++    if z_pos is None or z_neg is None or z_pool is None:
++        return out
++    a = z_pos.detach().float().reshape(-1, z_pos.shape[-1])
++    b = z_neg.detach().float().reshape(-1, z_neg.shape[-1])
++    p = z_pool.detach().float().reshape(-1, z_pool.shape[-1])
++    n = min(int(a.shape[0]), int(b.shape[0]), int(p.shape[0]))
++    if n < 1:
++        return out
++    ua = F.normalize(a[:n], p=2, dim=1)
++    ub = F.normalize(b[:n], p=2, dim=1)
++    up = F.normalize(p[:n], p=2, dim=1)
++    shift = (up - 0.5 * (ua + ub)).norm(dim=1)
++    chord = (ua - ub).norm(dim=1)
++    out.update({
++        "pvq_queries": int(n),
++        "pvq_pool_shift_mean": float(shift.mean()),
++        "pvq_pool_shift_rel": float(shift.mean() / max(float(up.norm(dim=1).mean()), 1e-12)),
++        "pvq_flip_dist_mean": float(chord.mean()),
++    })
++    return out
++
++
++@torch.no_grad()
++def pooled_two_view_dist(z_pos: torch.Tensor, z_neg: torch.Tensor,
++                         means: torch.Tensor, covs_inverted: torch.Tensor,
++                         normalize: bool):
++    """Return ``(dist_pvq, dist_ttfc, stats)`` for the pooled-view readout.
++
++    ``dist_pvq[b, c] = q_c(normalize(0.5 (z_+ + z_-)))`` and
++    ``dist_ttfc[b, c] = 0.5 (q_c(normalize(z_+)) + q_c(normalize(z_-)))``.
++    The PVQ score is returned as the decision score; TTFC is returned only for
++    paired telemetry (decision-change counting).
++    """
++    if z_pos.ndim != 2 or z_neg.ndim != 2 or z_pos.shape != z_neg.shape:
++        raise ValueError(
++            "pooled_two_view_dist expects matching [B,S] tensors, got %s / %s" % (
++                tuple(z_pos.shape), tuple(z_neg.shape)))
++    z_pool = 0.5 * (z_pos.float() + z_neg.float())
++    dist_pvq = parent_single_view_dist(z_pool, means, covs_inverted, normalize)
++    d_pos = parent_single_view_dist(z_pos, means, covs_inverted, normalize)
++    d_neg = parent_single_view_dist(z_neg, means, covs_inverted, normalize)
++    dist_ttfc = 0.5 * (d_pos + d_neg)
++    stats = pooled_view_stats(z_pos, z_neg, z_pool)
++    if dist_pvq.numel() > 0:
++        changed = (torch.argmin(dist_pvq, dim=1) != torch.argmin(dist_ttfc, dim=1))
++        stats["pvq_changed_count"] = float(changed.float().sum())
++        stats["pvq_changed_frac"] = float(changed.float().mean())
++    else:
++        stats["pvq_changed_count"] = 0.0
++        stats["pvq_changed_frac"] = 0.0
++    return dist_pvq, dist_ttfc, stats
+diff --git a/src/approach/h6_functional_innovation.py b/src/approach/h6_functional_innovation.py
+new file mode 100644
+index 000000000..ec7e2a5cd
+--- /dev/null
++++ b/src/approach/h6_functional_innovation.py
+@@ -0,0 +1,178 @@
++# -*- coding: utf-8 -*-
++"""C111 FNIR: Functional-Nullspace Innovation Reinvestment."""
++from __future__ import annotations
++from typing import Dict, Tuple
++import torch
++import torch.nn.functional as F
++
++
++def _sym(x: torch.Tensor) -> torch.Tensor:
++    return 0.5 * (x + x.transpose(-1, -2))
++
++
++@torch.no_grad()
++def old_readout_margin_fisher(means: torch.Tensor, precisions: torch.Tensor,
++                              normalize: bool = True) -> Tuple[torch.Tensor, Dict[str, float]]:
++    """PSD Fisher of local old-class Mahalanobis decision-margin Jacobians."""
++    mu = torch.as_tensor(means).detach().float()
++    precision = torch.as_tensor(precisions, device=mu.device).detach().float()
++    if mu.ndim != 2:
++        raise ValueError("means must be [C,D]")
++    c, d = mu.shape
++    zero = torch.zeros((d, d), device=mu.device, dtype=torch.float32)
++    if c < 2:
++        return zero, {"fnir_old_classes": float(c), "fnir_old_trace": 0.0,
++                      "fnir_old_rank": 0.0}
++    if precision.shape != (c, d, d):
++        raise ValueError("precisions must be [C,D,D]")
++    if not (torch.isfinite(mu).all() and torch.isfinite(precision).all()):
++        return zero, {"fnir_old_classes": float(c), "fnir_old_trace": 0.0,
++                      "fnir_old_rank": 0.0}
++    raw_norms = mu.norm(dim=1)
++    if normalize and bool((raw_norms <= 1e-12).any()):
++        return zero, {"fnir_old_classes": float(c), "fnir_old_trace": 0.0,
++                      "fnir_old_rank": 0.0}
++    norms = raw_norms.clamp_min(1e-12)
++    precision = _sym(precision)
++    u = F.normalize(mu, p=2, dim=1) if normalize else mu
++    diff = u[:, None, :] - u[None, :, :]
++    weighted = torch.einsum("cjd,jde->cje", diff, precision)
++    scores = (weighted * diff).sum(dim=-1)
++    scores.fill_diagonal_(float("inf"))
++    competitor = scores.argmin(dim=1)
++    rows = []
++    for idx in range(c):
++        j = int(competitor[idx].item())
++        delta = u[idx] - u[j]
++        grad_u = 2.0 * (precision[j] @ delta)
++        if normalize:
++            grad_z = (grad_u - torch.dot(grad_u, u[idx]) * u[idx]) / norms[idx]
++        else:
++            grad_z = grad_u
++        rows.append(grad_z)
++    jac = torch.stack(rows, dim=0)
++    fisher = _sym(jac.transpose(0, 1) @ jac / float(c))
++    eig = torch.linalg.eigvalsh(fisher).clamp_min(0.0)
++    tol = max(float(eig.max().item()) * 1e-6, 1e-12)
++    return fisher, {
++        "fnir_old_classes": float(c),
++        "fnir_old_trace": float(torch.trace(fisher).item()),
++        "fnir_old_rank": float((eig > tol).sum().item()),
++        "fnir_old_margin_grad_mean": float(jac.norm(dim=1).mean().item()),
++    }
++
++
++@torch.no_grad()
++def empirical_ce_fisher(logits: torch.Tensor, targets: torch.Tensor,
++                        classifier_weight: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
++    """Exact per-example CE feature gradients and their empirical Fisher."""
++    z = logits.detach().float()
++    y = targets.detach().long().reshape(-1)
++    w = classifier_weight.detach().float()
++    if z.ndim != 2 or w.ndim != 2 or z.shape[1] != w.shape[0]:
++        raise ValueError("expected logits [B,C] and classifier_weight [C,D]")
++    if y.shape[0] != z.shape[0] or w.shape[1] < 1:
++        raise ValueError("targets or classifier dimensions do not match")
++    if not (torch.isfinite(z).all() and torch.isfinite(w).all()):
++        raise FloatingPointError("non-finite CE Fisher input")
++    residual = z.softmax(dim=1)
++    residual.scatter_add_(1, y[:, None], -torch.ones_like(y[:, None], dtype=residual.dtype))
++    per_example = residual @ w
++    fisher = _sym(per_example.transpose(0, 1) @ per_example / max(1, z.shape[0]))
++    return per_example, fisher
++
++
++@torch.no_grad()
++def functional_innovation_reinvestment(
++    routed_ce_grad: torch.Tensor, logits: torch.Tensor, targets: torch.Tensor,
++    classifier_weight: torch.Tensor, apg_operator: torch.Tensor,
++    old_fisher: torch.Tensor,
++) -> Tuple[torch.Tensor, Dict[str, float]]:
++    """Bounded CE-only reinvestment of APG-suppressed functional innovations."""
++    routed = routed_ce_grad.detach().float()
++    device = routed.device
++    b, d = routed.shape
++    zero = torch.zeros_like(routed)
++    stats: Dict[str, float] = {
++        "fnir_active": 0.0, "fnir_old_trace": 0.0, "fnir_new_trace": 0.0,
++        "fnir_max_gen_eig": 0.0, "fnir_mean_gate": 0.0,
++        "fnir_lost_norm": 0.0, "fnir_corr_norm": 0.0,
++        "fnir_corr_raw_cos": 0.0, "fnir_negative_sample_frac": 0.0,
++        "fnir_route_match_rel": 0.0, "fnir_apg_sym_err": 0.0,
++    }
++    if b < 1 or d < 1:
++        return zero, stats
++    per_example, f_new = empirical_ce_fisher(logits, targets, classifier_weight)
++    raw = per_example / float(b)
++    p = torch.as_tensor(apg_operator, device=device, dtype=torch.float32)
++    f_old = torch.as_tensor(old_fisher, device=device, dtype=torch.float32)
++    if p.shape != (d, d) or f_old.shape != (d, d):
++        raise ValueError("APG operator / old Fisher dimension mismatch")
++    p_sym = _sym(p)
++    sym_err = float((p - p_sym).norm().item() / p.norm().clamp_min(1e-12).item())
++    stats["fnir_apg_sym_err"] = sym_err
++    if sym_err > 1e-4 or not (torch.isfinite(p).all() and torch.isfinite(f_old).all()):
++        return zero, stats
++    expected_routed = raw @ p.transpose(0, 1)
++    route_err = float((expected_routed - routed).norm().item()
++                      / expected_routed.norm().clamp_min(1e-12).item())
++    stats["fnir_route_match_rel"] = route_err
++    if route_err > 2e-3:
++        return zero, stats
++
++    p_eval, p_vec = torch.linalg.eigh(p_sym)
++    attenuation = (1.0 - p_eval).clamp_min(0.0)
++    if float(attenuation.max().item()) <= 1e-8:
++        return zero, stats
++    attenuator = (p_vec * attenuation.unsqueeze(0)) @ p_vec.transpose(0, 1)
++    lost = raw @ attenuator.transpose(0, 1)
++    lost_norm = lost.norm()
++    stats["fnir_lost_norm"] = float(lost_norm.item())
++    if not torch.isfinite(lost_norm) or float(lost_norm.item()) <= 1e-12:
++        return zero, stats
++
++    old_trace = torch.trace(_sym(f_old)).clamp_min(0.0)
++    new_trace = torch.trace(f_new).clamp_min(0.0)
++    stats["fnir_old_trace"] = float(old_trace.item())
++    stats["fnir_new_trace"] = float(new_trace.item())
++    if float(old_trace.item()) <= 1e-12 or float(new_trace.item()) <= 1e-12:
++        return zero, stats
++    old_n = _sym(f_old) / old_trace
++    new_n = f_new / new_trace
++    eye = torch.eye(d, device=device, dtype=torch.float32)
++    metric = _sym(old_n) + eye / float(d)
++    r_eval, r_vec = torch.linalg.eigh(metric)
++    r_eval = r_eval.clamp_min(1.0 / float(d))
++    r_sqrt = (r_vec * r_eval.sqrt().unsqueeze(0)) @ r_vec.transpose(0, 1)
++    r_inv_sqrt = (r_vec * r_eval.rsqrt().unsqueeze(0)) @ r_vec.transpose(0, 1)
++    whitened_new = _sym(r_inv_sqrt @ new_n @ r_inv_sqrt)
++    eig, q = torch.linalg.eigh(whitened_new)
++    eig = eig.clamp_min(0.0)
++    gate = eig / (1.0 + eig)
++    spectral_gate = (q * gate.unsqueeze(0)) @ q.transpose(0, 1)
++    correction = ((lost @ r_sqrt) @ spectral_gate) @ r_inv_sqrt
++    # Keep the output inside APG's attenuated eigenspace; the generalized
++    # metric may mix coordinates, but it must not reinject APG-amplified axes.
++    correction = correction @ attenuator.transpose(0, 1)
++    corr_norm = correction.norm()
++    if not torch.isfinite(corr_norm) or float(corr_norm.item()) <= 1e-12:
++        return zero, stats
++    correction = correction * torch.clamp(lost_norm / corr_norm, max=1.0)
++
++    raw_dot = (raw * correction).sum(dim=1)
++    negative = raw_dot < 0
++    correction = correction.masked_fill(negative[:, None], 0.0)
++    stats["fnir_negative_sample_frac"] = float(negative.float().mean().item())
++    corr_norm = correction.norm()
++    if float(corr_norm.item()) <= 1e-12:
++        return zero, stats
++    raw_cos = float((raw * correction).sum().item()
++                    / (raw.norm().item() * corr_norm.item() + 1e-12))
++    stats.update({
++        "fnir_corr_norm": float(corr_norm.item()),
++        "fnir_corr_raw_cos": raw_cos,
++        "fnir_max_gen_eig": float(eig.max().item()),
++        "fnir_mean_gate": float(gate.mean().item()),
++        "fnir_active": 1.0,
++    })
++    return correction.to(dtype=routed_ce_grad.dtype), stats
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e0..c8fa0e775 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,24 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C101 PVQ: pooled-view query readout.  Stored prototypes are two-view
++    # pooled Gaussians (average raw two-view feature, then normalise in the
++    # readout).  When this flag is on, the readout pools the query's two raw
++    # view features *before* L2 normalisation and scores the pooled feature
++    # once against the unchanged prototypes and metric matrices.  Eval
++    # readout only; no training, prototype, transport or covariance change.
++    # Appended last to preserve positional dataclass layout.
++    use_pooled_view_query_readout: bool = False
++
++    # C111 FNIR: functional-nullspace innovation reinvestment.  APG attenuates
++    # part of the current-task CE feature gradient; FNIR reinvests at most the
++    # attenuated component, bounded and filtered by the generalized spectrum of
++    # the current-task empirical CE Fisher against the stored old-class
++    # Mahalanobis decision-margin Fisher.  Training-side CE feature-gradient
++    # hook only; KD, AC, heads, adapters, LEBT, transport and readout unchanged.
++    # Appended last to preserve positional dataclass layout.
++    use_functional_innovation_reinvestment: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/src/approach/pgq_state.py b/src/approach/pgq_state.py
+index 4ff70021c..c7521faf3 100644
+--- a/src/approach/pgq_state.py
++++ b/src/approach/pgq_state.py
+@@ -39,6 +39,7 @@ VARIANT_TO_MODE = {
+     "QMC-GC": "qmc_gaussian_closure",
+     "QMC-GC-C003": "qmc_gaussian_closure",
+     "H6-AR": "qmc_gaussian_closure",
++    "H6-AR-FNIR": "qmc_gaussian_closure",
+ }
+ 
+ # Predeclared numerical tolerances for the whitened quadrature design.
+diff --git a/tests/test_h6_c074_ttfc.py b/tests/test_h6_c074_ttfc.py
+index 2441f2052..eb07d5677 100644
+--- a/tests/test_h6_c074_ttfc.py
++++ b/tests/test_h6_c074_ttfc.py
+@@ -36,6 +36,12 @@ from approach.glia61.config import candidate_h6_config  # noqa: E402
+ from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
+ 
+ 
++def _ttfc_only_cfg():
++    """H6-AR config with C101 PVQ disabled: isolates the C074 TTFC readout."""
++    from dataclasses import replace
++    return replace(candidate_h6_config("H6-AR"), use_pooled_view_query_readout=False)
++
++
+ class _FlipSensitiveModel(nn.Module):
+     """Deterministic model whose features change under horizontal flip."""
+ 
+@@ -225,7 +231,7 @@ class TestC074TTFC(unittest.TestCase):
+         _, _, acc_off = bicyc_mod.Appr.eval(dummy, 0, loader)
+         self.assertAlmostEqual(float(acc_off), exp_off, places=6)
+ 
+-        dummy._h6_hooks.cfg = candidate_h6_config("H6-AR")
++        dummy._h6_hooks.cfg = _ttfc_only_cfg()
+         _, _, acc_on = bicyc_mod.Appr.eval(dummy, 0, loader)
+         self.assertAlmostEqual(float(acc_on), exp_on, places=6)
+         self.assertGreaterEqual(float(getattr(dummy, "_ttfc_eval_queries", 0.0)), float(images.shape[0]))
+@@ -236,7 +242,7 @@ class TestC074TTFC(unittest.TestCase):
+         os.environ["GLIA_H6_TTFC"] = "0"
+         try:
+             dummy2 = _DummyReadout(model, means, precs, normalize=True,
+-                                   hooks_cfg=candidate_h6_config("H6-AR"))
++                                   hooks_cfg=_ttfc_only_cfg())
+             _, _, acc_kill = bicyc_mod.Appr.eval(dummy2, 0, loader)
+             self.assertAlmostEqual(float(acc_kill), exp_off, places=6)
+             self.assertEqual(float(getattr(dummy2, "_ttfc_eval_queries", 0.0)), 0.0)
+diff --git a/tests/test_h6_c101_pvq.py b/tests/test_h6_c101_pvq.py
+new file mode 100644
+index 000000000..7a1a11993
+--- /dev/null
++++ b/tests/test_h6_c101_pvq.py
+@@ -0,0 +1,328 @@
++"""C101 PVQ: pooled-view query readout contract tests (CPU only).
++
++Covers:
++  V1  the flag exists only on the H6-AR H6InvariantConfig entry and honours
++      the GLIA_H6_PVQ=0 kill switch;
++  V2  pooled_two_view_dist equals the exact parent quadratic form evaluated
++      on the pooled raw query feature, in both normalised and unnormalised
++      paths, and returns the exact TTFC score alongside;
++  V3  the exact algebraic identity
++      0.5(q(u+)+q(u-)) = q((u++u-)/2) + 0.25 (u+-u-)^T P (u+-u-)
++      holds for the unnormalised quadratic form;
++  V4  identical views make PVQ and TTFC bit-identical to the parent readout;
++  V5  pooled_view_stats exact on constructed tensors (convention gap, chord);
++  V6  changed-decision count/frac exact against manual argmin comparison;
++  V7  eval integration through bicyc.Appr.eval: PVQ ON with the H6-AR config
++      returns the manual pooled-distance accuracy and populates the PVQ
++      counters; the TTFC accumulators stay populated; the kill switch restores
++      the parent single-view accuracy; a flip-invariant model makes PVQ ==
++      parent bit-identical;
++  V8  source wiring: bicyc.Appr.eval gates on h6_c101_pvq.flag_enabled and
++      calls pooled_two_view_dist; bicyc_lebt_apg emits the h6_c101_pvq record;
++      glia61/config.py enables the flag on H6-AR only.
++"""
++import os
++import sys
++import unittest
++from pathlib import Path
++
++import torch
++import torch.nn as nn
++import torch.nn.functional as F
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach import h6_c101_pvq as PVQ  # noqa: E402
++from approach.glia61.config import candidate_h6_config  # noqa: E402
++from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
++
++
++class _FlipSensitiveModel(nn.Module):
++    """Deterministic model whose features change under horizontal flip."""
++
++    def __init__(self, dim=6, img=8, seed=0):
++        super().__init__()
++        g = torch.Generator().manual_seed(seed)
++        self.w = nn.Parameter(torch.randn(dim, 3 * img * img, generator=g),
++                              requires_grad=False)
++
++    def forward(self, x):
++        return x.reshape(x.shape[0], -1) @ self.w.t()
++
++
++class _FlipInvariantModel(nn.Module):
++    """Deterministic model invariant to horizontal flip (symmetric weights)."""
++
++    def __init__(self, dim=4, img=8, seed=0):
++        super().__init__()
++        g = torch.Generator().manual_seed(seed)
++        w = torch.randn(dim, 3, img, img, generator=g)
++        self.w = nn.Parameter(0.5 * (w + torch.flip(w, dims=(3,))),
++                              requires_grad=False)
++
++    def forward(self, x):
++        return torch.einsum("bchw,dchw->bd", x, self.w)
++
++
++def _parent_precision(dim, seed):
++    g = torch.Generator().manual_seed(int(seed))
++    a = torch.randn(dim, dim, generator=g)
++    cov = a @ a.T / dim + 0.4 * torch.eye(dim)
++    eye = torch.eye(dim)
++    c = cov + 3.0 * torch.mean(torch.diagonal(cov)) * eye + 1e-8 * eye
++    std = torch.sqrt(torch.diagonal(c) + 1e-12)
++    c = c / (std.unsqueeze(1) * std.unsqueeze(0) + 1e-12)
++    return torch.linalg.inv(c)
++
++
++def _parent_dist(features, means, precs, normalize=True):
++    if normalize:
++        diff = (F.normalize(features, p=2, dim=-1).unsqueeze(1)
++                - F.normalize(means, p=2, dim=-1).unsqueeze(0))
++    else:
++        diff = features.unsqueeze(1) - means.unsqueeze(0)
++    res = diff.unsqueeze(2) @ precs.unsqueeze(0)
++    res = res @ diff.unsqueeze(3)
++    return res.squeeze(2).squeeze(2)
++
++
++class _DummyReadout:
++    """Minimal carrier for bicyc.Appr.eval (bayes branch)."""
++
++    def __init__(self, model, means, precs, normalize=True, hooks_cfg=None):
++        self.device = torch.device("cpu")
++        self.model = model
++        self.means = means.detach().clone()
++        self.covs_inverted = precs.detach().clone()
++        self.classifier = "bayes"
++        self.is_normalization = bool(normalize)
++        self.classes_in_tasks = [int(means.shape[0])]
++        self.task_offset = [0]
++
++        class _H:
++            pass
++        self._h6_hooks = _H()
++        self._h6_hooks.cfg = hooks_cfg
++
++
++class TestC101PVQ(unittest.TestCase):
++    def test_config_flag_only_on_h6_ar(self):
++        ar = candidate_h6_config("H6-AR")
++        self.assertTrue(bool(ar.use_pooled_view_query_readout))
++        self.assertFalse(bool(H6InvariantConfig().use_pooled_view_query_readout))
++        self.assertIsNone(candidate_h6_config("legacy"))
++        # other registered variants keep the flag off
++        for name in ("QMC-GC", "QMC-GC-C003", "C015"):
++            self.assertFalse(bool(candidate_h6_config(name).use_pooled_view_query_readout))
++
++    def test_flag_enabled_respects_env_override(self):
++        cfg = candidate_h6_config("H6-AR")
++        old = os.environ.pop("GLIA_H6_PVQ", None)
++        try:
++            self.assertTrue(PVQ.flag_enabled(cfg))
++            self.assertFalse(PVQ.flag_enabled(None))
++            self.assertFalse(PVQ.flag_enabled(H6InvariantConfig()))
++            os.environ["GLIA_H6_PVQ"] = "0"
++            self.assertFalse(PVQ.flag_enabled(cfg))
++        finally:
++            os.environ.pop("GLIA_H6_PVQ", None)
++            if old is not None:
++                os.environ["GLIA_H6_PVQ"] = old
++
++    def test_pooled_two_view_dist_exact_normalised(self):
++        g = torch.Generator().manual_seed(3)
++        dim, n, nb = 6, 5, 7
++        z_pos = torch.randn(nb, dim, generator=g)
++        z_neg = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 10 + c) for c in range(n)])
++        d_pvq, d_ttfc, st = PVQ.pooled_two_view_dist(
++            z_pos, z_neg, means, precs, True)
++        ref_pool = _parent_dist(0.5 * (z_pos + z_neg), means, precs, normalize=True)
++        ref_pos = _parent_dist(z_pos, means, precs, normalize=True)
++        ref_neg = _parent_dist(z_neg, means, precs, normalize=True)
++        self.assertTrue(bool(torch.allclose(d_pvq, ref_pool, atol=1e-6)))
++        self.assertTrue(bool(torch.allclose(d_ttfc, 0.5 * (ref_pos + ref_neg), atol=1e-6)))
++        self.assertEqual(st["pvq_queries"], nb)
++        self.assertGreater(st["pvq_pool_shift_mean"], 0.0)
++
++    def test_pooled_two_view_dist_exact_unnormalised(self):
++        g = torch.Generator().manual_seed(4)
++        dim, n, nb = 5, 4, 6
++        z_pos = torch.randn(nb, dim, generator=g)
++        z_neg = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 20 + c) for c in range(n)])
++        d_pvq, d_ttfc, _ = PVQ.pooled_two_view_dist(
++            z_pos, z_neg, means, precs, False)
++        ref_pool = _parent_dist(0.5 * (z_pos + z_neg), means, precs, normalize=False)
++        ref_pos = _parent_dist(z_pos, means, precs, normalize=False)
++        ref_neg = _parent_dist(z_neg, means, precs, normalize=False)
++        self.assertTrue(bool(torch.allclose(d_pvq, ref_pool, atol=1e-6)))
++        self.assertTrue(bool(torch.allclose(d_ttfc, 0.5 * (ref_pos + ref_neg), atol=1e-6)))
++
++    def test_exact_chord_algebra(self):
++        # 0.5(q(a)+q(b)) = q((a+b)/2) + 0.25 (a-b)^T P (a-b) for the quadratic
++        # form without normalisation (linear terms cancel).
++        g = torch.Generator().manual_seed(5)
++        dim, n, nb = 6, 3, 8
++        a = torch.randn(nb, dim, generator=g)
++        b = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 30 + c) for c in range(n)])
++        d_pvq, d_ttfc, _ = PVQ.pooled_two_view_dist(a, b, means, precs, False)
++        delta = a - b
++        chord = torch.einsum("bd,cde,be->bc", delta, precs, delta)
++        self.assertTrue(bool(torch.allclose(d_ttfc, d_pvq + 0.25 * chord, atol=1e-5)))
++
++    def test_identical_views_reduce_to_parent(self):
++        g = torch.Generator().manual_seed(6)
++        dim, n, nb = 6, 5, 9
++        z = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 40 + c) for c in range(n)])
++        d_pvq, d_ttfc, st = PVQ.pooled_two_view_dist(z, z.clone(), means, precs, True)
++        ref = _parent_dist(z, means, precs, normalize=True)
++        self.assertTrue(bool(torch.equal(torch.argmin(d_pvq, dim=1),
++                                         torch.argmin(ref, dim=1))))
++        self.assertTrue(bool(torch.allclose(d_pvq, ref, atol=1e-6)))
++        self.assertTrue(bool(torch.allclose(d_ttfc, ref, atol=1e-6)))
++        self.assertAlmostEqual(st["pvq_pool_shift_mean"], 0.0, places=6)
++        self.assertEqual(st["pvq_changed_count"], 0.0)
++
++    def test_pooled_view_stats_exact(self):
++        # uneven view norms make averaging-then-normalising differ from
++        # normalising-then-averaging (nonzero convention gap)
++        c = 2 ** 0.5 / 2.0
++        z_pos = torch.tensor([[1.0, 0.0], [2.0, 0.0]])
++        z_neg = torch.tensor([[3.0 * c, 3.0 * c], [4.0 * c, 4.0 * c]])
++        z_pool = 0.5 * (z_pos + z_neg)
++        st = PVQ.pooled_view_stats(z_pos, z_neg, z_pool)
++        self.assertEqual(st["pvq_queries"], 2)
++        ua = F.normalize(z_pos, p=2, dim=1)
++        ub = F.normalize(z_neg, p=2, dim=1)
++        up = F.normalize(z_pool, p=2, dim=1)
++        self.assertAlmostEqual(st["pvq_flip_dist_mean"],
++                               float((ua - ub).norm(dim=1).mean()), places=5)
++        self.assertAlmostEqual(st["pvq_pool_shift_mean"],
++                               float((up - 0.5 * (ua + ub)).norm(dim=1).mean()), places=5)
++        self.assertGreater(st["pvq_pool_shift_mean"], 0.0)
++        empty = PVQ.pooled_view_stats(None, None, None)
++        self.assertEqual(empty["pvq_queries"], 0)
++
++    def test_changed_decision_count_exact(self):
++        g = torch.Generator().manual_seed(7)
++        dim, n, nb = 4, 3, 10
++        z_pos = torch.randn(nb, dim, generator=g)
++        z_neg = torch.randn(nb, dim, generator=g)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 50 + c) for c in range(n)])
++        d_pvq, d_ttfc, st = PVQ.pooled_two_view_dist(
++            z_pos, z_neg, means, precs, True)
++        changed = (torch.argmin(d_pvq, dim=1) != torch.argmin(d_ttfc, dim=1))
++        self.assertEqual(st["pvq_changed_count"], float(changed.sum()))
++        self.assertAlmostEqual(st["pvq_changed_frac"], float(changed.float().mean()), places=7)
++
++    def _loader(self, n_images=12, img=8, seed=7):
++        g = torch.Generator().manual_seed(seed)
++        images = torch.randn(n_images, 3, img, img, generator=g)
++        targets = torch.arange(n_images) % 4
++        return [(images, targets)]
++
++    def test_eval_integration_pooled_readout(self):
++        try:
++            import torchmetrics  # noqa: F401
++        except ModuleNotFoundError:
++            self.skipTest("torchmetrics unavailable in this environment")
++        from approach import bicyc as bicyc_mod
++        dim, n = 6, 4
++        model = _FlipSensitiveModel(dim=dim, img=8, seed=11)
++        g = torch.Generator().manual_seed(12)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 60 + c) for c in range(n)])
++        loader = self._loader()
++        images, targets = loader[0]
++
++        z_pos = model(images)
++        z_neg = model(torch.flip(images, dims=(3,)))
++        d_pos = _parent_dist(z_pos, means, precs, normalize=True)
++        d_pool = _parent_dist(0.5 * (z_pos + z_neg), means, precs, normalize=True)
++        d_two = 0.5 * (d_pos + _parent_dist(z_neg, means, precs, normalize=True))
++        exp_parent = float((torch.argmin(d_pos, dim=1) == targets).float().mean())
++        exp_pool = float((torch.argmin(d_pool, dim=1) == targets).float().mean())
++        self.assertFalse(bool(torch.allclose(d_pool, d_two)))
++
++        # base config: PVQ off, TTFC off -> parent single-view readout
++        dummy = _DummyReadout(model, means, precs, normalize=True,
++                              hooks_cfg=H6InvariantConfig())
++        _, _, acc_off = bicyc_mod.Appr.eval(dummy, 0, loader)
++        self.assertAlmostEqual(float(acc_off), exp_parent, places=6)
++
++        # H6-AR config carries both TTFC and PVQ; PVQ takes precedence
++        dummy_pvq = _DummyReadout(model, means, precs, normalize=True,
++                                  hooks_cfg=candidate_h6_config("H6-AR"))
++        _, _, acc_pvq = bicyc_mod.Appr.eval(dummy_pvq, 0, loader)
++        self.assertAlmostEqual(float(acc_pvq), exp_pool, places=6)
++        self.assertGreaterEqual(float(getattr(dummy_pvq, "_pvq_eval_queries", 0.0)),
++                                float(images.shape[0]))
++        self.assertGreaterEqual(float(getattr(dummy_pvq, "_pvq_eval_changed", 0.0)), 0.0)
++        # C074 TTFC accumulators remain populated for the existing telemetry
++        self.assertGreaterEqual(float(getattr(dummy_pvq, "_ttfc_eval_queries", 0.0)),
++                                float(images.shape[0]))
++
++        # kill switch -> parent single-view path even with the H6-AR config
++        old = os.environ.pop("GLIA_H6_TTFC", None)  # keep TTFC default (on but bypassed)
++        os.environ["GLIA_H6_PVQ"] = "0"
++        try:
++            dummy_kill = _DummyReadout(model, means, precs, normalize=True,
++                                       hooks_cfg=candidate_h6_config("H6-AR"))
++            _, _, acc_kill = bicyc_mod.Appr.eval(dummy_kill, 0, loader)
++            # with PVQ disabled in H6-AR, TTFC is still enabled -> two-view avg
++            exp_two = float((torch.argmin(d_two, dim=1) == targets).float().mean())
++            self.assertAlmostEqual(float(acc_kill), exp_two, places=6)
++            self.assertEqual(float(getattr(dummy_kill, "_pvq_eval_queries", 0.0)), 0.0)
++        finally:
++            os.environ.pop("GLIA_H6_PVQ", None)
++            if old is not None:
++                os.environ["GLIA_H6_TTFC"] = old
++
++    def test_eval_integration_flip_invariant_identity(self):
++        try:
++            import torchmetrics  # noqa: F401
++        except ModuleNotFoundError:
++            self.skipTest("torchmetrics unavailable in this environment")
++        from approach import bicyc as bicyc_mod
++        dim, n = 4, 4
++        model = _FlipInvariantModel(dim=dim, img=8, seed=21)
++        g = torch.Generator().manual_seed(22)
++        means = torch.randn(n, dim, generator=g)
++        precs = torch.stack([_parent_precision(dim, 70 + c) for c in range(n)])
++        loader = self._loader(seed=23)
++        d1 = _DummyReadout(model, means, precs, normalize=True,
++                           hooks_cfg=H6InvariantConfig())
++        d2 = _DummyReadout(model, means, precs, normalize=True,
++                           hooks_cfg=candidate_h6_config("H6-AR"))
++        _, _, a1 = bicyc_mod.Appr.eval(d1, 0, loader)
++        _, _, a2 = bicyc_mod.Appr.eval(d2, 0, loader)
++        self.assertAlmostEqual(float(a1), float(a2), places=7)
++        self.assertAlmostEqual(float(getattr(d2, "_pvq_eval_changed", 0.0)), 0.0, places=6)
++
++    def test_source_wiring(self):
++        src = (ROOT / "src" / "approach")
++        bicyc_txt = (src / "bicyc.py").read_text(encoding="utf-8")
++        self.assertIn("from . import h6_c101_pvq", bicyc_txt)
++        self.assertIn("h6_c101_pvq.flag_enabled(_ttfc_cfg)", bicyc_txt)
++        self.assertIn("h6_c101_pvq.pooled_two_view_dist", bicyc_txt)
++        apg_txt = (src / "bicyc_lebt_apg.py").read_text(encoding="utf-8")
++        self.assertIn("from approach import h6_c101_pvq", apg_txt)
++        self.assertIn('"event": "h6_c101_pvq"', apg_txt)
++        cfg_txt = (src / "glia61" / "config.py").read_text(encoding="utf-8")
++        self.assertEqual(cfg_txt.count("use_pooled_view_query_readout=True"), 1)
++        ops_txt = (src / "h6_invariant_ops.py").read_text(encoding="utf-8")
++        self.assertIn("use_pooled_view_query_readout: bool = False", ops_txt)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_h6_functional_innovation.py b/tests/test_h6_functional_innovation.py
+new file mode 100644
+index 000000000..7ebfcac5b
+--- /dev/null
++++ b/tests/test_h6_functional_innovation.py
+@@ -0,0 +1,380 @@
++"""C111 FNIR: functional-nullspace innovation reinvestment contract tests.
++
++CPU-only, no GPU, no training.  Covers the Stage-0 contract:
++  V1  old-margin Fisher is finite, symmetric PSD, class-order invariant;
++  V2  its Jacobian agrees with finite differences of the exact normalised
++      Mahalanobis decision margin at the stored class centres;
++  V3  empirical per-example CE gradients match autograd of the linear head;
++  V4  generalized innovation filter is finite/bounded and degenerate
++      old/new Fisher or one-class memory fail closed;
++  V5  identity APG returns exactly zero correction;
++  V6  diagonal APG reinvests only attenuated directions, bounded by the lost
++      norm, and zeroes negative per-example rows;
++  V7  non-symmetric APG and route mismatch fail closed;
++  V8  feature-hook integration changes only the CE contribution at the shared
++      feature tensor: head, distiller/adapter and KD/AC parameter gradients are
++      unchanged while the backbone receives exactly the CE + correction sum;
++  V9  the training-path helper registers the hook only when active and fails
++      closed on non-linear/unsmoothed head assumptions;
++  V10 hook handles are always removed on normal and exceptional exits;
++  V11 config/registry/source wiring: H6-AR-FNIR exists, matches H6-AR exactly
++      on the single FNIR flag, H6-AR carries the flag, and the required files
++      and telemetry event are present.
++"""
++import os
++import sys
++import unittest
++from pathlib import Path
++
++import torch
++import torch.nn as nn
++import torch.nn.functional as F
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach.h6_functional_innovation import (  # noqa: E402
++    empirical_ce_fisher,
++    functional_innovation_reinvestment,
++    old_readout_margin_fisher,
++)
++from approach.apg_geometry import route_gradient  # noqa: E402
++from approach.criterions.ce import CE  # noqa: E402
++from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
++from approach.glia61.config import candidate_h6_config, candidate_h6_config_ids  # noqa: E402
++
++
++def _fixture(batch=12, classes=5, dim=8, seed=17):
++    torch.manual_seed(seed)
++    x = torch.randn(batch, dim)
++    head = nn.Linear(dim, classes, bias=False)
++    y = torch.randint(0, classes, (batch,))
++    logits = head(x)
++    return x, head, y, logits
++
++
++def _old_stats(c=7, dim=8, seed=3):
++    torch.manual_seed(seed)
++    means = torch.randn(c, dim)
++    a = torch.randn(c, dim, dim)
++    precision = a @ a.transpose(1, 2) + 0.2 * torch.eye(dim)
++    return means, precision
++
++
++class TestC111FNIR(unittest.TestCase):
++    # ------------------------------------------------------------------ V1
++    def test_old_margin_fisher_psd_and_permutation_invariant(self):
++        means, precision = _old_stats()
++        f1, s1 = old_readout_margin_fisher(means, precision, normalize=True)
++        order = torch.randperm(means.shape[0])
++        f2, s2 = old_readout_margin_fisher(means[order], precision[order], normalize=True)
++        self.assertTrue(bool(torch.isfinite(f1).all()))
++        self.assertTrue(torch.allclose(f1, f1.T, atol=1e-6))
++        self.assertGreaterEqual(float(torch.linalg.eigvalsh(f1).min()), -1e-4)
++        self.assertTrue(torch.allclose(f1, f2, atol=2e-5, rtol=2e-5))
++        self.assertEqual(s1["fnir_old_rank"], s2["fnir_old_rank"])
++        self.assertEqual(s1["fnir_old_classes"], 7.0)
++
++    # ------------------------------------------------------------------ V2
++    def test_old_margin_jacobian_matches_finite_differences(self):
++        means, precision = _old_stats(c=6, dim=5, seed=11)
++        means = means.double()
++        precision = precision.double()
++        u = F.normalize(means, p=2, dim=1)
++        # nearest competitor under the exact normalised Mahalanobis score
++        diff = u[:, None, :] - u[None, :, :]
++        weighted = torch.einsum("cjd,jde->cje", diff, precision)
++        scores = (weighted * diff).sum(dim=-1)
++        scores.fill_diagonal_(float("inf"))
++        competitor = scores.argmin(dim=1)
++        eps = 1e-6
++        for c in range(means.shape[0]):
++            j = int(competitor[c].item())
++            mu = means[c]
++            m_c = F.normalize(mu, p=2, dim=0)
++            m_j = F.normalize(means[j], p=2, dim=0)
++
++            def _margin(z):
++                uu = F.normalize(z.reshape(1, -1), p=2, dim=1).reshape(-1)
++                return float((uu - m_j) @ precision[j] @ (uu - m_j)
++                             - (uu - m_c) @ precision[c] @ (uu - m_c))
++
++            grad_u = 2.0 * (precision[j] @ (m_c - m_j))
++            expected = (grad_u - torch.dot(grad_u, m_c) * m_c) / float(mu.norm())
++            fd = torch.zeros_like(mu)
++            for d in range(mu.numel()):
++                e = torch.zeros_like(mu)
++                e[d] = eps
++                fd[d] = (_margin(mu + e) - _margin(mu - e)) / (2.0 * eps)
++            self.assertLess(float((expected - fd).abs().max()), 1e-4,
++                            msg=f"class {c} jacobian mismatch")
++
++    # ------------------------------------------------------------------ V3
++    def test_empirical_ce_feature_gradient_matches_autograd(self):
++        x, head, y, logits = _fixture()
++        x = x.clone().requires_grad_(True)
++        logits2 = head(x)
++        loss = F.cross_entropy(logits2, y, reduction="mean", label_smoothing=0.0)
++        actual = torch.autograd.grad(loss, x)[0]
++        per_example, fisher = empirical_ce_fisher(logits2, y, head.weight)
++        self.assertTrue(torch.allclose(actual, per_example / x.shape[0],
++                                       atol=1e-6, rtol=1e-5))
++        self.assertTrue(torch.allclose(fisher, fisher.T, atol=1e-6))
++        self.assertGreaterEqual(float(torch.linalg.eigvalsh(fisher).min()), -1e-4)
++
++    # ------------------------------------------------------------------ V4
++    def test_degenerate_old_new_fisher_fail_closed(self):
++        x, head, y, logits = _fixture(dim=8)
++        per_example, _ = empirical_ce_fisher(logits, y, head.weight)
++        raw = per_example / x.shape[0]
++        p = torch.diag(torch.tensor([0.5, 1.4, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]))
++        routed = raw @ p.T
++        zero = torch.zeros(8, 8)
++        corr, st = functional_innovation_reinvestment(routed, logits, y, head.weight, p, zero)
++        self.assertEqual(float(corr.abs().sum()), 0.0)
++        self.assertEqual(st["fnir_active"], 0.0)
++        # zero new Fisher: logits constant -> softmax residual zero
++        const_logits = torch.zeros_like(logits)
++        corr2, st2 = functional_innovation_reinvestment(
++            torch.zeros_like(raw), const_logits, y, head.weight, p, torch.eye(8))
++        self.assertEqual(float(corr2.abs().sum()), 0.0)
++        self.assertEqual(st2["fnir_active"], 0.0)
++        # one-class old memory
++        f1, s1 = old_readout_margin_fisher(torch.randn(1, 8), torch.eye(8).unsqueeze(0))
++        self.assertEqual(float(f1.abs().sum()), 0.0)
++        self.assertEqual(s1["fnir_old_classes"], 1.0)
++
++    # ------------------------------------------------------------------ V5
++    def test_identity_apg_returns_exact_zero_correction(self):
++        x, head, y, logits = _fixture()
++        per_example, _ = empirical_ce_fisher(logits, y, head.weight)
++        raw = per_example / x.shape[0]
++        old = torch.eye(x.shape[1])
++        correction, stats = functional_innovation_reinvestment(
++            raw, logits, y, head.weight, torch.eye(x.shape[1]), old)
++        self.assertTrue(torch.equal(correction, torch.zeros_like(correction)))
++        self.assertEqual(stats["fnir_active"], 0.0)
++
++    # ------------------------------------------------------------------ V6
++    def test_reinvestment_bounded_and_confined_to_attenuated_subspace(self):
++        x, head, y, logits = _fixture(dim=8)
++        per_example, _ = empirical_ce_fisher(logits, y, head.weight)
++        raw = per_example / x.shape[0]
++        p = torch.diag(torch.tensor([0.5, 1.4, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]))
++        routed = raw @ p.T
++        correction, stats = functional_innovation_reinvestment(
++            routed, logits, y, head.weight, p, torch.eye(8))
++        self.assertTrue(bool(torch.isfinite(correction).all()))
++        lost = raw - routed
++        self.assertLessEqual(float(correction.norm()), float(lost.norm()) + 1e-6)
++        # only the attenuated first axis can be reinjected
++        self.assertTrue(torch.allclose(correction[:, 1:],
++                                       torch.zeros_like(correction[:, 1:]), atol=1e-6))
++        # per-example safety mask: no correction row points against raw CE
++        dots = (raw * correction).sum(dim=1)
++        self.assertTrue(bool((dots >= -1e-7).all()))
++        self.assertEqual(stats["fnir_route_match_rel"] < 1e-5, True)
++        self.assertEqual(stats["fnir_active"], 1.0)
++        self.assertGreater(stats["fnir_lost_norm"], 0.0)
++        self.assertGreater(stats["fnir_corr_norm"], 0.0)
++        self.assertGreaterEqual(stats["fnir_mean_gate"], 0.0)
++        self.assertLess(stats["fnir_mean_gate"], 1.0)
++
++    # ------------------------------------------------------------------ V7
++    def test_nonsymmetric_apg_and_route_mismatch_fail_closed(self):
++        x, head, y, logits = _fixture(dim=8)
++        per_example, _ = empirical_ce_fisher(logits, y, head.weight)
++        raw = per_example / x.shape[0]
++        old = torch.eye(8)
++        p = torch.eye(8)
++        p[0, 1] = 0.2
++        correction, stats = functional_innovation_reinvestment(
++            raw, logits, y, head.weight, p, old)
++        self.assertTrue(torch.equal(correction, torch.zeros_like(correction)))
++        self.assertEqual(stats["fnir_active"], 0.0)
++        self.assertGreater(stats["fnir_apg_sym_err"], 1e-4)
++
++        p2 = 0.5 * torch.eye(8)
++        correction2, stats2 = functional_innovation_reinvestment(
++            raw, logits, y, head.weight, p2, old)
++        self.assertTrue(torch.equal(correction2, torch.zeros_like(correction2)))
++        self.assertEqual(stats2["fnir_active"], 0.0)
++        self.assertGreater(stats2["fnir_route_match_rel"], 2e-3)
++
++    # ------------------------------------------------------------------ V8
++    def test_feature_hook_changes_only_ce_contribution(self):
++        torch.manual_seed(5)
++        S, C, B = 6, 4, 10
++        model = nn.Linear(S, S, bias=True)
++        head = nn.Linear(S, C, bias=False)
++        adapter = nn.Linear(S, S, bias=True)
++        x = torch.randn(B, S)
++        y = torch.randint(0, C, (B,))
++        target = torch.randn(B, S)
++        P = torch.diag(torch.tensor([0.4, 0.7, 1.0, 1.2, 1.0, 0.9]))
++        old_fisher = torch.eye(S)
++
++        def _run(add_correction: bool):
++            model.zero_grad(); head.zero_grad(); adapter.zero_grad()
++            feat = model(x)
++            feat_cls = route_gradient(feat, P, None)
++            feat_kd = feat.view_as(feat)
++            logits = head(feat_cls)
++            cls_loss = F.cross_entropy(logits, y)
++            kd_target = target.detach()
++            kd_loss = F.mse_loss(adapter(feat_kd), kd_target)
++            total = cls_loss + kd_loss
++            if add_correction:
++                routed = torch.autograd.grad(
++                    cls_loss, feat, retain_graph=True, create_graph=False)[0]
++                corr, st = functional_innovation_reinvestment(
++                    routed.detach(), logits.detach(), y, head.weight.detach(),
++                    P, old_fisher)
++                self.assertEqual(st["fnir_active"], 1.0)
++                handle = feat.register_hook(lambda g, _c=corr: g + _c)
++                try:
++                    total.backward()
++                finally:
++                    handle.remove()
++            else:
++                total.backward()
++            return {
++                "model_w": model.weight.grad.detach().clone(),
++                "model_b": model.bias.grad.detach().clone(),
++                "head_w": head.weight.grad.detach().clone(),
++                "adapter_w": adapter.weight.grad.detach().clone(),
++                "adapter_b": adapter.bias.grad.detach().clone(),
++            }
++
++        base = _run(False)
++        hook = _run(True)
++        # head and adapter parameter gradients are untouched by a feature-space
++        # correction (the correction is a constant added at the feature tensor)
++        for key in ("head_w", "adapter_w", "adapter_b"):
++            self.assertTrue(torch.allclose(base[key], hook[key], atol=1e-6),
++                            msg=f"{key} changed by feature hook")
++        # backbone gradient changes exactly by the correction propagated through
++        # the linear model: d(total)/dW = (g + corr) x^T
++        self.assertFalse(torch.allclose(base["model_w"], hook["model_w"], atol=1e-7))
++        # explicit equivalent: add the constant feature correction as a loss
++        model.zero_grad(); head.zero_grad(); adapter.zero_grad()
++        feat = model(x)
++        feat_cls = route_gradient(feat, P, None)
++        feat_kd = feat.view_as(feat)
++        logits = head(feat_cls)
++        cls_loss = F.cross_entropy(logits, y)
++        kd_loss = F.mse_loss(adapter(feat_kd), target.detach())
++        routed = torch.autograd.grad(cls_loss, feat, retain_graph=True)[0]
++        corr, _ = functional_innovation_reinvestment(
++            routed.detach(), logits.detach(), y, head.weight.detach(), P, old_fisher)
++        total = cls_loss + kd_loss + (feat * corr.detach()).sum()
++        total.backward()
++        self.assertTrue(torch.allclose(model.weight.grad, hook["model_w"], atol=1e-6))
++        self.assertTrue(torch.allclose(head.weight.grad, hook["head_w"], atol=1e-6))
++        self.assertTrue(torch.allclose(adapter.weight.grad, hook["adapter_w"], atol=1e-6))
++
++    # ------------------------------------------------------------------ V9
++    def test_training_helper_hook_lifecycle_and_fail_closed(self):
++        from approach.bicyc_apg import Appr as APGAppr
++
++        class _Dummy:
++            _fnir_enabled = APGAppr._fnir_enabled
++            _fnir_old_fisher = APGAppr._fnir_old_fisher
++            _fnir_accumulate = APGAppr._fnir_accumulate
++            _fnir_apply_correction = APGAppr._fnir_apply_correction
++
++            def __init__(self, cfg):
++                self._h6_cfg = cfg
++                self.device = torch.device("cpu")
++                self.S = 6
++                self.is_normalization = True
++                self.means = torch.randn(5, 6)
++                self.covs_inverted = torch.eye(6).unsqueeze(0).repeat(5, 1, 1)
++                self.records = []
++
++            def _apg_emit(self, rec):
++                self.records.append(dict(rec))
++
++        cfg = candidate_h6_config("H6-AR-FNIR")
++        dummy = _Dummy(cfg)
++        S, C, B = 6, 4, 8
++        torch.manual_seed(9)
++        feat = torch.randn(B, S, requires_grad=True)
++        head = nn.Linear(S, C, bias=False)
++        crit = CE(C, S, torch.device("cpu"), smoothing=0.0)
++        with torch.no_grad():
++            crit.head.weight.copy_(head.weight)
++        y = torch.randint(0, C, (B,))
++        P = torch.diag(torch.tensor([0.5, 0.8, 1.0, 1.1, 1.0, 0.9]))
++        feat_cls = route_gradient(feat, P, None)
++        logits = crit.head(feat_cls)
++        cls_loss = F.cross_entropy(logits, y)
++        handles = []
++        stats = dummy._fnir_apply_correction(
++            1, 0, 0, cls_loss, logits, y, feat, P.numpy(), handles, 1, crit)
++        self.assertEqual(len(handles), 1)
++        self.assertGreaterEqual(stats["fnir_active"], 0.0)
++        # remove handles as train_backbone's finally does; the feature tensor
++        # must carry no leftover hook
++        for h in handles:
++            h.remove()
++        self.assertEqual(len(getattr(feat, "_backward_hooks", None) or {}), 0)
++        # fail closed on non-zero smoothing: no hook, reason code 1
++        crit_bad = CE(C, S, torch.device("cpu"), smoothing=0.1)
++        handles2 = []
++        stats2 = dummy._fnir_apply_correction(
++            1, 0, 0, cls_loss, logits, y, feat, P.numpy(), handles2, 1, crit_bad)
++        self.assertEqual(len(handles2), 0)
++        self.assertEqual(stats2["fnir_fail_closed"], 1.0)
++        self.assertEqual(stats2["fnir_reason_code"], 1.0)
++        # flag off -> _fnir_enabled False
++        dummy_off = _Dummy(H6InvariantConfig())
++        self.assertFalse(dummy_off._fnir_enabled())
++
++    # ------------------------------------------------------------------ V10
++    def test_handles_removed_on_exception_path(self):
++        torch.manual_seed(2)
++        x = torch.randn(4, 3, requires_grad=True)
++        handles = []
++        try:
++            handles.append(x.register_hook(lambda g: g + 1.0))
++            raise RuntimeError("boom")
++        except RuntimeError:
++            pass
++        finally:
++            for h in handles:
++                h.remove()
++        self.assertEqual(len(getattr(x, "_backward_hooks", None) or {}), 0)
++        # source contract: train_backbone removes every handle in finally and
++        # appends the FNIR hook to the same handles list
++        src = (ROOT / "src/approach/bicyc_apg.py").read_text(encoding="utf-8")
++        self.assertIn("handles.append(features.register_hook(_fnir_feature_hook))", src)
++        self.assertIn("for handle in handles:", src)
++        self.assertIn("handle.remove()", src)
++
++    # ------------------------------------------------------------------ V11
++    def test_config_registry_and_source_wiring(self):
++        default = H6InvariantConfig()
++        self.assertFalse(default.use_functional_innovation_reinvestment)
++        self.assertFalse(default.use_pooled_view_query_readout)
++        cfg = candidate_h6_config("H6-AR-FNIR")
++        self.assertTrue(cfg.use_functional_innovation_reinvestment)
++        self.assertTrue(cfg.use_pooled_view_query_readout)
++        self.assertTrue(cfg.use_two_view_flip_consistent_readout)
++        self.assertEqual(cfg, candidate_h6_config("H6-AR"))
++        self.assertIn("H6-AR-FNIR", candidate_h6_config_ids())
++        # default-off legacy path stays off
++        self.assertFalse(candidate_h6_config("C015").use_functional_innovation_reinvestment)
++        # required files exist and telemetry event name is present
++        self.assertTrue((ROOT / "src/approach/h6_functional_innovation.py").is_file())
++        apg_src = (ROOT / "src/approach/bicyc_apg.py").read_text(encoding="utf-8")
++        self.assertIn('"event": "h6_functional_innovation"', apg_src)
++        self.assertEqual(apg_src.count('"event": "h6_functional_innovation"'), 2)
++        cfg_src = (ROOT / "src/approach/glia61/config.py").read_text(encoding="utf-8")
++        self.assertIn("use_functional_innovation_reinvestment=True", cfg_src)
++        self.assertIn('table["H6-AR-FNIR"] = dict(table["H6-AR"])', cfg_src)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -80,7 +80,8 @@ Interpretation: C111 does not weaken old-readout-sensitive directions. It reinve
 ## 4. Implementation status in this branch
 
 - Added src/approach/h6_functional_innovation.py with old_readout_margin_fisher, empirical_ce_fisher, and functional_innovation_reinvestment.
-- This helper is deliberately not yet enabled in the production training path. Executor taskbook owns wiring, tests, identity probe, and staged experiments.
+- Added tests/test_h6_functional_innovation.py for PSD/permutation invariance, analytic CE-gradient identity, identity-APG no-op, attenuation-subspace confinement, boundedness, and fail-closed behavior.
+- The helper is deliberately not yet enabled in the production training path. Executor taskbook owns wiring, extended hook tests, identity probe, and staged experiments.
 - Exact PVQ parent is frozen at 08d06ee8; do not silently rebase onto C109/SCC or another evolving H6-AR branch.
 
 ## 5. Falsifiable predictions

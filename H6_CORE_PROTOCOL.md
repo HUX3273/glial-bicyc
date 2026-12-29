@@ -20,9 +20,9 @@
 
 ## 3. Acceptance baseline
 
-The only performance acceptance baseline is the **protocol-matched official BiCyc B0**, with the same dataset split, T10 protocol, budget, seed, and metric implementation. Original H6 is the candidate starting point, not the acceptance baseline.
+The sole performance acceptance baseline is **B0-H6WEIGHT** (the official BiCyc B0 after hyperparameter search, which is the better-performing version of Official-B0), matched on dataset split, protocol, budget, seed and metric implementation. There is no separate Official-B0 vs B0-H6WEIGHT identity gap; this identity resolution is final and must not be re-litigated. Original H6 is the candidate starting point, not the acceptance baseline.
 
-For each seed independently, preserve the complete stage×task `acc_tag` matrix and all provenance. Pair seed s only with official B0 seed s.
+For each seed independently, preserve the complete stage×task `acc_tag` matrix and all provenance. Pair seed s only with the B0-H6WEIGHT reference seed s (`tools/autoresearch/reference/b0_<stage>.json`).
 
 ## 4. Canonical metrics
 
@@ -57,7 +57,7 @@ All three must pass separately. No metric substitution, cross-seed cherry-pickin
 
 ## 7. Research boundary
 
-Every candidate modification must remain internal to H6's LEBT/APG/BiCyc learning path. No external protection controller, new mechanism family, task-ID-specific rule, protocol leakage, exemplar replay, or task-specific manual tuning. One mathematically explicit H6-internal change per iteration. Preserve the official BiCyc B0 as the only acceptance baseline.
+Every candidate modification must remain internal to H6's LEBT/APG/BiCyc learning path. No external protection controller, new mechanism family, task-ID-specific rule, protocol leakage, exemplar replay, or task-specific manual tuning. One mathematically explicit H6-internal change per iteration. Preserve the B0-H6WEIGHT official acceptance baseline as the sole comparator.
 
 ## 8. Minimal validation
 

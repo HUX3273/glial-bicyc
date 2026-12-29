@@ -210,6 +210,9 @@ def apply_gate_policy(result):
     result["gate_policy_version"] = policy
     result["gate_pass_10ep"] = verdict["verdict"] == R.STAGE_PASSED
     result["vector"] = verdict["vector"]
+    for field in ("channel", "strict_reasons", "tail_advantage", "research_asset", "promotion_priority"):
+        if verdict.get(field) is not None:
+            result[field] = verdict[field]
     for proto in PROTOCOLS:
         po = result["protocols"][proto]
         per = po.get("per_seed") or []
@@ -279,7 +282,7 @@ def _refresh_coverage_fields(out, policy=None):
         po["terminal_coverage"] = cov / float(k)
         po["per_seed_coverage_counts"] = per_counts
         po["per_seed_coverage_pass"] = per_ok
-        po["coverage_pass"] = per_ok if policy == "v3_strict" else cov >= req
+        po["coverage_pass"] = per_ok if policy in ("v3_strict",) + R.V4_POLICIES else cov >= req
         po["gate_pass"] = all(float(v) > 0.0 for v in (po.get("mean_signed_deltas") or {}).values()) and po["coverage_pass"]
     return out
 

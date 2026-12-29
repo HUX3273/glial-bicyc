@@ -892,7 +892,15 @@ def migrate_state(state):
         state.setdefault("evidence_archive", {})
         state.setdefault("policy_version", "v3_stage_dependent")
     target_policy = str(C.CFG.get("gate_policy_version") or "v2")
-    if target_policy == "v3_strict":
+    if target_policy in R.V4_POLICIES:
+        # v4 dual-channel promotion (2026-12-29): in-flight candidates migrate
+        # to v4_dual_channel; historical verdicts keep their original policy tag.
+        terminal = ("stage10_failed", "stage30_failed", "stage200_failed", "superseded", "accepted")
+        for cid, c in (state.get("candidates") or {}).items():
+            if c.get("gate_policy") in ("v2", "v3_strict") and c.get("status") not in terminal:
+                c["gate_policy"] = target_policy
+        state["gate_policy_version"] = target_policy
+    elif target_policy == "v3_strict":
         # Formal strict gate (2026-12-23): candidates still in flight (no final
         # stage verdict yet) are migrated to v3_strict; historical failed /
         # accepted candidates keep their original policy tag for the audit trail.
@@ -1020,7 +1028,7 @@ def choose_parent(state):
     """Select the development parent from the Pareto archive (never one scalar)."""
     arch = []
     for e in (state.get("pareto_archive") or []):
-        if e.get("source") != "trial" or e.get("gate_policy") not in ("v2", "v3_strict"):
+        if e.get("source") != "trial" or e.get("gate_policy") not in ("v2", "v3_strict") + R.V4_POLICIES:
             continue
         c = (state.get("candidates") or {}).get(e.get("candidate_id")) or {}
         if c.get("status") in ("stage30_failed", "stage200_failed", "superseded"):
@@ -1054,7 +1062,7 @@ def consider_checkpoint(state, cand, sha, res, vec):
     pol = C.CFG["checkpoint_policy"]
     tol = float(pol["max_protocol_regression_pp"])
     min_pos = int(pol["min_positive_metrics_for_parent"])
-    eligible = (policy in ("v2", "v3_strict") and vec and min(vec.values()) >= -tol
+    eligible = (policy in ("v2", "v3_strict") + R.V4_POLICIES and vec and min(vec.values()) >= -tol
                 and R.positive_count(vec) >= min_pos)
     advanced = False
     if eligible:
@@ -1209,13 +1217,11 @@ GOAL_TEMPLATE = (
     "identity/activation/tests; do NOT launch training yourself. HARD STAGE-DEPENDENT SEED POLICY: "
     "10ep and 30ep use seed 0 only; 200ep uses seeds 0 and 1; seed 1 is prohibited at 10ep/30ep; "
     "seed 2/3 are prohibited everywhere. "
-    "Strict gate policy v3_strict (effective 2026-12-23, applies at EVERY stage): the trial must pass "
-    "integrity/canonical/identity checks AND all six P0/P3 signed deltas must be strictly > 0 "
-    "(A_last and A_inc > B0-H6WEIGHT, F_last < B0-H6WEIGHT) AND terminal task coverage must be >= 80% "
-    "on both protocols (P0 >= 8/10, P3 >= 16/20). Any tie or single negative metric fails the stage; "
-    "there is no partial-victory threshold and no cross-protocol compensation. 10ep and 30ep are judged "
-    "on seed 0 only; 200ep is judged on the two-seed (0,1) mean with EACH seed individually required "
-    "to reach >= 80% terminal coverage on P0 and P3. "
+    "Strict gate policy v4_dual_channel (effective 2026-12-29): identity/canonical/seed integrity is mandatory. "
+    "BASELINE IDENTITY RESOLVED (closed, not open for discussion): B0-H6WEIGHT is the official BiCyc B0 after hyperparameter search and is the better-performing version of Official-B0; it is the sole official acceptance comparator, and no separate Official-B0 identity gap or comparison exists. "
+    "10ep and 30ep have TWO channels: Channel A formal performance (all six P0/P3 signed deltas > 0 AND terminal task coverage >= 80% on P0/P3) OR Channel B tail exploration (last-30% tasks: P0 last 3, P3 last 6; 10ep TailD>0 and TailCoverage>=2/3 on both protocols; 30ep additionally A_last>0 and A_inc>0 on both protocols, TailI>0, d_F_last>=-1.5pp calibrated non-inferiority, no catastrophic degradation). Channel B is a research-budget promotion, NOT formal performance acceptance. "
+    "200ep final acceptance is Channel A ONLY (all six two-seed (0,1) mean signed deltas strictly > 0 AND EACH seed's terminal coverage >=80% on P0 and P3; no Tail exemption); failed 200ep is classified as FINAL_ACCEPTED/RESEARCH_ASSET_RETENTION/RESEARCH_ASSET_ACQUISITION/REJECTED with TailD/TailI/TailR/TailCoverage reported. "
+    "10ep and 30ep are judged on seed 0 only; 200ep is judged on the two-seed (0,1) mean with EACH seed individually required to reach >= 80% terminal coverage on P0 and P3. "
     "Single-seed results are screening evidence and must never be described as cross-seed robustness. "
     "Mechanism evidence is required: add an HTML comment block in your candidate card "
     "<!-- H6_MECHANISM_EVIDENCE {{\"hypothesis\":\"...\",\"activation_counts\":[\"pgq\",\"lebt\",\"apg\"],"
@@ -1369,8 +1375,17 @@ def prepromotion_guard(cand, sha, res):
             tf = ct.get("files") or {}
             crit_bad = [k for k in sorted(_CRITICAL_PIN_PATHS) if cf.get(k) != tf.get(k)]
             key_diff = sorted(set(cf) ^ set(tf))
-            pins_same = bool(cf and tf and not crit_bad and not key_diff)
-            pin_detail = ("critical pins match controller" if pins_same
+            mig = cfg.get("pin_migration_policy") or {}
+            migration_ok = bool(
+                mig and ok_pins and not key_diff
+                and str(cand.get("gate_policy")) == str(mig.get("from_gate_policy"))
+                and str(C.CFG.get("gate_policy_version")) == str(mig.get("to_gate_policy"))
+                and crit_bad
+                and set(crit_bad).issubset(set(mig.get("critical_pins_allowed_to_advance") or [])))
+            pins_same = bool(cf and tf and not key_diff and (not crit_bad or migration_ok))
+            pin_detail = ("critical pins match controller" if pins_same and not crit_bad
+                          else "v4 gate-policy migration exception; critical pins advanced: %s" % crit_bad
+                          if migration_ok
                           else "critical_pin_mismatch=%s key_set_diff=%s" % (crit_bad[:4], key_diff[:4]))
         except Exception as exc:  # noqa: BLE001
             pin_detail = "pins parse error: %r" % exc
@@ -3142,7 +3157,7 @@ def _experiment_command(cand, stage, policy_hint=None, root_dir=None):
         return [PY, str(tools_dir / "h6_verify.py"), "--stage", "10ep"]
     return [PY, str(tools_dir / "stage_validate.py"), "--candidate", cand["candidate_sha"],
             "--candidate-id", cand["id"], "--stage", stage,
-            "--gate-policy", policy_hint or "v3_strict"]
+            "--gate-policy", policy_hint or str(C.CFG.get("gate_policy_version") or "v3_strict")]
 
 
 def _experiment_identity_fields(cand, stage):
@@ -4246,6 +4261,7 @@ def _archive_and_complete_stage10(state, cand, res, gi, guard_ok, guard_checks, 
         "artifact": str(LIFECYCLE / "verify" / sha[:12] / "result.json"),
         "evidence_commit": ev.get("remote_commit") or ev.get("commit"),
     })
+    summary.update(_v4_gate_fields(gi, "10ep"))
     passed = gi.get("verdict") == R.STAGE_PASSED and bool(guard_ok)
     if passed:
         consider_checkpoint(state, cand, sha, res, gi.get("vector") or {})
@@ -5836,6 +5852,19 @@ def summarize_validation(res):
     return out
 
 
+def _v4_gate_fields(gi, stage):
+    """Persist v4 dual-channel / Tail Advantage / research-asset diagnostics."""
+    if not gi or not gi.get("tail_advantage"):
+        return {}
+    return {
+        "promotion_channel": gi.get("channel"),
+        "strict_reasons": gi.get("strict_reasons"),
+        "tail_advantage": gi.get("tail_advantage"),
+        "research_asset": gi.get("research_asset"),
+        "promotion_priority": gi.get("promotion_priority"),
+        "gate_rule": gi.get("gate_rule"),
+    }
+
 
 def write_candidate_report(cand):
     REPORTS.mkdir(parents=True, exist_ok=True)
@@ -6122,6 +6151,7 @@ def _finalize_validation_success(state, cand, stage, res, gi, policy, exp_rec=No
         "gate_verdict": gi_after["verdict"], "gate_reasons": gi_after.get("reasons"),
         "vector": gi_after.get("vector") or gi.get("vector") or {},
     })
+    summary.update(_v4_gate_fields(gi_after, stage))
     cand["stage_status"] = gi_after["verdict"]
     cand["%s_summary" % key] = summary
     cand["updated_at"] = utc()

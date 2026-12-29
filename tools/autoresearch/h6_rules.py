@@ -151,6 +151,160 @@ def positive_count(vec):
     return sum(1 for v in vec.values() if float(v) > 0.0)
 
 
+V4_POLICIES = ("v4_dual_channel", "v4", "dual_channel_v4")
+RESEARCH_ASSET_CLASSES = ("FINAL_ACCEPTED", "RESEARCH_ASSET_RETENTION",
+                          "RESEARCH_ASSET_ACQUISITION", "REJECTED")
+
+
+def tail_advantage(result, stage, cfg=None):
+    """Compute Tail Advantage on the last 30% of tasks from raw accuracy matrices.
+
+    TailD = mean(D_t), TailI = mean(I_t), TailR = mean(R_t), TailCoverage =
+    fraction of tail tasks with D_t >= 0, where D_t is candidate final minus
+    matched B0 final, I_t is candidate diagonal minus B0 diagonal, and
+    R_t = D_t - I_t.  This is an evaluation-only grouping: it never enters
+    training and never introduces task-ID/position parameters.
+    """
+    cfg = get_cfg(cfg)
+    exp = cfg.get("v4_exploration") or {}
+    frac = float(exp.get("tail_fraction", 0.3))
+    synthetic = bool(result.get("synthetic_fixture"))
+    ref = None if synthetic else _b0_reference(stage)
+    out = {"definition": {
+        "tail_fraction": frac,
+        "D_t": "candidate final[t] - matched B0 final[t]",
+        "I_t": "candidate diagonal[t] - matched B0 diagonal[t]",
+        "R_t": "D_t - I_t (relative post-diagonal advantage; NOT recovery, NOT official F_last)",
+        "TailCoverage": "fraction of tail tasks with D_t >= 0 (ties count)",
+        "scope": "evaluation-only last-30% task grouping; no task-ID or position feature in training"},
+        "tail_fraction": frac, "stage": stage, "protocols": {}}
+    for proto in PROTOCOLS:
+        po = (result.get("protocols") or {}).get(proto) or {}
+        k = int(cfg["protocols"][proto]["num_tasks"])
+        tail_n = max(1, int(round(frac * k)))
+        idx = list(range(k - tail_n, k))
+        per_seed = {}
+        for ps in po.get("per_seed") or []:
+            seed = str(ps.get("seed"))
+            cm = ps.get("matrix")
+            if not isinstance(cm, list) or len(cm) != k:
+                return None
+            if synthetic:
+                bm = ps.get("b0_matrix")
+            else:
+                bm = ((ref.get(proto) or {}).get(seed) or {}).get("matrix")
+            if not isinstance(bm, list) or len(bm) != k:
+                return None
+            D = [float(cm[-1][t]) - float(bm[-1][t]) for t in idx]
+            I = [float(cm[t][t]) - float(bm[t][t]) for t in idx]
+            R = [(float(cm[-1][t]) - float(cm[t][t]))
+                 - (float(bm[-1][t]) - float(bm[t][t])) for t in idx]
+            per_seed[seed] = {
+                "TailD": mean(D), "TailI": mean(I), "TailR": mean(R),
+                "TailCoverage": sum(1 for x in D if x >= 0.0) / float(len(D)),
+                "tail_coverage_count": sum(1 for x in D if x >= 0.0),
+                "tail_tasks": idx, "D": D, "I": I, "R": R}
+        if not per_seed:
+            return None
+        agg = {}
+        for field in ("TailD", "TailI", "TailR", "TailCoverage"):
+            agg[field] = mean(float(v[field]) for v in per_seed.values())
+        out["protocols"][proto] = {"tail_n": tail_n, "tail_tasks": idx,
+                                   "per_seed": per_seed, "mean": agg}
+    return out
+
+
+def overall_ir(result, stage, cfg=None):
+    """Overall mean I (immediate acquisition gap) and R (relative retention) per protocol."""
+    cfg = get_cfg(cfg)
+    synthetic = bool(result.get("synthetic_fixture"))
+    ref = None if synthetic else _b0_reference(stage)
+    out = {}
+    for proto in PROTOCOLS:
+        po = (result.get("protocols") or {}).get(proto) or {}
+        k = int(cfg["protocols"][proto]["num_tasks"])
+        per_seed = {}
+        for ps in po.get("per_seed") or []:
+            seed = str(ps.get("seed"))
+            cm = ps.get("matrix")
+            bm = ps.get("b0_matrix") if synthetic else ((ref.get(proto) or {}).get(seed) or {}).get("matrix")
+            if not isinstance(cm, list) or len(cm) != k or not isinstance(bm, list) or len(bm) != k:
+                return None
+            I = [float(cm[t][t]) - float(bm[t][t]) for t in range(k)]
+            R = [(float(cm[-1][t]) - float(cm[t][t]))
+                 - (float(bm[-1][t]) - float(bm[t][t])) for t in range(k)]
+            per_seed[seed] = {"mean_I": mean(I), "mean_R": mean(R)}
+        if not per_seed:
+            return None
+        out[proto] = {"per_seed": per_seed,
+                      "mean_I": mean(v["mean_I"] for v in per_seed.values()),
+                      "mean_R": mean(v["mean_R"] for v in per_seed.values())}
+    return out
+
+
+def research_asset_classification(result, gate_out, stage, cfg=None):
+    """Classify a 200ep result into FINAL_ACCEPTED / RESEARCH_ASSET_* / REJECTED.
+
+    This classification never overrides the formal acceptance verdict: a
+    research asset is a preserved mechanism base, not a passing candidate.
+    """
+    cfg = get_cfg(cfg)
+    asset = cfg.get("research_asset") or {}
+    min_r = float(asset.get("min_mean_R_pp", 1.0))
+    min_i = float(asset.get("min_mean_I_pp", 1.0))
+    base = {"verdict": gate_out.get("verdict"), "thresholds": {"min_mean_R_pp": min_r,
+                                                               "min_mean_I_pp": min_i},
+            "per_protocol": {}, "class": "REJECTED", "reasons": []}
+    if gate_out.get("verdict") == STAGE_PASSED:
+        base["class"] = "FINAL_ACCEPTED"
+        base["reasons"].append("formal 200ep acceptance gate passed")
+        return base
+    if stage != "200ep":
+        return base
+    ir = overall_ir(result, stage, cfg)
+    if not ir:
+        base["reasons"].append("I/R not computable from raw matrices")
+        return base
+    base["per_protocol"] = {p: {"mean_I": round(ir[p]["mean_I"], 4),
+                                "mean_R": round(ir[p]["mean_R"], 4)} for p in PROTOCOLS}
+    retention = all(ir[p]["mean_R"] >= min_r for p in PROTOCOLS) and any(
+        ir[p]["mean_I"] < 0.0 for p in PROTOCOLS)
+    acquisition = all(ir[p]["mean_I"] >= min_i for p in PROTOCOLS) and any(
+        ir[p]["mean_R"] <= 0.0 for p in PROTOCOLS)
+    if retention:
+        base["class"] = "RESEARCH_ASSET_RETENTION"
+        base["reasons"].append("both protocols have mean_R >= %.2f pp with an immediate-acquisition deficit" % min_r)
+    elif acquisition:
+        base["class"] = "RESEARCH_ASSET_ACQUISITION"
+        base["reasons"].append("both protocols have mean_I >= %.2f pp with a relative-retention deficit" % min_i)
+    else:
+        base["reasons"].append("no cross-protocol retention or acquisition asset signature")
+    return base
+
+
+def promotion_priority(result, gate_out, stage, cfg=None):
+    """GPU-budget priority signal (diagnostic only; never overrides the Gate)."""
+    tail = tail_advantage(result, stage, cfg)
+    if not tail:
+        return {"rank_tier": 4, "reason": "tail advantage unavailable"}
+    ok_d = all(tail["protocols"][p]["mean"]["TailD"] > 0 for p in PROTOCOLS)
+    ok_i = all(tail["protocols"][p]["mean"]["TailI"] > 0 for p in PROTOCOLS)
+    cov = mean(tail["protocols"][p]["mean"]["TailCoverage"] for p in PROTOCOLS)
+    if ok_d and ok_i and cov >= 2.0 / 3.0:
+        tier, reason = 1, "both protocols TailD>0 and TailI>0 with TailCoverage>=2/3"
+    elif (gate_out.get("research_asset") or {}).get("class") == "RESEARCH_ASSET_RETENTION":
+        tier, reason = 2, "retention asset with acquisition deficit"
+    elif gate_out.get("verdict") == STAGE_PASSED and gate_out.get("metrics_positive", 0) < 6:
+        tier, reason = 3, "exploratory Channel B pass with partial aggregate metrics"
+    elif ok_d:
+        tier, reason = 4, "tail terminal advantage without consistent acquisition signal"
+    else:
+        tier, reason = 5, "no consistent cross-protocol tail advantage"
+    return {"rank_tier": tier, "reason": reason,
+            "tail_coverage_mean": round(cov, 4), "tail_d_positive_both": ok_d,
+            "tail_i_positive_both": ok_i}
+
+
 import hashlib as _hl_unused
 
 
@@ -172,7 +326,50 @@ def gate_policy_spec(stage, cfg=None, policy=None):
         protos[proto] = {"num_tasks": num, "coverage_min_count": need,
                          "coverage_min_ratio": round(need / float(num), 6)}
     multi = len(seeds) > 1
-    if policy == "v3_strict":
+    if policy in V4_POLICIES:
+        exp = cfg.get("v4_exploration") or {}
+        asset = cfg.get("research_asset") or {}
+        tail_frac = float(exp.get("tail_fraction", 0.3))
+        tail_counts = {proto: max(1, int(round(tail_frac * int(cfg["protocols"][proto]["num_tasks"]))))
+                       for proto in PROTOCOLS}
+        agg = {
+            "metric_computation": "official_metrics(per_seed_candidate_matrix) computed independently per seed, and official_metrics(per_seed_frozen_b0_matrix) per seed; never official_metrics(mean_of_matrices)",
+            "six_delta_formula": ("mean_over_seeds(per_seed_signed_delta)" if multi
+                                  else "per_seed0_signed_delta"),
+            "channel_A": {
+                "kind": "formal_performance_promotion",
+                "six_delta_threshold": "strictly_greater_than_zero (6/6 cells must pass)",
+                "coverage_scope": "EVERY seed individually on EACH protocol independently" if multi else "seed0 on each protocol independently",
+                "coverage_min": protos,
+                "applies_to": ["10ep", "30ep", "200ep"],
+            },
+            "channel_B": {
+                "kind": "tail_exploration_promotion",
+                "applies_to": ["10ep", "30ep"],
+                "never_applies_to": ["200ep"],
+                "tail_definition": "last %.0f%% of tasks (P0 %d, P3 %d); evaluation-only, never a training feature"
+                                   % (100 * tail_frac, tail_counts["P0"], tail_counts["P3"]),
+                "tail_metrics": ["TailD", "TailI", "TailR", "TailCoverage"],
+                "tail_coverage_min_fraction": float(exp.get("tail_coverage_min_fraction", 2.0 / 3.0)),
+                "forget_noninferiority_gain_pp": float(exp.get("forget_noninferiority_gain_pp", -1.5)),
+                "catastrophic_min": exp.get("catastrophic_min", {}),
+                "coverage_floor": exp.get("coverage_floor", {}),
+                "10ep_requirements": "P0/P3 TailD>0 and TailCoverage>=2/3, no catastrophic degradation, full task I/R/D preserved",
+                "30ep_requirements": "P0/P3 A_last>0 and A_inc>0, TailD>0, TailI>0, TailCoverage>=2/3, d_F_last>=-epsilon_F, no catastrophic degradation, identity/integrity OK",
+            },
+            "research_assets": {
+                "applies_to": "200ep failed formal gate only (never overrides acceptance)",
+                "classes": list(RESEARCH_ASSET_CLASSES),
+                "min_mean_R_pp": float(asset.get("min_mean_R_pp", 1.0)),
+                "min_mean_I_pp": float(asset.get("min_mean_I_pp", 1.0)),
+            },
+        }
+        ties = {"six_deltas": "tie (==0) fails", "coverage": "tie (==B0 task accuracy) counts toward coverage",
+                "tail_d": "strictly > 0", "tail_i": "strictly > 0", "tail_coverage": "tie (D_t==0) counts"}
+        ok_rule = ("10ep/30ep: Channel A formal (all six mean deltas >0 and 80% per-seed coverage) OR "
+                   "Channel B tail exploration (stage-specific TailD/TailI/TailCoverage + non-catastrophic guard); "
+                   "200ep: Channel A formal acceptance ONLY, plus research-asset classification on failure")
+    elif policy == "v3_strict":
         agg = {
             "metric_computation": "official_metrics(per_seed_candidate_matrix) computed independently per seed, and official_metrics(per_seed_frozen_b0_matrix) per seed; never official_metrics(mean_of_matrices)",
             "per_seed_signed_delta": {
@@ -361,7 +558,7 @@ def evaluate_gate(stage, result, cfg=None, policy=None, recompute_canonical=True
         out["reasons"].extend(bad or ["legacy strict gate satisfied"])
         return out
 
-    if policy in ("v3_strict", "strict_v3", "strict_v2"):
+    if policy in ("v3_strict", "strict_v3", "strict_v2") or policy in V4_POLICIES:
         # Formal strict gate (protocol section 6, effective 2026-12-23):
         #   * ALL six P0/P3 signed deltas must be strictly > 0 on the stage's
         #     canonical evidence (seed0 for 10ep/30ep, two-seed mean for 200ep).
@@ -444,6 +641,62 @@ def evaluate_gate(stage, result, cfg=None, policy=None, recompute_canonical=True
                     return out
             coverage_counts[proto] = counts
         out["coverage_counts"] = coverage_counts
+        strict_reasons = list(reasons)
+        if policy in V4_POLICIES:
+            tail = tail_advantage(result, stage, cfg)
+            out["tail_advantage"] = tail
+            out["channel"] = "A_formal_performance" if not strict_reasons else None
+            out["strict_reasons"] = strict_reasons
+            if strict_reasons and stage in ("10ep", "30ep"):
+                exp = cfg.get("v4_exploration") or {}
+                cov_min = float(exp.get("tail_coverage_min_fraction", 2.0 / 3.0))
+                eps_f = float(exp.get("forget_noninferiority_gain_pp", -1.5))
+                cat = exp.get("catastrophic_min") or {}
+                floor = exp.get("coverage_floor") or {}
+                b_reasons = []
+                if tail:
+                    for proto in PROTOCOLS:
+                        agg = tail["protocols"][proto]["mean"]
+                        if not (agg["TailD"] > 0.0):
+                            b_reasons.append("channel B %s TailD %.4f <= 0" % (proto, agg["TailD"]))
+                        if agg["TailCoverage"] < cov_min:
+                            b_reasons.append("channel B %s TailCoverage %.3f < %.3f" % (
+                                proto, agg["TailCoverage"], cov_min))
+                        if stage == "30ep":
+                            if not (agg["TailI"] > 0.0):
+                                b_reasons.append("channel B %s TailI %.4f <= 0" % (proto, agg["TailI"]))
+                            for m in ("d_A_last", "d_A_inc"):
+                                if not (vec["%s.%s" % (proto, m)] > 0.0):
+                                    b_reasons.append("channel B %s.%s %.4f <= 0" % (proto, m, vec["%s.%s" % (proto, m)]))
+                            if vec["%s.d_F_last" % proto] < eps_f:
+                                b_reasons.append("channel B %s.d_F_last %.4f < non-inferiority %.4f" % (
+                                    proto, vec["%s.d_F_last" % proto], eps_f))
+                else:
+                    b_reasons.append("channel B tail advantage not computable from raw matrices")
+                for k in sorted(vec):
+                    limit = cat.get(k)
+                    if limit is not None and vec[k] < float(limit):
+                        b_reasons.append("channel B catastrophic %s %.4f < %.4f" % (k, vec[k], float(limit)))
+                for proto in PROTOCOLS:
+                    need = floor.get(proto)
+                    cnt = (coverage_counts.get(proto) or [-1])[0]
+                    if need is not None and cnt < int(need):
+                        b_reasons.append("channel B coverage floor %s s0 %d/%d < %d" % (
+                            proto, cnt, int(cfg["protocols"][proto]["num_tasks"]), int(need)))
+                if not b_reasons:
+                    out["channel"] = "B_tail_exploration"
+                    out["verdict"] = STAGE_PASSED
+                    out["gate_rule"] = cfg["stages"][stage]["rule"]
+                    out["reasons"] = ["Channel B tail exploration pass (formal Channel A unmet: %s)"
+                                      % "; ".join(strict_reasons)]
+                    out["promotion_priority"] = promotion_priority(result, out, stage, cfg)
+                    return out
+                out["channel_b_reasons"] = b_reasons
+            if stage == "200ep":
+                out["verdict"] = STAGE_PASSED if not strict_reasons else ALGORITHM_GATE_FAILED
+                out["channel"] = "A_formal_performance_passed" if not strict_reasons else "A_formal_performance_failed"
+                out["research_asset"] = research_asset_classification(result, out, stage, cfg)
+                out["promotion_priority"] = promotion_priority(result, out, stage, cfg)
         ok = not reasons
         out["verdict"] = STAGE_PASSED if ok else ALGORITHM_GATE_FAILED
         out["gate_rule"] = cfg["stages"][stage]["rule"]

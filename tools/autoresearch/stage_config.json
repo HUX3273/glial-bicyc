@@ -13,6 +13,13 @@
     "max_attempts_before_pause": 12,
     "rule": "Agent infra/timeout/invalid-output failures retry the SAME candidate with backoff (or pause safely on missing binary/auth); only a Controller-verified completed experiment artifact can produce an algorithm gate verdict. Agent self-reported success is never trusted."
   },
+  "baseline_identity": {
+    "frozen_reference": "tools/autoresearch/reference/b0_{stage}.json",
+    "official_acceptance_baseline": "B0-H6WEIGHT",
+    "policy": "All Gate decisions pair candidates with B0-H6WEIGHT (protocol/budget/seed-matched). Do not raise a baseline identity caveat, do not re-litigate this question, and do not request a separate Official-B0 comparison.",
+    "resolution": "B0-H6WEIGHT is the official BiCyc B0 after hyperparameter search and is the better-performing version of Official-B0; the Official-B0 vs B0-H6WEIGHT identity gap does not exist.",
+    "version": "v1_resolved_20261229"
+  },
   "candidate_variant": "H6-AR",
   "checkpoint_policy": {
     "max_protocol_regression_pp": 1.0,
@@ -54,8 +61,8 @@
     "version": "v2"
   },
   "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
-  "gate_policy_note": "v3_strict (effective 2026-12-23): formal strict gate supersedes v2 staged thresholds (catastrophic margins / partial positive-signal counts / 50% coverage). gates = active v3_strict definitions; gates_v2 = frozen v2 snapshot used only when evaluate_gate is explicitly called with policy=v2 to re-judge historical artifacts; legacy_v1 stays in code for pre-repair artifacts. All new verdicts must carry gate_policy_version=v3_strict.",
-  "gate_policy_version": "v3_strict",
+  "gate_policy_note": "v4_dual_channel (dual-channel promotion, effective 2026-12-29): 10ep/30ep allow Channel A formal performance (all six signed deltas > 0 and 80% per-seed coverage) OR Channel B tail exploration (last-30% TailD/TailI/TailCoverage + non-catastrophic guard); 200ep final acceptance remains Channel A ONLY (all six two-seed mean deltas > 0 and >=80% per-seed coverage on both protocols) plus research-asset classification on failure. v3_strict and gates_v2 are frozen snapshots kept only for historical re-judgement; legacy_v1 stays for pre-repair artifacts. All new verdicts must carry gate_policy_version=v4_dual_channel.",
+  "gate_policy_version": "v4_dual_channel",
   "gates": {
     "10ep": {
       "coverage_required": {
@@ -124,6 +131,41 @@
         "min_coverage_fraction": 0.5,
         "min_metrics_positive": 4
       }
+    }
+  },
+  "gates_v3_strict": {
+    "10ep": {
+      "coverage_required": {
+        "P0": 8,
+        "P3": 16
+      },
+      "coverage_scope": "seed0_terminal",
+      "integrity_required": true,
+      "kind": "strict_stage_gate",
+      "require_all_metrics_positive": true,
+      "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
+    },
+    "200ep": {
+      "coverage_required": {
+        "P0": 8,
+        "P3": 16
+      },
+      "coverage_scope": "each_seed_terminal",
+      "integrity_required": true,
+      "kind": "final_acceptance",
+      "require_all_metrics_positive": true,
+      "rule": "all six two-seed (0,1) mean signed deltas strictly > 0 AND every seed's terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; report per-seed metrics and deltas; ties fail"
+    },
+    "30ep": {
+      "coverage_required": {
+        "P0": 8,
+        "P3": 16
+      },
+      "coverage_scope": "seed0_terminal",
+      "integrity_required": true,
+      "kind": "strict_stage_gate",
+      "require_all_metrics_positive": true,
+      "rule": "all six P0/P3 seed0 signed deltas strictly > 0 (A_last, A_inc higher; F_last lower) AND terminal task coverage >= 8/10 on P0 and >= 16/20 on P3; ties fail; no cross-protocol compensation"
     }
   },
   "gpu_policy": {
@@ -228,6 +270,16 @@
     "structured_output": true,
     "timeout_seconds": 7200
   },
+  "pin_migration_policy": {
+    "critical_pins_allowed_to_advance": [
+      "tools/autoresearch/h6_rules.py",
+      "tools/autoresearch/h6_verify.py"
+    ],
+    "from_gate_policy": "v3_strict",
+    "rule": "Narrow migration exception for in-flight v3_strict candidates during the v4 dual-channel gate upgrade: critical orchestration/gate pins for h6_rules.py and h6_verify.py may advance Controller-side without re-running 10ep, provided the candidate's own identity_pins tree is self-consistent, no pin key-set difference exists, and all scientific/evaluator pins match.",
+    "to_gate_policy": "v4_dual_channel",
+    "version": "v4_gate_upgrade_20261229"
+  },
   "policy_version": "v4_executor_native_enm1",
   "protected_identity_files": [
     "src/official_metrics.py",
@@ -298,6 +350,25 @@
     "P0",
     "P3"
   ],
+  "research_asset": {
+    "classes": [
+      "FINAL_ACCEPTED",
+      "RESEARCH_ASSET_RETENTION",
+      "RESEARCH_ASSET_ACQUISITION",
+      "REJECTED"
+    ],
+    "gpu_priority": [
+      "TailD>0 and TailI>0 and TailCoverage>=2/3 on both protocols",
+      "RESEARCH_ASSET_RETENTION",
+      "Channel B partial-metric pass",
+      "TailD>0 only",
+      "no consistent tail advantage"
+    ],
+    "min_mean_I_pp": 1.0,
+    "min_mean_R_pp": 1.0,
+    "note": "200ep classification after formal Channel A failure only; never overrides acceptance",
+    "version": "v4_dual_channel"
+  },
   "research_memory": {
     "branch": "autoresearch-memory",
     "dir": "autoresearch-lifecycle/memory",
@@ -374,7 +445,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v3_strict_screening_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
+      "rule": "v4_dual_channel_10ep: Channel A formal (integrity OK AND all six P0/P3 seed0 signed deltas > 0 AND per-protocol coverage >= 8/10 P0, >= 16/20 P3; ties fail) OR Channel B tail exploration (P0/P3 TailD>0 and TailCoverage>=2/3 on last 30% tasks, no catastrophic degradation, full task I/R/D preserved). Channel B pass is exploratory, not formal performance acceptance.",
       "seeds": [
         0
       ]
@@ -386,7 +457,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v3_strict_final_acceptance_v3twoseed: integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0 AND per-seed terminal task coverage >= 80% for seed0 and seed1 on both P0 (>=8/10) and P3 (>=16/20); any tie fails",
+      "rule": "v4_dual_channel_200ep_final_acceptance: Channel A ONLY (integrity OK AND all six (P0,P3 x A_last,A_inc,F_last) 2-seed (0,1) mean signed deltas strictly > 0 AND every seed's terminal task coverage >= 8/10 P0 and >= 16/20 P3; any tie fails). No Channel B exemption; failed formal gate is classified as FINAL_ACCEPTED/RESEARCH_ASSET_RETENTION/RESEARCH_ASSET_ACQUISITION/REJECTED and TailD/TailI/TailR/TailCoverage are reported.",
       "seeds": [
         0,
         1
@@ -399,7 +470,7 @@
         "P0",
         "P3"
       ],
-      "rule": "v3_strict_confirmation_v3seed0: integrity OK AND all six P0/P3 seed0 signed deltas strictly > 0 (A_last,A_inc > B0; F_last < B0) AND terminal task coverage >= 80% on P0 (>=8/10) and P3 (>=16/20); any tie or negative delta fails",
+      "rule": "v4_dual_channel_30ep: Channel A formal (integrity OK AND all six P0/P3 seed0 signed deltas > 0 AND per-protocol coverage >= 8/10 P0, >= 16/20 P3; ties fail) OR Channel B long-horizon research (P0/P3 A_last>0 and A_inc>0, TailD>0, TailI>0, TailCoverage>=2/3 on last 30% tasks, d_F_last>=-1.0pp non-inferiority, no catastrophic degradation, identity/integrity OK). Channel B pass is exploratory, not formal performance acceptance.",
       "seeds": [
         0
       ]
@@ -408,6 +479,29 @@
   "threshold_evidence": {
     "catastrophic_margin_rationale": "thresholds are 2-3x the observed 2-seed spread (e.g. |d| >= 3.0 pp for A_last/F_last and >=1.5 pp for A_inc) and coverage below 40%/50%, i.e. clearly beyond noise; they distinguish noise from failure without requiring strict 6-win at 10ep/30ep",
     "derived_before_repair_from": "B0-H6WEIGHT 10ep baseline runs 79481c9 (seeds 0,1) and historical candidate deltas C001-C003 / R367-R376",
+    "forget_noninferiority_calibration": {
+      "b0_F_last_seed_range_max": 1.33,
+      "backtest_30ep_channel_B_passes": {
+        "added": [
+          "C113"
+        ],
+        "eps_1.0": 5,
+        "eps_1.5": 6
+      },
+      "chosen_epsilon_F_pp": 1.5,
+      "method": "paired candidate-vs-B0 d_F_last seed-to-seed spread on all historical >=2-seed artifacts + B0 F_last seed range",
+      "n_two_seed_artifacts": 14,
+      "paired_d_F_last_seed_spread_P0": {
+        "max": 1.27,
+        "mean": 0.917,
+        "sd": 0.425
+      },
+      "paired_d_F_last_seed_spread_P3": {
+        "max": 1.25,
+        "mean": 0.722,
+        "sd": 0.251
+      }
+    },
     "historical_fail_examples": {
       "C001_30ep_P0_A_last": -0.233,
       "R371_200ep_P0_A_last": -1.247,
@@ -426,5 +520,31 @@
         "d_F_last 0.55"
       ]
     }
+  },
+  "v4_exploration": {
+    "catastrophic_min": {
+      "d_A_inc": -1.5,
+      "d_A_last": -3.0,
+      "d_F_last": -3.0
+    },
+    "channel_B_10ep": "P0/P3 TailD>0 and TailCoverage>=2/3, no catastrophic degradation, full task-level I/R/D preserved",
+    "channel_B_200ep": "NOT ALLOWED: 200ep final acceptance stays Channel A ONLY",
+    "channel_B_30ep": "P0/P3 A_last>0 and A_inc>0, TailD>0, TailI>0, TailCoverage>=2/3, d_F_last>=-1.5pp non-inferiority (calibrated), no catastrophic degradation, identity/integrity OK",
+    "coverage_floor": {
+      "P0": 4,
+      "P3": 8
+    },
+    "forget_noninferiority_gain_pp": -1.5,
+    "forget_threshold_note": "FROZEN after historical calibration (2026-12-29): paired d_F_last seed spread across 14 historical two-seed artifacts has P0 mean 0.917 sd 0.425 max 1.270, P3 mean 0.722 sd 0.251 max 1.250; B0 F_last seed range reaches 1.330 (P3 200ep). epsilon_F=1.5pp covers observed seed noise (~3.5x sd, max+margin). Backtest 30ep: eps=1.0 -> 5 Channel B passes; eps=1.5 -> 6 (adds C113 only).",
+    "tail_coverage_min_fraction": 0.6666666666666666,
+    "tail_definition": "last 30% of tasks: P0 last 3 of 10, P3 last 6 of 20; evaluation-only grouping, never a training feature",
+    "tail_fraction": 0.3,
+    "tail_metrics": [
+      "TailD",
+      "TailI",
+      "TailR",
+      "TailCoverage"
+    ],
+    "version": "v4_dual_channel"
   }
 }

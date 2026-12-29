@@ -58,7 +58,7 @@ def main():
     ap.add_argument("--stage", required=True, choices=["30ep", "200ep"])
     ap.add_argument("--variant", default=C.CFG["candidate_variant"])
     ap.add_argument("--gate-policy", default=str(C.CFG.get("gate_policy_version") or "v3_strict"),
-                    choices=["v3_strict", "v2", "legacy_v1"])
+                    choices=["v4_dual_channel", "v3_strict", "v2", "legacy_v1"])
     args = ap.parse_args()
 
     t0 = time.time()
@@ -109,6 +109,9 @@ def main():
             cached_res["gate_policy_version"] = args.gate_policy
             cached_res["gate_pass"] = verdict_c["verdict"] == R.STAGE_PASSED
             cached_res["vector"] = verdict_c["vector"]
+            for field in ("channel", "strict_reasons", "tail_advantage", "research_asset", "promotion_priority"):
+                if verdict_c.get(field) is not None:
+                    cached_res[field] = verdict_c[field]
             cached_res["reused_from_cache"] = True
             C.write_json_atomic(result_path, cached_res)
             print("[stage_validate] cache HIT experiment_identity=%s; skipping remote run" % (
@@ -209,8 +212,8 @@ def main():
         metrics_pass = all(v > 0.0 for v in mean_deltas.values())
         per_seed_cov_counts = [int(x["coverage_count"]) for x in per_seed]
         per_seed_cov_ok = all(c >= int(required) for c in per_seed_cov_counts)
-        if args.gate_policy == "v3_strict":
-            # strict gate: every seed must individually reach >=80% terminal coverage
+        if args.gate_policy in ("v3_strict",) + R.V4_POLICIES:
+            # strict Channel A: every seed must individually reach >=80% terminal coverage
             coverage_pass = per_seed_cov_ok
         else:
             coverage_pass = cov_count >= required
@@ -260,6 +263,9 @@ def main():
     result["gate_pass"] = verdict["verdict"] == R.STAGE_PASSED
     result["vector"] = verdict["vector"]
     result["gate_rule"] = C.CFG["stages"][stage]["rule"]
+    for field in ("channel", "strict_reasons", "tail_advantage", "research_asset", "promotion_priority"):
+        if verdict.get(field) is not None:
+            result[field] = verdict[field]
     result["config_sha256"] = (ident_local.get("file_hashes") or {}).get("stage_config") or C.sha256_text_normalized(C.TOOLS / "stage_config.json")
     overall_ok = bool(result["gate_pass"])
     C.write_json_atomic(result_path, result)

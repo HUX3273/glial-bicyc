@@ -5,22 +5,24 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T14:21:22Z
+Generated (snapshot): 2026-12-29T14:24:09Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `2bb863597edf4ef4bd1ffbf430241776` |
-| controller_status | **RECOVERING** |
+| controller_status | **IDLE** |
 | heartbeat_utc | 2026-12-29T14:21:22Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `83149f758b63` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_f704f349 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_f704f349 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
 
 ## Current candidate & experiment
 
@@ -33,7 +35,7 @@ Generated (snapshot): 2026-12-29T14:21:22Z
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
-| current_cell_status | RETRYING |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T11:48:50Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.205972222222222, "P0.d_A_last": 0.990000000000002, "P0.d_F_last": -1.0100000000000016, "P3.d_A_inc": 1.3456037537883532, "P3.d_A_last": 2.599999999999998, "P3.d_F_last": -0.10000000000000142}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **NOT_CREATED** |
@@ -50,8 +52,8 @@ Generated (snapshot): 2026-12-29T14:21:22Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 16 | `` | controller interrupted; retry same cell |
-| P3_s0 | P3 | 0 | RETRYING | 16 | `` | controller interrupted; retry same cell |
+| P0_s0 | P0 | 0 | RUNNING | 17 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 17 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,7 +65,7 @@ Generated (snapshot): 2026-12-29T14:21:22Z
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
 | C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_manual_pending | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
-| C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_verify_retry | - | - | - |  |
+| C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_running | - | - | - |  |
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -204,22 +206,22 @@ Generated (snapshot): 2026-12-29T14:21:22Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6316)
+## Latest events (last 12 of 6323)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20738 | 2026-12-29T14:19:34Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
-| 20739 | 2026-12-29T14:19:34Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
-| 20740 | 2026-12-29T14:19:34Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
-| 20741 | 2026-12-29T14:19:45Z | CONTROLLER_EXCEPTION | C117 | 10ep | None | error |
-| 20742 | 2026-12-29T14:20:28Z | STATE_TRANSITION | C117 | 10ep | None | STOPPED |
-| 20743 | 2026-12-29T14:20:28Z | CONTROLLER_STOPPED | C117 | 10ep | None | STOPPED |
-| 20744 | 2026-12-29T14:21:22Z | STATE_TRANSITION | C117 | 10ep | None | RECOVERING |
 | 20745 | 2026-12-29T14:21:22Z | CONTROLLER_STARTED | C117 | 10ep | None | RECOVERING |
 | 20746 | 2026-12-29T14:21:22Z | CELL_FAILED | C117 | 10ep | P0_s0 | FAILED_INFRA |
 | 20747 | 2026-12-29T14:21:22Z | CELL_RETRYING | C117 | 10ep | P0_s0 | RETRYING |
 | 20748 | 2026-12-29T14:21:22Z | CELL_FAILED | C117 | 10ep | P3_s0 | FAILED_INFRA |
 | 20749 | 2026-12-29T14:21:22Z | CELL_RETRYING | C117 | 10ep | P3_s0 | RETRYING |
+| 20750 | 2026-12-29T14:21:51Z | STATE_TRANSITION | C117 | 10ep | None | IDLE |
+| 20751 | 2026-12-29T14:24:02Z | RESEARCH_MEMORY_SYNCED | C117 | 10ep | None | SYNCED |
+| 20752 | 2026-12-29T14:24:09Z | CELL_QUEUED | C117 | 10ep | P0_s0 | QUEUED |
+| 20753 | 2026-12-29T14:24:09Z | CELL_STARTED | C117 | 10ep | P0_s0 | RUNNING |
+| 20754 | 2026-12-29T14:24:09Z | CELL_QUEUED | C117 | 10ep | P3_s0 | QUEUED |
+| 20755 | 2026-12-29T14:24:09Z | CELL_STARTED | C117 | 10ep | P3_s0 | RUNNING |
+| 20756 | 2026-12-29T14:25:18Z | LIVE_SYNC_PENDING | C117 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

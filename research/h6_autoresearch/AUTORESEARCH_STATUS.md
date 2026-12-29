@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T15:46:19Z
+Generated (snapshot): 2026-12-29T15:49:40Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-29T15:46:19Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T15:42:56Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T15:46:57Z |
+| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `f687cc79e86a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
+| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '109a6f9dc98450951dd7327296891a5f954d2135:refs/heads/autoresearch-live']' timed out after 300 seconds |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
 
 ## Current candidate & experiment
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-29T15:46:19Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 7 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
-| P3_s0 | P3 | 0 | RETRYING | 7 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
+| P0_s0 | P0 | 0 | RETRYING | 8 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
+| P3_s0 | P3 | 0 | RETRYING | 8 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
 
 ## Recent candidate outcomes
 
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T15:46:19Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6416)
+## Latest events (last 12 of 6431)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20838 | 2026-12-29T15:40:28Z | CELL_QUEUED | C118 | 10ep | P0_s0 | QUEUED |
-| 20839 | 2026-12-29T15:40:28Z | CELL_STARTED | C118 | 10ep | P0_s0 | RUNNING |
-| 20840 | 2026-12-29T15:40:28Z | CELL_QUEUED | C118 | 10ep | P3_s0 | QUEUED |
-| 20841 | 2026-12-29T15:40:28Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
-| 20842 | 2026-12-29T15:41:22Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
-| 20843 | 2026-12-29T15:43:02Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
-| 20844 | 2026-12-29T15:43:04Z | VALIDATION_FAILURE_CLASSIFIED | C118 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 20845 | 2026-12-29T15:43:04Z | CELL_FAILED | C118 | 10ep | P0_s0 | FAILED_INFRA |
-| 20846 | 2026-12-29T15:43:04Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
-| 20847 | 2026-12-29T15:43:04Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
-| 20848 | 2026-12-29T15:43:04Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
-| 20849 | 2026-12-29T15:44:37Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
+| 20853 | 2026-12-29T15:48:06Z | CELL_STARTED | C118 | 10ep | P3_s0 | RUNNING |
+| 20854 | 2026-12-29T15:48:50Z | STAGE_STARTED | C118 | 10ep | None | RUNNING |
+| 20855 | 2026-12-29T15:49:38Z | RESEARCH_MEMORY_SYNC_PENDING | C118 | 10ep | None | SYNC_PENDING |
+| 20856 | 2026-12-29T15:49:39Z | VALIDATION_FAILURE_CLASSIFIED | C118 | 10ep | None | EXPERIMENT_INCOMPLETE |
+| 20857 | 2026-12-29T15:49:39Z | CELL_FAILED | C118 | 10ep | P0_s0 | FAILED_INFRA |
+| 20858 | 2026-12-29T15:49:40Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
+| 20859 | 2026-12-29T15:49:40Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
+| 20860 | 2026-12-29T15:49:40Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
+| 20861 | 2026-12-29T15:50:29Z | RESEARCH_MEMORY_SYNC_PENDING | C118 | 10ep | None | SYNC_PENDING |
+| 20862 | 2026-12-29T15:51:21Z | RESEARCH_MEMORY_SYNC_PENDING | C118 | 10ep | None | SYNC_PENDING |
+| 20863 | 2026-12-29T15:51:51Z | RESEARCH_MEMORY_SYNC_PENDING | C118 | 10ep | None | SYNC_PENDING |
+| 20864 | 2026-12-29T15:53:54Z | LIVE_SYNC_PENDING | C118 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

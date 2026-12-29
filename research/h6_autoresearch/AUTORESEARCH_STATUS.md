@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T16:56:12Z
+Generated (snapshot): 2026-12-29T17:00:16Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T16:56:12Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T16:52:32Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T16:57:02Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `9a512d3f6748` |
+| last_verified_live_commit (previous) | `60f7efbd0c5c` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-29T16:56:12Z
 
 | field | value |
 |---|---|
-| current_candidate | **C119** |
+| current_candidate | **C117** |
 | parent_candidate | C074 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `de910c71261112facf23df2005eb93f4ed865781` |
+| direction / hypothesis | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase / The H6-AR boundary A-map refit warm-starts the adapter from the exact weights saved at the end of the task phase and uses the same SGD law (lr 0.01, momentum 0. |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-29T16:56:12Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C119 | 10ep | - |
+| A | True | POSTMORTEM | C117 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 12 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
-| P3_s0 | P3 | 0 | RETRYING | 12 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
+| P0_s0 | P0 | 0 | RETRYING | 17 | `` | EXPERIMENT_INCOMPLETE: verify rc=2 |
+| P3_s0 | P3 | 0 | RETRYING | 17 | `` | EXPERIMENT_INCOMPLETE: verify rc=2 |
 
 ## Recent candidate outcomes
 
@@ -63,8 +63,8 @@ Generated (snapshot): 2026-12-29T16:56:12Z
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | - | - | - |  |
 | C117 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_failed | - | - | - | 10ep verification retries exhausted (17 attempts): EXPERIMENT_INCOMPLETE |
 | C118 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_failed | - | - | - | 10ep verification retries exhausted (12 attempts): EXPERIMENT_INCOMPLETE |
-| C119 | transport_composition | agent_waiting | - | - | - |  |
-| C120 | transport_composition | agent_waiting | - | - | - |  |
+| C119 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_running | - | - | - |  |
+| C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -204,13 +204,10 @@ Generated (snapshot): 2026-12-29T16:56:12Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 6489)
+## Latest events (last 12 of 6492)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20911 | 2026-12-29T16:17:23Z | CELL_RETRYING | C118 | 10ep | P0_s0 | RETRYING |
-| 20912 | 2026-12-29T16:17:23Z | CELL_FAILED | C118 | 10ep | P3_s0 | FAILED_INFRA |
-| 20913 | 2026-12-29T16:17:23Z | CELL_RETRYING | C118 | 10ep | P3_s0 | RETRYING |
 | 20914 | 2026-12-29T16:18:32Z | RESEARCH_MEMORY_SYNCED | C118 | 10ep | None | SYNCED |
 | 20915 | 2026-12-29T16:18:34Z | STATE_TRANSITION | C118 | 10ep | None | PAUSED |
 | 20916 | 2026-12-29T16:18:34Z | STATE_TRANSITION | C118 | 10ep | None | DESIGNING_CANDIDATE |
@@ -220,6 +217,9 @@ Generated (snapshot): 2026-12-29T16:56:12Z
 | 20920 | 2026-12-29T16:19:58Z | RESEARCH_MEMORY_SYNCED | C119 | 10ep | None | SYNCED |
 | 20921 | 2026-12-29T16:19:59Z | EVOLVE_TASK_WAITING | C119 | 10ep | None | WAITING |
 | 20922 | 2026-12-29T16:21:55Z | EVOLVE_TASK_WAITING | C119 | 10ep | None | WAITING |
+| 20923 | 2026-12-29T16:59:32Z | RESEARCH_MEMORY_SYNCED | C119 | 10ep | None | SYNCED |
+| 20924 | 2026-12-29T16:59:32Z | POSTMORTEM_RECORDED | C117 | 10ep | None | KNOWLEDGE_APPENDED |
+| 20925 | 2026-12-29T17:00:48Z | RESEARCH_MEMORY_SYNCED | C117 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

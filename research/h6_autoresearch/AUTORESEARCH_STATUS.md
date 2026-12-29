@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T11:40:27Z
+Generated (snapshot): 2026-12-29T11:43:27Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T11:40:27Z
 |---|---|
 | controller_run_id | `25b9af4532e545ad8f23fe4e9c670f14` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-29T11:37:22Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T11:40:22Z |
+| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `7b5994b5f016` |
+| last_verified_live_commit (previous) | `dec1538ee2d0` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure INFRA_RETRYING; retry same candidate |
@@ -26,10 +26,10 @@ Generated (snapshot): 2026-12-29T11:40:27Z
 
 | field | value |
 |---|---|
-| current_candidate | **C116** |
+| current_candidate | **C115** |
 | parent_candidate | C074 |
-| candidate_code_sha | `a2bf6297db95d052c418ff218bed7ac2bf17fb83` |
-| direction / hypothesis | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio / At every task boundary H6-AR fits the boundary transport map A_g (a 64->2048->64 GELU MLP, ~131k parameters) on the current task's paired features for nepochs// |
+| candidate_code_sha | `96a8e502f3e1ccd89833c7e3d317efcbbfd8f63f` |
+| direction / hypothesis | Protocol-invariant stored-class-state activation of LEBT routing and APG protect / The H6-AR arm activates its LEBT transport router and APG plastic-channel protection with hard-coded task indices (t>=5, t>=6). Those indices are protocol-depen |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
@@ -43,7 +43,7 @@ Generated (snapshot): 2026-12-29T11:40:27Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C116 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
+| A | True | 10EP | C115 | 10ep | 10ep verification failure INFRA_RETRYING; retry same candidate |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -63,7 +63,7 @@ Generated (snapshot): 2026-12-29T11:40:27Z
 | C112 | composition-aware Gaussian transport and moment-closure accumulation (boundary s | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P3.d_A_inc not > 0 (-0.0668); coverage P0 seed0 7/10 < 8/10 (8 |
 | C113 | manual_research: exact C111 PVQ-FNIR (brain/C111-PVQ-FNIR @ bf657daa) | stage30_manual_pending | STAGE_PASSED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C114 | open_direction: training-side pooled-view statistic parity with the C101 PVQ rea | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 12/20 < 16/20 (80%) |
-| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_running | - | - | - |  |
+| C115 | Protocol-invariant stored-class-state activation of LEBT routing and APG protect | stage10_verify_retry | - | - | - |  |
 | C116 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_verify_retry | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -204,22 +204,22 @@ Generated (snapshot): 2026-12-29T11:40:27Z
 | D0125 | 2026-12-29T09:54:23Z | C113 | 10ep | ALGORITHM_GATE_FAILED | 6 | `0d294edf6bd6` |
 | D0126 | 2026-12-29T09:58:50Z | C114 | 10ep | ALGORITHM_GATE_FAILED | 6 | `fdf93c9ca31f` |
 
-## Latest events (last 12 of 5894)
+## Latest events (last 12 of 5911)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20316 | 2026-12-29T11:02:59Z | STAGE_STARTED | C115 | 10ep | None | RUNNING |
-| 20317 | 2026-12-29T11:03:00Z | CELL_QUEUED | C116 | 10ep | P0_s0 | QUEUED |
-| 20318 | 2026-12-29T11:03:00Z | CELL_STARTED | C116 | 10ep | P0_s0 | RUNNING |
-| 20319 | 2026-12-29T11:03:00Z | CELL_QUEUED | C116 | 10ep | P3_s0 | QUEUED |
-| 20320 | 2026-12-29T11:03:00Z | CELL_STARTED | C116 | 10ep | P3_s0 | RUNNING |
-| 20321 | 2026-12-29T11:03:15Z | STAGE_STARTED | C116 | 10ep | None | RUNNING |
-| 20322 | 2026-12-29T11:04:52Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
-| 20323 | 2026-12-29T11:40:27Z | VALIDATION_FAILURE_CLASSIFIED | C116 | 10ep | None | INFRA_RETRYING |
-| 20324 | 2026-12-29T11:40:27Z | CELL_FAILED | C116 | 10ep | P0_s0 | FAILED_INFRA |
-| 20325 | 2026-12-29T11:40:27Z | CELL_RETRYING | C116 | 10ep | P0_s0 | RETRYING |
-| 20326 | 2026-12-29T11:40:27Z | CELL_FAILED | C116 | 10ep | P3_s0 | FAILED_INFRA |
-| 20327 | 2026-12-29T11:40:27Z | CELL_RETRYING | C116 | 10ep | P3_s0 | RETRYING |
+| 20333 | 2026-12-29T11:41:57Z | STAGE_STARTED | C116 | 10ep | None | RUNNING |
+| 20334 | 2026-12-29T11:43:08Z | RESEARCH_MEMORY_SYNCED | C116 | 10ep | None | SYNCED |
+| 20335 | 2026-12-29T11:43:17Z | VALIDATION_FAILURE_CLASSIFIED | C116 | 10ep | None | INFRA_RETRYING |
+| 20336 | 2026-12-29T11:43:17Z | CELL_FAILED | C116 | 10ep | P0_s0 | FAILED_INFRA |
+| 20337 | 2026-12-29T11:43:17Z | CELL_RETRYING | C116 | 10ep | P0_s0 | RETRYING |
+| 20338 | 2026-12-29T11:43:17Z | CELL_FAILED | C116 | 10ep | P3_s0 | FAILED_INFRA |
+| 20339 | 2026-12-29T11:43:17Z | CELL_RETRYING | C116 | 10ep | P3_s0 | RETRYING |
+| 20340 | 2026-12-29T11:43:27Z | VALIDATION_FAILURE_CLASSIFIED | C115 | 10ep | None | INFRA_RETRYING |
+| 20341 | 2026-12-29T11:43:27Z | CELL_FAILED | C115 | 10ep | P0_s0 | FAILED_INFRA |
+| 20342 | 2026-12-29T11:43:27Z | CELL_RETRYING | C115 | 10ep | P0_s0 | RETRYING |
+| 20343 | 2026-12-29T11:43:27Z | CELL_FAILED | C115 | 10ep | P3_s0 | FAILED_INFRA |
+| 20344 | 2026-12-29T11:43:27Z | CELL_RETRYING | C115 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

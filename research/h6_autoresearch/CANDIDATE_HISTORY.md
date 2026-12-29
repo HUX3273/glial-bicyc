@@ -125,5 +125,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C116 | C074 | Horizon-invariant convergence-gated boundary adapter refit (boundary optimizatio | stage10_manual_pending | `c1601b5e5629` | - | - | - | knowledge_archive/C116.md | `-` |
 | C117 | C074 | A / a_map_continuity: phase-split adapter optimizer-state continuity (task-phase | stage10_failed | `de910c712611` | - | - | - | knowledge_archive/C117.md | `-` |
 | C118 | C074 | A / a_map_continuity: boundary-local A-map refit dynamics (covariate-shift weigh | stage10_failed | `1ce95caf2ad8` | - | - | - | knowledge_archive/C118.md | `-` |
-| C119 | C074 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_running | `8dd3d15f5e3d` | - | - | - | knowledge_archive/C119.md | `-` |
+| C119 | C074 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | `8dd3d15f5e3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C119.md | `4a428475041c` |
 | C120 | C074 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage10_running | `98630fa47059` | - | - | - | knowledge_archive/C120.md | `-` |

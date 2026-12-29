@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T20:32:25Z
+Generated (snapshot): 2026-12-29T20:36:13Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-29T20:32:25Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-29T20:28:57Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-29T20:31:58Z |
+| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d9a6f7dd3739` |
+| last_verified_live_commit (previous) | `4ea08e652b75` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -209,12 +209,10 @@ Generated (snapshot): 2026-12-29T20:32:25Z
 | D0130 | 2026-12-29T20:23:40Z | C121 | 10ep | STAGE_PASSED | 6 | `43ad89cc6630` |
 | D0131 | 2026-12-29T20:31:22Z | C122 | 10ep | STAGE_PASSED | 6 | `0950248a2be4` |
 
-## Latest events (last 12 of 6639)
+## Latest events (last 12 of 6641)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21061 | 2026-12-29T20:31:23Z | STATE_TRANSITION | C122 | 10ep | None | ERROR_RECOVERY |
-| 21062 | 2026-12-29T20:31:23Z | STATE_TRANSITION | C122 | 10ep | None | RUNNING_30EP |
 | 21063 | 2026-12-29T20:31:23Z | CANDIDATE_PROMOTED | C122 | 10ep | None | STAGE_PASSED |
 | 21064 | 2026-12-29T20:31:23Z | CELL_QUEUED | C121 | 30ep | P0_s0 | QUEUED |
 | 21065 | 2026-12-29T20:31:23Z | CELL_STARTED | C121 | 30ep | P0_s0 | RUNNING |
@@ -225,6 +223,8 @@ Generated (snapshot): 2026-12-29T20:32:25Z
 | 21070 | 2026-12-29T20:32:25Z | CELL_STARTED | C122 | 30ep | P0_s0 | RUNNING |
 | 21071 | 2026-12-29T20:32:25Z | CELL_QUEUED | C122 | 30ep | P3_s0 | QUEUED |
 | 21072 | 2026-12-29T20:32:25Z | CELL_STARTED | C122 | 30ep | P3_s0 | RUNNING |
+| 21073 | 2026-12-29T20:34:09Z | STAGE_STARTED | C122 | 30ep | None | RUNNING |
+| 21074 | 2026-12-29T20:35:37Z | RESEARCH_MEMORY_SYNCED | C122 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

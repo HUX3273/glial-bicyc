@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-29T00:42:24Z
+Generated (snapshot): 2026-12-29T00:50:20Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `aacb8e96e3b74e2ca597c2c1c2dd2a73` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-29T00:38:22Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_run_id | `a05060a3435542b7939f4bde1794537d` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-29T00:50:20Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `dc3d6da855fb` |
+| last_verified_live_commit (previous) | `6c0a63c544d3` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -32,18 +32,18 @@ Generated (snapshot): 2026-12-29T00:42:24Z
 | direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| cells completed / total | **2 / 0** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-29T00:22:16Z", "candidate": "C106", "decision_id": "D0119", "evidence_commit": "8ee8b9e38bc2f57e57580366136cc47355170548", "gate_pass": false, "gate_policy": "v3_strict", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7023849206349269, "P0.d_A_last": 1.8900000000000006, "P0.d_F_last": 0.8000000000000007, "P3.d_A_inc": 1.036364648938953, "P3.d_A_last": 1.58, "P3.d_F_last": 0.009999999999999787}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-29T00:22:16Z", "candidate": "C106", "decision_id": "D0119", "evidence_commit": "8ee8b9e38bc2f57e57580366136cc47355170548", "gate_pass": false, "gate_policy": "v3_strict", "reasons": ["coverage P3 seed0 14/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.7023849206349269, "P0.d_A_last": 1.8900000000000006, "P0.d_F_last": 0.8000000000000007, "P3.d_A_inc": 1.036364648938953, "P3.d_A_last": 1.58, "P3.d_F_last": 0.009999999999999787}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `8ee8b9e38bc2` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C107 | 10ep | - |
+| A | True | IMPLEMENTING | C107 | - | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -197,14 +197,10 @@ Generated (snapshot): 2026-12-29T00:42:24Z
 | D0118 | 2026-12-29T00:18:21Z | C105 | 10ep | ALGORITHM_GATE_FAILED | 6 | `056b6d8bfd3a` |
 | D0119 | 2026-12-29T00:22:16Z | C106 | 10ep | ALGORITHM_GATE_FAILED | 6 | `8ee8b9e38bc2` |
 
-## Latest events (last 12 of 5589)
+## Latest events (last 12 of 5593)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 20011 | 2026-12-29T00:22:16Z | GATE_FAILED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 20012 | 2026-12-29T00:22:16Z | STATE_TRANSITION | C106 | 10ep | None | EVALUATING_10EP_GATE |
-| 20013 | 2026-12-29T00:22:16Z | STATE_TRANSITION | C106 | 10ep | None | CREATING_NEXT_CANDIDATE |
-| 20014 | 2026-12-29T00:22:16Z | CANDIDATE_ARCHIVED | C106 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 20015 | 2026-12-29T00:24:02Z | RESEARCH_MEMORY_SYNCED | C106 | 10ep | None | SYNCED |
 | 20016 | 2026-12-29T00:24:04Z | STATE_TRANSITION | C106 | 10ep | None | DESIGNING_CANDIDATE |
 | 20017 | 2026-12-29T00:24:04Z | STATE_TRANSITION | C106 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -213,6 +209,10 @@ Generated (snapshot): 2026-12-29T00:42:24Z
 | 20020 | 2026-12-29T00:25:48Z | RESEARCH_MEMORY_SYNCED | C107 | 10ep | None | SYNCED |
 | 20021 | 2026-12-29T00:25:49Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
 | 20022 | 2026-12-29T00:41:53Z | EVOLVE_TASK_WAITING | C107 | 10ep | None | WAITING |
+| 20023 | 2026-12-29T00:47:16Z | STATE_TRANSITION | C107 | 10ep | None | STOPPED |
+| 20024 | 2026-12-29T00:47:16Z | CONTROLLER_STOPPED | C107 | 10ep | None | STOPPED |
+| 20025 | 2026-12-29T00:50:20Z | STATE_TRANSITION | C107 | 10ep | None | RECOVERING |
+| 20026 | 2026-12-29T00:50:20Z | CONTROLLER_STARTED | C107 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

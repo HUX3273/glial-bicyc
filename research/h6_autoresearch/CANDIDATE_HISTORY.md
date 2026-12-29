@@ -107,11 +107,11 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C098 | C074 | gauge consistency of the APG separability exposure gate (retention/protection-si | stage10_failed | `fbae807f5fd4` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C098.md | `04123d535c8b` |
 | C099 | C074 | manual research MR-20261228T151336Z-aabfdb: CE/KD directional conflict at the sh | stage10_failed | `6a7d402fc618` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C099.md | `3c5770b7cfd9` |
 | C100 | C074 | independent hypothesis B: moment-sufficient KD anchor (Bures-Wasserstein batch-G | stage10_failed | `dba21753357e` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C100.md | `816064d0408c` |
-| C101 | C074 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage30_failed | `08d06ee8c598` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C101.md | `9ec88b99b5d7` |
+| C101 | C074 | query-estimator convention completion of the two-view pooled readout (eval-side, | stage200_running | `08d06ee8c598` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C101.md | `9ec88b99b5d7` |
 | C102 | C074 | metric geometry of the paired backbone-reaching new->old anchor (training-side,  | stage10_failed | `33db17df462f` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C102.md | `9abe4081bd98` |
 | C103 | C074 | affine_support_anchor | stage10_failed | `af0f3e6c171b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C103.md | `644edfdcd3d3` |
 | C104 | C074 | affine_support_anchor | stage10_failed | `71740bf94f3d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C104.md | `996c0bda116b` |
 | C105 | C074 | Boundary-local A-map dynamics: boundary-refreshed LEBT A-router subspace (BRAS) | stage10_failed | `0a13211ab497` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C105.md | `056b6d8bfd3a` |
 | C106 | C074 | Boundary-local A-map dynamics: two-view pooled boundary-refit pairs (2VBR) | stage10_failed | `dc3cbc1edcab` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C106.md | `8ee8b9e38bc2` |
-| C107 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |
+| C107 | C074 | transport_composition | agent_retry | `-` | - | - | - | - | `-` |
 | C108 | C074 | transport_composition | agent_waiting | `-` | - | - | - | - | `-` |

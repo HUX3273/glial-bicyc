@@ -1622,7 +1622,9 @@ def _harness_snapshot():
     taken before checkout guarantees the authoritative harness is overlaid
     rather than silently copying the old branch's files onto itself.
     """
-    return {rel: (HERE / rel).read_bytes() for rel in _harness_files()}
+    # Git stores blobs LF-normalized (core.autocrlf); normalize working-copy
+    # CRLF before comparing/committing so _tree_harness_ok never loops forever.
+    return {rel: (HERE / rel).read_bytes().replace(b"\r\n", b"\n") for rel in _harness_files()}
 
 
 def sync_harness_into_branch(state, cand, snapshot=None):

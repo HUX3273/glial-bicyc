@@ -1,28 +1,23 @@
-# Candidate C126
+# Candidate C127
 
-- status: `stage10_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `newborn readout metric conditioning: precision-conditioning tempering of the new`  gate_policy: `v4_dual_channel`
-- parent: `C122` (C126)  parent_sha: `4befe30fe9cf`
-- branch: `harness/C126-1265d30c`  candidate_code_sha: `db16338d501bbac1f4f08fe79c2b2ec1fb70663d`
-- hypothesis: The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls with hop count (C122 200ep P3 s0 t5 -2.0 -> t18 -19.6; P0 s0 t5 -1.1 -> t9 -4.3), row-mean accuracy is conserved, old-task retention improves, and a task's own accuracy recovers one boundary later (t15 45.8 -> 60.4, t16 49.4 -> 60.4, t18 42.2 -> 51.0). The canonical readout precision P_c = inv(norm_cov(shrink_cov(cov_c, 3))) is built from a correlation matrix C_c (unit diagonal, trace S=64), so tr(P_c)/S = mean_i 1/lambda_i(C_c) >= 1 with equality iff C_c = I; an anisotropic covariance therefore gives a sharpened metric whose trace exceeds S, and the correct-class query score E[q_c(u)] = tr(P_c Sigma_query) carries a systematic self-score handicap proportional to tr(P_c)/S - 1 in the argmin competition against milder classes. Newborn classes are the most anisotropic cohort at 200ep (their covariance is estimated once from the current model's memorised training features; C074 200ep telemetry shows stored covariance condition numbers 300-720, median 395 at 5 newborn classes falling to 80 at 95 classes as classes age through the transport map), so the newborn cohort is handicapped at birth and the handicap relaxes one boundary later - which is the linear-in-hop newborn diagonal collapse and its one-hop recovery.
-- created_utc: None  updated_utc: 2026-12-30T10:35:16Z
+- status: `stage10_failed`  stage_status: `GUARD_FAILED`
+- direction: `open_direction`  gate_policy: `v4_dual_channel`
+- parent: `C120` (C127)  parent_sha: `98630fa47059`
+- branch: `ar/C127-10ep`  candidate_code_sha: `d28ebcdc2423248e0f31db42b3bd73075e41d91b`
+- hypothesis: On the LEBT-active tasks the deployed readout (bicyc_lebt.Appr._evaluate_raw_gate) scores a single unflipped query with raw unnormalised features against stored prototypes that are two-view pooled means (create_distributions pools f(x) and f(flip(x))). For a class with flip displacement d_c = mu_- - mu_+ the pooled prototype sits at mu_+ + d_c/2, so a single-view query is charged a view offset in the raw quadratic form (u - m_c)^T P_c (u - m_c) whose magnitude scales with the squared feature norm and with the flip displacement. At 200ep both grow across hops (C074 telemetry: flip displacement 0.44-0.51 at 10ep -> 0.76 at 200ep P3; APG K_trace 1.1e5 -> 4.45e6), and 42-50% of newborn queries are captured by old prototypes at late stages. Scoring each query by the mean of the same deployed quadratic form over its two views (the exact discriminant of a two-view pooled query under the same stored Gaussian) leaves the true-class expectation unchanged, charges every competing class the cross-view term (Delta - d_c/2).d_y + 0.5 d_y^T P_c d_y, removes the class-dependent view noise and restores newborn accuracy on the LEBT-active tasks without touching training, state, transport or the official readout. Neither C074 TTFC nor C076 VMMP ever ran on this readout (both were wired only into bicyc.Appr.eval, bypassed from the LEBT onset on).
+- created_utc: 2026-12-30T10:37:21Z  updated_utc: 2026-12-30T12:05:46Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 9 | `db16338d501b` |
-| P3_s0 | P3 | 0 | ARCHIVED | 9 | `db16338d501b` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `d28ebcdc2423` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `d28ebcdc2423` |
 
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.5673
-- deltas: `{"P0": {"d_A_inc": -1.1396349206349186, "d_A_last": 0.10999999999999943, "d_F_last": 5.0200000000000005}, "P3": {"d_A_inc": -0.42650252933341193, "d_A_last": 0.4500000000000002, "d_F_last": 5.39}}`
-- coverage: `{"P0": "5/10", "P3": "12/20"}`
-- vector: `{"P0.d_A_inc": -1.1396349206349186, "P0.d_A_last": 0.10999999999999943, "P0.d_F_last": 5.0200000000000005, "P3.d_A_inc": -0.42650252933341193, "P3.d_A_last": 0.4500000000000002, "P3.d_F_last": 5.39}`
+- gate_verdict: **GUARD_FAILED**  pass: False  score: 1.5869
+- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4699999999999989}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
+- coverage: `{"P0": "10/10", "P3": "16/20"}`
+- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
 
 ## Failure reason
-10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 12/20 < 16/20 (80%)
-
-## Inner trials (10ep screening)
-| # | trial sha | outcome | search_score | gate verdict | description |
-|---|---|---|---|---|---|
-| 9 | `db16338d501b` | keep_or_complete | 1.5673 | ALGORITHM_GATE_FAILED | native Executor candidate |
+10ep compliance guard failed: mechanism_evidence
 

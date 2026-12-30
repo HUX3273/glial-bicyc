@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "d28ebcdc2423248e0f31db42b3bd73075e41d91b",
+ "candidate_code_sha": "443217c7f49f08dd53243633c3630ddef948071c",
  "candidate_direction": "open_direction",
- "candidate_hypothesis": "On the LEBT-active tasks the deployed readout (bicyc_lebt.Appr._evaluate_raw_gate) scores a single unflipped query with raw unnormalised features against stored prototypes that are two-view pooled means (create_distributions pools f(x) and f(flip(x))). For a class with flip displacement d_c = mu_- - mu_+ the pooled prototype sits at mu_+ + d_c/2, so a single-view query is charged a view offset in the raw quadratic form (u - m_c)^T P_c (u - m_c) whose magnitude scales with the squared feature norm and with the flip displacement. At 200ep both grow across hops (C074 telemetry: flip displacement 0.44-0.51 at 10ep -> 0.76 at 200ep P3; APG K_trace 1.1e5 -> 4.45e6), and 42-50% of newborn queries are captured by old prototypes at late stages. Scoring each query by the mean of the same deployed quadratic form over its two views (the exact discriminant of a two-view pooled query under the same stored Gaussian) leaves the true-class expectation unchanged, charges every competing class the cross-view term (Delta - d_c/2).d_y + 0.5 d_y^T P_c d_y, removes the class-dependent view noise and restores newborn accuracy on the LEBT-active tasks without touching training, state, transport or the official readout. Neither C074 TTFC nor C076 VMMP ever ran on this readout (both were wired only into bicyc.Appr.eval, bypassed from the LEBT onset on).",
+ "candidate_hypothesis": "The hop-growing newborn acquisition collapse at long budgets is driven by a scale-covariant distillation anchor: L_new2old, L_old2new and the cycle terms are raw-coordinate squared distances, homogeneous of degree 2 in the feature scale and degree 1 in their feature gradient, while the CE channel is a softmax objective. At 200ep the feature second moment drifts upward across hops (C074 telemetry: APG K_trace 1.10e5 at t4 -> 4.45e6 at t19 on P3; 1.35e5 -> 2.49e5 on P0) and the measured distillation/classification feature-gradient ratio drifts with it (0.38 -> 1.14 P3 t6..t19; 0.43 -> 0.87 P0 t6..t9), so the anchor overtakes the plastic channel on the late tasks and pins the newborn task's features into the old coordinate geometry (newborn queries captured by old prototypes: 13% -> 42-50%). Renormalising only the anchor/cycle squared-distance block by s = clip(sqrt(E_ref / E_ema), 0.1, 1.0) - E_ema a running mean squared feature norm, E_ref its value at the first end-of-task boundary - makes the anchor force scale-equivariant, restores the first-task KD/CE operating point on late tasks, is an exact no-op (s = 1) whenever the feature scale has not drifted above the reference, and does not touch the CE loss, the angular SCC term, the boundary refit, the state write or the readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "d28ebcdc2423248e0f31db42b3bd73075e41d91b",
-    "updated_utc": "2026-12-30T12:04:52Z"
+    "trial_sha": "443217c7f49f08dd53243633c3630ddef948071c",
+    "updated_utc": "2026-12-30T12:07:44Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,23 +33,23 @@
     "seed": 0,
     "stage": "10ep",
     "state": "COMPLETED",
-    "trial_sha": "d28ebcdc2423248e0f31db42b3bd73075e41d91b",
-    "updated_utc": "2026-12-30T12:04:52Z"
+    "trial_sha": "443217c7f49f08dd53243633c3630ddef948071c",
+    "updated_utc": "2026-12-30T12:07:44Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bfb21046bf81818c8219b1c854bef15d1c16f5b8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C127",
+ "current_candidate": "C128",
  "current_cell_status": "COMPLETED",
- "current_error": null,
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bfb21046bf81818c8219b1c854bef15d1c16f5b8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-30T12:05:18Z",
+ "heartbeat_utc": "2026-12-30T12:08:48Z",
  "lanes": {
   "A": {
    "cells": {
@@ -63,8 +63,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "d28ebcdc2423248e0f31db42b3bd73075e41d91b",
-      "updated_utc": "2026-12-30T12:04:52Z"
+      "trial_sha": "443217c7f49f08dd53243633c3630ddef948071c",
+      "updated_utc": "2026-12-30T12:07:44Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -75,13 +75,13 @@
       "seed": 0,
       "stage": "10ep",
       "state": "COMPLETED",
-      "trial_sha": "d28ebcdc2423248e0f31db42b3bd73075e41d91b",
-      "updated_utc": "2026-12-30T12:04:52Z"
+      "trial_sha": "443217c7f49f08dd53243633c3630ddef948071c",
+      "updated_utc": "2026-12-30T12:07:44Z"
      }
     }
    },
    "completed_cells": 2,
-   "current_candidate": "C127",
+   "current_candidate": "C128",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -119,28 +119,28 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-30T10:35:16Z",
-  "candidate": "C126",
-  "decision_id": "D0139",
-  "evidence_commit": "bb2ef165c35ff6c1a3f5277f2c7233b7fb9324c7",
+  "at": "2026-12-30T12:05:46Z",
+  "candidate": "C127",
+  "decision_id": "D0140",
+  "evidence_commit": "96f11c833093464215c52af232fcca57f171b92f",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": -1.1396349206349186,
-   "P0.d_A_last": 0.10999999999999943,
-   "P0.d_F_last": 5.0200000000000005,
-   "P3.d_A_inc": -0.42650252933341193,
-   "P3.d_A_last": 0.4500000000000002,
-   "P3.d_F_last": 5.39
+   "P0.d_A_inc": 0.8871468253968366,
+   "P0.d_A_last": 2.6400000000000006,
+   "P0.d_F_last": 1.4699999999999989,
+   "P3.d_A_inc": 1.364168722058814,
+   "P3.d_A_last": 2.4700000000000006,
+   "P3.d_F_last": 0.6899999999999995
   },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "verdict": "GUARD_FAILED"
  },
- "last_updated_utc": "2026-12-30T12:05:32Z",
+ "last_updated_utc": "2026-12-30T12:08:54Z",
  "last_verified_evidence_commit": "bb2ef165c35ff6c1a3f5277f2c7233b7fb9324c7",
  "last_verified_live_commit": "7e9a98b01eee91f4749fb23a9f43a2ed781bf2f3",
  "last_verified_sync_commit": "bb2ef165c35ff6c1a3f5277f2c7233b7fb9324c7",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 49a62a6d8f97e7f2fe943e03ca1f7d6bff86fe8a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bfb21046bf81818c8219b1c854bef15d1c16f5b8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,8 +149,8 @@
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21566,
- "snapshot_seq": 4762,
+ "snapshot_event_seq": 21588,
+ "snapshot_seq": 4763,
  "stage_seed_policy": {
   "10ep": [
    0

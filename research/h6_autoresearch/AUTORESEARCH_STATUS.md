@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T17:15:47Z
+Generated (snapshot): 2026-12-30T17:20:44Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T17:15:47Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T17:15:24Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T17:17:54Z |
+| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `3c6a686bc9a4` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `5923fa4c4e3b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fa0ef87883f9fc747bac1abe4bbcd2facda21f24:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -223,11 +223,10 @@ Generated (snapshot): 2026-12-30T17:15:47Z
 | D0142 | 2026-12-30T13:12:31Z | C128 | 30ep | STAGE_PASSED | 5 | `d2f60be652ad` |
 | D0143 | 2026-12-30T16:53:47Z | C128 | 200ep | ALGORITHM_GATE_FAILED | 6 | `8f2236bf7d0c` |
 
-## Latest events (last 12 of 7264)
+## Latest events (last 12 of 7265)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21686 | 2026-12-30T16:53:47Z | DECISION_PUBLISHED | C128 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21687 | 2026-12-30T16:53:48Z | STATE_TRANSITION | C128 | 200ep | None | CREATING_NEXT_CANDIDATE |
 | 21688 | 2026-12-30T16:53:48Z | CANDIDATE_ARCHIVED | C128 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21689 | 2026-12-30T16:55:32Z | RESEARCH_MEMORY_SYNCED | C128 | 200ep | None | SYNCED |
@@ -239,6 +238,7 @@ Generated (snapshot): 2026-12-30T17:15:47Z
 | 21695 | 2026-12-30T16:57:15Z | EVOLVE_TASK_WAITING | C129 | 10ep | None | WAITING |
 | 21696 | 2026-12-30T17:01:43Z | EVOLVE_TASK_WAITING | C129 | 10ep | None | WAITING |
 | 21697 | 2026-12-30T17:12:17Z | LIVE_SYNC_PENDING | C129 | 10ep | None | SYNC_PENDING |
+| 21698 | 2026-12-30T17:20:44Z | LIVE_SYNC_VERIFIED | C129 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

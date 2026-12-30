@@ -65,17 +65,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 63127c291ac01d0ce993cc89be7bf6f55738781b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 901d89bba3edba7136b9c7c46e7a02f3ac7892b6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "controller_status": "RUNNING_30EP",
  "current_candidate": "C130",
  "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 63127c291ac01d0ce993cc89be7bf6f55738781b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 901d89bba3edba7136b9c7c46e7a02f3ac7892b6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "30ep",
  "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-30T18:35:33Z",
+ "heartbeat_utc": "2026-12-30T18:38:03Z",
  "lanes": {
   "A": {
    "cells": {
@@ -204,11 +204,11 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-30T18:35:52Z",
+ "last_updated_utc": "2026-12-30T18:38:25Z",
  "last_verified_evidence_commit": "8f2236bf7d0cf5bd6019169e24256aaa620c59a3",
  "last_verified_live_commit": "c814f9c7fdb01517dee4b6ec838668f94de81bd4",
  "last_verified_sync_commit": "8f2236bf7d0cf5bd6019169e24256aaa620c59a3",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 63127c291ac01d0ce993cc89be7bf6f55738781b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 901d89bba3edba7136b9c7c46e7a02f3ac7892b6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -217,8 +217,8 @@
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21772,
- "snapshot_seq": 4908,
+ "snapshot_event_seq": 21773,
+ "snapshot_seq": 4909,
  "stage_seed_policy": {
   "10ep": [
    0

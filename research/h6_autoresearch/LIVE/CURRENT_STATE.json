@@ -16,25 +16,25 @@
     "attempt": 4,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-30T09:12:16Z"
+    "updated_utc": "2026-12-30T09:15:12Z"
    },
    "P3_s0": {
     "attempt": 4,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-30T09:12:16Z"
+    "updated_utc": "2026-12-30T09:15:12Z"
    }
   }
  },
@@ -43,13 +43,13 @@
  "controller_run_id": "252443f0c5674c558f86a3b60ca917da",
  "controller_status": "RUNNING_10EP",
  "current_candidate": "C126",
- "current_cell_status": "RUNNING",
+ "current_cell_status": "RETRYING",
  "current_error": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T09:12:24Z",
+ "heartbeat_utc": "2026-12-30T09:17:55Z",
  "lanes": {
   "A": {
    "cells": {
@@ -58,31 +58,31 @@
       "attempt": 4,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-30T09:12:16Z"
+      "updated_utc": "2026-12-30T09:15:12Z"
      },
      "P3_s0": {
       "attempt": 4,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-30T09:12:16Z"
+      "updated_utc": "2026-12-30T09:15:12Z"
      }
     }
    },
    "completed_cells": 0,
    "current_candidate": "C126",
-   "current_cell_status": "RUNNING",
+   "current_cell_status": "RETRYING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "10ep",
@@ -93,7 +93,7 @@
     "evidence_ref": null,
     "message": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
     "stage": "10ep",
-    "timestamp": "2026-12-30T09:09:14Z"
+    "timestamp": "2026-12-30T09:15:12Z"
    },
    "evolve_task_id": null,
    "lane_id": "A",
@@ -146,21 +146,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T09:12:40Z",
+ "last_updated_utc": "2026-12-30T09:18:16Z",
  "last_verified_evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
- "last_verified_live_commit": "d6f74a89372b2064361d051a0a2087440773f303",
+ "last_verified_live_commit": "a4f4f7c802259f39dff3328bcff93fd9628127af",
  "last_verified_sync_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
- "live_sync_error": "live branch autoresearch-live conflict: remote=ec326cb1d6ff local=1869e4678579 expected_verified=d6f74a89372b (single-writer violated)",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C122",
  "predecessor_run_id": "df69381c88e046dea252a796081be907",
  "schema_version": 1,
  "snapshot_controller_run_id": "252443f0c5674c558f86a3b60ca917da",
- "snapshot_event_seq": 21415,
- "snapshot_seq": 4711,
+ "snapshot_event_seq": 21424,
+ "snapshot_seq": 4712,
  "stage_seed_policy": {
   "10ep": [
    0

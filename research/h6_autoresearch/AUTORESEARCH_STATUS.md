@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T04:34:03Z
+Generated (snapshot): 2026-12-30T04:41:54Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T04:34:03Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T04:33:48Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T04:36:48Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `b3b1e13c90dc` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `d4686ca3a99a` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d284560a755e79172ddfd00873fb7e25715dbddd:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -28,13 +28,13 @@ Generated (snapshot): 2026-12-30T04:34:03Z
 
 | field | value |
 |---|---|
-| current_candidate | **C123** |
-| parent_candidate | C122 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
-| current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| current_candidate | **C122** |
+| parent_candidate | C120 |
+| candidate_code_sha | `4befe30fe9cf7be8c81ec36f68a35e951c78aa6d` |
+| direction / hypothesis | boundary transport closure: alternating variable projection of the refit (direct / C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, covera |
+| current_stage | 200ep |
+| current_protocol / seed | P3 / 1 |
+| cells completed / total | **4 / 4** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T03:31:42Z", "candidate": "C122", "decision_id": "D0135", "evidence_commit": "648ade655317242d800b313993414f55086c9938", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.0201825396825441, "P0.d_A_last": 0.23500000000000298, "P0.d_F_last": 1.174999999999999, "P3.d_A_inc": 0.030123596991238344, "P3.d_A_last": -0.4299999999999997, "P3.d_F_last": 3.92}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -45,15 +45,17 @@ Generated (snapshot): 2026-12-30T04:34:03Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C123 | 10ep | - |
+| A | True | POSTMORTEM | C122 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (200ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
 | P0_s0 | P0 | 0 | ARCHIVED | 1 | `4befe30fe9cf` |  |
+| P0_s1 | P0 | 1 | ARCHIVED | 1 | `4befe30fe9cf` |  |
 | P3_s0 | P3 | 0 | ARCHIVED | 1 | `4befe30fe9cf` |  |
+| P3_s1 | P3 | 1 | ARCHIVED | 1 | `4befe30fe9cf` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +67,8 @@ Generated (snapshot): 2026-12-30T04:34:03Z
 | C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.820000 |
 | C121 | boundary transport closure: support-trust-region variable projection (direction  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9157896825396818, "d_A_last": -0.73999 |
 | C122 | boundary transport closure: alternating variable projection of the refit (direct | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.0201825396825441, "d_A_last": 0.235000 |
-| C123 | apg_long_horizon | agent_waiting | - | - | - |  |
-| C124 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C123 | boundary transport state geometry: off-support contraction of the deployed trans | stage10_running | - | - | - |  |
+| C124 | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -215,14 +217,10 @@ Generated (snapshot): 2026-12-30T04:34:03Z
 | D0134 | 2026-12-30T01:01:36Z | C121 | 200ep | ALGORITHM_GATE_FAILED | 3 | `5a9a1e8329a7` |
 | D0135 | 2026-12-30T03:31:42Z | C122 | 200ep | ALGORITHM_GATE_FAILED | 5 | `648ade655317` |
 
-## Latest events (last 12 of 6807)
+## Latest events (last 12 of 6811)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21229 | 2026-12-30T03:35:29Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
-| 21230 | 2026-12-30T03:36:31Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
-| 21231 | 2026-12-30T03:38:11Z | EVIDENCE_REMOTE_VERIFIED | C122 | 200ep | None | REMOTE_VERIFIED |
-| 21232 | 2026-12-30T03:38:12Z | EVIDENCE_ARCHIVED | C122 | 200ep | None | ARCHIVED |
 | 21233 | 2026-12-30T03:38:57Z | RESEARCH_MEMORY_SYNCED | C123 | 10ep | None | SYNCED |
 | 21234 | 2026-12-30T03:41:40Z | EVOLVE_TASK_WAITING | C123 | 10ep | None | WAITING |
 | 21235 | 2026-12-30T03:42:05Z | LIVE_SYNC_VERIFIED | C123 | 10ep | None | SYNCED |
@@ -231,6 +229,10 @@ Generated (snapshot): 2026-12-30T04:34:03Z
 | 21238 | 2026-12-30T04:21:01Z | LIVE_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
 | 21239 | 2026-12-30T04:26:02Z | LIVE_SYNC_VERIFIED | C123 | 10ep | None | SYNCED |
 | 21240 | 2026-12-30T04:29:54Z | LIVE_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
+| 21241 | 2026-12-30T04:41:01Z | RESEARCH_MEMORY_SYNCED | C123 | 10ep | None | SYNCED |
+| 21242 | 2026-12-30T04:41:02Z | POSTMORTEM_RECORDED | C122 | 200ep | None | KNOWLEDGE_APPENDED |
+| 21243 | 2026-12-30T04:41:54Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
+| 21244 | 2026-12-30T04:42:49Z | RESEARCH_MEMORY_SYNCED | C122 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

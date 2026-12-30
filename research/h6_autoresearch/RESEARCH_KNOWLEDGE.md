@@ -12,7 +12,7 @@
 - C126 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=db16338d501b | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
 - C127 [stage10_failed|10ep:GUARD_FAILED] sha=d28ebcdc2423 | 因果: The deployed LEBT raw readout's single-view query vs two-v | 干预: bicyc_lebt.Appr._evaluate_raw_gate (deployed readout on LEBT-a | 变化: d_c(u) = (u-m_c)^T P_c (u-m_c) -> 0.5 [d_c(u_+) 
 - C128 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=443217c7f49f | 因果: The KD/CE force ratio drift with feature-scale growth is t | 干预: bicyc_lebt.Appr._distill_routed and _distill_bidirectional_raw | 变化: kd_mse * clip(sqrt(E_ref/E_ema), 0.1, 1.0) with 
-- C129 [stage10_running|-] sha=f994be89b379 | 因果: After the task-local CE saturates, the LEBT-routed anchor' | 干预: Input Jacobian of the routed new->old distiller D_g = x + (D(x | 变化: D_g^m(x) = D_g(x) + (m-1)(x - detach(x))(I - P_D
+- C129 [stage30_running|10ep:STAGE_PASSED] sha=f994be89b379 | 因果: After the task-local CE saturates, the LEBT-routed anchor' | 干预: Input Jacobian of the routed new->old distiller D_g = x + (D(x | 变化: D_g^m(x) = D_g(x) + (m-1)(x - detach(x))(I - P_D
 - C130 [stage30_running|10ep:STAGE_PASSED] sha=92599602ee7f | 因果: The boundary transport write re-estimates old-class covari | 干预: Stored old-class covariances self.covs and self.covs_raw writt | 变化: Sigma_c <- g Sigma_c^trans, Sigma_c^raw <- g Sig
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

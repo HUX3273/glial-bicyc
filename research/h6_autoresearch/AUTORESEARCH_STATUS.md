@@ -5,55 +5,53 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T12:00:27Z
+Generated (snapshot): 2026-12-30T12:05:08Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T12:00:17Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-30T12:02:48Z |
+| heartbeat freshness | **FRESH** (age 13 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `7e9a98b01eee` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c00cf65653454456a8d63241ebf154a1dcd830ce:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git c00cf65653454456a8d63241ebf154a1dcd830ce:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C128** |
+| current_candidate | **C127** |
 | parent_candidate | C120 |
-| candidate_code_sha | `443217c7f49f08dd53243633c3630ddef948071c` |
-| direction / hypothesis | open_direction / The hop-growing newborn acquisition collapse at long budgets is driven by a scale-covariant distillation anchor: L_new2old, L_old2new and the cycle terms are ra |
+| candidate_code_sha | `d28ebcdc2423248e0f31db42b3bd73075e41d91b` |
+| direction / hypothesis | open_direction / On the LEBT-active tasks the deployed readout (bicyc_lebt.Appr._evaluate_raw_gate) scores a single unflipped query with raw unnormalised features against stored |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T10:35:16Z", "candidate": "C126", "decision_id": "D0139", "evidence_commit": "bb2ef165c35ff6c1a3f5277f2c7233b7fb9324c7", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": -1.1396349206349186, "P0.d_A_last": 0.10999999999999943, "P0.d_F_last": 5.0200000000000005, "P3.d_A_inc": -0.42650252933341193, "P3.d_A_last": 0.4500000000000002, "P3.d_F_last": 5.39}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `bb2ef165c35f` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C128 | 10ep | - |
+| A | True | 10EP | C127 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `d28ebcdc2423` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `d28ebcdc2423` |  |
 
 ## Recent candidate outcomes
 
@@ -219,22 +217,22 @@ Generated (snapshot): 2026-12-30T12:00:27Z
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 | D0139 | 2026-12-30T10:35:16Z | C126 | 10ep | ALGORITHM_GATE_FAILED | 4 | `bb2ef165c35f` |
 
-## Latest events (last 12 of 7125)
+## Latest events (last 12 of 7133)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21547 | 2026-12-30T11:19:34Z | STAGE_STARTED | C128 | 10ep | None | RUNNING |
-| 21548 | 2026-12-30T11:20:45Z | RESEARCH_MEMORY_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
-| 21549 | 2026-12-30T11:21:19Z | RESEARCH_MEMORY_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
-| 21550 | 2026-12-30T11:22:18Z | RESEARCH_MEMORY_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
-| 21551 | 2026-12-30T11:24:18Z | RESEARCH_MEMORY_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
-| 21552 | 2026-12-30T11:27:50Z | LIVE_SYNC_VERIFIED | C128 | 10ep | None | SYNCED |
-| 21553 | 2026-12-30T11:28:39Z | RESEARCH_MEMORY_SYNCED | C128 | 10ep | None | SYNCED |
-| 21554 | 2026-12-30T11:31:00Z | LIVE_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
 | 21555 | 2026-12-30T11:37:44Z | LIVE_SYNC_VERIFIED | C128 | 10ep | None | SYNCED |
 | 21556 | 2026-12-30T11:49:00Z | LIVE_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
 | 21557 | 2026-12-30T11:52:59Z | LIVE_SYNC_VERIFIED | C128 | 10ep | None | SYNCED |
 | 21558 | 2026-12-30T12:02:20Z | LIVE_SYNC_PENDING | C128 | 10ep | None | SYNC_PENDING |
+| 21559 | 2026-12-30T12:04:52Z | STATE_TRANSITION | C128 | 10ep | None | FINALIZING_10EP |
+| 21560 | 2026-12-30T12:04:52Z | CELL_COMPLETED | C127 | 10ep | P0_s0 | COMPLETED |
+| 21561 | 2026-12-30T12:04:52Z | CELL_COMPLETED | C127 | 10ep | P3_s0 | COMPLETED |
+| 21562 | 2026-12-30T12:04:52Z | STAGE_FINALIZED | C127 | 10ep | None | metrics_computed |
+| 21563 | 2026-12-30T12:05:02Z | PREPROMOTION_GUARD | C127 | 10ep | None | GUARD_FAILED |
+| 21564 | 2026-12-30T12:05:02Z | STATE_TRANSITION | C127 | 10ep | None | ARCHIVING_10EP |
+| 21565 | 2026-12-30T12:05:02Z | EVIDENCE_GENERATING | C127 | 10ep | None | GENERATING |
+| 21566 | 2026-12-30T12:05:08Z | EVIDENCE_LOCAL_VALIDATED | C127 | 10ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

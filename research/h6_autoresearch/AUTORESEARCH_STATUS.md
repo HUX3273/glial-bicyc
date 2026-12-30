@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T01:01:36Z
+Generated (snapshot): 2026-12-30T01:06:26Z
 
 ## Controller
 
@@ -13,15 +13,16 @@ Generated (snapshot): 2026-12-30T01:01:36Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T01:01:26Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T01:03:26Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `485c505e7f3c` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `d9a8bc83741b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b1c4b371ba3e1b6266bd83f89d25e7d6ff8d27f9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
-| current_error (lane A mirror) | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9157896825396818, "d_A_last": -0.7399999999999984, "d_F_last": 0.33500000000000263}, "P3": {"d_A_inc": -0.10081895555424936, "d_A_last": -1.0650000000000013, "d_F_last": 2.9849999999999994}} |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b1c4b371ba3e1b6266bd83f89d25e7d6ff8d27f9:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
 
 ## Current candidate & experiment
 
@@ -37,14 +38,14 @@ Generated (snapshot): 2026-12-30T01:01:36Z
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T01:01:36Z", "candidate": "C121", "decision_id": "D0134", "evidence_commit": "5a9a1e8329a7e7a97b50ffdd70a9241f92ea913d", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 0.9157896825396818, "P0.d_A_last": -0.7399999999999984, "P0.d_F_last": 0.33500000000000263, "P3.d_A_inc": -0.10081895555424936, "P3.d_A_last": -1.0650000000000013, "P3.d_F_last": 2.9849999999999994}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `c4a8313b98f0` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `5a9a1e8329a7` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C121 | 200ep | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9157896825396818, "d_A_last": -0.7399999999999984, "d_F_last": 0.335 |
+| A | True | POSTMORTEM | C121 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (200ep)
@@ -195,7 +196,7 @@ Generated (snapshot): 2026-12-30T01:01:36Z
 | C120 | 10ep | SYNCED | True | `07de2973df9b` | 69 |
 | C120 | 30ep | SYNCED | True | `cdc9a454c46e` | 69 |
 | C121 | 10ep | SYNCED | True | `43ad89cc6630` | 70 |
-| C121 | 200ep | SYNC_PENDING | False | `None` | 80 |
+| C121 | 200ep | SYNCED | True | `5a9a1e8329a7` | 80 |
 | C121 | 30ep | SYNCED | True | `d7452611ddf5` | 70 |
 | C122 | 10ep | SYNCED | True | `0950248a2be4` | 70 |
 | C122 | 30ep | SYNCED | True | `c4a8313b98f0` | 70 |
@@ -215,15 +216,10 @@ Generated (snapshot): 2026-12-30T01:01:36Z
 | D0133 | 2026-12-29T21:38:02Z | C122 | 30ep | STAGE_PASSED | 5 | `c4a8313b98f0` |
 | D0134 | 2026-12-30T01:01:36Z | C121 | 200ep | ALGORITHM_GATE_FAILED | 3 | `5a9a1e8329a7` |
 
-## Latest events (last 12 of 6743)
+## Latest events (last 12 of 6748)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21165 | 2026-12-30T01:01:35Z | CELL_ARCHIVED | C121 | 200ep | P0_s0 | ARCHIVED |
-| 21166 | 2026-12-30T01:01:35Z | CELL_ARCHIVED | C121 | 200ep | P0_s1 | ARCHIVED |
-| 21167 | 2026-12-30T01:01:35Z | CELL_ARCHIVED | C121 | 200ep | P3_s0 | ARCHIVED |
-| 21168 | 2026-12-30T01:01:35Z | CELL_ARCHIVED | C121 | 200ep | P3_s1 | ARCHIVED |
-| 21169 | 2026-12-30T01:01:36Z | GATE_EVALUATED | C121 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21170 | 2026-12-30T01:01:36Z | DECISION_RECORDED | C121 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21171 | 2026-12-30T01:01:36Z | GATE_FAILED | C121 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21172 | 2026-12-30T01:01:36Z | DECISION_PUBLISHED | C121 | 200ep | None | ALGORITHM_GATE_FAILED |
@@ -231,6 +227,11 @@ Generated (snapshot): 2026-12-30T01:01:36Z
 | 21174 | 2026-12-30T01:01:36Z | CANDIDATE_ARCHIVED | C121 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21175 | 2026-12-30T01:02:32Z | RESEARCH_MEMORY_SYNC_PENDING | C121 | 200ep | None | SYNC_PENDING |
 | 21176 | 2026-12-30T01:03:32Z | RESEARCH_MEMORY_SYNC_PENDING | C121 | 200ep | None | SYNC_PENDING |
+| 21177 | 2026-12-30T01:03:58Z | RESEARCH_MEMORY_SYNC_PENDING | C121 | 200ep | None | SYNC_PENDING |
+| 21178 | 2026-12-30T01:04:49Z | EVIDENCE_REMOTE_VERIFIED | C121 | 200ep | None | REMOTE_VERIFIED |
+| 21179 | 2026-12-30T01:04:49Z | EVIDENCE_ARCHIVED | C121 | 200ep | None | ARCHIVED |
+| 21180 | 2026-12-30T01:05:30Z | RESEARCH_MEMORY_SYNCED | C121 | 200ep | None | SYNCED |
+| 21181 | 2026-12-30T01:06:26Z | LIVE_SYNC_VERIFIED | C121 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

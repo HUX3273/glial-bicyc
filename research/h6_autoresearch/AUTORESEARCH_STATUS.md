@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T08:48:21Z
+Generated (snapshot): 2026-12-30T08:51:46Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T08:48:21Z
 |---|---|
 | controller_run_id | `252443f0c5674c558f86a3b60ca917da` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T08:45:20Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T08:49:21Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d38667bc6781` |
+| last_verified_live_commit (previous) | `d6f74a89372b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'fetch', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '+refs/heads/autoresearch-live:refs/remotes/evidence_verify_c13d8825']' timed out after 180 seconds |
 | current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'fetch', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '+refs/heads/autoresearch-live:refs/remotes/evidence_verify_c13d8825']' timed out after 180 seconds |

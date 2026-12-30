@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T18:35:52Z
+Generated (snapshot): 2026-12-30T18:41:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T18:35:52Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-30T18:35:33Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T18:38:03Z |
+| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `c814f9c7fdb0` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `b9552cb32965` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 901d89bba3edba7136b9c7c46e7a02f3ac7892b6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -38,8 +38,8 @@ Generated (snapshot): 2026-12-30T18:35:52Z
 | current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T18:30:55Z", "candidate": "C129", "decision_id": "D0145", "evidence_commit": "8899873933f1a58cbaff47d4300f525284cb943e", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `8f2236bf7d0c` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `8899873933f1` |
 
 ## Lanes
 
@@ -207,8 +207,8 @@ Generated (snapshot): 2026-12-30T18:35:52Z
 | C128 | 10ep | SYNCED | True | `3c15c6d89934` | 71 |
 | C128 | 200ep | SYNCED | True | `8f2236bf7d0c` | 81 |
 | C128 | 30ep | SYNCED | True | `d2f60be652ad` | 71 |
-| C129 | 10ep | SYNC_PENDING | False | `None` | 71 |
-| C130 | 10ep | SYNC_PENDING | False | `None` | 71 |
+| C129 | 10ep | SYNCED | True | `8899873933f1` | 71 |
+| C130 | 10ep | SYNCED | True | `24afb4db5058` | 71 |
 
 ## Recent gate decisions
 
@@ -225,15 +225,10 @@ Generated (snapshot): 2026-12-30T18:35:52Z
 | D0144 | 2026-12-30T18:28:27Z | C130 | 10ep | STAGE_PASSED | 6 | `24afb4db5058` |
 | D0145 | 2026-12-30T18:30:55Z | C129 | 10ep | STAGE_PASSED | 6 | `8899873933f1` |
 
-## Latest events (last 12 of 7340)
+## Latest events (last 12 of 7345)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21762 | 2026-12-30T18:30:57Z | CELL_QUEUED | C129 | 30ep | P3_s0 | QUEUED |
-| 21763 | 2026-12-30T18:30:57Z | CELL_STARTED | C129 | 30ep | P3_s0 | RUNNING |
-| 21764 | 2026-12-30T18:31:13Z | STAGE_STARTED | C129 | 30ep | None | RUNNING |
-| 21765 | 2026-12-30T18:31:14Z | CELL_QUEUED | C130 | 30ep | P0_s0 | QUEUED |
-| 21766 | 2026-12-30T18:31:14Z | CELL_STARTED | C130 | 30ep | P0_s0 | RUNNING |
 | 21767 | 2026-12-30T18:31:14Z | CELL_QUEUED | C130 | 30ep | P3_s0 | QUEUED |
 | 21768 | 2026-12-30T18:31:14Z | CELL_STARTED | C130 | 30ep | P3_s0 | RUNNING |
 | 21769 | 2026-12-30T18:31:35Z | STAGE_STARTED | C130 | 30ep | None | RUNNING |
@@ -241,6 +236,11 @@ Generated (snapshot): 2026-12-30T18:35:52Z
 | 21771 | 2026-12-30T18:34:33Z | RESEARCH_MEMORY_SYNC_PENDING | C130 | 30ep | None | SYNC_PENDING |
 | 21772 | 2026-12-30T18:35:14Z | RESEARCH_MEMORY_SYNC_PENDING | C130 | 30ep | None | SYNC_PENDING |
 | 21773 | 2026-12-30T18:37:18Z | RESEARCH_MEMORY_SYNC_PENDING | C130 | 30ep | None | SYNC_PENDING |
+| 21774 | 2026-12-30T18:41:02Z | EVIDENCE_REMOTE_VERIFIED | C129 | 10ep | None | REMOTE_VERIFIED |
+| 21775 | 2026-12-30T18:41:02Z | EVIDENCE_ARCHIVED | C129 | 10ep | None | ARCHIVED |
+| 21776 | 2026-12-30T18:41:02Z | EVIDENCE_REMOTE_VERIFIED | C130 | 10ep | None | REMOTE_VERIFIED |
+| 21777 | 2026-12-30T18:41:21Z | LIVE_SYNC_VERIFIED | C130 | 30ep | None | SYNCED |
+| 21778 | 2026-12-30T18:42:11Z | RESEARCH_MEMORY_SYNCED | C130 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

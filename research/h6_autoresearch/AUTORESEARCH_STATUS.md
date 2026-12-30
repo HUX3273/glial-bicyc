@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T20:31:42Z
+Generated (snapshot): 2026-12-30T20:35:35Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T20:31:42Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T20:31:13Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T20:33:13Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `e4e35ed224f4` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `c3e6a9203171` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 04e7aa3229acebc3f577fbe8265cb7cac5f41428:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -229,11 +229,10 @@ Generated (snapshot): 2026-12-30T20:31:42Z
 | D0146 | 2026-12-30T19:31:37Z | C130 | 30ep | STAGE_PASSED | 5 | `9d797b933e1b` |
 | D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 
-## Latest events (last 12 of 7415)
+## Latest events (last 12 of 7416)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21837 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P3_s1 | RUNNING |
 | 21838 | 2026-12-30T19:34:58Z | STAGE_STARTED | C129 | 200ep | None | RUNNING |
 | 21839 | 2026-12-30T19:36:05Z | RESEARCH_MEMORY_SYNCED | C129 | 200ep | None | SYNCED |
 | 21840 | 2026-12-30T19:36:18Z | EVIDENCE_REMOTE_VERIFIED | C130 | 30ep | None | REMOTE_VERIFIED |
@@ -245,6 +244,7 @@ Generated (snapshot): 2026-12-30T20:31:42Z
 | 21846 | 2026-12-30T20:15:03Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
 | 21847 | 2026-12-30T20:23:05Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 | 21848 | 2026-12-30T20:31:12Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
+| 21849 | 2026-12-30T20:35:35Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

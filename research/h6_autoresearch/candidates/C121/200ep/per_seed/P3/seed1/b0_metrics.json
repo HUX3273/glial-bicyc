@@ -1,0 +1,10 @@
+{
+ "metrics": {
+  "A_inc": 58.157875135399514,
+  "A_last": 43.39,
+  "F_last": 22.49
+ },
+ "protocol": "P3",
+ "seed": 1,
+ "source": "tools/autoresearch/reference/b0_200ep.json"
+}

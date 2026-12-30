@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T04:04:18Z
+Generated (snapshot): 2026-12-30T04:17:10Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T04:04:18Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T04:04:13Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T04:11:44Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `7a3d40cebe2c` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `3404ac0c2057` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3b861ff3e152a4f9983ff20069d9d887da8b2582:refs/heads/autoresearch-live']' timed out after 300 seconds |
 | current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3b861ff3e152a4f9983ff20069d9d887da8b2582:refs/heads/autoresearch-live']' timed out after 300 seconds |
@@ -213,11 +213,10 @@ Generated (snapshot): 2026-12-30T04:04:18Z
 | D0134 | 2026-12-30T01:01:36Z | C121 | 200ep | ALGORITHM_GATE_FAILED | 3 | `5a9a1e8329a7` |
 | D0135 | 2026-12-30T03:31:42Z | C122 | 200ep | ALGORITHM_GATE_FAILED | 5 | `648ade655317` |
 
-## Latest events (last 12 of 6803)
+## Latest events (last 12 of 6804)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21225 | 2026-12-30T03:33:31Z | CANDIDATE_CREATED | C123 | 10ep | None | created |
 | 21226 | 2026-12-30T03:33:37Z | EVOLVE_TASK_QUEUED | C123 | 10ep | None | WAITING |
 | 21227 | 2026-12-30T03:34:50Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
 | 21228 | 2026-12-30T03:34:59Z | EVOLVE_TASK_WAITING | C123 | 10ep | None | WAITING |
@@ -229,6 +228,7 @@ Generated (snapshot): 2026-12-30T04:04:18Z
 | 21234 | 2026-12-30T03:41:40Z | EVOLVE_TASK_WAITING | C123 | 10ep | None | WAITING |
 | 21235 | 2026-12-30T03:42:05Z | LIVE_SYNC_VERIFIED | C123 | 10ep | None | SYNCED |
 | 21236 | 2026-12-30T03:46:07Z | LIVE_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
+| 21237 | 2026-12-30T04:17:10Z | LIVE_SYNC_VERIFIED | C123 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

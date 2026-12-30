@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T05:55:58Z
+Generated (snapshot): 2026-12-30T05:56:59Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-30T05:55:58Z
 |---|---|
 | controller_run_id | `df69381c88e046dea252a796081be907` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T05:51:19Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T05:56:50Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `21f8fa4a1719` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 92fef2cda9ed20fcbab42fd8d7e44b61ce407de4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 92fef2cda9ed20fcbab42fd8d7e44b61ce407de4:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
 
 ## Current candidate & experiment
 
@@ -215,11 +217,10 @@ Generated (snapshot): 2026-12-30T05:55:58Z
 | D0136 | 2026-12-30T05:30:19Z | C123 | 10ep | GUARD_FAILED | 6 | `0be8686c3641` |
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 
-## Latest events (last 12 of 6888)
+## Latest events (last 12 of 6889)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21310 | 2026-12-30T05:35:58Z | EVOLVE_TASK_QUEUED | C125 | 10ep | None | WAITING |
 | 21311 | 2026-12-30T05:37:15Z | RESEARCH_MEMORY_SYNCED | C125 | 10ep | None | SYNCED |
 | 21312 | 2026-12-30T05:37:18Z | EVOLVE_TASK_WAITING | C125 | 10ep | None | WAITING |
 | 21313 | 2026-12-30T05:39:16Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
@@ -231,6 +232,7 @@ Generated (snapshot): 2026-12-30T05:55:58Z
 | 21319 | 2026-12-30T05:53:46Z | STATE_TRANSITION | C125 | 10ep | None | IMPLEMENTING_CANDIDATE |
 | 21320 | 2026-12-30T05:53:46Z | EVOLVE_TASK_WAITING | C125 | 10ep | None | WAITING |
 | 21321 | 2026-12-30T05:55:58Z | LIVE_SYNC_VERIFIED | C125 | 10ep | None | SYNCED |
+| 21322 | 2026-12-30T05:59:19Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

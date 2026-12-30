@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T21:42:37Z
+Generated (snapshot): 2026-12-30T21:47:40Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T21:42:37Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T21:42:18Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T21:44:48Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `56b5023ee78c` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `56a71faed9d9` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 72910f12c0dbbbad6e3e7da6f708f7b6464a5b7b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -229,11 +229,10 @@ Generated (snapshot): 2026-12-30T21:42:37Z
 | D0146 | 2026-12-30T19:31:37Z | C130 | 30ep | STAGE_PASSED | 5 | `9d797b933e1b` |
 | D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 
-## Latest events (last 12 of 7421)
+## Latest events (last 12 of 7422)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21843 | 2026-12-30T19:57:03Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 | 21844 | 2026-12-30T20:06:07Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
 | 21845 | 2026-12-30T20:11:30Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 | 21846 | 2026-12-30T20:15:03Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
@@ -245,6 +244,7 @@ Generated (snapshot): 2026-12-30T21:42:37Z
 | 21852 | 2026-12-30T21:07:06Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
 | 21853 | 2026-12-30T21:20:43Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 | 21854 | 2026-12-30T21:26:16Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
+| 21855 | 2026-12-30T21:47:40Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

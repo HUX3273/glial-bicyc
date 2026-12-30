@@ -38,5 +38,5 @@ both P0 and P3; seeds 0/1 are the already archived C101 PVQ 200ep cells.
   full diag telemetry for all 6 cells, SHA-256 inventory.
 - `C101_PVQ_3SEED_200EP_BRAIN_REPORT.md` — final report to Brain.
 
-Remote seed-2 run root: `/data/hxz/fsccl74_h6_autoresearch/ar_runs/08d06ee8c598/200ep/{P0_s2,P3_s2}/`
+Remote seed-2 run root: `/data/hxz/fsccl74_h6_autoresearch/ar_runs/284d20c1d266/200ep/{P0_s2,P3_s2}/ (diagnostic runner commit 284d20c1d266; scientific tree identical to 08d06ee8c598)`
 (summary `/data/hxz/fsccl74_h6_autoresearch/ar_runs/08d06ee8c598/validate_200ep_seed2.json`).

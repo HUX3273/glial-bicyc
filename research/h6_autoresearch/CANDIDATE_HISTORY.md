@@ -133,5 +133,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C124 | C122 | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat | stage10_failed | `2e94b3fe0a0d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C124.md | `4becfaed7d9d` |
 | C125 | C122 | boundary transport state geometry: angular-dispersion gauge on the transported p | stage10_failed | `73431cbeb3c2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C125.md | `074aa46acee3` |
 | C126 | C122 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_failed | `db16338d501b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C126.md | `bb2ef165c35f` |
-| C127 | C120 | open_direction | stage10_failed | `d28ebcdc2423` | GUARD_FAILED | - | - | knowledge_archive/C127.md | `-` |
-| C128 | C120 | open_direction | stage30_running | `443217c7f49f` | STAGE_PASSED | - | - | knowledge_archive/C128.md | `-` |
+| C127 | C120 | open_direction | stage10_failed | `d28ebcdc2423` | GUARD_FAILED | - | - | knowledge_archive/C127.md | `96f11c833093` |
+| C128 | C120 | open_direction | stage30_running | `443217c7f49f` | STAGE_PASSED | - | - | knowledge_archive/C128.md | `3c15c6d89934` |

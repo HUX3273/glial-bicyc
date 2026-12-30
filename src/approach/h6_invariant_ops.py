@@ -165,6 +165,29 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C129 MGBR: mastery-gated release of the routed anchor's raw-coordinate
+    # identity bypass.  In the LEBT-routed path the distiller map is
+    # D_g(x) = x + (D(x) - x) P_D, whose input Jacobian (I - P_D) + J_D P_D
+    # pins z_new to z_old on the complement of the old-class discriminative
+    # subspace.  Once the task's own CE loss has saturated (long budgets), that
+    # pin dominates the backbone gradient and pulls newborn features back into
+    # the old frame.  The flag turns on a straight-through gate m(D) in
+    # [0.2, 1] on the bypass Jacobian, driven only by the task's observed CE
+    # mastery (mastery-integrated epochs D); m == 1 exactly while D <= 8, so
+    # the mechanism is an exact no-op in the short-budget regime.  Appended
+    # last to preserve positional dataclass layout.
+    use_mastery_gated_bypass_release: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

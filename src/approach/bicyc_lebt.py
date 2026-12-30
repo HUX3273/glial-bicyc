@@ -60,6 +60,8 @@ from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import h6_c120_vpl
+from approach import h6_c122_avp
+from approach import h6_c129_mgbr
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -529,6 +531,21 @@ class Appr(OfficialAppr):
             self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
+        # C129 MGBR: reset the per-task mastery state (inert unless the H6-AR
+        # flag use_mastery_gated_bypass_release is on).
+        _mgbr_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c129_mgbr.flag_enabled(_mgbr_cfg):
+            try:
+                _mgbr_B = 1
+                _mgbr_ds = getattr(trn_loader, "dataset", None)
+                _mgbr_bs = int(getattr(trn_loader, "batch_size", 0) or 0)
+                if _mgbr_ds is not None and _mgbr_bs > 0:
+                    _mgbr_B = max(1, int(len(_mgbr_ds)) // _mgbr_bs)
+                elif hasattr(trn_loader, "__len__"):
+                    _mgbr_B = max(1, int(len(trn_loader)))
+                h6_c129_mgbr.reset_task(self, _mgbr_B)
+            except Exception as _mgbr_e:          # diagnostics never break training
+                print(f"[c129-mgbr] reset skipped: {_mgbr_e!r}", flush=True)
 
     # ---------------------------------------------------------------- hook 3
     def _task_scale(self, t):
@@ -816,10 +833,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, None, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -1030,6 +1062,15 @@ class Appr(OfficialAppr):
                            os.path.join(mdir, f"task{int(t)}_model.pth"))
             except Exception as exc:
                 print("[model-save] failed:", repr(exc), flush=True)
+        # C129 MGBR: per-task release telemetry (diagnostic only; never breaks a run).
+        _mgbr_cfg2 = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c129_mgbr.flag_enabled(_mgbr_cfg2):
+            try:
+                _mgbr_emit = getattr(self, "_apg_emit", None)
+                if _mgbr_emit is not None:
+                    _mgbr_emit(h6_c129_mgbr.telemetry_record(self, int(t)))
+            except Exception as _mgbr_e:
+                print(f"[c129-mgbr] telemetry skipped: {_mgbr_e!r}", flush=True)
         return out
 
     # ------------------------------------------------------------------------
@@ -1061,7 +1102,20 @@ class Appr(OfficialAppr):
         ctl.ecaf_batch(t, base_loss, z_old)
         z_new = features
         ctl.glial_step(z_new)          # glial modulation of M_A (no-op when GLIA_GLIAL=off)
+        # C129 MGBR: mastery-gated release of the routed anchor's bypass Jacobian.
+        _mgbr_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _mgbr_on = h6_c129_mgbr.flag_enabled(_mgbr_cfg)
+        _mgbr_m = 1.0
+        if _mgbr_on:
+            try:
+                _mgbr_m = h6_c129_mgbr.update(
+                    self, base_loss, h6_c129_mgbr.bypass_dimension(ctl.P_D))
+            except Exception as _mgbr_e:      # diagnostics never break training
+                print(f"[c129-mgbr] update skipped: {_mgbr_e!r}", flush=True)
+                _mgbr_m = 1.0
         D_g = ctl.wrap(distiller, "D")          # new -> old, routed in the OLD-space basis
+        if _mgbr_on and _mgbr_m < 1.0 - 1e-12:
+            D_g = h6_c129_mgbr.gate_map(D_g, ctl.P_D, _mgbr_m)
         A_g = ctl.wrap(adapter, "A")            # old -> new, routed in the NEW-space basis
         z_old_hat = D_g(z_new)
         z_new_hat = A_g(z_old)
@@ -1479,10 +1533,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, ctl.P_A, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st

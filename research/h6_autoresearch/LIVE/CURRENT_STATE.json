@@ -65,7 +65,7 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b5e2e014cd6ae649c93d3524d558f2b5e94c109e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "controller_error": "live branch autoresearch-live conflict: remote=724f0247c911 local=f3ed7494880f expected_verified=fa71ca2e056d (single-writer violated)",
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "controller_status": "RUNNING_30EP",
  "current_candidate": "C128",
@@ -75,7 +75,7 @@
  "current_seed": 0,
  "current_stage": "30ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T12:56:25Z",
+ "heartbeat_utc": "2026-12-30T13:02:55Z",
  "lanes": {
   "A": {
    "cells": {
@@ -211,11 +211,11 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-30T12:56:40Z",
+ "last_updated_utc": "2026-12-30T13:03:16Z",
  "last_verified_evidence_commit": "96f11c833093464215c52af232fcca57f171b92f",
  "last_verified_live_commit": "fa71ca2e056d48013371859bd5ec5a6eb3d82029",
  "last_verified_sync_commit": "96f11c833093464215c52af232fcca57f171b92f",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b5e2e014cd6ae649c93d3524d558f2b5e94c109e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "live_sync_error": "live branch autoresearch-live conflict: remote=724f0247c911 local=f3ed7494880f expected_verified=fa71ca2e056d (single-writer violated)",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -225,7 +225,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "snapshot_event_seq": 21614,
- "snapshot_seq": 4776,
+ "snapshot_seq": 4784,
  "stage_seed_policy": {
   "10ep": [
    0

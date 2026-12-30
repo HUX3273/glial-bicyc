@@ -7,7 +7,7 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "c93c494cc03d20a1e168e887c3ed376197fb8389",
+ "candidate_code_sha": "04fd61c87c15a9723bb2714c315c3a4b3fc0c543",
  "candidate_direction": "newborn readout metric conditioning: precision-conditioning tempering of the new",
  "candidate_hypothesis": "The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls with hop count (C122 200ep P3 s0 t5 -2.0 -> t18 -19.6; P0 s0 t5 -1.1 -> t9 -4.3), row-mean accuracy is conserved, old-task retention improves, and a task's own accuracy recovers one boundary later (t15 45.8 -> 60.4, t16 49.4 -> 60.4, t18 42.2 -> 51.0). The canonical readout precision P_c = inv(norm_cov(shrink_cov(cov_c, 3))) is built from a correlation matrix C_c (unit diagonal, trace S=64), so tr(P_c)/S = mean_i 1/lambda_i(C_c) >= 1 with equality iff C_c = I; an anisotropic covariance therefore gives a sharpened metric whose trace exceeds S, and the correct-class query score E[q_c(u)] = tr(P_c Sigma_query) carries a systematic self-score handicap proportional to tr(P_c)/S - 1 in the argmin competition against milder classes. Newborn classes are the most anisotropic cohort at 200ep (their covariance is estimated once from the current model's memorised training features; C074 200ep telemetry shows stored covariance condition numbers 300-720, median 395 at 5 newborn classes falling to 80 at 95 classes as classes age through the transport map), so the newborn cohort is handicapped at birth and the handicap relaxes one boundary later - which is the linear-in-hop newborn diagonal collapse and its one-hop recovery.",
  "cells": {
@@ -16,40 +16,40 @@
     "attempt": 2,
     "cell_id": "P0_s0",
     "epochs": 10,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-30T08:17:28Z"
+    "updated_utc": "2026-12-30T09:04:35Z"
    },
    "P3_s0": {
     "attempt": 2,
     "cell_id": "P3_s0",
     "epochs": 10,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2026-12-30T08:17:28Z"
+    "updated_utc": "2026-12-30T09:04:35Z"
    }
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1229a841346e86d81a0a4ee96c8c929fde45eb28:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 19f366a7dad0e81385722b13dc2444174f269b65:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "controller_run_id": "252443f0c5674c558f86a3b60ca917da",
  "controller_status": "RUNNING_10EP",
  "current_candidate": "C126",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1229a841346e86d81a0a4ee96c8c929fde45eb28:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "current_cell_status": "RETRYING",
+ "current_error": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T09:01:22Z",
+ "heartbeat_utc": "2026-12-30T09:04:22Z",
  "lanes": {
   "A": {
    "cells": {
@@ -58,36 +58,43 @@
       "attempt": 2,
       "cell_id": "P0_s0",
       "epochs": 10,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-30T08:17:28Z"
+      "updated_utc": "2026-12-30T09:04:35Z"
      },
      "P3_s0": {
       "attempt": 2,
       "cell_id": "P3_s0",
       "epochs": 10,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: verify rc=0",
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2026-12-30T08:17:28Z"
+      "updated_utc": "2026-12-30T09:04:35Z"
      }
     }
    },
    "completed_cells": 0,
    "current_candidate": "C126",
-   "current_cell_status": "RUNNING",
+   "current_cell_status": "RETRYING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C126",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate",
+    "stage": "10ep",
+    "timestamp": "2026-12-30T09:04:35Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": null,
@@ -139,11 +146,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T09:01:35Z",
+ "last_updated_utc": "2026-12-30T09:04:41Z",
  "last_verified_evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
  "last_verified_live_commit": "d6f74a89372b2064361d051a0a2087440773f303",
  "last_verified_sync_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1229a841346e86d81a0a4ee96c8c929fde45eb28:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 19f366a7dad0e81385722b13dc2444174f269b65:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -152,8 +159,8 @@
  "predecessor_run_id": "df69381c88e046dea252a796081be907",
  "schema_version": 1,
  "snapshot_controller_run_id": "252443f0c5674c558f86a3b60ca917da",
- "snapshot_event_seq": 21393,
- "snapshot_seq": 4701,
+ "snapshot_event_seq": 21398,
+ "snapshot_seq": 4702,
  "stage_seed_policy": {
   "10ep": [
    0

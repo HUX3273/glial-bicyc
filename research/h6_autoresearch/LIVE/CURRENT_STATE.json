@@ -65,7 +65,7 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4b0506d8f10f43cdb11529c2256e15d1cfaaf3ee:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "controller_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'fetch', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '+refs/heads/autoresearch-live:refs/remotes/evidence_verify_5d57783d']' timed out after 180 seconds",
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "controller_status": "RUNNING_30EP",
  "current_candidate": "C128",
@@ -75,7 +75,7 @@
  "current_seed": 0,
  "current_stage": "30ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T12:14:18Z",
+ "heartbeat_utc": "2026-12-30T12:21:49Z",
  "lanes": {
   "A": {
    "cells": {
@@ -211,21 +211,21 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-30T12:14:43Z",
+ "last_updated_utc": "2026-12-30T12:21:52Z",
  "last_verified_evidence_commit": "96f11c833093464215c52af232fcca57f171b92f",
  "last_verified_live_commit": "d3afddcea42c156bd2e13c84b524f170b23972a9",
  "last_verified_sync_commit": "96f11c833093464215c52af232fcca57f171b92f",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'fetch', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '+refs/heads/autoresearch-live:refs/remotes/evidence_verify_5d57783d']' timed out after 180 seconds",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21610,
- "snapshot_seq": 4765,
+ "snapshot_event_seq": 21612,
+ "snapshot_seq": 4766,
  "stage_seed_policy": {
   "10ep": [
    0

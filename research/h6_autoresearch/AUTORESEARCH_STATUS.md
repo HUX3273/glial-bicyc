@@ -13,14 +13,13 @@ Generated (snapshot): 2026-12-30T12:14:43Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-30T12:11:18Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T12:14:18Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `d3afddcea42c` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4b0506d8f10f43cdb11529c2256e15d1cfaaf3ee:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
+| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'fetch', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '+refs/heads/autoresearch-live:refs/remotes/evidence_verify_5d57783d']' timed out after 180 seconds |
 | current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3c15c6d89934b4f58f42126c62dda742ca98a237:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
 
@@ -221,12 +220,10 @@ Generated (snapshot): 2026-12-30T12:14:43Z
 | D0140 | 2026-12-30T12:05:46Z | C127 | 10ep | GUARD_FAILED | 6 | `96f11c833093` |
 | D0141 | 2026-12-30T12:09:03Z | C128 | 10ep | STAGE_PASSED | 6 | `3c15c6d89934` |
 
-## Latest events (last 12 of 7177)
+## Latest events (last 12 of 7179)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21599 | 2026-12-30T12:09:04Z | CANDIDATE_PROMOTED | C128 | 10ep | None | STAGE_PASSED |
-| 21600 | 2026-12-30T12:09:04Z | CELL_QUEUED | C128 | 30ep | P0_s0 | QUEUED |
 | 21601 | 2026-12-30T12:09:04Z | CELL_STARTED | C128 | 30ep | P0_s0 | RUNNING |
 | 21602 | 2026-12-30T12:09:04Z | CELL_QUEUED | C128 | 30ep | P3_s0 | QUEUED |
 | 21603 | 2026-12-30T12:09:04Z | CELL_STARTED | C128 | 30ep | P3_s0 | RUNNING |
@@ -237,6 +234,8 @@ Generated (snapshot): 2026-12-30T12:14:43Z
 | 21608 | 2026-12-30T12:14:43Z | EVIDENCE_REMOTE_VERIFIED | C127 | 10ep | None | REMOTE_VERIFIED |
 | 21609 | 2026-12-30T12:14:43Z | EVIDENCE_ARCHIVED | C127 | 10ep | None | ARCHIVED |
 | 21610 | 2026-12-30T12:14:43Z | EVIDENCE_REMOTE_VERIFIED | C128 | 10ep | None | REMOTE_VERIFIED |
+| 21611 | 2026-12-30T12:15:53Z | RESEARCH_MEMORY_SYNCED | C128 | 30ep | None | SYNCED |
+| 21612 | 2026-12-30T12:21:20Z | LIVE_SYNC_PENDING | C128 | 30ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

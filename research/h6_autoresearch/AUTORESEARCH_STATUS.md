@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T19:33:32Z
+Generated (snapshot): 2026-12-30T19:36:42Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
-| controller_status | **ARCHIVING_30EP** |
-| heartbeat_utc | 2026-12-30T19:30:08Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| controller_status | **RUNNING_200EP** |
+| heartbeat_utc | 2026-12-30T19:33:08Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `d95a4a7bd34e` |
+| last_verified_live_commit (previous) | `92a6427fe24a` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -30,28 +30,30 @@ Generated (snapshot): 2026-12-30T19:33:32Z
 | parent_candidate | C120 |
 | candidate_code_sha | `f994be89b379bcbeddc46bd494caf954fc96951a` |
 | direction / hypothesis | training-side routed anchor dynamics: post-saturation mastery-gated release of t / The hop-growing newborn acquisition collapse at long budgets on the LEBT-active tasks is driven by the post-saturation dominance of the routed anchor's raw-coor |
-| current_stage | 30ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | COMPLETED |
+| current_stage | 200ep |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 4** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-30T19:31:37Z", "candidate": "C130", "decision_id": "D0146", "evidence_commit": "9d797b933e1b8be900e12f98572b2a73fc9f4b97", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.0849523809523731, "P0.d_A_last": 1.5799999999999983, "P0.d_F_last": 0.40999999999999837, "P3.d_A_inc": 0.862786195228928, "P3.d_A_last": 1.4600000000000009, "P3.d_F_last": -0.23000000000000043}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **GENERATING** |
-| last_verified_evidence_commit | `8899873933f1` |
+| last_stage_gate | `{"at": "2026-12-30T19:34:46Z", "candidate": "C129", "decision_id": "D0147", "evidence_commit": "bf3f2c340fdfad921241da296015ac1934143800", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.0894325396825337, "P0.d_A_last": 1.5499999999999972, "P0.d_F_last": 0.35999999999999766, "P3.d_A_inc": 0.8163172516338193, "P3.d_A_last": 1.3599999999999994, "P3.d_F_last": -0.27000000000000135}, "verdict": "STAGE_PASSED"}` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `bf3f2c340fdf` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 30EP | C129 | 30ep | - |
+| A | True | 200EP | C129 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (30ep)
+### Cells (200ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `f994be89b379` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `f994be89b379` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P0_s1 | P0 | 1 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P3_s1 | P3 | 1 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,7 +65,7 @@ Generated (snapshot): 2026-12-30T19:33:32Z
 | C126 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); co |
 | C127 | open_direction | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C128 | open_direction | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.0813214285714352, "d_A_last": 0.285000 |
-| C129 | training-side routed anchor dynamics: post-saturation mastery-gated release of t | stage30_running | STAGE_PASSED | - | - |  |
+| C129 | training-side routed anchor dynamics: post-saturation mastery-gated release of t | stage200_running | STAGE_PASSED | STAGE_PASSED | - |  |
 | C130 | state-side boundary transport geometry: scale-consistent cohort covariance gauge | stage200_running | STAGE_PASSED | STAGE_PASSED | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -206,14 +208,14 @@ Generated (snapshot): 2026-12-30T19:33:32Z
 | C128 | 200ep | SYNCED | True | `8f2236bf7d0c` | 81 |
 | C128 | 30ep | SYNCED | True | `d2f60be652ad` | 71 |
 | C129 | 10ep | SYNCED | True | `8899873933f1` | 71 |
+| C129 | 30ep | SYNCED | True | `bf3f2c340fdf` | 71 |
 | C130 | 10ep | SYNCED | True | `24afb4db5058` | 71 |
-| C130 | 30ep | SYNC_PENDING | False | `None` | 71 |
+| C130 | 30ep | SYNCED | True | `9d797b933e1b` | 71 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 | D0139 | 2026-12-30T10:35:16Z | C126 | 10ep | ALGORITHM_GATE_FAILED | 4 | `bb2ef165c35f` |
 | D0140 | 2026-12-30T12:05:46Z | C127 | 10ep | GUARD_FAILED | 6 | `96f11c833093` |
@@ -223,23 +225,24 @@ Generated (snapshot): 2026-12-30T19:33:32Z
 | D0144 | 2026-12-30T18:28:27Z | C130 | 10ep | STAGE_PASSED | 6 | `24afb4db5058` |
 | D0145 | 2026-12-30T18:30:55Z | C129 | 10ep | STAGE_PASSED | 6 | `8899873933f1` |
 | D0146 | 2026-12-30T19:31:37Z | C130 | 30ep | STAGE_PASSED | 5 | `9d797b933e1b` |
+| D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 
-## Latest events (last 12 of 7384)
+## Latest events (last 12 of 7408)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21806 | 2026-12-30T19:31:38Z | CELL_STARTED | C130 | 200ep | P3_s1 | RUNNING |
-| 21807 | 2026-12-30T19:31:50Z | STAGE_STARTED | C130 | 200ep | None | RUNNING |
-| 21808 | 2026-12-30T19:33:09Z | RESEARCH_MEMORY_SYNC_PENDING | C130 | 200ep | None | SYNC_PENDING |
-| 21809 | 2026-12-30T19:33:23Z | LIVE_SYNC_VERIFIED | C130 | 200ep | None | SYNCED |
-| 21810 | 2026-12-30T19:33:32Z | STATE_TRANSITION | C130 | 200ep | None | ERROR_RECOVERY |
-| 21811 | 2026-12-30T19:33:32Z | STATE_TRANSITION | C130 | 200ep | None | RUNNING_30EP |
-| 21812 | 2026-12-30T19:33:32Z | STATE_TRANSITION | C130 | 200ep | None | FINALIZING_30EP |
-| 21813 | 2026-12-30T19:33:32Z | CELL_COMPLETED | C129 | 30ep | P0_s0 | COMPLETED |
-| 21814 | 2026-12-30T19:33:32Z | CELL_COMPLETED | C129 | 30ep | P3_s0 | COMPLETED |
-| 21815 | 2026-12-30T19:33:32Z | STAGE_FINALIZED | C129 | 30ep | None | metrics_computed |
-| 21816 | 2026-12-30T19:33:32Z | STATE_TRANSITION | C129 | 30ep | None | ARCHIVING_30EP |
-| 21817 | 2026-12-30T19:33:32Z | EVIDENCE_GENERATING | C129 | 30ep | None | GENERATING |
+| 21830 | 2026-12-30T19:34:47Z | CELL_QUEUED | C129 | 200ep | P0_s0 | QUEUED |
+| 21831 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P0_s0 | RUNNING |
+| 21832 | 2026-12-30T19:34:47Z | CELL_QUEUED | C129 | 200ep | P0_s1 | QUEUED |
+| 21833 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P0_s1 | RUNNING |
+| 21834 | 2026-12-30T19:34:47Z | CELL_QUEUED | C129 | 200ep | P3_s0 | QUEUED |
+| 21835 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P3_s0 | RUNNING |
+| 21836 | 2026-12-30T19:34:47Z | CELL_QUEUED | C129 | 200ep | P3_s1 | QUEUED |
+| 21837 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P3_s1 | RUNNING |
+| 21838 | 2026-12-30T19:34:58Z | STAGE_STARTED | C129 | 200ep | None | RUNNING |
+| 21839 | 2026-12-30T19:36:05Z | RESEARCH_MEMORY_SYNCED | C129 | 200ep | None | SYNCED |
+| 21840 | 2026-12-30T19:36:18Z | EVIDENCE_REMOTE_VERIFIED | C130 | 30ep | None | REMOTE_VERIFIED |
+| 21841 | 2026-12-30T19:37:23Z | RESEARCH_MEMORY_SYNCED | C129 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

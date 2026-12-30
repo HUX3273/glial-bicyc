@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T17:08:52Z
+Generated (snapshot): 2026-12-30T17:09:53Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-30T17:08:52Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T17:05:53Z |
-| heartbeat freshness | **FRESH** (age 28 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T17:09:24Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `3c6a686bc9a4` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a9ed3b349fc39f2d7e27c1ac849bfa637761363e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a9ed3b349fc39f2d7e27c1ac849bfa637761363e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
 
 ## Current candidate & experiment
 
@@ -221,11 +223,10 @@ Generated (snapshot): 2026-12-30T17:08:52Z
 | D0142 | 2026-12-30T13:12:31Z | C128 | 30ep | STAGE_PASSED | 5 | `d2f60be652ad` |
 | D0143 | 2026-12-30T16:53:47Z | C128 | 200ep | ALGORITHM_GATE_FAILED | 6 | `8f2236bf7d0c` |
 
-## Latest events (last 12 of 7263)
+## Latest events (last 12 of 7264)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21685 | 2026-12-30T16:53:47Z | GATE_FAILED | C128 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21686 | 2026-12-30T16:53:47Z | DECISION_PUBLISHED | C128 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21687 | 2026-12-30T16:53:48Z | STATE_TRANSITION | C128 | 200ep | None | CREATING_NEXT_CANDIDATE |
 | 21688 | 2026-12-30T16:53:48Z | CANDIDATE_ARCHIVED | C128 | 200ep | None | ALGORITHM_GATE_FAILED |
@@ -237,6 +238,7 @@ Generated (snapshot): 2026-12-30T17:08:52Z
 | 21694 | 2026-12-30T16:57:12Z | RESEARCH_MEMORY_SYNCED | C129 | 10ep | None | SYNCED |
 | 21695 | 2026-12-30T16:57:15Z | EVOLVE_TASK_WAITING | C129 | 10ep | None | WAITING |
 | 21696 | 2026-12-30T17:01:43Z | EVOLVE_TASK_WAITING | C129 | 10ep | None | WAITING |
+| 21697 | 2026-12-30T17:12:17Z | LIVE_SYNC_PENDING | C129 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

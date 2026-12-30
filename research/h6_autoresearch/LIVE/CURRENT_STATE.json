@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
-    "updated_utc": "2026-12-30T07:17:03Z"
+    "updated_utc": "2026-12-30T07:17:55Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
-    "updated_utc": "2026-12-30T07:17:03Z"
+    "updated_utc": "2026-12-30T07:17:55Z"
    }
   }
  },
  "completed_cells": 2,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a5050c12ace82fd26be12285929d0961e1dde30a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
  "controller_run_id": "df69381c88e046dea252a796081be907",
- "controller_status": "ARCHIVING_10EP",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
  "current_candidate": "C125",
- "current_cell_status": "COMPLETED",
- "current_error": null,
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T07:17:29Z",
+ "heartbeat_utc": "2026-12-30T07:20:59Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
-      "updated_utc": "2026-12-30T07:17:03Z"
+      "updated_utc": "2026-12-30T07:17:55Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,9 +74,9 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
-      "updated_utc": "2026-12-30T07:17:03Z"
+      "updated_utc": "2026-12-30T07:17:55Z"
      }
     }
    },
@@ -87,12 +87,35 @@
    "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C125",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%)",
+    "stage": "10ep",
+    "timestamp": "2026-12-30T07:17:55Z"
+   },
    "evolve_task_id": "evolve_C125_01_7033a4b8",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-30T07:17:55Z",
+    "candidate": "C125",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v4_dual_channel",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.8584246031746012,
+     "P0.d_A_last": 2.2699999999999996,
+     "P0.d_F_last": 2.75,
+     "P3.d_A_inc": 1.4706969118772513,
+     "P3.d_A_last": 2.2799999999999994,
+     "P3.d_F_last": 2.9399999999999995
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C124",
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,37 +142,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-30T05:51:03Z",
-  "candidate": "C113",
-  "evidence_commit": null,
+  "at": "2026-12-30T07:17:55Z",
+  "candidate": "C125",
+  "decision_id": "D0138",
+  "evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.0302301587301628,
-   "P0.d_A_last": 0.09500000000000242,
-   "P0.d_F_last": 0.8799999999999972,
-   "P3.d_A_inc": 0.29971328924773744,
-   "P3.d_A_last": 0.28999999999999915,
-   "P3.d_F_last": 4.629999999999999
+   "P0.d_A_inc": 0.8584246031746012,
+   "P0.d_A_last": 2.2699999999999996,
+   "P0.d_F_last": 2.75,
+   "P3.d_A_inc": 1.4706969118772513,
+   "P3.d_A_last": 2.2799999999999994,
+   "P3.d_F_last": 2.9399999999999995
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T07:17:54Z",
+ "last_updated_utc": "2026-12-30T07:21:20Z",
  "last_verified_evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
  "last_verified_live_commit": "15a6d4141621bfdcb4bafeb6d34707a1c7379a36",
  "last_verified_sync_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a5050c12ace82fd26be12285929d0961e1dde30a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C122",
  "predecessor_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "schema_version": 1,
  "snapshot_controller_run_id": "df69381c88e046dea252a796081be907",
- "snapshot_event_seq": 21355,
- "snapshot_seq": 4675,
+ "snapshot_event_seq": 21365,
+ "snapshot_seq": 4676,
  "stage_seed_policy": {
   "10ep": [
    0

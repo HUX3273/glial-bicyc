@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T13:12:33Z
+Generated (snapshot): 2026-12-30T13:17:56Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-30T13:12:33Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T13:11:26Z |
-| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T13:14:26Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `fa71ca2e056d` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `c02ca64596d3` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4885b4c9c681ceef1c2ed17209d76cb828651205:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d2f60be652adca7e1dff31ca0a6a31b2064f2c2c:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4885b4c9c681ceef1c2ed17209d76cb828651205:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
 
 ## Current candidate & experiment
@@ -38,14 +38,14 @@ Generated (snapshot): 2026-12-30T13:12:33Z
 | current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T13:12:31Z", "candidate": "C128", "decision_id": "D0142", "evidence_commit": "d2f60be652adca7e1dff31ca0a6a31b2064f2c2c", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.4067182539682435, "P0.d_A_last": 2.469999999999999, "P0.d_F_last": 0.33999999999999986, "P3.d_A_inc": 1.2444175592209632, "P3.d_A_last": 2.34, "P3.d_F_last": -0.23999999999999844}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `96f11c833093` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `d2f60be652ad` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | C128 | 200ep | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273 |
+| A | True | 200EP | C128 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (200ep)
@@ -207,7 +207,7 @@ Generated (snapshot): 2026-12-30T13:12:33Z
 | C126 | 10ep | SYNCED | True | `bb2ef165c35f` | 71 |
 | C127 | 10ep | SYNCED | True | `96f11c833093` | 71 |
 | C128 | 10ep | SYNCED | True | `3c15c6d89934` | 71 |
-| C128 | 30ep | SYNC_PENDING | False | `None` | 71 |
+| C128 | 30ep | SYNCED | True | `d2f60be652ad` | 71 |
 
 ## Recent gate decisions
 
@@ -224,15 +224,10 @@ Generated (snapshot): 2026-12-30T13:12:33Z
 | D0141 | 2026-12-30T12:09:03Z | C128 | 10ep | STAGE_PASSED | 6 | `3c15c6d89934` |
 | D0142 | 2026-12-30T13:12:31Z | C128 | 30ep | STAGE_PASSED | 5 | `d2f60be652ad` |
 
-## Latest events (last 12 of 7210)
+## Latest events (last 12 of 7215)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21632 | 2026-12-30T13:12:32Z | STATE_TRANSITION | C128 | 30ep | None | RUNNING_200EP |
-| 21633 | 2026-12-30T13:12:32Z | CANDIDATE_PROMOTED | C128 | 30ep | None | STAGE_PASSED |
-| 21634 | 2026-12-30T13:12:33Z | CELL_QUEUED | C128 | 200ep | P0_s0 | QUEUED |
-| 21635 | 2026-12-30T13:12:33Z | CELL_STARTED | C128 | 200ep | P0_s0 | RUNNING |
-| 21636 | 2026-12-30T13:12:33Z | CELL_QUEUED | C128 | 200ep | P0_s1 | QUEUED |
 | 21637 | 2026-12-30T13:12:33Z | CELL_STARTED | C128 | 200ep | P0_s1 | RUNNING |
 | 21638 | 2026-12-30T13:12:33Z | CELL_QUEUED | C128 | 200ep | P3_s0 | QUEUED |
 | 21639 | 2026-12-30T13:12:33Z | CELL_STARTED | C128 | 200ep | P3_s0 | RUNNING |
@@ -240,6 +235,11 @@ Generated (snapshot): 2026-12-30T13:12:33Z
 | 21641 | 2026-12-30T13:12:33Z | CELL_STARTED | C128 | 200ep | P3_s1 | RUNNING |
 | 21642 | 2026-12-30T13:12:49Z | STAGE_STARTED | C128 | 200ep | None | RUNNING |
 | 21643 | 2026-12-30T13:14:20Z | RESEARCH_MEMORY_SYNC_PENDING | C128 | 200ep | None | SYNC_PENDING |
+| 21644 | 2026-12-30T13:15:53Z | RESEARCH_MEMORY_SYNCED | C128 | 200ep | None | SYNCED |
+| 21645 | 2026-12-30T13:16:13Z | EVIDENCE_REMOTE_VERIFIED | C128 | 30ep | None | REMOTE_VERIFIED |
+| 21646 | 2026-12-30T13:16:13Z | EVIDENCE_ARCHIVED | C128 | 30ep | None | ARCHIVED |
+| 21647 | 2026-12-30T13:17:00Z | RESEARCH_MEMORY_SYNCED | C128 | 200ep | None | SYNCED |
+| 21648 | 2026-12-30T13:17:56Z | LIVE_SYNC_VERIFIED | C128 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

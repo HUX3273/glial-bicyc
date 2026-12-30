@@ -39,17 +39,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4338fb6d3ad4eef993ad401bd3dd37ed9010146e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4e268bbd403d50a046398ecb4addc2648f76291f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
  "controller_run_id": "df69381c88e046dea252a796081be907",
  "controller_status": "RUNNING_10EP",
  "current_candidate": "C126",
  "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4338fb6d3ad4eef993ad401bd3dd37ed9010146e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4e268bbd403d50a046398ecb4addc2648f76291f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-30T06:56:27Z",
+ "heartbeat_utc": "2026-12-30T06:59:27Z",
  "lanes": {
   "A": {
    "cells": {
@@ -135,11 +135,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T06:56:32Z",
+ "last_updated_utc": "2026-12-30T06:59:34Z",
  "last_verified_evidence_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25",
  "last_verified_live_commit": "0ba5e3c7fb73871685bc8fa03e9560d8b9cd8888",
  "last_verified_sync_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4338fb6d3ad4eef993ad401bd3dd37ed9010146e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4e268bbd403d50a046398ecb4addc2648f76291f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,7 +149,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "df69381c88e046dea252a796081be907",
  "snapshot_event_seq": 21345,
- "snapshot_seq": 4669,
+ "snapshot_seq": 4670,
  "stage_seed_policy": {
   "10ep": [
    0

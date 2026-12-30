@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T02:18:33Z
+Generated (snapshot): 2026-12-30T02:22:48Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T02:18:33Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T02:18:32Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T02:20:32Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `09b78d47d991` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `284efd3da785` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fdf8176f1e2ec00bc1942ff1cbe3b605911c97e5:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -216,11 +216,10 @@ Generated (snapshot): 2026-12-30T02:18:33Z
 | D0133 | 2026-12-29T21:38:02Z | C122 | 30ep | STAGE_PASSED | 5 | `c4a8313b98f0` |
 | D0134 | 2026-12-30T01:01:36Z | C121 | 200ep | ALGORITHM_GATE_FAILED | 3 | `5a9a1e8329a7` |
 
-## Latest events (last 12 of 6757)
+## Latest events (last 12 of 6758)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21179 | 2026-12-30T01:04:49Z | EVIDENCE_ARCHIVED | C121 | 200ep | None | ARCHIVED |
 | 21180 | 2026-12-30T01:05:30Z | RESEARCH_MEMORY_SYNCED | C121 | 200ep | None | SYNCED |
 | 21181 | 2026-12-30T01:06:26Z | LIVE_SYNC_VERIFIED | C121 | 200ep | None | SYNCED |
 | 21182 | 2026-12-30T01:09:57Z | LIVE_SYNC_PENDING | C121 | 200ep | None | SYNC_PENDING |
@@ -232,6 +231,7 @@ Generated (snapshot): 2026-12-30T02:18:33Z
 | 21188 | 2026-12-30T02:11:40Z | LIVE_SYNC_PENDING | C121 | 200ep | None | SYNC_PENDING |
 | 21189 | 2026-12-30T02:17:33Z | LIVE_SYNC_VERIFIED | C121 | 200ep | None | SYNCED |
 | 21190 | 2026-12-30T02:20:03Z | LIVE_SYNC_PENDING | C121 | 200ep | None | SYNC_PENDING |
+| 21191 | 2026-12-30T02:22:48Z | LIVE_SYNC_VERIFIED | C121 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

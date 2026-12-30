@@ -38,19 +38,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C124 10ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C124 (HCR, hubness-calibrated readout, sha 2e94b3fe0a0d, parent C122 4befe30f) and sibling C123 (OCT, off-support contraction-restoring transport, sha 6d6c4e672495, parent C122). C124 failed the 10ep seed0 screening gate: P0 1/10, d_A_inc -5.554, d_A_last -4.650, d_F_last +0.010; P3 7/20, -2.825/-0.740/-0.050. Its mechan"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C126 10ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C126 (NPCT, newborn covariance spectral tempering at birth, sha db16338d501b, parent C122 4befe30f) and sibling C125 (ADG, transported-prototype angular dispersion gauge, sha 73431cbeb3c2, parent C122). C126 failed the 10ep seed0 screening gate as an ALGORITHM_GATE_FAILED (not a crash): P0 d_A_inc -1.1396, P3 d_A_inc -0."
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C007、C008、C009 三个不同 APG/LEBT 机制变体均在 P0 长程覆盖上反复失败，说明这是跨机制的共同瓶颈。 [ref: C009 30ep]
-- C124 10ep telemetry (diag_counts): hcr_active=1; hcr_bias_range_delta 0.866 (P0) / 0.695 (P3); hcr_changed_frac_delta 0.568 / 0.667; hcr_cohort_gap_delta +0.084 / +0.173; hcr_bias_absmean 0.114 / 0.133. [ref: C124 10ep]
-- C122 200ep P0 s0: diagonal deltas [0,+2,+1,+1,+2,-1,-3,-4,-5,-4]; terminal deltas [+3,0,+5,-1,+1,+2,+2,-5,-1,-4]. [ref: C124 10ep]
-- C074 200ep P3 s0 telemetry (lebt_s0.jsonl): lebt_old_snr_between_over_within 0.698 (t5) -> 0.192 (t19); lebt_old_between_trace 85.9 -> 131.5; lebt_old_sig_trace 123.1 -> 686.3 (5.6x); P_A_trace 40.0 -> 38.7; P_D_trace 32.5 -> 30.6; old_basis_rank 6 -> 12. [ref: C124 10ep]
-- C074 200ep P3 s0 telemetry (apg_s0.jsonl task_end / h6_c074_ttfc): K_trace 1.10e5 (t3) -> 4.45e6 (t19); q_last_mean 1.23 -> 9.98; ttfc_flip_dist_mean_delta 0.43 (t1) -> 0.76 (t19); ttfc_changed_frac_delta 0.001 -> 0.187; h6_apg_support_refresh support_conf_mean 0.712 (t1) -> 0.329 (t19). [ref: C124 10ep]
-- C074 200ep P3 s0 telemetry (telemetry.json, stored covs at each row): cov_max_cond / cov_median_cond 564.8/395.4 at 5 classes (all newborn), 628.8/211.0 at 10, 719.4/146.5 at 20, 1223.4/388.1 at 50, 333.1/80.4 at 95; feature effective rank 6-14. [ref: C124 10ep]
-- Source facts (base 4befe30fe9cf): canonical readout is bicyc.Appr.eval (runner patch_eval_official routes LEBT-active eval to super().eval) with is_normalization=True, covs_inverted = inv(norm_cov(sym(shrink_cov(covs, 3)))); train_loop builds covs_inverted from self.covs after create_distributions; newborn prototypes/covariances come from two-view pooled ... [ref: C124 10ep]
-- Stage-0 server CPU (fresh exact-named /tmp/h6_c125task_c125_r1 and /tmp/h6_c125task_c126_r1, base 4befe30fe9cf git archive + 10-file payload each, SHA256 0 mismatches, remote AST rc=0): C125 new tests 7/7 OK and 18-module regression 126/126 OK; C126 new tests 7/7 OK and 18-module regression 126/126 OK; remote dirs removed rc=0. [ref: C124 10ep]
+- Evidence commit 2ca43bc4a141473127b386dde87502f9c5e5b145 was synced and verified for C010 10ep. [ref: C010 10ep]
+- C125 (ADG, sha 73431cbeb3c2) 10ep seed0 ALGORITHM_GATE_FAILED on coverage only (P3 15/20) with all six signed deltas positive. [ref: C126 10ep]
+- C122 (AVP, sha 4befe30fe9cf) 200ep seeds [0,1] ALGORITHM_GATE_FAILED: P0 +1.0202/+0.2350/+1.1750 coverage 6/10 both seeds; P3 +0.0301/-0.4300/+3.9200 coverage 8/20 (s0) and 11/20 (s1); P3 s0 diagonal delta -2.0 (t5) .. -19.6 (t18), one-hop recovery t15 45.8 -> 60.4, t16 49.4 -> 60.4, t18 42.2 -> 51.0; row mean 42.47 vs B0 42.72. [ref: C126 10ep]
+- C074 200ep P3 s0 pgq_eval telemetry (labels swapped in file; decoded by old_count/new_count): newborn queries classified as old 13.4% (stage 1) -> 42-50% (stages 15-19); old queries classified as newborn 4.4-9.8%; stage 19 per-class newborn accuracy 33/49/81/54/53% with margins -62.9/-15.1/+80.9/+3.3/+21.4. [ref: C126 10ep]
+- Source fact (base fe4a04f36): the deployed readout on LEBT-active tasks is _evaluate_raw_gate (raw features, no L2 normalisation, dist = (u-m)^T covs_inverted (u-m), ca_protect_gate with class_ca_states all zeros => gate 1.0); create_distributions pools f(x) and f(flip(x)) into each prototype; h6_c074_ttfc is consulted only in bicyc.Appr.eval, which is ... [ref: C126 10ep]
+- C074 200ep apg_s0.jsonl: K_trace P3 1.10e5 (t4) -> 4.45e6 (t19), q_mean 1.23 -> 9.98; P0 1.35e5 -> 2.49e5, q 1.50 -> 2.40; mean KD/CE feature-gradient norm ratio P3 0.38 (t6) -> 1.14 (t19), P0 0.43 (t6) -> 0.87 (t9). [ref: C126 10ep]
+- C122 diag_counts ttfc_flip_dist_mean_delta: 10ep 0.505 P0 / 0.440 P3; 30ep 0.721 / 0.692; 200ep 0.576 P0 / 0.760 P3 s0. [ref: C126 10ep]
+- Server CPU verification this round (fresh /tmp/h6_c127task_c127_r1 and /tmp/h6_c127task_c128_r1, base fe4a04f36 archive + 12-file payload each, SHA256 0 mismatches, remote AST rc=0, dirs removed rc=0): C127 new tests 7/7 OK, 18-module regression 126/126 OK; C128 new tests 7/7 OK, 18-module regression 126/126 OK. [ref: C126 10ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -58,45 +58,52 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “within-class-whitened Fisher 基加 cumulative Fisher-energy rank 选择可减少 P0 长程基旋转和终端覆盖损失”在所测试实现中未获支持：P0 30ep 覆盖仅 4/10，且较 10ep 的 7/10 下降。 [ref: C007 30ep]
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
-- “LEBT 计数非零即说明新机制有效”这一推断不成立；C007 提供了激活但确认阶段失败的明确反例。 [ref: C007 30ep]
+- 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
+- + [ref: C035 30ep]
+- 6 [ref: C035 30ep]
+- = [ref: C035 30ep]
+- : [ref: C037 10ep]
+- 9 [ref: C039 10ep]
 - < [ref: C094 10ep]
-- C124 HCR hypothesis that subtracting the shift-free per-class prototype-cloud centrality bias kappa_c - mean(kappa) (weight 1) from every class score recalibrates old-vs-newborn readout competition is falsified at 10ep seed0: with hcr_active=1 and cohort gap +0.084/+0.173 it changed 57-67% of decisions and collapsed P0 to 1/10 coverage (-5.554 A_inc, -4.650 ... [ref: C124 10ep]
-- The C123 OCT scatter-contraction premise (that the deployed boundary map contracts the stored prototype cloud's scatter at the operating point) is not supported at 10ep seed0: measured oct_scatter_ratio 1.086 (P0) / 1.088 (P3) > 1, oct_w = 0.0 on P0 and 0.0176 on P3, so the mechanism was inert on P0 rather than falsified; C123's 10ep verdict is a compliance ... [ref: C124 10ep]
-- The implication that the readout score offset is the binding 10ep acquisition bottleneck is falsified in the additive-bias form (C124); the 200ep diagonal collapse itself has no 10ep analogue (C122 10ep diagonal deltas average slightly positive), so 10ep failures of readout-side calibrations do not test the 200ep hypothesis. [ref: C124 10ep]
-- C124 HCR was strongly active at 10ep (hcr_active=1, bias range 0.866/0.695, changed fraction 0.568/0.667) and harmful: the old-cohort centrality it removed was load-bearing for old-task accuracy. [ref: C124 10ep]
-- C123 OCT was active on every boundary (oct_active=1) but inert by dose (oct_w=0 on P0, 0.0176 on P3) because the scatter-ratio weight clip(1 - s_MLP/s_AFF, 0, 1) vanishes when the map expands scatter. [ref: C124 10ep]
 - Inherited H6-AR mechanisms (TTFC two-view readout, LEBT whitened-class-centre routing from t>=5, APG old-class projection from t>=6 with support refresh and separability gate, QMC-GC transport, affine support teacher, C120/C122 boundary closures) stayed active in all four C122 200ep cells without preventing the late-task newborn diagonal collapse. [ref: C124 10ep]
+- C126 NPCT hypothesis that tempering the newborn covariance spectrum at birth with gamma = 1/(1 + ln cond(P_c)) removes the newborn metric handicap is falsified at 10ep seed0: P0 5/10 with d_A_inc -1.1396 and P3 12/20 with d_A_inc -0.4265. Because gamma is already ~0.25 at cond 20, the dose was not a no-op at the screen; this falsifies the unreferenced ... [ref: C126 10ep]
+- C125 ADG hypothesis that restoring the transported old-class cohort's unit-sphere angular dispersion lifts 10ep coverage is not supported: P3 15/20 with all six signed deltas positive (coverage-only failure). [ref: C126 10ep]
+- The working assumption that readout/view alignment has been exhausted by C074 TTFC and C076 VMMP is not supported by the source: neither mechanism was wired into the deployed LEBT readout (_evaluate_raw_gate) where the 200ep collapse occurs. [ref: C126 10ep]
+- C126 NPCT was active at 10ep (newborn covariance tempered) and harmful: P0 5/10, P3 12/20, both d_A_inc negative. [ref: C126 10ep]
+- C125 ADG was near-neutral at 10ep (P0 identical to C122, P3 14-15/20) and did not lift the thin P3 coverage cell. [ref: C126 10ep]
+- The inherited H6-AR stack (QMC-GC transport, LEBT routing from t=5, APG old-class protection from t=6 with support refresh and separability gate, C074 TTFC on the official readout, C120 VPL / C122 AVP boundary closures) stayed active in all four C122 200ep cells without preventing the newborn collapse. [ref: C126 10ep]
 
 ## Cross-experiment lessons
 - **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
 - 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
 - APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- The anchor-tail channel is not the binding 10ep bottleneck: RHA (C119) was active with positive aggregate deltas yet one coverage cell short on both protocols. [ref: C120 30ep]
-- The 200ep failure is a hop-accumulating state geometry defect, not a boundary-refit fidelity defect: between-class angular scatter collapses while within-class covariance trace grows 5.6x and the newborn cohort is born with the most anisotropic covariance; both new candidates therefore use self-calibrating state-derived doses (exact angular-dispersion root; ... [ref: C124 10ep]
-- The one-hop recovery of a task's own accuracy shows the birth state is transient while the transported state is the attractor; interventions at birth (newborn covariance shape) and at transport (mean-write angular gauge) are the two ends of the same birth-vs-transport asymmetry. [ref: C124 10ep]
-- Compliance guard failures (GUARD_FAILED) must be reported as schema/counter failures, not as algorithm gate failures or falsified hypotheses; only effect counters that are structurally positive when the hook runs should be declared. [ref: C124 10ep]
+- Single-seed 10ep/30ep results remain screening evidence only and must not be described as cross-seed robustness. [ref: C083 10ep]
+- Before declaring a mechanism family exhausted, verify the code path actually executed: C074 TTFC and C076 VMMP were wired only into bicyc.Appr.eval, which is bypassed from the LEBT onset on, so the deployed raw readout never received either. [ref: C126 10ep]
+- The deployed LEBT readout is raw unnormalised Mahalanobis with correlation precision and an inert Ca gate; newborn queries are captured by old prototypes (13% -> 42-50%) while old->new leakage is 4-10%. [ref: C126 10ep]
+- At 200ep the raw-coordinate distillation anchor's force grows relative to CE as the feature second moment drifts (KD/CE gradient ratio 0.38 -> 1.14 on P3, 0.43 -> 0.87 on P0), because the anchor is homogeneous of degree 2 in the feature scale while CE is a softmax objective. [ref: C126 10ep]
+- Coverage failures with all six deltas positive (C125) show the 10ep P3 cell is decided by one or two tasks; mechanisms should shift the whole per-task profile rather than a narrow cell. [ref: C126 10ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- Do C121/C122 pass the formal 10ep Channel A gate (six deltas > 0 and coverage 8/10 P0, 16/20 P3)? [ref: C120 30ep]
-- Does restoring the cohort angular dispersion (C125) or tempering the newborn covariance shape (C126) shrink the LEBT-active newborn diagonal deficit at 200ep without losing the old-task retention gain (d_F_last +1.175 P0 / +3.920 P3)? [ref: C124 10ep]
-- If both are active but the 200ep diagonal deficit does not shrink, is the remaining channel the training-side acquisition of the newborn features (APG-routed CE/KD equilibrium) rather than the stored-state geometry? [ref: C124 10ep]
-- Why did the transported cohort's covariance condition numbers fall from 395 (5 classes) to 80 (95 classes) while the trace grew 5.6x: is the transport map isotropising the shape (Jensen dispersion) or is the newborn cohort simply the most anisotropic at every birth? [ref: C124 10ep]
+- How to measure composition error of Gaussian transport chains directly (optimizer continuity vs transport composition vs expressive basis)? [ref: legacy baseline/R3xx synthesis]
+- Is the 200ep newborn collapse primarily a deployed-readout view-consistency defect (C127) or a training-side KD/CE force drift (C128), or neither (remaining: stored-covariance cohort asymmetry - newborn covariance cond ~395 at birth vs hop-isotropised old covariances ~80 - and old-cohort crowding)? [ref: C126 10ep]
+- What are the realised srdh dose values at 10/30/200ep, i.e. how large is the feature-scale drift at 10ep and 30ep? [ref: C126 10ep]
+- Does two-view scoring change the raw readout's 10ep late-stage row-mean advantage (+2.5pp at stage 19) and what is the realised margin gain at 200ep? [ref: C126 10ep]
+- Why did the per-class newborn margins at stage 19 split into strongly negative (-62.9, -15.1) and strongly positive (+80.9, +21.4) classes - semantic overlap with old classes or a class-specific readout geometry effect? [ref: C126 10ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not re-submit C123's scatter-ratio-gated affine-teacher blend as-is: its dose vanished (oct_w=0 on P0) because the deployed transport expands scatter (1.086x) rather than contracting it; do not treat C123 as an algorithm gate failure or as a falsified mechanism. [ref: C124 10ep]
 - Do not re-submit the boundary transport closure family (C120 VPL, C121 STVP, C122 AVP) as a 200ep coverage fix; all pass 10ep/30ep and fail 200ep on the same late-task newborn collapse. [ref: C124 10ep]
-- Do not re-submit C046 precision-trace equalisation, C043 correlation-shape pooling, C054 tangent-projected covariance, C016 scalar covariance gauge, C071 log-volume completion, C072 prototype-centroid centring or C092 competition-margin hinge as the new mechanisms; C126 changes the newborn covariance spectrum at birth with a state-derived exponent, and C125 ... [ref: C124 10ep]
 - Do not treat a 10ep/30ep pass, positive aggregate deltas, active counters or nonzero telemetry as coverage or long-horizon success; do not tune the gauge bounds, gamma form or any coefficient after a failed stage. [ref: C124 10ep]
+- Do not re-submit C126 NPCT's unreferenced spectral tempering gamma = 1/(1 + ln cond(P_c)) as a 10ep-safe intervention: it is not a no-op at moderate condition numbers (10ep P0 5/10, d_A_inc -1.14). [ref: C126 10ep]
+- Do not re-submit C125 ADG's angular-dispersion gauge as a coverage fix (P3 15/20 at 10ep). [ref: C126 10ep]
+- Do not treat 'readout/view alignment exhausted' as established by C074/C076: neither mechanism ran on the deployed LEBT readout. [ref: C126 10ep]
+- Do not claim a 10ep single-seed pass, positive aggregate deltas or active counters as long-horizon coverage success; do not tune dose constants after a failed stage. [ref: C126 10ep]
 
 ## Evidence index (knowledge_archive refs)
-- C113 -> knowledge_archive/C113.md
-- C114 -> knowledge_archive/C114.md
 - C115 -> knowledge_archive/C115.md
 - C116 -> knowledge_archive/C116.md
 - C117 -> knowledge_archive/C117.md
@@ -107,3 +114,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C122 -> knowledge_archive/C122.md
 - C123 -> knowledge_archive/C123.md
 - C124 -> knowledge_archive/C124.md
+- C125 -> knowledge_archive/C125.md
+- C126 -> knowledge_archive/C126.md

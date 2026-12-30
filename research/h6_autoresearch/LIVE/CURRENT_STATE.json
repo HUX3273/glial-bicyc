@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
- "candidate_direction": "boundary transport closure: support-trust-region variable projection (direction ",
- "candidate_hypothesis": "C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) although it was applied at every boundary and cut the boundary-pair MSE by 96-99%: the closure solved the UN-ROUTED pair objective and was unconstrained on the deployment support (the stored old-class Gaussians) that the map is actually applied to, inflating the last-layer weight norm 3-4x and displacing old-class transport. Restricting the linear closure to the actual ROUTED refit objective (routed targets U* = x + (y - x) P_A^{-1} plus the quadratic routed support-anchor term) and to the proximal spectral family W(nu) = (HH + lam0 I + nu I)^{-1}(HY* + nu W0) whose displacement on deterministic quadrature probes of the stored old-class Gaussians is at most tau = 0.25 times the parent map's own transport displacement amplitude on the same probes recovers the refit optimisation gain (C116: +1 refit epoch lifted all six 10ep deltas) while bounding the off-support distortion that caused the C120 30ep retention collapse.",
+ "candidate_code_sha": null,
+ "candidate_direction": "apg_long_horizon",
+ "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-29T20:23:40Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-29T20:31:22Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-29T20:23:40Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-29T20:31:22Z"
    }
   },
   "200ep": {
@@ -47,8 +47,8 @@
     "seed": 0,
     "stage": "200ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-30T01:01:35Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-30T03:31:42Z"
    },
    "P0_s1": {
     "attempt": 1,
@@ -59,8 +59,8 @@
     "seed": 1,
     "stage": "200ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-30T01:01:35Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-30T03:31:42Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -71,8 +71,8 @@
     "seed": 0,
     "stage": "200ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-30T01:01:35Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-30T03:31:42Z"
    },
    "P3_s1": {
     "attempt": 1,
@@ -83,8 +83,8 @@
     "seed": 1,
     "stage": "200ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-30T01:01:35Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-30T03:31:42Z"
    }
   },
   "30ep": {
@@ -97,8 +97,8 @@
     "seed": 0,
     "stage": "30ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-29T21:29:23Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-29T21:38:02Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -109,159 +109,40 @@
     "seed": 0,
     "stage": "30ep",
     "state": "ARCHIVED",
-    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-    "updated_utc": "2026-12-29T21:29:23Z"
+    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
+    "updated_utc": "2026-12-29T21:38:02Z"
    }
   }
  },
- "completed_cells": 4,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a7d4356bf2d851cca7843a3f201320e630c12e95:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "completed_cells": 2,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 38fdd8c7a461843a014095817f8342c410695bd8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C121",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C123",
  "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a7d4356bf2d851cca7843a3f201320e630c12e95:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 38fdd8c7a461843a014095817f8342c410695bd8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "current_protocol": "P3",
- "current_seed": 1,
- "current_stage": "200ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T03:30:38Z",
+ "current_seed": 0,
+ "current_stage": "10ep",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": "2026-12-30T03:34:08Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-29T20:23:40Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-29T20:23:40Z"
-     }
-    },
-    "200ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-30T01:01:35Z"
-     },
-     "P0_s1": {
-      "attempt": 1,
-      "cell_id": "P0_s1",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P0",
-      "seed": 1,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-30T01:01:35Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-30T01:01:35Z"
-     },
-     "P3_s1": {
-      "attempt": 1,
-      "cell_id": "P3_s1",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P3",
-      "seed": 1,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-30T01:01:35Z"
-     }
-    },
-    "30ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-29T21:29:23Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
-      "updated_utc": "2026-12-29T21:29:23Z"
-     }
-    }
-   },
-   "completed_cells": 4,
-   "current_candidate": "C121",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C123",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": "200ep",
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-30T01:01:35Z",
-    "candidate": "C121",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v4_dual_channel",
-    "stage": "200ep",
-    "vector": {
-     "P0.d_A_inc": 0.9157896825396818,
-     "P0.d_A_last": -0.7399999999999984,
-     "P0.d_F_last": 0.33500000000000263,
-     "P3.d_A_inc": -0.10081895555424936,
-     "P3.d_A_last": -1.0650000000000013,
-     "P3.d_F_last": 2.9849999999999994
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "POSTMORTEM",
-   "total_cells": 4
+   "state": "IMPLEMENTING",
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -287,38 +168,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-30T01:01:36Z",
-  "candidate": "C121",
-  "decision_id": "D0134",
-  "evidence_commit": "5a9a1e8329a7e7a97b50ffdd70a9241f92ea913d",
+  "at": "2026-12-30T03:31:42Z",
+  "candidate": "C122",
+  "decision_id": "D0135",
+  "evidence_commit": "648ade655317242d800b313993414f55086c9938",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
   "stage": "200ep",
   "vector": {
-   "P0.d_A_inc": 0.9157896825396818,
-   "P0.d_A_last": -0.7399999999999984,
-   "P0.d_F_last": 0.33500000000000263,
-   "P3.d_A_inc": -0.10081895555424936,
-   "P3.d_A_last": -1.0650000000000013,
-   "P3.d_F_last": 2.9849999999999994
+   "P0.d_A_inc": 1.0201825396825441,
+   "P0.d_A_last": 0.23500000000000298,
+   "P0.d_F_last": 1.174999999999999,
+   "P3.d_A_inc": 0.030123596991238344,
+   "P3.d_A_last": -0.4299999999999997,
+   "P3.d_F_last": 3.92
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T03:30:52Z",
+ "last_updated_utc": "2026-12-30T03:34:28Z",
  "last_verified_evidence_commit": "5a9a1e8329a7e7a97b50ffdd70a9241f92ea913d",
  "last_verified_live_commit": "d79142f54251f73a54ed6db820f2e0187c638755",
  "last_verified_sync_commit": "5a9a1e8329a7e7a97b50ffdd70a9241f92ea913d",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a7d4356bf2d851cca7843a3f201320e630c12e95:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 38fdd8c7a461843a014095817f8342c410695bd8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
- "parent_candidate": "C120",
+ "parent_candidate": "C122",
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 21196,
- "snapshot_seq": 4621,
+ "snapshot_event_seq": 21226,
+ "snapshot_seq": 4622,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -331,6 +212,6 @@
    0
   ]
  },
- "total_cells": 4,
- "worker_wakeup_requested": false
+ "total_cells": 2,
+ "worker_wakeup_requested": true
 }

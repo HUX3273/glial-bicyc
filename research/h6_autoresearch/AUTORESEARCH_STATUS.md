@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T19:51:46Z
+Generated (snapshot): 2026-12-30T19:57:03Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T19:51:46Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T19:51:40Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T19:53:40Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `b552c3db576b` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `549e0e8f74b2` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_ae2859ab failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer
  |
@@ -229,11 +229,10 @@ Generated (snapshot): 2026-12-30T19:51:46Z
 | D0146 | 2026-12-30T19:31:37Z | C130 | 30ep | STAGE_PASSED | 5 | `9d797b933e1b` |
 | D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 
-## Latest events (last 12 of 7409)
+## Latest events (last 12 of 7410)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21831 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P0_s0 | RUNNING |
 | 21832 | 2026-12-30T19:34:47Z | CELL_QUEUED | C129 | 200ep | P0_s1 | QUEUED |
 | 21833 | 2026-12-30T19:34:47Z | CELL_STARTED | C129 | 200ep | P0_s1 | RUNNING |
 | 21834 | 2026-12-30T19:34:47Z | CELL_QUEUED | C129 | 200ep | P3_s0 | QUEUED |
@@ -245,6 +244,7 @@ Generated (snapshot): 2026-12-30T19:51:46Z
 | 21840 | 2026-12-30T19:36:18Z | EVIDENCE_REMOTE_VERIFIED | C130 | 30ep | None | REMOTE_VERIFIED |
 | 21841 | 2026-12-30T19:37:23Z | RESEARCH_MEMORY_SYNCED | C129 | 200ep | None | SYNCED |
 | 21842 | 2026-12-30T19:53:25Z | LIVE_SYNC_PENDING | C129 | 200ep | None | SYNC_PENDING |
+| 21843 | 2026-12-30T19:57:03Z | LIVE_SYNC_VERIFIED | C129 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

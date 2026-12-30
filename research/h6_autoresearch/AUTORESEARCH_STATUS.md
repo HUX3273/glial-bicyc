@@ -5,23 +5,23 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T10:30:28Z
+Generated (snapshot): 2026-12-30T10:35:16Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T10:30:06Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| controller_status | **CREATING_NEXT_CANDIDATE** |
+| heartbeat_utc | 2026-12-30T10:32:36Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `c18733ab0672` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2800329db6c6465ba15f9ddcc016dd107cfc5f3e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 398640c9576734282065e7efc9f5763817f99745:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
-| current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| current_error (lane A mirror) | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 12/20 < 16/20 (80%) |
 
 ## Current candidate & experiment
 
@@ -32,27 +32,27 @@ Generated (snapshot): 2026-12-30T10:30:28Z
 | candidate_code_sha | `db16338d501bbac1f4f08fe79c2b2ec1fb70663d` |
 | direction / hypothesis | newborn readout metric conditioning: precision-conditioning tempering of the new / The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-30T07:17:55Z", "candidate": "C125", "decision_id": "D0138", "evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39", "gate_pass": false, "gate_policy": "v4_dual_channel", "reasons": ["coverage P3 seed0 15/20 < 16/20 (80%)"], "stage": "10ep", "vector": {"P0.d_A_inc": 0.8584246031746012, "P0.d_A_last": 2.2699999999999996, "P0.d_F_last": 2.75, "P3.d_A_inc": 1.4706969118772513, "P3.d_A_last": 2.2799999999999994, "P3.d_F_last": 2.9399999999999995}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-30T10:35:16Z", "candidate": "C126", "decision_id": "D0139", "evidence_commit": "bb2ef165c35ff6c1a3f5277f2c7233b7fb9324c7", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": -1.1396349206349186, "P0.d_A_last": 0.10999999999999943, "P0.d_F_last": 5.0200000000000005, "P3.d_A_inc": -0.42650252933341193, "P3.d_A_last": 0.4500000000000002, "P3.d_F_last": 5.39}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **SYNC_PENDING** |
 | last_verified_evidence_commit | `074aa46acee3` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C126 | 10ep | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
+| A | True | POSTMORTEM | C126 | 10ep | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); coverage P0 seed0 5/10 < 8/10 (8 |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 9 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 9 | `` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 9 | `db16338d501b` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 9 | `db16338d501b` |  |
 
 ## Recent candidate outcomes
 
@@ -65,7 +65,7 @@ Generated (snapshot): 2026-12-30T10:30:28Z
 | C123 | boundary transport state geometry: off-support contraction of the deployed trans | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C124 | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-5.5543); P0.d_A_last not > 0 (-4.6500); P |
 | C125 | boundary transport state geometry: angular-dispersion gauge on the transported p | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
-| C126 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_running | - | - | - |  |
+| C126 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); co |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -201,12 +201,12 @@ Generated (snapshot): 2026-12-30T10:30:28Z
 | C123 | 10ep | SYNCED | True | `0be8686c3641` | 71 |
 | C124 | 10ep | SYNCED | True | `4becfaed7d9d` | 71 |
 | C125 | 10ep | SYNCED | True | `074aa46acee3` | 71 |
+| C126 | 10ep | SYNC_PENDING | False | `None` | 71 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0129 | 2026-12-29T18:39:09Z | C120 | 30ep | ALGORITHM_GATE_FAILED | 3 | `cdc9a454c46e` |
 | D0130 | 2026-12-29T20:23:40Z | C121 | 10ep | STAGE_PASSED | 6 | `43ad89cc6630` |
 | D0131 | 2026-12-29T20:31:22Z | C122 | 10ep | STAGE_PASSED | 6 | `0950248a2be4` |
 | D0132 | 2026-12-29T21:29:23Z | C121 | 30ep | STAGE_PASSED | 5 | `d7452611ddf5` |
@@ -216,23 +216,24 @@ Generated (snapshot): 2026-12-30T10:30:28Z
 | D0136 | 2026-12-30T05:30:19Z | C123 | 10ep | GUARD_FAILED | 6 | `0be8686c3641` |
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
+| D0139 | 2026-12-30T10:35:16Z | C126 | 10ep | ALGORITHM_GATE_FAILED | 4 | `bb2ef165c35f` |
 
-## Latest events (last 12 of 7064)
+## Latest events (last 12 of 7082)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21486 | 2026-12-30T09:51:09Z | STATE_TRANSITION | C126 | 10ep | None | ERROR_RECOVERY |
-| 21487 | 2026-12-30T09:51:09Z | STATE_TRANSITION | C126 | 10ep | None | RUNNING_10EP |
-| 21488 | 2026-12-30T09:51:09Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
-| 21489 | 2026-12-30T09:52:49Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
-| 21490 | 2026-12-30T09:54:10Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
-| 21491 | 2026-12-30T09:57:27Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
-| 21492 | 2026-12-30T10:05:12Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
-| 21493 | 2026-12-30T10:07:47Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
-| 21494 | 2026-12-30T10:10:47Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
-| 21495 | 2026-12-30T10:23:24Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
-| 21496 | 2026-12-30T10:26:25Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
-| 21497 | 2026-12-30T10:32:32Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21504 | 2026-12-30T10:34:30Z | EVIDENCE_LOCAL_VALIDATED | C126 | 10ep | None | LOCAL_VALIDATED |
+| 21505 | 2026-12-30T10:35:15Z | EVIDENCE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21506 | 2026-12-30T10:35:15Z | EVIDENCE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21507 | 2026-12-30T10:35:15Z | EVIDENCE_SYNC_DEFERRED | C126 | 10ep | None | DEFERRED_REMOTE_SYNC |
+| 21508 | 2026-12-30T10:35:16Z | CELL_ARCHIVED | C126 | 10ep | P0_s0 | ARCHIVED |
+| 21509 | 2026-12-30T10:35:16Z | CELL_ARCHIVED | C126 | 10ep | P3_s0 | ARCHIVED |
+| 21510 | 2026-12-30T10:35:16Z | GATE_EVALUATED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 21511 | 2026-12-30T10:35:16Z | DECISION_RECORDED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 21512 | 2026-12-30T10:35:16Z | GATE_FAILED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 21513 | 2026-12-30T10:35:16Z | STATE_TRANSITION | C126 | 10ep | None | EVALUATING_10EP_GATE |
+| 21514 | 2026-12-30T10:35:16Z | STATE_TRANSITION | C126 | 10ep | None | CREATING_NEXT_CANDIDATE |
+| 21515 | 2026-12-30T10:35:16Z | CANDIDATE_ARCHIVED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
 
 ## Next planned transition / notes
 

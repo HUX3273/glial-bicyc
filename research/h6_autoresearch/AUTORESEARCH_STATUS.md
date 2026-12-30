@@ -5,18 +5,18 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T05:36:23Z
+Generated (snapshot): 2026-12-30T05:51:19Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T05:31:24Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| controller_run_id | `df69381c88e046dea252a796081be907` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-30T05:51:19Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `71502aae873a` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
@@ -32,18 +32,18 @@ Generated (snapshot): 2026-12-30T05:36:23Z
 | direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| cells completed / total | **2 / 0** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-30T05:33:42Z", "candidate": "C124", "decision_id": "D0137", "evidence_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": -5.554281746031744, "P0.d_A_last": -4.65, "P0.d_F_last": 0.009999999999999787, "P3.d_A_inc": -2.8252154428388927, "P3.d_A_last": -0.7400000000000002, "P3.d_F_last": -0.05000000000000071}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| last_stage_gate | `{"at": "2026-12-30T05:51:03Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.0302301587301628, "P0.d_A_last": 0.09500000000000242, "P0.d_F_last": 0.8799999999999972, "P3.d_A_inc": 0.29971328924773744, "P3.d_A_last": 0.28999999999999915, "P3.d_F_last": 4.629999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **NOT_CREATED** |
 | last_verified_evidence_commit | `4becfaed7d9d` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C125 | 10ep | - |
+| A | True | IMPLEMENTING | C125 | - | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -58,7 +58,7 @@ Generated (snapshot): 2026-12-30T05:36:23Z
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
 | C119 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.820000 |
+| C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage200_manual_pending | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.820000 |
 | C121 | boundary transport closure: support-trust-region variable projection (direction  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9157896825396818, "d_A_last": -0.73999 |
 | C122 | boundary transport closure: alternating variable projection of the refit (direct | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.0201825396825441, "d_A_last": 0.235000 |
 | C123 | boundary transport state geometry: off-support contraction of the deployed trans | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
@@ -215,14 +215,10 @@ Generated (snapshot): 2026-12-30T05:36:23Z
 | D0136 | 2026-12-30T05:30:19Z | C123 | 10ep | GUARD_FAILED | 6 | `0be8686c3641` |
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 
-## Latest events (last 12 of 6878)
+## Latest events (last 12 of 6882)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21300 | 2026-12-30T05:33:42Z | GATE_EVALUATED | C124 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 21301 | 2026-12-30T05:33:42Z | DECISION_RECORDED | C124 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 21302 | 2026-12-30T05:33:42Z | GATE_FAILED | C124 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 21303 | 2026-12-30T05:33:42Z | STATE_TRANSITION | C124 | 10ep | None | EVALUATING_10EP_GATE |
 | 21304 | 2026-12-30T05:33:42Z | STATE_TRANSITION | C124 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 21305 | 2026-12-30T05:33:42Z | CANDIDATE_ARCHIVED | C124 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 21306 | 2026-12-30T05:35:50Z | RESEARCH_MEMORY_SYNCED | C124 | 10ep | None | SYNCED |
@@ -231,6 +227,10 @@ Generated (snapshot): 2026-12-30T05:36:23Z
 | 21309 | 2026-12-30T05:35:53Z | CANDIDATE_CREATED | C125 | 10ep | None | created |
 | 21310 | 2026-12-30T05:35:58Z | EVOLVE_TASK_QUEUED | C125 | 10ep | None | WAITING |
 | 21311 | 2026-12-30T05:37:15Z | RESEARCH_MEMORY_SYNCED | C125 | 10ep | None | SYNCED |
+| 21312 | 2026-12-30T05:37:18Z | EVOLVE_TASK_WAITING | C125 | 10ep | None | WAITING |
+| 21313 | 2026-12-30T05:39:16Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
+| 21314 | 2026-12-30T05:51:19Z | STATE_TRANSITION | C125 | 10ep | None | RECOVERING |
+| 21315 | 2026-12-30T05:51:19Z | CONTROLLER_STARTED | C125 | 10ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

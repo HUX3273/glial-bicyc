@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "2e94b3fe0a0d960e2f21d27e88576060195865a1",
- "candidate_direction": "readout competition geometry: prototype-cloud hubness (centrality) bias calibrat",
- "candidate_hypothesis": "C122 and its sibling C121 pass 10ep/30ep and fail the 200ep two-seed gate on the same front-loaded profile as C074: pre-LEBT tasks end far above B0 while LEBT-active tasks lose accuracy roughly linearly with the number of boundary hops (C122 P3 s0 diagonal -2.0 at t5 to -19.6 at t18; P0 t9 -4.3 at the same stored-class count), aggregate accuracy is conserved and retention improves. The canonical readout is a near-cosine nearest-prototype market-share competition over the stored prototypes, which suffers from high-dimensional hubness: a prototype in a dense region of the memory cloud wins queries its class-conditional likelihood does not warrant. Because the boundary transport is applied only to old prototypes, the transported cohort is progressively displaced toward the dense central region and absorbs newborn-task queries as hops accumulate. Subtracting the shift-free prototype-cloud centrality bias kappa_c - mean(kappa), with kappa_c = mean_{c' != c} q_c(m_c') computed from the stored prototypes and precisions the readout already consumes, is exactly CSLS with the whole memory as neighbourhood: it penalises hubs, boosts isolated prototypes, is parameter-free, readout-only and reduces to the parent readout when centrality is uniform.",
+ "candidate_code_sha": "6d6c4e67249598a960b2304981c926674b3f5db5",
+ "candidate_direction": "boundary transport state geometry: off-support contraction of the deployed trans",
+ "candidate_hypothesis": "C122 and its sibling C121 pass 10ep (Channel A) and 30ep (Channel B) and fail the 200ep two-seed gate on the same front-loaded profile as the parent C074: old tasks born before LEBT onset end far above B0 (P3 s0 t0 +15.6) while LEBT-active tasks lose immediate and terminal accuracy roughly linearly with the number of boundary hops (P3 s0 diagonal -2.0 at t5 to -19.6 at t18; P0 t9 -4.3 at the same 90 stored classes), with aggregate accuracy conserved. The boundary transport map A_g = x + (adapter(x)-x) P_A is fitted on the current-task pairs but deployed on the stored old-class prototypes, which lie far outside that support; an over-parameterised GELU MLP reverts to the mean of its targets off support, so each hop contracts the stored prototype cloud toward the current-task centroid (hub-ization) and old prototypes absorb newborn-task queries. The same boundary already fits a ridge-affine teacher T on the same pairs; the measured scatter ratio s_MLP / s_AFF on the stored prototypes gives the exact lost fraction w = clip(1 - s_MLP/s_AFF, 0, 1), and restoring it with the convex displacement blend A_OCT = x + (1-w)(A_g(x)-x) + w(A_aff(x)-x) removes the contraction without touching the in-support refit, the training path or the readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-30T04:44:06Z"
+    "state": "ARCHIVED",
+    "trial_sha": "6d6c4e67249598a960b2304981c926674b3f5db5",
+    "updated_utc": "2026-12-30T05:30:19Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-30T04:44:06Z"
+    "state": "ARCHIVED",
+    "trial_sha": "6d6c4e67249598a960b2304981c926674b3f5db5",
+    "updated_utc": "2026-12-30T05:30:19Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4bb875815246abfb847cbdea7b1811ee553a81ea:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C124",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4bb875815246abfb847cbdea7b1811ee553a81ea:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
- "current_protocol": "P0",
+ "controller_status": "CREATING_NEXT_CANDIDATE",
+ "current_candidate": "C123",
+ "current_cell_status": "ARCHIVED",
+ "current_error": "10ep compliance guard failed: mechanism_evidence",
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T05:26:53Z",
+ "heartbeat_utc": "2026-12-30T05:31:24Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-30T04:44:06Z"
+      "state": "ARCHIVED",
+      "trial_sha": "6d6c4e67249598a960b2304981c926674b3f5db5",
+      "updated_utc": "2026-12-30T05:30:19Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +74,48 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-30T04:44:06Z"
+      "state": "ARCHIVED",
+      "trial_sha": "6d6c4e67249598a960b2304981c926674b3f5db5",
+      "updated_utc": "2026-12-30T05:30:19Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C124",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C123",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C123",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "10ep compliance guard failed: mechanism_evidence",
+    "stage": "10ep",
+    "timestamp": "2026-12-30T05:30:20Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-30T05:30:19Z",
+    "candidate": "C123",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v4_dual_channel",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.8871468253968366,
+     "P0.d_A_last": 2.6400000000000006,
+     "P0.d_F_last": 1.4699999999999989,
+     "P3.d_A_inc": 1.363277849042941,
+     "P3.d_A_last": 2.4499999999999993,
+     "P3.d_F_last": 0.6899999999999995
+    },
+    "verdict": "GUARD_FAILED"
+   },
    "pending_postmortem": null,
-   "state": "10EP",
+   "state": "POSTMORTEM",
    "total_cells": 2
   },
   "B": {
@@ -119,27 +142,27 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-30T03:31:42Z",
-  "candidate": "C122",
-  "decision_id": "D0135",
-  "evidence_commit": "648ade655317242d800b313993414f55086c9938",
+  "at": "2026-12-30T05:30:19Z",
+  "candidate": "C123",
+  "decision_id": "D0136",
+  "evidence_commit": "0be8686c3641180e5da70413c9be61692effd109",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.0201825396825441,
-   "P0.d_A_last": 0.23500000000000298,
-   "P0.d_F_last": 1.174999999999999,
-   "P3.d_A_inc": 0.030123596991238344,
-   "P3.d_A_last": -0.4299999999999997,
-   "P3.d_F_last": 3.92
+   "P0.d_A_inc": 0.8871468253968366,
+   "P0.d_A_last": 2.6400000000000006,
+   "P0.d_F_last": 1.4699999999999989,
+   "P3.d_A_inc": 1.363277849042941,
+   "P3.d_A_last": 2.4499999999999993,
+   "P3.d_F_last": 0.6899999999999995
   },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "verdict": "GUARD_FAILED"
  },
- "last_updated_utc": "2026-12-30T05:27:04Z",
- "last_verified_evidence_commit": "648ade655317242d800b313993414f55086c9938",
- "last_verified_live_commit": "55d21acd1719989e79fb9c53c48d08cb6d90a04c",
- "last_verified_sync_commit": "648ade655317242d800b313993414f55086c9938",
+ "last_updated_utc": "2026-12-30T05:31:52Z",
+ "last_verified_evidence_commit": "0be8686c3641180e5da70413c9be61692effd109",
+ "last_verified_live_commit": "286e664f6cd9c23f1ce9c611e49c5dd03cfce84b",
+ "last_verified_sync_commit": "0be8686c3641180e5da70413c9be61692effd109",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -149,8 +172,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 21267,
- "snapshot_seq": 4651,
+ "snapshot_event_seq": 21285,
+ "snapshot_seq": 4652,
  "stage_seed_policy": {
   "10ep": [
    0

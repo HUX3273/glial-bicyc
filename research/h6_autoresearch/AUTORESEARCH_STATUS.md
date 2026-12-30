@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T14:11:53Z
+Generated (snapshot): 2026-12-30T14:15:01Z
 
 ## Controller
 
@@ -13,14 +13,14 @@ Generated (snapshot): 2026-12-30T14:11:53Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T14:11:34Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T14:14:34Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `cd189433927b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | live branch autoresearch-live conflict: remote=99be2f734cc4 local=0fdabf6a7d55 expected_verified=cd189433927b (single-writer violated) |
-| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=99be2f734cc4 local=0fdabf6a7d55 expected_verified=cd189433927b (single-writer violated) |
+| controller_error | live branch autoresearch-live conflict: remote=99be2f734cc4 local=29db96ef7882 expected_verified=cd189433927b (single-writer violated) |
+| current_error (lane A mirror) | live branch autoresearch-live conflict: remote=99be2f734cc4 local=29db96ef7882 expected_verified=cd189433927b (single-writer violated) |
 
 ## Current candidate & experiment
 

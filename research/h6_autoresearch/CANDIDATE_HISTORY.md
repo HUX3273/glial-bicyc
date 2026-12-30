@@ -132,4 +132,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C123 | C122 | boundary transport state geometry: off-support contraction of the deployed trans | stage10_failed | `6d6c4e672495` | GUARD_FAILED | - | - | knowledge_archive/C123.md | `0be8686c3641` |
 | C124 | C122 | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat | stage10_failed | `2e94b3fe0a0d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C124.md | `4becfaed7d9d` |
 | C125 | C122 | boundary transport state geometry: angular-dispersion gauge on the transported p | stage10_failed | `73431cbeb3c2` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C125.md | `074aa46acee3` |
-| C126 | C122 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_verify_retry | `1265d30cb80b` | - | - | - | knowledge_archive/C126.md | `-` |
+| C126 | C122 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_verify_retry | `db16338d501b` | - | - | - | knowledge_archive/C126.md | `-` |

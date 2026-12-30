@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T10:37:26Z
+Generated (snapshot): 2026-12-30T10:38:43Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-30T10:37:26Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T10:35:37Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T10:38:07Z |
+| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `c18733ab0672` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2bf3cf77cacf87897b86d20ed8f9523898573a8d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e9b4a90d74403567e86453a2ce5fc8cd3e256df7:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2bf3cf77cacf87897b86d20ed8f9523898573a8d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e9b4a90d74403567e86453a2ce5fc8cd3e256df7:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
 
 ## Current candidate & experiment
@@ -38,8 +38,8 @@ Generated (snapshot): 2026-12-30T10:37:26Z
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T10:35:16Z", "candidate": "C126", "decision_id": "D0139", "evidence_commit": "bb2ef165c35ff6c1a3f5277f2c7233b7fb9324c7", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": -1.1396349206349186, "P0.d_A_last": 0.10999999999999943, "P0.d_F_last": 5.0200000000000005, "P3.d_A_inc": -0.42650252933341193, "P3.d_A_last": 0.4500000000000002, "P3.d_F_last": 5.39}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `074aa46acee3` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `bb2ef165c35f` |
 
 ## Lanes
 
@@ -202,7 +202,7 @@ Generated (snapshot): 2026-12-30T10:37:26Z
 | C123 | 10ep | SYNCED | True | `0be8686c3641` | 71 |
 | C124 | 10ep | SYNCED | True | `4becfaed7d9d` | 71 |
 | C125 | 10ep | SYNCED | True | `074aa46acee3` | 71 |
-| C126 | 10ep | SYNC_PENDING | False | `None` | 71 |
+| C126 | 10ep | SYNCED | True | `bb2ef165c35f` | 71 |
 
 ## Recent gate decisions
 
@@ -219,15 +219,10 @@ Generated (snapshot): 2026-12-30T10:37:26Z
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 | D0139 | 2026-12-30T10:35:16Z | C126 | 10ep | ALGORITHM_GATE_FAILED | 4 | `bb2ef165c35f` |
 
-## Latest events (last 12 of 7088)
+## Latest events (last 12 of 7093)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21510 | 2026-12-30T10:35:16Z | GATE_EVALUATED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 21511 | 2026-12-30T10:35:16Z | DECISION_RECORDED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 21512 | 2026-12-30T10:35:16Z | GATE_FAILED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
-| 21513 | 2026-12-30T10:35:16Z | STATE_TRANSITION | C126 | 10ep | None | EVALUATING_10EP_GATE |
-| 21514 | 2026-12-30T10:35:16Z | STATE_TRANSITION | C126 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 21515 | 2026-12-30T10:35:16Z | CANDIDATE_ARCHIVED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 21516 | 2026-12-30T10:36:52Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21517 | 2026-12-30T10:37:21Z | STATE_TRANSITION | C126 | 10ep | None | DESIGNING_CANDIDATE |
@@ -235,6 +230,11 @@ Generated (snapshot): 2026-12-30T10:37:26Z
 | 21519 | 2026-12-30T10:37:21Z | CANDIDATE_CREATED | C127 | 10ep | None | created |
 | 21520 | 2026-12-30T10:37:26Z | EVOLVE_TASK_QUEUED | C127 | 10ep | None | WAITING |
 | 21521 | 2026-12-30T10:38:25Z | RESEARCH_MEMORY_SYNC_PENDING | C127 | 10ep | None | SYNC_PENDING |
+| 21522 | 2026-12-30T10:38:43Z | EVIDENCE_REMOTE_VERIFIED | C126 | 10ep | None | REMOTE_VERIFIED |
+| 21523 | 2026-12-30T10:38:43Z | EVIDENCE_ARCHIVED | C126 | 10ep | None | ARCHIVED |
+| 21524 | 2026-12-30T10:38:44Z | EVOLVE_TASK_WAITING | C127 | 10ep | None | WAITING |
+| 21525 | 2026-12-30T10:39:48Z | RESEARCH_MEMORY_SYNC_PENDING | C127 | 10ep | None | SYNC_PENDING |
+| 21526 | 2026-12-30T10:40:31Z | RESEARCH_MEMORY_SYNC_PENDING | C127 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

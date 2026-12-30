@@ -5,22 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T09:49:00Z
+Generated (snapshot): 2026-12-30T09:54:10Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
-| controller_status | **IDLE** |
-| heartbeat_utc | 2026-12-30T09:47:00Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-30T09:50:33Z |
+| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `f3abc9fe44e2` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `83f22fb3ec1d` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_4a923254 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
+| controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
 
 ## Current candidate & experiment
@@ -217,15 +216,10 @@ Generated (snapshot): 2026-12-30T09:49:00Z
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 
-## Latest events (last 12 of 7052)
+## Latest events (last 12 of 7057)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21474 | 2026-12-30T09:44:00Z | CELL_RETRYING | C126 | 10ep | P0_s0 | RETRYING |
-| 21475 | 2026-12-30T09:44:00Z | CELL_FAILED | C126 | 10ep | P3_s0 | FAILED_INFRA |
-| 21476 | 2026-12-30T09:44:00Z | CELL_RETRYING | C126 | 10ep | P3_s0 | RETRYING |
-| 21477 | 2026-12-30T09:44:12Z | STATE_TRANSITION | C126 | 10ep | None | IDLE |
-| 21478 | 2026-12-30T09:45:34Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21479 | 2026-12-30T09:47:04Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21480 | 2026-12-30T09:47:52Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21481 | 2026-12-30T09:48:50Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
@@ -233,6 +227,11 @@ Generated (snapshot): 2026-12-30T09:49:00Z
 | 21483 | 2026-12-30T09:49:00Z | CELL_STARTED | C126 | 10ep | P0_s0 | RUNNING |
 | 21484 | 2026-12-30T09:49:00Z | CELL_QUEUED | C126 | 10ep | P3_s0 | QUEUED |
 | 21485 | 2026-12-30T09:49:00Z | CELL_STARTED | C126 | 10ep | P3_s0 | RUNNING |
+| 21486 | 2026-12-30T09:51:09Z | STATE_TRANSITION | C126 | 10ep | None | ERROR_RECOVERY |
+| 21487 | 2026-12-30T09:51:09Z | STATE_TRANSITION | C126 | 10ep | None | RUNNING_10EP |
+| 21488 | 2026-12-30T09:51:09Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
+| 21489 | 2026-12-30T09:52:49Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
+| 21490 | 2026-12-30T09:54:10Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

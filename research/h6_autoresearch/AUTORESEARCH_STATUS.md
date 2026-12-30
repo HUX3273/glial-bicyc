@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T07:42:37Z
+Generated (snapshot): 2026-12-30T07:43:37Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2026-12-30T07:42:37Z
 |---|---|
 | controller_run_id | `df69381c88e046dea252a796081be907` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T07:39:02Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T07:43:33Z |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `83af2b16ad46` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_666f9d6c failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1cac4cd19ec18ff5f10f031ff5c00027efcd6db5:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
 | current_error (lane A mirror) | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 
@@ -217,11 +217,10 @@ Generated (snapshot): 2026-12-30T07:42:37Z
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 
-## Latest events (last 12 of 6933)
+## Latest events (last 12 of 6934)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21355 | 2026-12-30T07:17:54Z | EVIDENCE_ARCHIVED | C125 | 10ep | None | ARCHIVED |
 | 21356 | 2026-12-30T07:17:55Z | CELL_ARCHIVED | C125 | 10ep | P0_s0 | ARCHIVED |
 | 21357 | 2026-12-30T07:17:55Z | CELL_ARCHIVED | C125 | 10ep | P3_s0 | ARCHIVED |
 | 21358 | 2026-12-30T07:17:55Z | GATE_EVALUATED | C125 | 10ep | None | ALGORITHM_GATE_FAILED |
@@ -233,6 +232,7 @@ Generated (snapshot): 2026-12-30T07:42:37Z
 | 21364 | 2026-12-30T07:19:34Z | RESEARCH_MEMORY_SYNCED | C125 | 10ep | None | SYNCED |
 | 21365 | 2026-12-30T07:20:49Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
 | 21366 | 2026-12-30T07:42:37Z | LIVE_SYNC_VERIFIED | C125 | 10ep | None | SYNCED |
+| 21367 | 2026-12-30T07:45:43Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

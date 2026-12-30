@@ -115,17 +115,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_ae2859ab failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "controller_status": "RUNNING_200EP",
  "current_candidate": "C129",
  "current_cell_status": "RUNNING",
- "current_error": null,
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_ae2859ab failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T19:51:40Z",
+ "heartbeat_utc": "2026-12-30T19:53:40Z",
  "lanes": {
   "A": {
    "cells": {
@@ -304,21 +304,21 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-30T19:51:46Z",
+ "last_updated_utc": "2026-12-30T19:53:56Z",
  "last_verified_evidence_commit": "bf3f2c340fdfad921241da296015ac1934143800",
  "last_verified_live_commit": "b552c3db576b31e712cc836b75e0d980e8dc649f",
  "last_verified_sync_commit": "bf3f2c340fdfad921241da296015ac1934143800",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_ae2859ab failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21841,
- "snapshot_seq": 4931,
+ "snapshot_event_seq": 21842,
+ "snapshot_seq": 4932,
  "stage_seed_policy": {
   "10ep": [
    0

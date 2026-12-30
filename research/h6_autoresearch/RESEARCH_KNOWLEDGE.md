@@ -12,21 +12,17 @@
 - C126 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=db16338d501b | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
 - C127 [stage10_failed|10ep:GUARD_FAILED] sha=d28ebcdc2423 | 因果: The deployed LEBT raw readout's single-view query vs two-v | 干预: bicyc_lebt.Appr._evaluate_raw_gate (deployed readout on LEBT-a | 变化: d_c(u) = (u-m_c)^T P_c (u-m_c) -> 0.5 [d_c(u_+) 
 - C128 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=443217c7f49f | 因果: The KD/CE force ratio drift with feature-scale growth is t | 干预: bicyc_lebt.Appr._distill_routed and _distill_bidirectional_raw | 变化: kd_mse * clip(sqrt(E_ref/E_ema), 0.1, 1.0) with 
-- C129 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C130 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C129 [stage10_running|-] sha=f994be89b379 | 因果: After the task-local CE saturates, the LEBT-routed anchor' | 干预: Input Jacobian of the routed new->old distiller D_g = x + (D(x | 变化: D_g^m(x) = D_g(x) + (m-1)(x - detach(x))(I - P_D
+- C130 [stage10_running|-] sha=92599602ee7f | 因果: The boundary transport write re-estimates old-class covari | 干预: Stored old-class covariances self.covs and self.covs_raw writt | 变化: Sigma_c <- g Sigma_c^trans, Sigma_c^raw <- g Sig
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C126] C126 NPCT hypothesis that tempering the newborn covariance spectrum at birth with gamma = 1/(1 + ln cond(P_c)) removes the newborn
-- [C126] C125 ADG hypothesis that restoring the transported old-class cohort's unit-sphere angular dispersion lifts 10ep coverage is not su
-- [C126] Do not re-submit C126 NPCT's unreferenced spectral tempering gamma = 1/(1 + ln cond(P_c)) as a 10ep-safe intervention: it is not a
-- [C126] Do not re-submit C125 ADG's angular-dispersion gauge as a coverage fix (P3 15/20 at 10ep).
+- [C128] C128 SRDH hypothesis that the first-task-referenced sqrt feature-scale dose on the anchor/cycle block restores 200ep coverage is f
+- [C128] The C126/C127 premise that the deployed LEBT readout is bicyc_lebt.Appr._evaluate_raw_gate (raw unnormalised Mahalanobis) is falsi
+- [C128] Do not re-submit C128 SRDH's first-task-referenced sqrt feature-scale dose on the KD anchor/cycle block as a 200ep coverage fix: i
+- [C128] Do not re-submit C127 R2V as implemented (hook in bicyc_lebt.Appr._evaluate_raw_gate): the official runner's patch_eval_official b
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C126] Is the 200ep newborn collapse primarily a deployed-readout view-consistency defect (C127) or a training-side KD/CE force drift (C1
-- [C126] What are the realised srdh dose values at 10/30/200ep, i.e. how large is the feature-scale drift at 10ep and 30ep?
-- [C126] Does two-view scoring change the raw readout's 10ep late-stage row-mean advantage (+2.5pp at stage 19) and what is the realised ma
-
-### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
+- [C128] Does releasing the routed anchor's identity-bypass Jacobian after CE mastery (C129) lift the late-hop newborn diagonal at 200ep wi
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

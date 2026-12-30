@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T03:42:05Z
+Generated (snapshot): 2026-12-30T03:43:06Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-30T03:42:05Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T03:38:39Z |
+| heartbeat_utc | 2026-12-30T03:42:39Z |
 | heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `7a3d40cebe2c` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json' |
-| current_error (lane A mirror) | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json' |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4bf32f9edd5167eda084c6411474484e2339ec8c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4bf32f9edd5167eda084c6411474484e2339ec8c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+ |
 
 ## Current candidate & experiment
 
@@ -213,11 +215,10 @@ Generated (snapshot): 2026-12-30T03:42:05Z
 | D0134 | 2026-12-30T01:01:36Z | C121 | 200ep | ALGORITHM_GATE_FAILED | 3 | `5a9a1e8329a7` |
 | D0135 | 2026-12-30T03:31:42Z | C122 | 200ep | ALGORITHM_GATE_FAILED | 5 | `648ade655317` |
 
-## Latest events (last 12 of 6802)
+## Latest events (last 12 of 6803)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21224 | 2026-12-30T03:33:31Z | STATE_TRANSITION | C122 | 200ep | None | IMPLEMENTING_CANDIDATE |
 | 21225 | 2026-12-30T03:33:31Z | CANDIDATE_CREATED | C123 | 10ep | None | created |
 | 21226 | 2026-12-30T03:33:37Z | EVOLVE_TASK_QUEUED | C123 | 10ep | None | WAITING |
 | 21227 | 2026-12-30T03:34:50Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
@@ -229,6 +230,7 @@ Generated (snapshot): 2026-12-30T03:42:05Z
 | 21233 | 2026-12-30T03:38:57Z | RESEARCH_MEMORY_SYNCED | C123 | 10ep | None | SYNCED |
 | 21234 | 2026-12-30T03:41:40Z | EVOLVE_TASK_WAITING | C123 | 10ep | None | WAITING |
 | 21235 | 2026-12-30T03:42:05Z | LIVE_SYNC_VERIFIED | C123 | 10ep | None | SYNCED |
+| 21236 | 2026-12-30T03:46:07Z | LIVE_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

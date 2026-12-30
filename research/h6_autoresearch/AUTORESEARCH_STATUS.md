@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T12:26:46Z
+Generated (snapshot): 2026-12-30T12:32:09Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T12:26:46Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-30T12:26:20Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T12:28:50Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `d3afddcea42c` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `76d980513f49` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e5f31adb5801eacfa6c9de764f4e3cd31c9384a5:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -221,11 +221,10 @@ Generated (snapshot): 2026-12-30T12:26:46Z
 | D0140 | 2026-12-30T12:05:46Z | C127 | 10ep | GUARD_FAILED | 6 | `96f11c833093` |
 | D0141 | 2026-12-30T12:09:03Z | C128 | 10ep | STAGE_PASSED | 6 | `3c15c6d89934` |
 
-## Latest events (last 12 of 7179)
+## Latest events (last 12 of 7180)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21601 | 2026-12-30T12:09:04Z | CELL_STARTED | C128 | 30ep | P0_s0 | RUNNING |
 | 21602 | 2026-12-30T12:09:04Z | CELL_QUEUED | C128 | 30ep | P3_s0 | QUEUED |
 | 21603 | 2026-12-30T12:09:04Z | CELL_STARTED | C128 | 30ep | P3_s0 | RUNNING |
 | 21604 | 2026-12-30T12:09:13Z | STAGE_STARTED | C128 | 30ep | None | RUNNING |
@@ -237,6 +236,7 @@ Generated (snapshot): 2026-12-30T12:26:46Z
 | 21610 | 2026-12-30T12:14:43Z | EVIDENCE_REMOTE_VERIFIED | C128 | 10ep | None | REMOTE_VERIFIED |
 | 21611 | 2026-12-30T12:15:53Z | RESEARCH_MEMORY_SYNCED | C128 | 30ep | None | SYNCED |
 | 21612 | 2026-12-30T12:21:20Z | LIVE_SYNC_PENDING | C128 | 30ep | None | SYNC_PENDING |
+| 21613 | 2026-12-30T12:32:09Z | LIVE_SYNC_VERIFIED | C128 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

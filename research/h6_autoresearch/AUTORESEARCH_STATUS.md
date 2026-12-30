@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T23:17:29Z
+Generated (snapshot): 2026-12-30T23:22:08Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T23:17:29Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T23:17:25Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T23:19:26Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `4a8cdd5d9fe9` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `e66965cb463d` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_7d7a77ae failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -229,11 +229,10 @@ Generated (snapshot): 2026-12-30T23:17:29Z
 | D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 | D0148 | 2026-12-30T23:05:39Z | C130 | 200ep | ALGORITHM_GATE_FAILED | 3 | `480e5d16fbdf` |
 
-## Latest events (last 12 of 7454)
+## Latest events (last 12 of 7455)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21876 | 2026-12-30T23:05:39Z | CELL_ARCHIVED | C130 | 200ep | P0_s1 | ARCHIVED |
 | 21877 | 2026-12-30T23:05:39Z | CELL_ARCHIVED | C130 | 200ep | P3_s0 | ARCHIVED |
 | 21878 | 2026-12-30T23:05:39Z | CELL_ARCHIVED | C130 | 200ep | P3_s1 | ARCHIVED |
 | 21879 | 2026-12-30T23:05:39Z | GATE_EVALUATED | C130 | 200ep | None | ALGORITHM_GATE_FAILED |
@@ -245,6 +244,7 @@ Generated (snapshot): 2026-12-30T23:17:29Z
 | 21885 | 2026-12-30T23:05:48Z | LIVE_SYNC_VERIFIED | C130 | 200ep | None | SYNCED |
 | 21886 | 2026-12-30T23:06:30Z | RESEARCH_MEMORY_SYNCED | C130 | 200ep | None | SYNCED |
 | 21887 | 2026-12-30T23:11:16Z | LIVE_SYNC_PENDING | C130 | 200ep | None | SYNC_PENDING |
+| 21888 | 2026-12-30T23:22:08Z | LIVE_SYNC_VERIFIED | C130 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

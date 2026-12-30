@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T06:31:43Z
+Generated (snapshot): 2026-12-30T06:42:38Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T06:31:43Z
 |---|---|
 | controller_run_id | `df69381c88e046dea252a796081be907` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T06:31:24Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T06:39:25Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `02a15f8046a9` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `0ba5e3c7fb73` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '319193b2fe4a8cd8d766b97f70772c6f3c709a71:refs/heads/autoresearch-live']' timed out after 300 seconds |
 | current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '319193b2fe4a8cd8d766b97f70772c6f3c709a71:refs/heads/autoresearch-live']' timed out after 300 seconds |
@@ -215,11 +215,10 @@ Generated (snapshot): 2026-12-30T06:31:43Z
 | D0136 | 2026-12-30T05:30:19Z | C123 | 10ep | GUARD_FAILED | 6 | `0be8686c3641` |
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 
-## Latest events (last 12 of 6910)
+## Latest events (last 12 of 6911)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21332 | 2026-12-30T06:29:33Z | CELL_QUEUED | C125 | 10ep | P3_s0 | QUEUED |
 | 21333 | 2026-12-30T06:29:33Z | CELL_STARTED | C125 | 10ep | P3_s0 | RUNNING |
 | 21334 | 2026-12-30T06:30:37Z | STATE_TRANSITION | C125 | 10ep | None | RUNNING_10EP |
 | 21335 | 2026-12-30T06:30:37Z | STAGE_STARTED | C125 | 10ep | None | RUNNING |
@@ -231,6 +230,7 @@ Generated (snapshot): 2026-12-30T06:31:43Z
 | 21341 | 2026-12-30T06:31:41Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
 | 21342 | 2026-12-30T06:33:18Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
 | 21343 | 2026-12-30T06:39:00Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21344 | 2026-12-30T06:42:38Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

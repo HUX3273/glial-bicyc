@@ -1,0 +1,5 @@
+candidate_id: C120 (manual promotion to 200ep, user-authorized override)
+candidate_sha: 98630fa470593443708fd9c676bf51085263d65a
+base_sha: 419a499dfd09fdccf301caedefb2c968421d1193
+manual_override: skip 30ep gate (v4 Channel A/B failed at 30ep; user manual promotion)
+note: 200ep still adjudicated under v4 final-acceptance (Channel A only)

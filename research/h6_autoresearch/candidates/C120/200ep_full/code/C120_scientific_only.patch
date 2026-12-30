@@ -1,0 +1,559 @@
+diff --git a/src/approach/bicyc_lebt.py b/src/approach/bicyc_lebt.py
+index 78282ea8e..4efda0ca7 100644
+--- a/src/approach/bicyc_lebt.py
++++ b/src/approach/bicyc_lebt.py
+@@ -59,6 +59,7 @@ from approach import h6_margin
+ from approach import h6_support_probes
+ from approach import h6_adapter_metric
+ from approach import h6_affine_support
++from approach import h6_c120_vpl
+ from approach import r358_diag
+ from approach import r359_state
+ from approach.apg_geometry import route_gradient
+@@ -815,6 +816,19 @@ class Appr(OfficialAppr):
+                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
+             _cap["tensors"]["wrapped_probe"] = torch.linspace(
+                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
++        # C120 VPL: closed-form variable-projection closure of the linear
++        # output layer of the refit adapter (flag off -> parent bit-identical).
++        _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
++        if h6_c120_vpl.flag_enabled(_vpl_cfg):
++            _vpl_st = h6_c120_vpl.varpro_close_last_layer(
++                adapter, self.old_model, self.model, trn_loader, self.device)
++            self._h6_c120_vpl_stats = _vpl_st
++            _vpl_emit = getattr(self, "_apg_emit", None)
++            if _vpl_emit is not None:
++                try:
++                    _vpl_emit(h6_c120_vpl.telemetry_record(_vpl_st, task=int(t)))
++                except Exception as _vpl_e:      # telemetry must never break a run
++                    print(f"[c120-vpl] telemetry skipped: {_vpl_e!r}", flush=True)
+         adapter.eval()
+         with torch.no_grad():
+             if self.adaptation_strategy == "mean":
+@@ -1465,6 +1479,19 @@ class Appr(OfficialAppr):
+                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
+             _cap["tensors"]["wrapped_probe"] = torch.linspace(
+                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
++        # C120 VPL: closed-form variable-projection closure of the linear
++        # output layer of the refit adapter (flag off -> parent bit-identical).
++        _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
++        if h6_c120_vpl.flag_enabled(_vpl_cfg):
++            _vpl_st = h6_c120_vpl.varpro_close_last_layer(
++                adapter, self.old_model, self.model, trn_loader, self.device)
++            self._h6_c120_vpl_stats = _vpl_st
++            _vpl_emit = getattr(self, "_apg_emit", None)
++            if _vpl_emit is not None:
++                try:
++                    _vpl_emit(h6_c120_vpl.telemetry_record(_vpl_st, task=int(t)))
++                except Exception as _vpl_e:      # telemetry must never break a run
++                    print(f"[c120-vpl] telemetry skipped: {_vpl_e!r}", flush=True)
+         adapter.eval()
+         # CYCLE-01 / Module 6 telemetry: record covariance conditioning at the
+         # adaptation point.  Hooks are inert in legacy mode (log_task returns
+diff --git a/src/approach/glia61/config.py b/src/approach/glia61/config.py
+index 688d87039..d01cb06fe 100644
+--- a/src/approach/glia61/config.py
++++ b/src/approach/glia61/config.py
+@@ -359,7 +359,8 @@ def candidate_h6_config(name: str):
+                       quadrature_state_mode="qmc_gaussian_closure",
+                       use_amap_separability_apg=True, amap_separability_scale=1.0,
+                       use_apg_support_refresh=True,
+-                      use_two_view_flip_consistent_readout=True),
++                      use_two_view_flip_consistent_readout=True,
++                      use_refit_last_layer_varpro=True),
+     }
+     if key not in table:
+         raise ValueError(
+diff --git a/src/approach/h6_c120_vpl.py b/src/approach/h6_c120_vpl.py
+new file mode 100644
+index 000000000..9bef9e9c2
+--- /dev/null
++++ b/src/approach/h6_c120_vpl.py
+@@ -0,0 +1,241 @@
++# -*- coding: utf-8 -*-
++"""C120 VPL — Variable-Projection last-layer closure of the boundary refit.
++
++The H6-AR boundary transport map A_g is a 64 -> 2048 -> 64 GELU MLP fitted at
++every task boundary on the current-task pairs (z_old(x), z_new(x)) by
++``nepochs // 2`` epochs of clipped SGD (45/95 steps at 10ep for P3/P0;
++135/285 at 30ep; 900/1900 at 200ep).  C116 showed that adding a single extra
++refit epoch (5 -> 6 at 10ep) shifted all six 10ep signed deltas upward while
++its plateau rule never fired, i.e. the refit is *optimization-limited* at the
++fixed step budget.
++
++C120 attacks that limit with an exact linear solve instead of more steps.
++The adapter is ``Sequential(Linear(S, H), GELU, Linear(H, S))``: its output
++layer is linear in the hidden features ``h = trunk(z_old)``.  Given the hidden
++features produced by the SGD-trained trunk, the pair-MSE
++
++    R(W, b) = (1/N) sum_i || W h_i + b - y_i ||^2 + lam ||W||_F^2
++
++is a convex quadratic whose exact minimizer is the ridge least-squares
++(variable-projection) solution
++
++    [HH + lam I] W_aug = HY,
++    HH = sum_i [h_i;1][h_i;1]^T,  HY = sum_i [h_i;1] y_i^T.
++
++We solve it in float64 from streamed normal equations (one deterministic pass
++over the boundary training pairs), compare the pair-MSE before/after, and
++apply the solution in place only if it does not increase the refit objective
++(monotone guard; fail-closed to the parent adapter otherwise).  The ridge is
++scale-free: ``lam = ridge_rel * trace(HH) / (H + 1)`` with ``ridge_rel = 1e-3``.
++
++Nothing else changes: same pairs, same trunk, same epochs/LR/momentum, same
++masking (P_A), same loss terms during the SGD refit (the closure only replaces
++the final linear layer by its exact least-squares optimum for the pair term),
++same state write, same readout.
++"""
++from __future__ import annotations
++
++import math
++import os
++
++import torch
++
++ENV_FLAG = "GLIA_H6_VPL"
++RIDGE_REL_DEFAULT = 1e-3
++_EPS = 1e-12
++
++
++def flag_enabled(cfg) -> bool:
++    """True only when the H6 config carries the VPL flag and env allows it."""
++    if str(os.environ.get(ENV_FLAG, "")).strip() == "0":
++        return False
++    return bool(getattr(cfg, "use_refit_last_layer_varpro", False))
++
++
++def last_linear(adapter):
++    """Return ``(trunk, last_linear)`` or ``(None, None)`` if not applicable."""
++    if not isinstance(adapter, torch.nn.Sequential) or len(adapter) < 2:
++        return None, None
++    last = adapter[-1]
++    if not isinstance(last, torch.nn.Linear):
++        return None, None
++    trunk = adapter[:-1]
++    return trunk, last
++
++
++def _augment(h: torch.Tensor) -> torch.Tensor:
++    ones = torch.ones(h.shape[0], 1, device=h.device, dtype=h.dtype)
++    return torch.cat([h, ones], dim=1)
++
++
++@torch.no_grad()
++def accumulate_normal_equations(trunk, last, pair_iter, device):
++    """Stream float64 normal equations over ``(z_old, z_new)`` batches.
++
++    Returns a dict with HH (d+1, d+1), HY (d+1, S), yy = sum ||y||^2,
++    yp = sum <pred_old, y>, pp = sum ||pred_old||^2, n samples, dim = d+1,
++    hidden = d, out = S.  ``pair_iter`` yields (z_old, z_new) float tensors.
++    """
++    HH = HY = None
++    yy = yp = pp = 0.0
++    n = 0
++    hidden = out_dim = 0
++    for z_old, z_new in pair_iter:
++        z_old = z_old.detach().to(device=device, dtype=torch.float32)
++        z_new = z_new.detach().to(device=device, dtype=torch.float32)
++        h = trunk(z_old).float()
++        ha = _augment(h).double()
++        y64 = z_new.double()
++        if HH is None:
++            hidden = int(h.shape[1])
++            out_dim = int(y64.shape[1])
++            d = hidden + 1
++            HH = torch.zeros(d, d, dtype=torch.float64, device=device)
++            HY = torch.zeros(d, out_dim, dtype=torch.float64, device=device)
++        HH += ha.t() @ ha
++        HY += ha.t() @ y64
++        pred = last(h).double()
++        yy += float((y64 * y64).sum())
++        yp += float((pred * y64).sum())
++        pp += float((pred * pred).sum())
++        n += int(z_old.shape[0])
++    return {"HH": HH, "HY": HY, "yy": yy, "yp": yp, "pp": pp, "n": n,
++            "hidden": hidden, "out": out_dim,
++            "dim": (hidden + 1) if HH is not None else 0}
++
++
++def solve_ridge_last_layer(HH, HY, ridge_rel: float = RIDGE_REL_DEFAULT):
++    """Solve ``(HH + lam I) W = HY`` with scale-free ridge; returns (W, lam)."""
++    d = int(HH.shape[0])
++    tr = float(torch.diagonal(HH).sum())
++    lam = float(ridge_rel) * max(tr / float(max(d, 1)), _EPS)
++    A = HH + lam * torch.eye(d, dtype=HH.dtype, device=HH.device)
++    try:
++        W = torch.linalg.solve(A, HY)
++    except Exception:
++        W = torch.linalg.lstsq(A, HY).solution
++    return W, lam
++
++
++def mse_from_normal_equations(HH, HY, yy, W, n) -> float:
++    quad = float((W * (HH @ W)).sum())
++    cross = float((W * HY).sum())
++    out = int(W.shape[1]) if W.ndim == 2 else 1
++    denom = float(max(int(n), 1) * max(out, 1))
++    return max(0.0, (quad - 2.0 * cross + float(yy)) / denom)
++
++
++def mse_before(acc) -> float:
++    out = int(acc.get("out", 0)) or 1
++    denom = float(max(int(acc["n"]), 1) * max(out, 1))
++    return max(0.0, (float(acc["pp"]) - 2.0 * float(acc["yp"]) + float(acc["yy"])) / denom)
++
++
++def apply_last_layer(last, W: torch.Tensor) -> None:
++    """Copy the augmented (d+1, S) solution into ``last`` (in place)."""
++    with torch.no_grad():
++        last.weight.data.copy_(W[:-1].t().to(device=last.weight.device,
++                                            dtype=last.weight.dtype))
++        last.bias.data.copy_(W[-1].to(device=last.bias.device,
++                                      dtype=last.bias.dtype))
++
++
++@torch.no_grad()
++def varpro_close_last_layer(adapter, old_model, model, trn_loader, device,
++                            ridge_rel: float = RIDGE_REL_DEFAULT) -> dict:
++    """One closed-form variable-projection closure of the refit output layer.
++
++    Fail-closed: any structural/degenerate/non-finite condition leaves the
++    adapter untouched and returns ``fallback = 1`` with a ``reason``.
++    """
++    st = {
++        "applied": 0, "fallback": 1, "reason": "",
++        "n_samples": 0, "dim": 0, "hidden": 0, "out": 0,
++        "ridge": 0.0, "mse_before": 0.0, "mse_after": 0.0,
++        "rel_improve": 0.0, "delta_w_norm": 0.0,
++        "w_norm_before": 0.0, "w_norm_after": 0.0,
++    }
++    try:
++        trunk, last = last_linear(adapter)
++        if trunk is None:
++            st["reason"] = "unsupported_arch"
++            return st
++        ds = trn_loader.dataset
++        bs = int(getattr(trn_loader, "batch_size", 0) or 256)
++        loader = torch.utils.data.DataLoader(
++            ds, batch_size=max(1, bs), num_workers=0, shuffle=False, drop_last=False)
++
++        def _pairs():
++            for images, _ in loader:
++                images = images.to(device, non_blocking=True)
++                yield old_model(images).float(), model(images).float()
++
++        acc = accumulate_normal_equations(trunk, last, _pairs(), device)
++        n = int(acc["n"])
++        HH, HY = acc["HH"], acc["HY"]
++        st["n_samples"] = n
++        st["dim"] = int(acc["dim"])
++        st["hidden"] = int(acc["hidden"])
++        st["out"] = int(acc["out"])
++        if n < 2 or HH is None or HY is None:
++            st["reason"] = "empty_or_missing"
++            return st
++        if not (bool(torch.isfinite(HH).all()) and bool(torch.isfinite(HY).all())
++                and math.isfinite(float(acc["yy"]))):
++            st["reason"] = "non_finite_stats"
++            return st
++        W_new, lam = solve_ridge_last_layer(HH, HY, ridge_rel=ridge_rel)
++        if not bool(torch.isfinite(W_new).all()):
++            st["reason"] = "non_finite_solution"
++            return st
++        before = mse_before(acc)
++        after = mse_from_normal_equations(HH, HY, acc["yy"], W_new, n)
++        if not (math.isfinite(before) and math.isfinite(after)):
++            st["reason"] = "non_finite_mse"
++            return st
++        W_old = torch.cat([
++            last.weight.detach().double().t(),
++            last.bias.detach().double().unsqueeze(0)], dim=0)
++        st.update({
++            "ridge": float(lam),
++            "mse_before": float(before),
++            "mse_after": float(after),
++            "rel_improve": float((before - after) / max(before, _EPS)),
++            "delta_w_norm": float((W_new - W_old).norm()),
++            "w_norm_before": float(W_old.norm()),
++            "w_norm_after": float(W_new.norm()),
++        })
++        if not (after <= before + 1e-12 * max(1.0, before)):
++            st["reason"] = "non_monotone_rejected"
++            return st
++        apply_last_layer(last, W_new)
++        st["applied"] = 1
++        st["fallback"] = 0
++        st["reason"] = "ok"
++        return st
++    except Exception as exc:                    # fail-closed to the parent adapter
++        st["reason"] = f"exception:{type(exc).__name__}"
++        return st
++
++
++def telemetry_record(st: dict, task: int) -> dict:
++    rec = {
++        "event": "h6_c120_vpl",
++        "phase": "boundary",
++        "task": int(task),
++        "vpl_active": 1,
++        "vpl_applied": int(st.get("applied", 0)),
++        "vpl_fallback": int(st.get("fallback", 1)),
++        "vpl_reason": str(st.get("reason", "")),
++        "vpl_samples": int(st.get("n_samples", 0)),
++        "vpl_dim": int(st.get("dim", 0)),
++        "vpl_hidden": int(st.get("hidden", 0)),
++        "vpl_ridge": float(st.get("ridge", 0.0)),
++        "vpl_mse_before": float(st.get("mse_before", 0.0)),
++        "vpl_mse_after": float(st.get("mse_after", 0.0)),
++        "vpl_rel_improve": float(st.get("rel_improve", 0.0)),
++        "vpl_delta_w_norm": float(st.get("delta_w_norm", 0.0)),
++        "vpl_w_norm_before": float(st.get("w_norm_before", 0.0)),
++        "vpl_w_norm_after": float(st.get("w_norm_after", 0.0)),
++    }
++    return rec
+diff --git a/src/approach/h6_invariant_ops.py b/src/approach/h6_invariant_ops.py
+index ce47d75e0..b72beaf2c 100644
+--- a/src/approach/h6_invariant_ops.py
++++ b/src/approach/h6_invariant_ops.py
+@@ -156,6 +156,15 @@ class H6InvariantConfig:
+     # change.  Appended last to preserve positional dataclass layout.
+     use_two_view_flip_consistent_readout: bool = False
+ 
++    # C120 VPL: after the boundary adapter refit, replace the linear output
++    # layer of the 64->2048->64 adapter by the exact ridge least-squares
++    # (variable-projection) optimum given the SGD-trained hidden features, in
++    # float64 from streamed normal equations; applied only if the pair-MSE on
++    # the same boundary pairs does not increase.  State/transport optimization
++    # only; no loss, mask, epoch, LR or readout change.  Appended last to
++    # preserve positional dataclass layout.
++    use_refit_last_layer_varpro: bool = False
++
+ 
+ # ==============================================================================
+ # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）
+diff --git a/tests/test_h6_c120_vpl.py b/tests/test_h6_c120_vpl.py
+new file mode 100644
+index 000000000..96c3efa90
+--- /dev/null
++++ b/tests/test_h6_c120_vpl.py
+@@ -0,0 +1,220 @@
++"""C120 VPL: variable-projection last-layer closure of the boundary refit.
++
++CPU contract tests (no GPU, no training).  Covers:
++  V1  flag exists only on H6-AR (H6InvariantConfig.use_refit_last_layer_varpro),
++      honours GLIA_H6_VPL=0, default/None/legacy are False;
++  V2  accumulate_normal_equations equals the explicit float64 normal equations
++      built from the concatenated hidden features, and mse_before equals the
++      direct pair-MSE of the current last layer;
++  V3  solve_ridge_last_layer matches the explicit ridge closed form and the
++      scale-free ridge formula lam = ridge_rel * trace(HH) / dim;
++  V4  mse_from_normal_equations equals the direct pair-MSE of the solution;
++  V5  varpro_close_last_layer applies a monotone improvement on synthetic
++      linear-target pairs, is deterministic, and reports telemetry fields;
++  V6  fail-closed paths (unsupported arch, non-finite features, empty data)
++      leave the adapter untouched and set fallback=1;
++  V7  telemetry_record fields;
++  V8  source wiring: both refit loops in bicyc_lebt call
++      varpro_close_last_layer under flag_enabled; glia61/config.py enables the
++      flag on H6-AR only; h6_invariant_ops declares it.
++"""
++import math
++import os
++import sys
++import unittest
++from pathlib import Path
++
++import torch
++import torch.nn as nn
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT / "src") not in sys.path:
++    sys.path.insert(0, str(ROOT / "src"))
++
++from approach import h6_c120_vpl as VPL  # noqa: E402
++from approach.glia61.config import candidate_h6_config  # noqa: E402
++from approach.h6_invariant_ops import H6InvariantConfig  # noqa: E402
++
++
++def _tiny_adapter(seed=0, s=4, h=16):
++    torch.manual_seed(seed)
++    return nn.Sequential(nn.Linear(s, h), nn.GELU(), nn.Linear(h, s))
++
++
++class _VecDataset(torch.utils.data.Dataset):
++    def __init__(self, xs):
++        self.xs = xs
++
++    def __len__(self):
++        return int(self.xs.shape[0])
++
++    def __getitem__(self, i):
++        return self.xs[i], 0
++
++
++class _Lin(nn.Module):
++    def __init__(self, w):
++        super().__init__()
++        self.w = w
++
++    def forward(self, x):
++        return x @ self.w
++
++
++class TestFlag(unittest.TestCase):
++    def test_v1_flag_h6ar_only(self):
++        cfg = candidate_h6_config("H6-AR")
++        self.assertTrue(bool(cfg.use_refit_last_layer_varpro))
++        for name in ("legacy", "C015", "QMC-GC"):
++            c = candidate_h6_config(name)
++            if c is not None:
++                self.assertFalse(bool(c.use_refit_last_layer_varpro), name)
++        self.assertFalse(VPL.flag_enabled(None))
++        self.assertFalse(VPL.flag_enabled(H6InvariantConfig()))
++        old = os.environ.get("GLIA_H6_VPL")
++        try:
++            os.environ["GLIA_H6_VPL"] = "0"
++            self.assertFalse(VPL.flag_enabled(cfg))
++            os.environ["GLIA_H6_VPL"] = "1"
++            self.assertTrue(VPL.flag_enabled(cfg))
++        finally:
++            if old is None:
++                os.environ.pop("GLIA_H6_VPL", None)
++            else:
++                os.environ["GLIA_H6_VPL"] = old
++
++
++class TestNormalEquations(unittest.TestCase):
++    def setUp(self):
++        torch.manual_seed(3)
++        self.adapter = _tiny_adapter(0, 4, 16)
++        self.trunk, self.last = VPL.last_linear(self.adapter)
++        self.zo = torch.randn(20, 4)
++        self.zn = torch.randn(20, 4)
++        self.pairs = [(self.zo[:8], self.zn[:8]), (self.zo[8:], self.zn[8:])]
++
++    def test_v2_accumulate_matches_explicit(self):
++        acc = VPL.accumulate_normal_equations(self.trunk, self.last, self.pairs, "cpu")
++        h = self.trunk(self.zo).double()
++        ha = torch.cat([h, torch.ones(20, 1, dtype=torch.float64)], dim=1)
++        y = self.zn.double()
++        HH = ha.t() @ ha
++        HY = ha.t() @ y
++        self.assertEqual(acc["n"], 20)
++        self.assertEqual(acc["dim"], 17)
++        self.assertEqual(acc["hidden"], 16)
++        self.assertTrue(torch.allclose(acc["HH"], HH, atol=1e-8))
++        self.assertTrue(torch.allclose(acc["HY"], HY, atol=1e-8))
++        self.assertAlmostEqual(acc["yy"], float((y * y).sum()), places=6)
++        pred = self.last(h.float()).double()
++        self.assertAlmostEqual(VPL.mse_before(acc),
++                               float(((pred - y) ** 2).mean()), places=6)
++
++    def test_v3_solve_ridge_matches_closed_form(self):
++        acc = VPL.accumulate_normal_equations(self.trunk, self.last, self.pairs, "cpu")
++        W, lam = VPL.solve_ridge_last_layer(acc["HH"], acc["HY"], ridge_rel=1e-3)
++        d = acc["dim"]
++        expected_lam = 1e-3 * float(torch.diagonal(acc["HH"]).sum()) / d
++        self.assertAlmostEqual(lam, expected_lam, places=10)
++        A = acc["HH"] + lam * torch.eye(d, dtype=torch.float64)
++        W_ref = torch.linalg.solve(A, acc["HY"])
++        self.assertTrue(torch.allclose(W, W_ref, atol=1e-10))
++        # ridge minimises the penalised objective
++        obj = lambda W_: float(((A @ W_ - acc["HY"]) ** 2).sum())
++        self.assertLessEqual(obj(W), obj(W + 0.01))
++
++    def test_v4_mse_from_normal_equations(self):
++        acc = VPL.accumulate_normal_equations(self.trunk, self.last, self.pairs, "cpu")
++        W, _ = VPL.solve_ridge_last_layer(acc["HH"], acc["HY"], ridge_rel=1e-3)
++        mse_ne = VPL.mse_from_normal_equations(acc["HH"], acc["HY"], acc["yy"], W, acc["n"])
++        h = self.trunk(self.zo)
++        pred = (torch.cat([h, torch.ones(20, 1)], dim=1).double() @ W).float()
++        mse_direct = float(((pred - self.zn) ** 2).mean())
++        self.assertAlmostEqual(mse_ne, mse_direct, places=5)
++
++
++class TestVarPro(unittest.TestCase):
++    def _fixture(self):
++        torch.manual_seed(11)
++        s, h = 4, 16
++        adapter = _tiny_adapter(5, s, h)
++        w_old = torch.randn(s, s) * 0.5
++        w_new = torch.randn(s, s) * 0.5
++        xs = torch.randn(64, s)
++        old_model = _Lin(w_old)
++        model = _Lin(w_new)
++        loader = torch.utils.data.DataLoader(_VecDataset(xs), batch_size=16,
++                                             shuffle=False, num_workers=0)
++        return adapter, old_model, model, loader
++
++    def test_v5_apply_monotone_and_deterministic(self):
++        adapter, om, m, loader = self._fixture()
++        before = adapter[-1].weight.detach().clone()
++        st = VPL.varpro_close_last_layer(adapter, om, m, loader, "cpu")
++        self.assertEqual(st["applied"], 1)
++        self.assertEqual(st["fallback"], 0)
++        self.assertEqual(st["reason"], "ok")
++        self.assertEqual(st["n_samples"], 64)
++        self.assertEqual(st["dim"], 17)
++        self.assertLessEqual(st["mse_after"], st["mse_before"] + 1e-12)
++        self.assertGreater(st["rel_improve"], 0.0)
++        self.assertGreater(st["delta_w_norm"], 0.0)
++        self.assertFalse(torch.allclose(before, adapter[-1].weight))
++        # determinism: a second adapter from the same seed gets identical weights
++        adapter2, om2, m2, loader2 = self._fixture()
++        st2 = VPL.varpro_close_last_layer(adapter2, om2, m2, loader2, "cpu")
++        self.assertEqual(st2["applied"], 1)
++        self.assertTrue(torch.equal(adapter[-1].weight, adapter2[-1].weight))
++        self.assertTrue(torch.equal(adapter[-1].bias, adapter2[-1].bias))
++        rec = VPL.telemetry_record(st, task=3)
++        self.assertEqual(rec["event"], "h6_c120_vpl")
++        self.assertEqual(rec["vpl_active"], 1)
++        self.assertEqual(rec["vpl_applied"], 1)
++        self.assertEqual(rec["vpl_fallback"], 0)
++        self.assertEqual(rec["vpl_samples"], 64)
++        self.assertEqual(rec["task"], 3)
++
++    def test_v6_fail_closed(self):
++        # unsupported architecture
++        plain = nn.Linear(4, 4)
++        st = VPL.varpro_close_last_layer(plain, _Lin(torch.eye(4)), _Lin(torch.eye(4)),
++                                         None, "cpu")
++        self.assertEqual(st["fallback"], 1)
++        self.assertEqual(st["applied"], 0)
++        self.assertEqual(st["reason"], "unsupported_arch")
++        # non-finite features
++        adapter, om, m, loader = self._fixture()
++        w0 = adapter[-1].weight.detach().clone()
++        class _Bad(nn.Module):
++            def forward(self, x):
++                return torch.full((x.shape[0], 4), float("nan"))
++        st2 = VPL.varpro_close_last_layer(adapter, _Bad(), m, loader, "cpu")
++        self.assertEqual(st2["fallback"], 1)
++        self.assertEqual(st2["applied"], 0)
++        self.assertTrue(torch.equal(w0, adapter[-1].weight))
++        # empty dataset
++        adapter3, om3, m3, _ = self._fixture()
++        empty = torch.utils.data.DataLoader(_VecDataset(torch.zeros(0, 4)), batch_size=8)
++        st3 = VPL.varpro_close_last_layer(adapter3, om3, m3, empty, "cpu")
++        self.assertEqual(st3["fallback"], 1)
++        self.assertEqual(st3["applied"], 0)
++        rec = VPL.telemetry_record(st3, task=1)
++        self.assertEqual(rec["vpl_fallback"], 1)
++
++
++class TestWiring(unittest.TestCase):
++    def test_v8_source_wiring(self):
++        lebt = (ROOT / "src/approach/bicyc_lebt.py").read_text(encoding="utf-8")
++        self.assertIn("from approach import h6_c120_vpl", lebt)
++        self.assertEqual(lebt.count("h6_c120_vpl.varpro_close_last_layer("), 2)
++        self.assertEqual(lebt.count("h6_c120_vpl.flag_enabled(_vpl_cfg)"), 2)
++        cfg = (ROOT / "src/approach/glia61/config.py").read_text(encoding="utf-8")
++        self.assertEqual(cfg.count("use_refit_last_layer_varpro=True"), 1)
++        ops = (ROOT / "src/approach/h6_invariant_ops.py").read_text(encoding="utf-8")
++        self.assertEqual(ops.count("use_refit_last_layer_varpro: bool = False"), 1)
++        mod = (ROOT / "src/approach/h6_c120_vpl.py").read_text(encoding="utf-8")
++        self.assertIn('"event": "h6_c120_vpl"', mod)
++
++
++if __name__ == "__main__":
++    unittest.main()

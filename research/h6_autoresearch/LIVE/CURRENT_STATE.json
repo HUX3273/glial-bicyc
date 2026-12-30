@@ -39,7 +39,7 @@
   }
  },
  "completed_cells": 0,
- "controller_error": null,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fafaf0ea746ee0bb72791a68d70228fb73e44844:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds\n",
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "controller_status": "RUNNING_10EP",
  "current_candidate": "C126",
@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T09:55:04Z",
+ "heartbeat_utc": "2026-12-30T09:57:34Z",
  "lanes": {
   "A": {
    "cells": {
@@ -146,21 +146,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T09:55:11Z",
+ "last_updated_utc": "2026-12-30T09:57:57Z",
  "last_verified_evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
  "last_verified_live_commit": "83f22fb3ec1d63c6d4b2b2db6033c5cf127391cd",
  "last_verified_sync_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fafaf0ea746ee0bb72791a68d70228fb73e44844:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C122",
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21490,
- "snapshot_seq": 4722,
+ "snapshot_event_seq": 21491,
+ "snapshot_seq": 4723,
  "stage_seed_policy": {
   "10ep": [
    0

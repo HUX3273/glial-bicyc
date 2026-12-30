@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T09:54:10Z
+Generated (snapshot): 2026-12-30T09:55:11Z
 
 ## Controller
 
@@ -13,13 +13,14 @@ Generated (snapshot): 2026-12-30T09:54:10Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T09:50:33Z |
-| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T09:55:04Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `83f22fb3ec1d` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git fafaf0ea746ee0bb72791a68d70228fb73e44844:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds
+ |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
 
 ## Current candidate & experiment
@@ -216,11 +217,10 @@ Generated (snapshot): 2026-12-30T09:54:10Z
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 
-## Latest events (last 12 of 7057)
+## Latest events (last 12 of 7058)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21479 | 2026-12-30T09:47:04Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21480 | 2026-12-30T09:47:52Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21481 | 2026-12-30T09:48:50Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21482 | 2026-12-30T09:49:00Z | CELL_QUEUED | C126 | 10ep | P0_s0 | QUEUED |
@@ -232,6 +232,7 @@ Generated (snapshot): 2026-12-30T09:54:10Z
 | 21488 | 2026-12-30T09:51:09Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
 | 21489 | 2026-12-30T09:52:49Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
 | 21490 | 2026-12-30T09:54:10Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
+| 21491 | 2026-12-30T09:57:27Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

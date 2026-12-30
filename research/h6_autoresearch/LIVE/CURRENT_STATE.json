@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "92599602ee7f75d86e7c43773a0a02b53c1b5410",
- "candidate_direction": "state-side boundary transport geometry: scale-consistent cohort covariance gauge",
- "candidate_hypothesis": "The hop-growing newborn acquisition deficit at 200ep on the LEBT lineage is driven by a cohort precision-scale drift in the boundary transport write. The deployed readout (bicyc.Appr.eval via patch_eval_official: official L2-normalised Mahalanobis with C074 TTFC two-view averaging, P_c = inv(Sigma_c + 3 mean_diag(Sigma_c) I)) applies a raw-covariance precision to unit vectors, so each class carries an effective inverse temperature 1/(4 mean_diag(Sigma_c)) and a class with a larger stored covariance trace gets a broader basin in the argmin competition. At every boundary the old-class covariances are pushed through the routed map A_g (QMC-GC) and re-estimated from the pushed cloud; that pushforward is not tied to the model's actual feature-scale change r = E||z_new||^2/E||z_old||^2, so over hops the old cohort's covariance trace (and precision scale) drifts away from the newborn cohort's, which is measured directly in the current scale. When the old cohort is dilated relative to r, its precision is too small and old prototypes capture newborn queries (C074 200ep: newborn queries classified as old rise 13.4% -> 42-50%). Rescaling the transported old cohort by one scalar per boundary so its trace follows r (dead zone 5%) removes the drift at its source and is an exact no-op when the transport is already scale-consistent.",
+ "candidate_code_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+ "candidate_direction": "training-side routed anchor dynamics: post-saturation mastery-gated release of t",
+ "candidate_hypothesis": "The hop-growing newborn acquisition collapse at long budgets on the LEBT-active tasks is driven by the post-saturation dominance of the routed anchor's raw-coordinate identity bypass. On LEBT-active tasks the backbone-reaching distillation anchor is L_new2old = mean ||D_g(z_new) - z_old||^2 with D_g(x) = x + (D(x)-x) P_D, whose input Jacobian (I - P_D) + J_D P_D pins z_new directly to z_old with stiffness ~(1-0.15)*2.95 ~ 2.5 on the ~52 dimensions outside the 8-12-dim old-class discriminative subspace. The task-local CE head (5 or 10 classes) saturates early in a task, after which the CE feature gradient decays while the anchor gradient does not; at 200ep the backbone therefore spends ~170 epochs per task in the anchor-dominated regime and the newborn features are pulled back into the old frame, so newborn prototypes crowd the old-class subspace and newborn test queries are captured by old prototypes (C122/C128 200ep P0 s0 diagonal delta is positive on pre-LEBT t0..t4 and negative from the LEBT onset t5 on, deepening with hops; the same candidate is healthy at 30ep). Releasing only the identity-bypass Jacobian progressively as a function of the task's own mastery-integrated training time D (from the observed CE loss) keeps the pin at full strength during acquisition and removes it only in the post-saturation phase; the dose is exactly 1 while D <= 8 mastery-epochs, so the short-budget regime is a bit-identical no-op.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "92599602ee7f75d86e7c43773a0a02b53c1b5410",
-    "updated_utc": "2026-12-30T18:28:27Z"
+    "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+    "updated_utc": "2026-12-30T18:30:55Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "92599602ee7f75d86e7c43773a0a02b53c1b5410",
-    "updated_utc": "2026-12-30T18:28:27Z"
+    "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+    "updated_utc": "2026-12-30T18:30:55Z"
    }
   },
   "30ep": {
@@ -46,9 +46,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-30T18:31:14Z"
+    "state": "COMPLETED",
+    "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+    "updated_utc": "2026-12-30T19:33:32Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -58,24 +58,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-30T18:31:14Z"
+    "state": "COMPLETED",
+    "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+    "updated_utc": "2026-12-30T19:33:32Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_14ff47c2 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "controller_status": "RUNNING_30EP",
- "current_candidate": "C130",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_14ff47c2 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
- "current_protocol": "P0",
+ "controller_status": "ARCHIVING_30EP",
+ "current_candidate": "C129",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "30ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T19:30:08Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-30T19:33:08Z",
  "lanes": {
   "A": {
    "cells": {
@@ -89,8 +89,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "92599602ee7f75d86e7c43773a0a02b53c1b5410",
-      "updated_utc": "2026-12-30T18:28:27Z"
+      "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+      "updated_utc": "2026-12-30T18:30:55Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -101,8 +101,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "92599602ee7f75d86e7c43773a0a02b53c1b5410",
-      "updated_utc": "2026-12-30T18:28:27Z"
+      "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+      "updated_utc": "2026-12-30T18:30:55Z"
      }
     },
     "30ep": {
@@ -114,9 +114,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "30ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-30T18:31:14Z"
+      "state": "COMPLETED",
+      "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+      "updated_utc": "2026-12-30T19:33:32Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -126,25 +126,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "30ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-30T18:31:14Z"
+      "state": "COMPLETED",
+      "trial_sha": "f994be89b379bcbeddc46bd494caf954fc96951a",
+      "updated_utc": "2026-12-30T19:33:32Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C130",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C129",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "30ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2026-12-30T18:28:27Z",
-    "candidate": "C130",
+    "at": "2026-12-30T18:30:55Z",
+    "candidate": "C129",
     "evidence_commit": null,
     "gate_pass": false,
     "gate_policy": "v4_dual_channel",
@@ -153,9 +153,9 @@
      "P0.d_A_inc": 0.8871468253968366,
      "P0.d_A_last": 2.6400000000000006,
      "P0.d_F_last": 1.4699999999999989,
-     "P3.d_A_inc": 1.3448681499529016,
-     "P3.d_A_last": 2.2300000000000004,
-     "P3.d_F_last": 0.7299999999999986
+     "P3.d_A_inc": 1.364168722058814,
+     "P3.d_A_last": 2.4700000000000006,
+     "P3.d_F_last": 0.6899999999999995
     },
     "verdict": "STAGE_PASSED"
    },
@@ -187,38 +187,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-30T18:30:55Z",
-  "candidate": "C129",
-  "decision_id": "D0145",
-  "evidence_commit": "8899873933f1a58cbaff47d4300f525284cb943e",
+  "at": "2026-12-30T19:31:37Z",
+  "candidate": "C130",
+  "decision_id": "D0146",
+  "evidence_commit": "9d797b933e1b8be900e12f98572b2a73fc9f4b97",
   "gate_pass": true,
   "gate_policy": "v4_dual_channel",
-  "stage": "10ep",
+  "stage": "30ep",
   "vector": {
-   "P0.d_A_inc": 0.8871468253968366,
-   "P0.d_A_last": 2.6400000000000006,
-   "P0.d_F_last": 1.4699999999999989,
-   "P3.d_A_inc": 1.364168722058814,
-   "P3.d_A_last": 2.4700000000000006,
-   "P3.d_F_last": 0.6899999999999995
+   "P0.d_A_inc": 1.0849523809523731,
+   "P0.d_A_last": 1.5799999999999983,
+   "P0.d_F_last": 0.40999999999999837,
+   "P3.d_A_inc": 0.862786195228928,
+   "P3.d_A_last": 1.4600000000000009,
+   "P3.d_F_last": -0.23000000000000043
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-30T19:30:25Z",
+ "last_updated_utc": "2026-12-30T19:33:33Z",
  "last_verified_evidence_commit": "8899873933f1a58cbaff47d4300f525284cb943e",
- "last_verified_live_commit": "9c80424126a567ed6a86a71ee81c39a0c11f1f54",
+ "last_verified_live_commit": "d95a4a7bd34e6065e445c0cb3b1add24c6e664d3",
  "last_verified_sync_commit": "8899873933f1a58cbaff47d4300f525284cb943e",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_14ff47c2 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21779,
- "snapshot_seq": 4925,
+ "snapshot_event_seq": 21817,
+ "snapshot_seq": 4926,
  "stage_seed_policy": {
   "10ep": [
    0

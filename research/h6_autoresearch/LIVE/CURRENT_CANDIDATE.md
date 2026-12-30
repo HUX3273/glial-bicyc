@@ -1,25 +1,36 @@
-# Candidate C129
+# Candidate C130
 
-- status: `stage30_running`  stage_status: `30ep_confirmation`
-- direction: `training-side routed anchor dynamics: post-saturation mastery-gated release of t`  gate_policy: `v4_dual_channel`
-- parent: `C120` (C129)  parent_sha: `98630fa47059`
-- branch: `ar/C129-10ep`  candidate_code_sha: `f994be89b379bcbeddc46bd494caf954fc96951a`
-- hypothesis: The hop-growing newborn acquisition collapse at long budgets on the LEBT-active tasks is driven by the post-saturation dominance of the routed anchor's raw-coordinate identity bypass. On LEBT-active tasks the backbone-reaching distillation anchor is L_new2old = mean ||D_g(z_new) - z_old||^2 with D_g(x) = x + (D(x)-x) P_D, whose input Jacobian (I - P_D) + J_D P_D pins z_new directly to z_old with stiffness ~(1-0.15)*2.95 ~ 2.5 on the ~52 dimensions outside the 8-12-dim old-class discriminative subspace. The task-local CE head (5 or 10 classes) saturates early in a task, after which the CE feature gradient decays while the anchor gradient does not; at 200ep the backbone therefore spends ~170 epochs per task in the anchor-dominated regime and the newborn features are pulled back into the old frame, so newborn prototypes crowd the old-class subspace and newborn test queries are captured by old prototypes (C122/C128 200ep P0 s0 diagonal delta is positive on pre-LEBT t0..t4 and negative from the LEBT onset t5 on, deepening with hops; the same candidate is healthy at 30ep). Releasing only the identity-bypass Jacobian progressively as a function of the task's own mastery-integrated training time D (from the observed CE loss) keeps the pin at full strength during acquisition and removes it only in the post-saturation phase; the dose is exactly 1 while D <= 8 mastery-epochs, so the short-budget regime is a bit-identical no-op.
-- created_utc: 2026-12-30T16:55:35Z  updated_utc: 2026-12-30T18:30:55Z
+- status: `stage200_running`  stage_status: `STAGE_PASSED`
+- direction: `state-side boundary transport geometry: scale-consistent cohort covariance gauge`  gate_policy: `v4_dual_channel`
+- parent: `C120` (C130)  parent_sha: `98630fa47059`
+- branch: `ar/C130-10ep`  candidate_code_sha: `92599602ee7f75d86e7c43773a0a02b53c1b5410`
+- hypothesis: The hop-growing newborn acquisition deficit at 200ep on the LEBT lineage is driven by a cohort precision-scale drift in the boundary transport write. The deployed readout (bicyc.Appr.eval via patch_eval_official: official L2-normalised Mahalanobis with C074 TTFC two-view averaging, P_c = inv(Sigma_c + 3 mean_diag(Sigma_c) I)) applies a raw-covariance precision to unit vectors, so each class carries an effective inverse temperature 1/(4 mean_diag(Sigma_c)) and a class with a larger stored covariance trace gets a broader basin in the argmin competition. At every boundary the old-class covariances are pushed through the routed map A_g (QMC-GC) and re-estimated from the pushed cloud; that pushforward is not tied to the model's actual feature-scale change r = E||z_new||^2/E||z_old||^2, so over hops the old cohort's covariance trace (and precision scale) drifts away from the newborn cohort's, which is measured directly in the current scale. When the old cohort is dilated relative to r, its precision is too small and old prototypes capture newborn queries (C074 200ep: newborn queries classified as old rise 13.4% -> 42-50%). Rescaling the transported old cohort by one scalar per boundary so its trace follows r (dead zone 5%) removes the drift at its source and is an exact no-op when the transport is already scale-consistent.
+- created_utc: None  updated_utc: 2026-12-30T19:31:36Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `f994be89b379` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `f994be89b379` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `92599602ee7f` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `92599602ee7f` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
-- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4699999999999989}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
-- coverage: `{"P0": "10/10", "P3": "16/20"}`
-- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5503
+- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4699999999999989}, "P3": {"d_A_inc": 1.3448681499529016, "d_A_last": 2.2300000000000004, "d_F_last": 0.7299999999999986}}`
+- coverage: `{"P0": "10/10", "P3": "15/20"}`
+- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.3448681499529016, "P3.d_A_last": 2.2300000000000004, "P3.d_F_last": 0.7299999999999986}`
+
+## 30ep cells
+| cell | protocol | seed | state | attempt | sha |
+|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `92599602ee7f` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `92599602ee7f` |
+
+- gate_verdict: **STAGE_PASSED**  pass: True  score: 0.8613
+- deltas: `{"P0": {"d_A_inc": 1.0849523809523802, "d_A_last": 1.5799999999999983, "d_F_last": 0.40999999999999837}, "P3": {"d_A_inc": 0.862786195228928, "d_A_last": 1.4600000000000009, "d_F_last": -0.23000000000000043}}`
+- coverage: `{"P0": "8/10", "P3": "12/20"}`
+- vector: `{"P0.d_A_inc": 1.0849523809523731, "P0.d_A_last": 1.5799999999999983, "P0.d_F_last": 0.40999999999999837, "P3.d_A_inc": 0.862786195228928, "P3.d_A_last": 1.4600000000000009, "P3.d_F_last": -0.23000000000000043}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `f994be89b379` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `92599602ee7f` | keep | 1.5503 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

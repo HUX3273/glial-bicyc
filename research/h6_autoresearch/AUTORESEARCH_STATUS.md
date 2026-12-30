@@ -5,22 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T09:37:39Z
+Generated (snapshot): 2026-12-30T09:44:00Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `f3b6b5e9b0ca40e9a26aec80c88c3b4e` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T09:37:19Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-30T09:43:59Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `f3abc9fe44e2` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db934b8540af63e1855cc3ac7eb8e887b9df0a8d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
+| controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
 
 ## Current candidate & experiment
@@ -29,7 +28,7 @@ Generated (snapshot): 2026-12-30T09:37:39Z
 |---|---|
 | current_candidate | **C126** |
 | parent_candidate | C122 |
-| candidate_code_sha | `1265d30cb80b434bbf1e46ee8fba22332b116368` |
+| candidate_code_sha | `db16338d501bbac1f4f08fe79c2b2ec1fb70663d` |
 | direction / hypothesis | newborn readout metric conditioning: precision-conditioning tempering of the new / The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
@@ -51,8 +50,8 @@ Generated (snapshot): 2026-12-30T09:37:39Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 7 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
-| P3_s0 | P3 | 0 | RETRYING | 7 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
+| P0_s0 | P0 | 0 | RETRYING | 8 | `` | EXPERIMENT_INCOMPLETE: verify rc=-1 |
+| P3_s0 | P3 | 0 | RETRYING | 8 | `` | EXPERIMENT_INCOMPLETE: verify rc=-1 |
 
 ## Recent candidate outcomes
 
@@ -217,22 +216,22 @@ Generated (snapshot): 2026-12-30T09:37:39Z
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 
-## Latest events (last 12 of 7031)
+## Latest events (last 12 of 7043)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21453 | 2026-12-30T09:34:50Z | CELL_STARTED | C126 | 10ep | P3_s0 | RUNNING |
-| 21454 | 2026-12-30T09:36:08Z | STATE_TRANSITION | C126 | 10ep | None | ERROR_RECOVERY |
-| 21455 | 2026-12-30T09:36:08Z | STATE_TRANSITION | C126 | 10ep | None | RUNNING_10EP |
-| 21456 | 2026-12-30T09:36:08Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
-| 21457 | 2026-12-30T09:37:36Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
-| 21458 | 2026-12-30T09:37:39Z | VALIDATION_FAILURE_CLASSIFIED | C126 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 21459 | 2026-12-30T09:37:39Z | CELL_FAILED | C126 | 10ep | P0_s0 | FAILED_INFRA |
-| 21460 | 2026-12-30T09:37:39Z | CELL_RETRYING | C126 | 10ep | P0_s0 | RETRYING |
-| 21461 | 2026-12-30T09:37:39Z | CELL_FAILED | C126 | 10ep | P3_s0 | FAILED_INFRA |
-| 21462 | 2026-12-30T09:37:39Z | CELL_RETRYING | C126 | 10ep | P3_s0 | RETRYING |
-| 21463 | 2026-12-30T09:39:06Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
-| 21464 | 2026-12-30T09:40:22Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21465 | 2026-12-30T09:42:41Z | CELL_QUEUED | C126 | 10ep | P0_s0 | QUEUED |
+| 21466 | 2026-12-30T09:42:41Z | CELL_STARTED | C126 | 10ep | P0_s0 | RUNNING |
+| 21467 | 2026-12-30T09:42:41Z | CELL_QUEUED | C126 | 10ep | P3_s0 | QUEUED |
+| 21468 | 2026-12-30T09:42:41Z | CELL_STARTED | C126 | 10ep | P3_s0 | RUNNING |
+| 21469 | 2026-12-30T09:43:27Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
+| 21470 | 2026-12-30T09:43:59Z | STATE_TRANSITION | None | 10ep | None | RECOVERING |
+| 21471 | 2026-12-30T09:43:59Z | CONTROLLER_STARTED | None | 10ep | None | RECOVERING |
+| 21472 | 2026-12-30T09:44:00Z | VALIDATION_FAILURE_CLASSIFIED | C126 | 10ep | None | EXPERIMENT_INCOMPLETE |
+| 21473 | 2026-12-30T09:44:00Z | CELL_FAILED | C126 | 10ep | P0_s0 | FAILED_INFRA |
+| 21474 | 2026-12-30T09:44:00Z | CELL_RETRYING | C126 | 10ep | P0_s0 | RETRYING |
+| 21475 | 2026-12-30T09:44:00Z | CELL_FAILED | C126 | 10ep | P3_s0 | FAILED_INFRA |
+| 21476 | 2026-12-30T09:44:00Z | CELL_RETRYING | C126 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

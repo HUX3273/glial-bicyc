@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T03:33:37Z
+Generated (snapshot): 2026-12-30T03:38:13Z
 
 ## Controller
 
@@ -13,16 +13,14 @@ Generated (snapshot): 2026-12-30T03:33:37Z
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T03:30:38Z |
-| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T03:34:08Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `d79142f54251` |
+| last_verified_live_commit (previous) | `b45b817b0ed4` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 38fdd8c7a461843a014095817f8342c410695bd8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 38fdd8c7a461843a014095817f8342c410695bd8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
+| controller_error | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json' |
+| current_error (lane A mirror) | [WinError 5] 拒绝访问。: 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json.tmp' -> 'D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\live\\LIVE\\CURRENT_STATE.json' |
 
 ## Current candidate & experiment
 
@@ -38,8 +36,8 @@ Generated (snapshot): 2026-12-30T03:33:37Z
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T03:31:42Z", "candidate": "C122", "decision_id": "D0135", "evidence_commit": "648ade655317242d800b313993414f55086c9938", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.0201825396825441, "P0.d_A_last": 0.23500000000000298, "P0.d_F_last": 1.174999999999999, "P3.d_A_inc": 0.030123596991238344, "P3.d_A_last": -0.4299999999999997, "P3.d_F_last": 3.92}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `5a9a1e8329a7` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `648ade655317` |
 
 ## Lanes
 
@@ -197,7 +195,7 @@ Generated (snapshot): 2026-12-30T03:33:37Z
 | C121 | 200ep | SYNCED | True | `5a9a1e8329a7` | 80 |
 | C121 | 30ep | SYNCED | True | `d7452611ddf5` | 70 |
 | C122 | 10ep | SYNCED | True | `0950248a2be4` | 70 |
-| C122 | 200ep | SYNC_PENDING | False | `None` | 80 |
+| C122 | 200ep | SYNCED | True | `648ade655317` | 80 |
 | C122 | 30ep | SYNCED | True | `c4a8313b98f0` | 70 |
 
 ## Recent gate decisions
@@ -215,22 +213,22 @@ Generated (snapshot): 2026-12-30T03:33:37Z
 | D0134 | 2026-12-30T01:01:36Z | C121 | 200ep | ALGORITHM_GATE_FAILED | 3 | `5a9a1e8329a7` |
 | D0135 | 2026-12-30T03:31:42Z | C122 | 200ep | ALGORITHM_GATE_FAILED | 5 | `648ade655317` |
 
-## Latest events (last 12 of 6793)
+## Latest events (last 12 of 6799)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21215 | 2026-12-30T03:31:42Z | CELL_ARCHIVED | C122 | 200ep | P3_s1 | ARCHIVED |
-| 21216 | 2026-12-30T03:31:42Z | GATE_EVALUATED | C122 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 21217 | 2026-12-30T03:31:42Z | DECISION_RECORDED | C122 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 21218 | 2026-12-30T03:31:42Z | GATE_FAILED | C122 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 21219 | 2026-12-30T03:31:42Z | DECISION_PUBLISHED | C122 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 21220 | 2026-12-30T03:31:43Z | STATE_TRANSITION | C122 | 200ep | None | CREATING_NEXT_CANDIDATE |
 | 21221 | 2026-12-30T03:31:43Z | CANDIDATE_ARCHIVED | C122 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21222 | 2026-12-30T03:33:19Z | RESEARCH_MEMORY_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
 | 21223 | 2026-12-30T03:33:30Z | STATE_TRANSITION | C122 | 200ep | None | DESIGNING_CANDIDATE |
 | 21224 | 2026-12-30T03:33:31Z | STATE_TRANSITION | C122 | 200ep | None | IMPLEMENTING_CANDIDATE |
 | 21225 | 2026-12-30T03:33:31Z | CANDIDATE_CREATED | C123 | 10ep | None | created |
 | 21226 | 2026-12-30T03:33:37Z | EVOLVE_TASK_QUEUED | C123 | 10ep | None | WAITING |
+| 21227 | 2026-12-30T03:34:50Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
+| 21228 | 2026-12-30T03:34:59Z | EVOLVE_TASK_WAITING | C123 | 10ep | None | WAITING |
+| 21229 | 2026-12-30T03:35:29Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
+| 21230 | 2026-12-30T03:36:31Z | RESEARCH_MEMORY_SYNC_PENDING | C123 | 10ep | None | SYNC_PENDING |
+| 21231 | 2026-12-30T03:38:11Z | EVIDENCE_REMOTE_VERIFIED | C122 | 200ep | None | REMOTE_VERIFIED |
+| 21232 | 2026-12-30T03:38:12Z | EVIDENCE_ARCHIVED | C122 | 200ep | None | ARCHIVED |
 
 ## Next planned transition / notes
 

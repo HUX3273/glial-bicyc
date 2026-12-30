@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T23:48:05Z
+Generated (snapshot): 2026-12-30T23:52:01Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T23:48:05Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T23:47:57Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T23:49:58Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `2e4496de26c4` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `5dc6dbd0ba6c` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 333966b6c6690b00a74c9aca8ecfbbfa451c55c3:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -229,11 +229,10 @@ Generated (snapshot): 2026-12-30T23:48:05Z
 | D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 | D0148 | 2026-12-30T23:05:39Z | C130 | 200ep | ALGORITHM_GATE_FAILED | 3 | `480e5d16fbdf` |
 
-## Latest events (last 12 of 7458)
+## Latest events (last 12 of 7459)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21880 | 2026-12-30T23:05:39Z | DECISION_RECORDED | C130 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21881 | 2026-12-30T23:05:39Z | GATE_FAILED | C130 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21882 | 2026-12-30T23:05:40Z | DECISION_PUBLISHED | C130 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 21883 | 2026-12-30T23:05:40Z | STATE_TRANSITION | C130 | 200ep | None | CREATING_NEXT_CANDIDATE |
@@ -245,6 +244,7 @@ Generated (snapshot): 2026-12-30T23:48:05Z
 | 21889 | 2026-12-30T23:28:16Z | LIVE_SYNC_PENDING | C130 | 200ep | None | SYNC_PENDING |
 | 21890 | 2026-12-30T23:41:53Z | LIVE_SYNC_VERIFIED | C130 | 200ep | None | SYNCED |
 | 21891 | 2026-12-30T23:47:35Z | LIVE_SYNC_PENDING | C130 | 200ep | None | SYNC_PENDING |
+| 21892 | 2026-12-30T23:52:01Z | LIVE_SYNC_VERIFIED | C130 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

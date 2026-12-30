@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T11:56:12Z
+Generated (snapshot): 2026-12-30T11:59:27Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-30T11:56:12Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T11:53:47Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T11:56:47Z |
+| heartbeat freshness | **FRESH** (age 10 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `44c87f91b7a9` |
+| last_verified_live_commit (previous) | `7e9a98b01eee` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git aac210de122ef5d433eb825b4b45ac99b3c407ae:refs/heads/autoresearch-live failed (128): fatal: Authentication failed for 'https://github.com/HUX3273/glial-bicyc.git/'
  |

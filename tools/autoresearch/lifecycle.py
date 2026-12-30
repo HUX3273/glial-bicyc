@@ -3381,7 +3381,13 @@ def _ensure_candidate_harness_current(state, cand):
     rebase_wt.parent.mkdir(parents=True, exist_ok=True)
     _remove_worktree(rebase_wt)
     if rebase_wt.exists():
-        _shutil.rmtree(str(rebase_wt), ignore_errors=True)
+        # Park the leftover dir instead of bulk-rmtree (never delete >50 files in-process)
+        try:
+            trash = LIFECYCLE / "harness_rebase_wt" / ".trash"
+            trash.mkdir(parents=True, exist_ok=True)
+            rebase_wt.rename(trash / (cid + "_" + uuid.uuid4().hex[:6]))
+        except Exception:
+            pass
     p = subprocess.run(["git", "worktree", "add", "-B", branch, str(rebase_wt), old_sha],
                        cwd=str(ROOT), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)

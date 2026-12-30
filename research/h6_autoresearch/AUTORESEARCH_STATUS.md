@@ -5,32 +5,33 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T10:35:16Z
+Generated (snapshot): 2026-12-30T10:37:26Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T10:32:36Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-30T10:35:37Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `c18733ab0672` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 398640c9576734282065e7efc9f5763817f99745:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2bf3cf77cacf87897b86d20ed8f9523898573a8d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
-| current_error (lane A mirror) | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); coverage P0 seed0 5/10 < 8/10 (80%); coverage P3 seed0 12/20 < 16/20 (80%) |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2bf3cf77cacf87897b86d20ed8f9523898573a8d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
+ |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C126** |
-| parent_candidate | C122 |
-| candidate_code_sha | `db16338d501bbac1f4f08fe79c2b2ec1fb70663d` |
-| direction / hypothesis | newborn readout metric conditioning: precision-conditioning tempering of the new / The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls |
+| current_candidate | **C127** |
+| parent_candidate | C120 |
+| candidate_code_sha | `-` |
+| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
 | cells completed / total | **2 / 2** |
@@ -44,7 +45,7 @@ Generated (snapshot): 2026-12-30T10:35:16Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C126 | 10ep | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); coverage P0 seed0 5/10 < 8/10 (8 |
+| A | True | IMPLEMENTING | C127 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -58,14 +59,14 @@ Generated (snapshot): 2026-12-30T10:35:16Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C119 | transport_composition (hint, binding false) -> pivot: anchor influence shape on  | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P0 seed0 7/10 < 8/10 (80%); coverage P3 seed0 15/20 < |
-| C120 | transport_composition (hint, binding false) -> pivot: boundary-refit linear-bloc | stage200_manual_pending | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 0.339234126984131, "d_A_last": -0.820000 |
 | C121 | boundary transport closure: support-trust-region variable projection (direction  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9157896825396818, "d_A_last": -0.73999 |
 | C122 | boundary transport closure: alternating variable projection of the refit (direct | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.0201825396825441, "d_A_last": 0.235000 |
 | C123 | boundary transport state geometry: off-support contraction of the deployed trans | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C124 | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-5.5543); P0.d_A_last not > 0 (-4.6500); P |
 | C125 | boundary transport state geometry: angular-dispersion gauge on the transported p | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: coverage P3 seed0 15/20 < 16/20 (80%) |
 | C126 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.1396); P3.d_A_inc not > 0 (-0.4265); co |
+| C127 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C128 | affine_support_anchor | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -218,22 +219,22 @@ Generated (snapshot): 2026-12-30T10:35:16Z
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 | D0139 | 2026-12-30T10:35:16Z | C126 | 10ep | ALGORITHM_GATE_FAILED | 4 | `bb2ef165c35f` |
 
-## Latest events (last 12 of 7082)
+## Latest events (last 12 of 7088)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21504 | 2026-12-30T10:34:30Z | EVIDENCE_LOCAL_VALIDATED | C126 | 10ep | None | LOCAL_VALIDATED |
-| 21505 | 2026-12-30T10:35:15Z | EVIDENCE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
-| 21506 | 2026-12-30T10:35:15Z | EVIDENCE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
-| 21507 | 2026-12-30T10:35:15Z | EVIDENCE_SYNC_DEFERRED | C126 | 10ep | None | DEFERRED_REMOTE_SYNC |
-| 21508 | 2026-12-30T10:35:16Z | CELL_ARCHIVED | C126 | 10ep | P0_s0 | ARCHIVED |
-| 21509 | 2026-12-30T10:35:16Z | CELL_ARCHIVED | C126 | 10ep | P3_s0 | ARCHIVED |
 | 21510 | 2026-12-30T10:35:16Z | GATE_EVALUATED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 21511 | 2026-12-30T10:35:16Z | DECISION_RECORDED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 21512 | 2026-12-30T10:35:16Z | GATE_FAILED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
 | 21513 | 2026-12-30T10:35:16Z | STATE_TRANSITION | C126 | 10ep | None | EVALUATING_10EP_GATE |
 | 21514 | 2026-12-30T10:35:16Z | STATE_TRANSITION | C126 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 21515 | 2026-12-30T10:35:16Z | CANDIDATE_ARCHIVED | C126 | 10ep | None | ALGORITHM_GATE_FAILED |
+| 21516 | 2026-12-30T10:36:52Z | RESEARCH_MEMORY_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21517 | 2026-12-30T10:37:21Z | STATE_TRANSITION | C126 | 10ep | None | DESIGNING_CANDIDATE |
+| 21518 | 2026-12-30T10:37:21Z | STATE_TRANSITION | C126 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 21519 | 2026-12-30T10:37:21Z | CANDIDATE_CREATED | C127 | 10ep | None | created |
+| 21520 | 2026-12-30T10:37:26Z | EVOLVE_TASK_QUEUED | C127 | 10ep | None | WAITING |
+| 21521 | 2026-12-30T10:38:25Z | RESEARCH_MEMORY_SYNC_PENDING | C127 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

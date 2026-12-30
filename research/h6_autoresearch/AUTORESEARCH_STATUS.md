@@ -5,21 +5,21 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T09:25:28Z
+Generated (snapshot): 2026-12-30T09:29:49Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `252443f0c5674c558f86a3b60ca917da` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T09:21:55Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_run_id | `f3b6b5e9b0ca40e9a26aec80c88c3b4e` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2026-12-30T09:29:48Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
 | last_verified_live_commit (previous) | `f78c3bd6632c` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | live branch autoresearch-live conflict: remote=ec326cb1d6ff local=1869e4678579 expected_verified=d6f74a89372b (single-writer violated) |
+| controller_error | - |
 | current_error (lane A mirror) | 10ep verification failure EXPERIMENT_INCOMPLETE; retry same candidate |
 
 ## Current candidate & experiment
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-30T09:25:28Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 5 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
-| P3_s0 | P3 | 0 | RETRYING | 5 | `` | EXPERIMENT_INCOMPLETE: verify rc=0 |
+| P0_s0 | P0 | 0 | RETRYING | 6 | `` | EXPERIMENT_INCOMPLETE: verify rc=-1 |
+| P3_s0 | P3 | 0 | RETRYING | 6 | `` | EXPERIMENT_INCOMPLETE: verify rc=-1 |
 
 ## Recent candidate outcomes
 
@@ -216,22 +216,22 @@ Generated (snapshot): 2026-12-30T09:25:28Z
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 | D0138 | 2026-12-30T07:17:55Z | C125 | 10ep | ALGORITHM_GATE_FAILED | 6 | `074aa46acee3` |
 
-## Latest events (last 12 of 7003)
+## Latest events (last 12 of 7015)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21425 | 2026-12-30T09:20:14Z | CELL_QUEUED | C126 | 10ep | P0_s0 | QUEUED |
-| 21426 | 2026-12-30T09:20:14Z | CELL_STARTED | C126 | 10ep | P0_s0 | RUNNING |
-| 21427 | 2026-12-30T09:20:14Z | CELL_QUEUED | C126 | 10ep | P3_s0 | QUEUED |
-| 21428 | 2026-12-30T09:20:14Z | CELL_STARTED | C126 | 10ep | P3_s0 | RUNNING |
-| 21429 | 2026-12-30T09:21:12Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
-| 21430 | 2026-12-30T09:22:23Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
-| 21431 | 2026-12-30T09:22:25Z | VALIDATION_FAILURE_CLASSIFIED | C126 | 10ep | None | EXPERIMENT_INCOMPLETE |
-| 21432 | 2026-12-30T09:22:25Z | CELL_FAILED | C126 | 10ep | P0_s0 | FAILED_INFRA |
-| 21433 | 2026-12-30T09:22:25Z | CELL_RETRYING | C126 | 10ep | P0_s0 | RETRYING |
-| 21434 | 2026-12-30T09:22:25Z | CELL_FAILED | C126 | 10ep | P3_s0 | FAILED_INFRA |
-| 21435 | 2026-12-30T09:22:25Z | CELL_RETRYING | C126 | 10ep | P3_s0 | RETRYING |
-| 21436 | 2026-12-30T09:23:53Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
+| 21437 | 2026-12-30T09:27:27Z | CELL_QUEUED | C126 | 10ep | P0_s0 | QUEUED |
+| 21438 | 2026-12-30T09:27:27Z | CELL_STARTED | C126 | 10ep | P0_s0 | RUNNING |
+| 21439 | 2026-12-30T09:27:27Z | CELL_QUEUED | C126 | 10ep | P3_s0 | QUEUED |
+| 21440 | 2026-12-30T09:27:27Z | CELL_STARTED | C126 | 10ep | P3_s0 | RUNNING |
+| 21441 | 2026-12-30T09:28:13Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
+| 21442 | 2026-12-30T09:29:48Z | STATE_TRANSITION | None | 10ep | None | RECOVERING |
+| 21443 | 2026-12-30T09:29:48Z | CONTROLLER_STARTED | None | 10ep | None | RECOVERING |
+| 21444 | 2026-12-30T09:29:49Z | VALIDATION_FAILURE_CLASSIFIED | C126 | 10ep | None | EXPERIMENT_INCOMPLETE |
+| 21445 | 2026-12-30T09:29:49Z | CELL_FAILED | C126 | 10ep | P0_s0 | FAILED_INFRA |
+| 21446 | 2026-12-30T09:29:49Z | CELL_RETRYING | C126 | 10ep | P0_s0 | RETRYING |
+| 21447 | 2026-12-30T09:29:49Z | CELL_FAILED | C126 | 10ep | P3_s0 | FAILED_INFRA |
+| 21448 | 2026-12-30T09:29:49Z | CELL_RETRYING | C126 | 10ep | P3_s0 | RETRYING |
 
 ## Next planned transition / notes
 

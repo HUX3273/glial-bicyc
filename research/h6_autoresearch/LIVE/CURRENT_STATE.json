@@ -115,17 +115,17 @@
   }
  },
  "completed_cells": 4,
- "controller_error": "live branch autoresearch-live conflict: remote=4c5dce48beaf local=1f3f7478552e expected_verified=933071a4dee6 (single-writer violated)",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bc382cd467aa98094a80b7589dffb017c8512e3d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "controller_status": "CREATING_NEXT_CANDIDATE",
  "current_candidate": "C121",
  "current_cell_status": "ARCHIVED",
- "current_error": "live branch autoresearch-live conflict: remote=4c5dce48beaf local=1f3f7478552e expected_verified=933071a4dee6 (single-writer violated)",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bc382cd467aa98094a80b7589dffb017c8512e3d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "current_protocol": "P3",
  "current_seed": 1,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T03:12:06Z",
+ "heartbeat_utc": "2026-12-30T03:14:07Z",
  "lanes": {
   "A": {
    "cells": {
@@ -304,11 +304,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T03:12:14Z",
+ "last_updated_utc": "2026-12-30T03:14:17Z",
  "last_verified_evidence_commit": "5a9a1e8329a7e7a97b50ffdd70a9241f92ea913d",
  "last_verified_live_commit": "933071a4dee673bdec62843f2364135dcd10a6ee",
  "last_verified_sync_commit": "5a9a1e8329a7e7a97b50ffdd70a9241f92ea913d",
- "live_sync_error": "live branch autoresearch-live conflict: remote=4c5dce48beaf local=1f3f7478552e expected_verified=933071a4dee6 (single-writer violated)",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git bc382cd467aa98094a80b7589dffb017c8512e3d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -318,7 +318,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "snapshot_event_seq": 21194,
- "snapshot_seq": 4616,
+ "snapshot_seq": 4617,
  "stage_seed_policy": {
   "10ep": [
    0

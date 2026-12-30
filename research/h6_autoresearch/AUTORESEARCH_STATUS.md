@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T13:21:30Z
+Generated (snapshot): 2026-12-30T13:22:30Z
 
 ## Controller
 
@@ -13,16 +13,14 @@ Generated (snapshot): 2026-12-30T13:21:30Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T13:18:27Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T13:22:28Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `81f6fedf44c5` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4885b4c9c681ceef1c2ed17209d76cb828651205:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4885b4c9c681ceef1c2ed17209d76cb828651205:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
+| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '75fe927168c9096fac8f8c5e57257ee5aaf0b786:refs/heads/autoresearch-live']' timed out after 300 seconds |
+| current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '75fe927168c9096fac8f8c5e57257ee5aaf0b786:refs/heads/autoresearch-live']' timed out after 300 seconds |
 
 ## Current candidate & experiment
 
@@ -224,11 +222,10 @@ Generated (snapshot): 2026-12-30T13:21:30Z
 | D0141 | 2026-12-30T12:09:03Z | C128 | 10ep | STAGE_PASSED | 6 | `3c15c6d89934` |
 | D0142 | 2026-12-30T13:12:31Z | C128 | 30ep | STAGE_PASSED | 5 | `d2f60be652ad` |
 
-## Latest events (last 12 of 7215)
+## Latest events (last 12 of 7216)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21637 | 2026-12-30T13:12:33Z | CELL_STARTED | C128 | 200ep | P0_s1 | RUNNING |
 | 21638 | 2026-12-30T13:12:33Z | CELL_QUEUED | C128 | 200ep | P3_s0 | QUEUED |
 | 21639 | 2026-12-30T13:12:33Z | CELL_STARTED | C128 | 200ep | P3_s0 | RUNNING |
 | 21640 | 2026-12-30T13:12:33Z | CELL_QUEUED | C128 | 200ep | P3_s1 | QUEUED |
@@ -240,6 +237,7 @@ Generated (snapshot): 2026-12-30T13:21:30Z
 | 21646 | 2026-12-30T13:16:13Z | EVIDENCE_ARCHIVED | C128 | 30ep | None | ARCHIVED |
 | 21647 | 2026-12-30T13:17:00Z | RESEARCH_MEMORY_SYNCED | C128 | 200ep | None | SYNCED |
 | 21648 | 2026-12-30T13:17:56Z | LIVE_SYNC_VERIFIED | C128 | 200ep | None | SYNCED |
+| 21649 | 2026-12-30T13:29:17Z | LIVE_SYNC_PENDING | C128 | 200ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

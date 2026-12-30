@@ -60,6 +60,8 @@ from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import h6_c120_vpl
+from approach import h6_c122_avp
+from approach import h6_c130_sctw
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -529,6 +531,14 @@ class Appr(OfficialAppr):
             self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
+        # C130 SCTW: reset the per-boundary transport-scale accumulators
+        # (inert unless the H6-AR flag use_transport_scale_consistency is on).
+        _sctw_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c130_sctw.flag_enabled(_sctw_cfg):
+            try:
+                h6_c130_sctw.reset_task(self)
+            except Exception as _sctw_e:          # diagnostics never break training
+                print(f"[c130-sctw] reset skipped: {_sctw_e!r}", flush=True)
 
     # ---------------------------------------------------------------- hook 3
     def _task_scale(self, t):
@@ -816,10 +826,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, None, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -1263,6 +1288,10 @@ class Appr(OfficialAppr):
             _cap["tensors"]["old_means"] = old_means.detach().to("cpu", dtype=torch.float32).clone()
             _cap["tensors"]["old_covs"] = old_covs.detach().to("cpu", dtype=torch.float32).clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
+        # C130 SCTW: transport-scale consistency of the boundary write (flag off
+        # -> the write is bit-identical to the parent).
+        _sctw_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _sctw_on = h6_c130_sctw.flag_enabled(_sctw_cfg)
         sh = None
         if ctl.shadow_enabled:
             if ctl.shadow.get("uref_md5") is None:
@@ -1342,6 +1371,8 @@ class Appr(OfficialAppr):
                 with torch.no_grad():
                     z_new = self.model(images)
                     z_old = self.old_model(images)
+                if _sctw_on and epoch == 0:
+                    h6_c130_sctw.accumulate_pairs(self, z_new, z_old)
                 if r358_diag.enabled() and epoch == 0 and not diag_pairs_old:
                     diag_pairs_old.append(z_old.detach().to("cpu").clone())
                     diag_pairs_new.append(z_new.detach().to("cpu").clone())
@@ -1479,10 +1510,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, ctl.P_A, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -1566,6 +1612,14 @@ class Appr(OfficialAppr):
                         cov_new = _shrunk_cov
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
+                    if _sctw_on:
+                        try:
+                            h6_c130_sctw.accumulate_class(
+                                self,
+                                float(torch.diagonal(cov_new).sum()),
+                                float(torch.diagonal(old_covs[c]).sum()))
+                        except Exception as _sctw_e:
+                            print(f"[c130-sctw] accumulate skipped: {_sctw_e!r}", flush=True)
                     # hop counter is a general per-class age signal (used by C004's
                     # shrink and C006's Bayes temperature).  Maintain it for every
                     # enabled h6 variant; legacy has no hooks and skips this entirely.
@@ -1610,6 +1664,23 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
+                # C130 SCTW: one cohort-level gauge per boundary, applied to the
+                # stored old covariances only when the transport deviates from the
+                # measured feature-scale change beyond the dead zone.
+                if _sctw_on:
+                    try:
+                        _sctw_rec = h6_c130_sctw.compute_gauge(self)
+                        _sctw_g = float(_sctw_rec.get("sctw_gain", 1.0))
+                        if abs(_sctw_g - 1.0) > 1e-12:
+                            _n_old_sctw = int(self.means.size(0))
+                            for _c in range(_n_old_sctw):
+                                self.covs[_c] = self.covs[_c] * _sctw_g
+                                self.covs_raw[_c] = self.covs_raw[_c] * _sctw_g
+                        _sctw_emit = getattr(self, "_apg_emit", None)
+                        if _sctw_emit is not None:
+                            _sctw_emit(h6_c130_sctw.telemetry_record(self, int(t)))
+                    except Exception as _sctw_e:
+                        print(f"[c130-sctw] gauge skipped: {_sctw_e!r}", flush=True)
             if _pgq is not None:
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),

@@ -165,6 +165,28 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C130 SCTW: scale-consistent boundary transport write.  The stored old
+    # covariances are pushed through the routed boundary map A_g and
+    # re-estimated from the pushed cloud; that pushforward is not tied to the
+    # model's actual feature-scale change r = E||z_new||^2 / E||z_old||^2, so
+    # the old cohort's covariance trace (and hence its readout precision scale
+    # 1/(4 mean_diag) under the L2-normalised Mahalanobis readout) drifts away
+    # from the newborn cohort's over hops.  The flag applies one scalar gauge
+    # per boundary so that the transported cohort trace follows r (dead-zone
+    # 5%, safety clip [0.5, 2]); g == 1 exactly when the transport is already
+    # scale-consistent.  Appended last to preserve positional dataclass layout.
+    use_transport_scale_consistency: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

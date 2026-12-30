@@ -1622,7 +1622,9 @@ def _harness_snapshot():
     taken before checkout guarantees the authoritative harness is overlaid
     rather than silently copying the old branch's files onto itself.
     """
-    return {rel: (HERE / rel).read_bytes() for rel in _harness_files()}
+    # Git stores blobs LF-normalized (core.autocrlf); normalize working-copy
+    # CRLF before comparing/committing so _tree_harness_ok never loops forever.
+    return {rel: (HERE / rel).read_bytes().replace(b"\r\n", b"\n") for rel in _harness_files()}
 
 
 def sync_harness_into_branch(state, cand, snapshot=None):
@@ -3381,7 +3383,13 @@ def _ensure_candidate_harness_current(state, cand):
     rebase_wt.parent.mkdir(parents=True, exist_ok=True)
     _remove_worktree(rebase_wt)
     if rebase_wt.exists():
-        _shutil.rmtree(str(rebase_wt), ignore_errors=True)
+        # Park the leftover dir instead of bulk-rmtree (never delete >50 files in-process)
+        try:
+            trash = LIFECYCLE / "harness_rebase_wt" / ".trash"
+            trash.mkdir(parents=True, exist_ok=True)
+            rebase_wt.rename(trash / (cid + "_" + uuid.uuid4().hex[:6]))
+        except Exception:
+            pass
     p = subprocess.run(["git", "worktree", "add", "-B", branch, str(rebase_wt), old_sha],
                        cwd=str(ROOT), stdin=subprocess.DEVNULL,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
@@ -3488,13 +3496,36 @@ def _start_experiment(state, cand, stage, policy_hint=None, attempt=1, gpu_info=
         import shutil as _shutil
         cand["experiment_worktree"] = str(exp_wt)
         reuse = False
-        def _worktree_harness_ok(path):
-            snap = _harness_snapshot()
-            for rel, data in snap.items():
-                dst = path / "tools" / "autoresearch" / rel
-                if not dst.is_file() or dst.read_bytes() != data:
-                    return False
-            return True
+        want_sha = str(cand["candidate_sha"])
+        if exp_wt.is_dir():
+            h_proc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(exp_wt),
+                                    capture_output=True, text=True, timeout=30)
+            if h_proc.returncode == 0 and (h_proc.stdout or "").strip() == want_sha:
+                st_proc = subprocess.run(["git", "status", "--porcelain"], cwd=str(exp_wt),
+                                         capture_output=True, text=True, timeout=30)
+                if st_proc.returncode == 0 and not (st_proc.stdout or "").strip():
+                    reuse = True
+        if not reuse:
+            exp_wt.parent.mkdir(parents=True, exist_ok=True)
+            _remove_worktree(exp_wt)
+            if exp_wt.exists():
+                # Park stale worktree instead of bulk rmtree (safe-delete guard).
+                try:
+                    trash = LIFECYCLE / "exp_worktrees" / ".trash"
+                    trash.mkdir(parents=True, exist_ok=True)
+                    exp_wt.rename(trash / (exp_wt.name + "_" + uuid.uuid4().hex[:6]))
+                except Exception:
+                    pass
+            wt_proc = subprocess.run(
+                ["git", "worktree", "add", "--detach", str(exp_wt), want_sha],
+                cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, timeout=180, creationflags=NO_WINDOW)
+            if wt_proc.returncode != 0 or not exp_wt.is_dir():
+                rec["state"] = "PROCESS_LOST"
+                rec["spawn_error"] = "isolated experiment worktree failed: %s" % (
+                    (wt_proc.stderr or b"").decode("utf-8", "replace")[-300:])
+                save_state(state)
+                return rec
         rec["exp_worktree_reused"] = reuse
         rec["exp_worktree_harness_sha"] = harness_commit()
         spec_cwd = str(exp_wt)

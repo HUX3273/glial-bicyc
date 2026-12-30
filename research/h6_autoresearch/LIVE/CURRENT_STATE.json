@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "open_direction",
- "candidate_hypothesis": "[direction F] New source-grounded mechanisms beyond the fixed directions",
+ "candidate_code_sha": "2e94b3fe0a0d960e2f21d27e88576060195865a1",
+ "candidate_direction": "readout competition geometry: prototype-cloud hubness (centrality) bias calibrat",
+ "candidate_hypothesis": "C122 and its sibling C121 pass 10ep/30ep and fail the 200ep two-seed gate on the same front-loaded profile as C074: pre-LEBT tasks end far above B0 while LEBT-active tasks lose accuracy roughly linearly with the number of boundary hops (C122 P3 s0 diagonal -2.0 at t5 to -19.6 at t18; P0 t9 -4.3 at the same stored-class count), aggregate accuracy is conserved and retention improves. The canonical readout is a near-cosine nearest-prototype market-share competition over the stored prototypes, which suffers from high-dimensional hubness: a prototype in a dense region of the memory cloud wins queries its class-conditional likelihood does not warrant. Because the boundary transport is applied only to old prototypes, the transported cohort is progressively displaced toward the dense central region and absorbs newborn-task queries as hops accumulate. Subtracting the shift-free prototype-cloud centrality bias kappa_c - mean(kappa), with kappa_c = mean_{c' != c} q_c(m_c') computed from the stored prototypes and precisions the readout already consumes, is exactly CSLS with the whole memory as neighbourhood: it penalises hubs, boosts isolated prototypes, is parameter-free, readout-only and reduces to the parent readout when centrality is uniform.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -39,34 +39,77 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ca08a11b8b92fe8eab2fa4f9a5c2cdb3fa49037:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "controller_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3f34b77f6dbaace0a28025180d2ff695252d6d31:refs/heads/autoresearch-live']' timed out after 300 seconds",
  "controller_run_id": "df69381c88e046dea252a796081be907",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C125",
+ "current_candidate": "C124",
  "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ca08a11b8b92fe8eab2fa4f9a5c2cdb3fa49037:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "current_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3f34b77f6dbaace0a28025180d2ff695252d6d31:refs/heads/autoresearch-live']' timed out after 300 seconds",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-30T06:19:23Z",
+ "heartbeat_utc": "2026-12-30T06:27:24Z",
  "lanes": {
   "A": {
-   "cells": {},
-   "completed_cells": 0,
-   "current_candidate": "C125",
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "2e94b3fe0a0d960e2f21d27e88576060195865a1",
+      "updated_utc": "2026-12-30T05:33:42Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "2e94b3fe0a0d960e2f21d27e88576060195865a1",
+      "updated_utc": "2026-12-30T05:33:42Z"
+     }
+    }
+   },
+   "completed_cells": 2,
+   "current_candidate": "C124",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": null,
+   "current_stage": "10ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C125_01_7033a4b8",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-30T05:33:42Z",
+    "candidate": "C124",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v4_dual_channel",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": -5.554281746031744,
+     "P0.d_A_last": -4.65,
+     "P0.d_F_last": 0.009999999999999787,
+     "P3.d_A_inc": -2.8252154428388927,
+     "P3.d_A_last": -0.7400000000000002,
+     "P3.d_F_last": -0.05000000000000071
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C124",
-   "state": "IMPLEMENTING",
-   "total_cells": 0
+   "state": "POSTMORTEM",
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -108,21 +151,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T06:19:50Z",
+ "last_updated_utc": "2026-12-30T06:27:44Z",
  "last_verified_evidence_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25",
  "last_verified_live_commit": "ff5dfcca6601da9198c2e012d0bcb3d6ca218cb7",
  "last_verified_sync_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3f34b77f6dbaace0a28025180d2ff695252d6d31:refs/heads/autoresearch-live']' timed out after 300 seconds",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C122",
  "predecessor_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "schema_version": 1,
  "snapshot_controller_run_id": "df69381c88e046dea252a796081be907",
- "snapshot_event_seq": 21325,
- "snapshot_seq": 4661,
+ "snapshot_event_seq": 21328,
+ "snapshot_seq": 4662,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -135,6 +178,6 @@
    0
   ]
  },
- "total_cells": 0,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T06:18:50Z
+Generated (snapshot): 2026-12-30T06:27:39Z
 
 ## Controller
 
@@ -13,28 +13,26 @@ Generated (snapshot): 2026-12-30T06:18:50Z
 |---|---|
 | controller_run_id | `df69381c88e046dea252a796081be907` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-30T06:14:22Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T06:19:23Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ff5dfcca6601` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ca08a11b8b92fe8eab2fa4f9a5c2cdb3fa49037:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4ca08a11b8b92fe8eab2fa4f9a5c2cdb3fa49037:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
- |
+| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3f34b77f6dbaace0a28025180d2ff695252d6d31:refs/heads/autoresearch-live']' timed out after 300 seconds |
+| current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '3f34b77f6dbaace0a28025180d2ff695252d6d31:refs/heads/autoresearch-live']' timed out after 300 seconds |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C125** |
+| current_candidate | **C124** |
 | parent_candidate | C122 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| candidate_code_sha | `2e94b3fe0a0d960e2f21d27e88576060195865a1` |
+| direction / hypothesis | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat / C122 and its sibling C121 pass 10ep/30ep and fail the 200ep two-seed gate on the same front-loaded profile as C074: pre-LEBT tasks end far above B0 while LEBT-a |
 | current_stage | 10ep |
 | current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 0** |
+| cells completed / total | **2 / 2** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T05:51:03Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.0302301587301628, "P0.d_A_last": 0.09500000000000242, "P0.d_F_last": 0.8799999999999972, "P3.d_A_inc": 0.29971328924773744, "P3.d_A_last": 0.28999999999999915, "P3.d_F_last": 4.629999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -45,7 +43,7 @@ Generated (snapshot): 2026-12-30T06:18:50Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C125 | - | - |
+| A | True | POSTMORTEM | C124 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -65,8 +63,8 @@ Generated (snapshot): 2026-12-30T06:18:50Z
 | C122 | boundary transport closure: alternating variable projection of the refit (direct | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.0201825396825441, "d_A_last": 0.235000 |
 | C123 | boundary transport state geometry: off-support contraction of the deployed trans | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C124 | readout competition geometry: prototype-cloud hubness (centrality) bias calibrat | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-5.5543); P0.d_A_last not > 0 (-4.6500); P |
-| C125 | open_direction | agent_waiting | - | - | - |  |
-| C126 | open_direction | agent_waiting | - | - | - |  |
+| C125 | boundary transport state geometry: angular-dispersion gauge on the transported p | stage10_running | - | - | - |  |
+| C126 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -217,13 +215,10 @@ Generated (snapshot): 2026-12-30T06:18:50Z
 | D0136 | 2026-12-30T05:30:19Z | C123 | 10ep | GUARD_FAILED | 6 | `0be8686c3641` |
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 
-## Latest events (last 12 of 6892)
+## Latest events (last 12 of 6895)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21314 | 2026-12-30T05:51:19Z | STATE_TRANSITION | C125 | 10ep | None | RECOVERING |
-| 21315 | 2026-12-30T05:51:19Z | CONTROLLER_STARTED | C125 | 10ep | None | RECOVERING |
-| 21316 | 2026-12-30T05:51:39Z | STATE_TRANSITION | C125 | 10ep | None | IDLE |
 | 21317 | 2026-12-30T05:53:38Z | RESEARCH_MEMORY_SYNCED | C125 | 10ep | None | SYNCED |
 | 21318 | 2026-12-30T05:53:46Z | STATE_TRANSITION | C125 | 10ep | None | DESIGNING_CANDIDATE |
 | 21319 | 2026-12-30T05:53:46Z | STATE_TRANSITION | C125 | 10ep | None | IMPLEMENTING_CANDIDATE |
@@ -233,6 +228,9 @@ Generated (snapshot): 2026-12-30T06:18:50Z
 | 21323 | 2026-12-30T06:06:54Z | LIVE_SYNC_VERIFIED | C125 | 10ep | None | SYNCED |
 | 21324 | 2026-12-30T06:10:38Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
 | 21325 | 2026-12-30T06:18:50Z | LIVE_SYNC_VERIFIED | C125 | 10ep | None | SYNCED |
+| 21326 | 2026-12-30T06:27:13Z | LIVE_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
+| 21327 | 2026-12-30T06:27:38Z | RESEARCH_MEMORY_SYNC_PENDING | C125 | 10ep | None | SYNC_PENDING |
+| 21328 | 2026-12-30T06:27:39Z | POSTMORTEM_RECORDED | C124 | 10ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

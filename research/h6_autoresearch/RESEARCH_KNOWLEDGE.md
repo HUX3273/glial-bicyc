@@ -12,18 +12,16 @@
 - C124 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=2e94b3fe0a0d | 因果: Subtracting the shift-free prototype-cloud centrality bias | 干预: Canonical readout distance matrix in bicyc.Appr.eval (bayes br | 变化: q_c(u) -> q_c(u) - (kappa_c - mean_{c'} kappa_{c
 - C125 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=73431cbeb3c2 | 因果: Restoring the transported old-class cohort's unit-sphere a | 干预: Stored old-class prototype means self.means[:n_old] after the  | 变化: mu_c(s) = mubar' + s (mu'_c - mubar'), s = uniqu
 - C126 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=db16338d501b | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
-- C127 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
-- C128 [agent_waiting|-] sha=- | 因果: [direction B] Support-extrapolation-aware affine A-map anc | 干预: -
+- C127 [stage10_running|-] sha=d28ebcdc2423 | 因果: The deployed LEBT raw readout's single-view query vs two-v | 干预: bicyc_lebt.Appr._evaluate_raw_gate (deployed readout on LEBT-a | 变化: d_c(u) = (u-m_c)^T P_c (u-m_c) -> 0.5 [d_c(u_+) 
+- C128 [stage10_running|-] sha=443217c7f49f | 因果: The KD/CE force ratio drift with feature-scale growth is t | 干预: bicyc_lebt.Appr._distill_routed and _distill_bidirectional_raw | 变化: kd_mse * clip(sqrt(E_ref/E_ema), 0.1, 1.0) with 
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C124] C124 HCR hypothesis that subtracting the shift-free per-class prototype-cloud centrality bias kappa_c - mean(kappa) (weight 1) fro
-- [C124] The C123 OCT scatter-contraction premise (that the deployed boundary map contracts the stored prototype cloud's scatter at the ope
-- [C124] Do not re-submit C124's per-class centrality score offset (kappa_c - mean kappa at weight 1) as a readout-competition fix: 10ep P0
-- [C124] Do not re-submit C123's scatter-ratio-gated affine-teacher blend as-is: its dose vanished (oct_w=0 on P0) because the deployed tra
+- [C126] C126 NPCT hypothesis that tempering the newborn covariance spectrum at birth with gamma = 1/(1 + ln cond(P_c)) removes the newborn
+- [C126] C125 ADG hypothesis that restoring the transported old-class cohort's unit-sphere angular dispersion lifts 10ep coverage is not su
+- [C126] Do not re-submit C126 NPCT's unreferenced spectral tempering gamma = 1/(1 + ln cond(P_c)) as a 10ep-safe intervention: it is not a
+- [C126] Do not re-submit C125 ADG's angular-dispersion gauge as a coverage fix (P3 15/20 at 10ep).
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C124] What are the real per-boundary adg_disp_pre, adg_disp_post, adg_factor and adg_hub_after values on CIFAR-100 H6-AR at 10/30/200ep,
-- [C124] What are the real newborn-covariance precision condition numbers cond(P_c) and trace excess tr(P_c)/S at birth on 10/30/200ep, and
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

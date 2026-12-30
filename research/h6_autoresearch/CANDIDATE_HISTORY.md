@@ -135,3 +135,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C126 | C122 | newborn readout metric conditioning: precision-conditioning tempering of the new | stage10_failed | `db16338d501b` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C126.md | `bb2ef165c35f` |
 | C127 | C120 | open_direction | stage10_failed | `d28ebcdc2423` | GUARD_FAILED | - | - | knowledge_archive/C127.md | `96f11c833093` |
 | C128 | C120 | open_direction | stage200_failed | `443217c7f49f` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C128.md | `3c15c6d89934` |
+| C129 | C120 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |
+| C130 | C120 | a_map_continuity | agent_waiting | `-` | - | - | - | - | `-` |

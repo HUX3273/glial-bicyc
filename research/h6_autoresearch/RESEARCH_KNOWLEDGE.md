@@ -2,18 +2,18 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=128; latest=C128; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=130; latest=C130; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C121 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=d6e0243b3989 | 因果: Solving the routed refit objective (routed targets U* = x  | 干预: Boundary refit linear output layer closure in bicyc_lebt.Appr. | 变化: W_LS = (HH + lam0 I)^{-1} HY* with routed target
-- C122 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=4befe30fe9cf | 因果: Alternating variable projection on the routed refit object | 干预: Boundary refit adapter trunk and linear output layer in bicyc_ | 变化: W^(r) = (HH(theta_T^(r)) + lam0 I)^{-1} HY*(thet
 - C123 [stage10_failed|10ep:GUARD_FAILED] sha=6d6c4e672495 | 因果: Restoring the measured lost fraction of the ridge-affine t | 干预: Boundary state-write map A_g in bicyc_lebt.Appr._adapt_routed  | 变化: A_g(x) -> A_OCT(x) = x + (1-w)(adapter(x)-x)P + 
 - C124 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=2e94b3fe0a0d | 因果: Subtracting the shift-free prototype-cloud centrality bias | 干预: Canonical readout distance matrix in bicyc.Appr.eval (bayes br | 变化: q_c(u) -> q_c(u) - (kappa_c - mean_{c'} kappa_{c
 - C125 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=73431cbeb3c2 | 因果: Restoring the transported old-class cohort's unit-sphere a | 干预: Stored old-class prototype means self.means[:n_old] after the  | 变化: mu_c(s) = mubar' + s (mu'_c - mubar'), s = uniqu
 - C126 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=db16338d501b | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
 - C127 [stage10_failed|10ep:GUARD_FAILED] sha=d28ebcdc2423 | 因果: The deployed LEBT raw readout's single-view query vs two-v | 干预: bicyc_lebt.Appr._evaluate_raw_gate (deployed readout on LEBT-a | 变化: d_c(u) = (u-m_c)^T P_c (u-m_c) -> 0.5 [d_c(u_+) 
-- C128 [stage200_running|10ep:STAGE_PASSED,30ep:STAGE_PASSED] sha=443217c7f49f | 因果: The KD/CE force ratio drift with feature-scale growth is t | 干预: bicyc_lebt.Appr._distill_routed and _distill_bidirectional_raw | 变化: kd_mse * clip(sqrt(E_ref/E_ema), 0.1, 1.0) with 
+- C128 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=443217c7f49f | 因果: The KD/CE force ratio drift with feature-scale growth is t | 干预: bicyc_lebt.Appr._distill_routed and _distill_bidirectional_raw | 变化: kd_mse * clip(sqrt(E_ref/E_ema), 0.1, 1.0) with 
+- C129 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C130 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C126] C126 NPCT hypothesis that tempering the newborn covariance spectrum at birth with gamma = 1/(1 + ln cond(P_c)) removes the newborn
@@ -22,6 +22,11 @@
 - [C126] Do not re-submit C125 ADG's angular-dispersion gauge as a coverage fix (P3 15/20 at 10ep).
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C126] Is the 200ep newborn collapse primarily a deployed-readout view-consistency defect (C127) or a training-side KD/CE force drift (C1
+- [C126] What are the realised srdh dose values at 10/30/200ep, i.e. how large is the feature-scale drift at 10ep and 30ep?
+- [C126] Does two-view scoring change the raw readout's 10ep late-stage row-mean advantage (+2.5pp at stage 19) and what is the realised ma
+
+### 在研 / 未落地候选意图（避免跨轮重复与并行撞车）
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

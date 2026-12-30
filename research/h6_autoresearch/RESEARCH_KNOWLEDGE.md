@@ -12,7 +12,7 @@
 - C118 [stage10_failed|-] sha=1ce95caf2ad8 | 因果: Reweighting real boundary-refit pairs by the bounded densi | 干预: Per-sample weighting of the primary pair-MSE term in bicyc_leb | 变化: loss_cur = mean_i ||A(z_old,i)-z_new,i||^2 -> su
 - C119 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=8dd3d15f5e3d | 因果: Replacing the linear influence by a concave, monotone, sca | 干预: The default (_w is None) L_new2old branch of bicyc_lebt.Appr._ | 变化: L_new2old = mean_i r_i -> mean_i 2 kappa s^2 (sq
 - C120 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=98630fa47059 | 因果: The adapter's output layer is linear in its hidden feature | 干预: Post-refit closure of the adapter's last Linear layer in bicyc | 变化: min_{W2,b2} (1/N) sum_i ||W2 h_i + b2 - y_i||^2 
-- C121 [stage200_running|10ep:STAGE_PASSED,30ep:STAGE_PASSED] sha=d6e0243b3989 | 因果: Solving the routed refit objective (routed targets U* = x  | 干预: Boundary refit linear output layer closure in bicyc_lebt.Appr. | 变化: W_LS = (HH + lam0 I)^{-1} HY* with routed target
+- C121 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=d6e0243b3989 | 因果: Solving the routed refit objective (routed targets U* = x  | 干预: Boundary refit linear output layer closure in bicyc_lebt.Appr. | 变化: W_LS = (HH + lam0 I)^{-1} HY* with routed target
 - C122 [stage200_running|10ep:STAGE_PASSED,30ep:STAGE_PASSED] sha=4befe30fe9cf | 因果: Alternating variable projection on the routed refit object | 干预: Boundary refit adapter trunk and linear output layer in bicyc_ | 变化: W^(r) = (HH(theta_T^(r)) + lam0 I)^{-1} HY*(thet
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
@@ -22,7 +22,6 @@
 - [C120] Do not treat a 96-99% boundary-pair MSE reduction or a positive 10ep Channel-B pass as evidence of improved deployed transport or
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C120] Does a support-bounded closure (C121 STVP) or a trunk-absorbed closure (C122 AVP) recover 30ep old-class retention without losing
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

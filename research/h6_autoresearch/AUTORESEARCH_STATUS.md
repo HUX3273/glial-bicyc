@@ -5,57 +5,57 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T00:57:04Z
+Generated (snapshot): 2026-12-30T01:01:03Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d34bd62cb04a4984ae50e6d7cec4fce7` |
-| controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-30T00:56:55Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| controller_status | **ARCHIVING_200EP** |
+| heartbeat_utc | 2026-12-30T00:58:56Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `485c505e7f3c` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02a024fd38e581590a136a0447c89803a3de4cf8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b2e69735934aa4712963f31a14c4e71739b7f782:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02a024fd38e581590a136a0447c89803a3de4cf8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b2e69735934aa4712963f31a14c4e71739b7f782:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C122** |
+| current_candidate | **C121** |
 | parent_candidate | C120 |
-| candidate_code_sha | `4befe30fe9cf7be8c81ec36f68a35e951c78aa6d` |
-| direction / hypothesis | boundary transport closure: alternating variable projection of the refit (direct / C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, covera |
+| candidate_code_sha | `d6e0243b3989899d993bd13eeac412f2c5faa7be` |
+| direction / hypothesis | boundary transport closure: support-trust-region variable projection (direction  / C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, covera |
 | current_stage | 200ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 4** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 1 |
+| cells completed / total | **4 / 4** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-29T21:38:02Z", "candidate": "C122", "decision_id": "D0133", "evidence_commit": "c4a8313b98f0717aff379f705f0dd828951814ba", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.1197063492063393, "P0.d_A_last": 1.6199999999999974, "P0.d_F_last": 0.389999999999997, "P3.d_A_inc": 0.8506470998471798, "P3.d_A_last": 1.3200000000000003, "P3.d_F_last": -0.3500000000000014}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `c4a8313b98f0` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | C122 | 200ep | - |
+| A | True | 200EP | C121 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (200ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P0_s1 | P0 | 1 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
-| P3_s1 | P3 | 1 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `d6e0243b3989` |  |
+| P0_s1 | P0 | 1 | COMPLETED | 1 | `d6e0243b3989` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `d6e0243b3989` |  |
+| P3_s1 | P3 | 1 | COMPLETED | 1 | `d6e0243b3989` |  |
 
 ## Recent candidate outcomes
 
@@ -215,22 +215,22 @@ Generated (snapshot): 2026-12-30T00:57:04Z
 | D0132 | 2026-12-29T21:29:23Z | C121 | 30ep | STAGE_PASSED | 5 | `d7452611ddf5` |
 | D0133 | 2026-12-29T21:38:02Z | C122 | 30ep | STAGE_PASSED | 5 | `c4a8313b98f0` |
 
-## Latest events (last 12 of 6718)
+## Latest events (last 12 of 6727)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21140 | 2026-12-29T23:02:49Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
-| 21141 | 2026-12-29T23:05:35Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
-| 21142 | 2026-12-29T23:09:23Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
-| 21143 | 2026-12-29T23:28:24Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
-| 21144 | 2026-12-29T23:46:44Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
-| 21145 | 2026-12-29T23:52:48Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
-| 21146 | 2026-12-29T23:57:33Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
-| 21147 | 2026-12-30T00:00:59Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
-| 21148 | 2026-12-30T00:13:56Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
 | 21149 | 2026-12-30T00:24:57Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
 | 21150 | 2026-12-30T00:37:01Z | LIVE_SYNC_VERIFIED | C122 | 200ep | None | SYNCED |
 | 21151 | 2026-12-30T00:40:04Z | LIVE_SYNC_PENDING | C122 | 200ep | None | SYNC_PENDING |
+| 21152 | 2026-12-30T01:00:57Z | STATE_TRANSITION | C122 | 200ep | None | FINALIZING_200EP |
+| 21153 | 2026-12-30T01:00:57Z | CELL_COMPLETED | C121 | 200ep | P0_s0 | COMPLETED |
+| 21154 | 2026-12-30T01:00:57Z | CELL_COMPLETED | C121 | 200ep | P0_s1 | COMPLETED |
+| 21155 | 2026-12-30T01:00:57Z | CELL_COMPLETED | C121 | 200ep | P3_s0 | COMPLETED |
+| 21156 | 2026-12-30T01:00:57Z | CELL_COMPLETED | C121 | 200ep | P3_s1 | COMPLETED |
+| 21157 | 2026-12-30T01:00:57Z | STAGE_FINALIZED | C121 | 200ep | None | metrics_computed |
+| 21158 | 2026-12-30T01:00:57Z | STATE_TRANSITION | C121 | 200ep | None | ARCHIVING_200EP |
+| 21159 | 2026-12-30T01:00:57Z | EVIDENCE_GENERATING | C121 | 200ep | None | GENERATING |
+| 21160 | 2026-12-30T01:01:03Z | EVIDENCE_LOCAL_VALIDATED | C121 | 200ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

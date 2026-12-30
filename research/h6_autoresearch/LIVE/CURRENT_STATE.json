@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
- "candidate_direction": "boundary transport closure: alternating variable projection of the refit (direct",
- "candidate_hypothesis": "C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) despite cutting the boundary-pair MSE by 96-99% and tripling the last-layer weight norm (6.5 -> 19.5/27.9). The residual pair MSE after the exact linear solve is non-zero (0.034/0.033), i.e. the nonlinear trunk is still underfit at the fixed refit budget: the closure forced the 2049 x 64 linear block to absorb that residual on low-variance hidden directions, producing a high-norm map that extrapolates badly to the stored old-class Gaussian support. Alternating variable projection on the routed refit objective (exact routed ridge solves of the last layer interleaved with trunk-only SGD epochs, last layer frozen at the current solve) moves the fit into the smooth hidden features, so the deployed transport map improves on the routed refit objective without the weight inflation and old-support extrapolation damage.",
+ "candidate_code_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+ "candidate_direction": "boundary transport closure: support-trust-region variable projection (direction ",
+ "candidate_hypothesis": "C120's exact ridge least-squares closure of the boundary adapter's last Linear layer failed at 30ep (P0 d_F_last -4.39, coverage 3/10; P3 d_F_last -1.68, coverage 15/20) although it was applied at every boundary and cut the boundary-pair MSE by 96-99%: the closure solved the UN-ROUTED pair objective and was unconstrained on the deployment support (the stored old-class Gaussians) that the map is actually applied to, inflating the last-layer weight norm 3-4x and displacing old-class transport. Restricting the linear closure to the actual ROUTED refit objective (routed targets U* = x + (y - x) P_A^{-1} plus the quadratic routed support-anchor term) and to the proximal spectral family W(nu) = (HH + lam0 I + nu I)^{-1}(HY* + nu W0) whose displacement on deterministic quadrature probes of the stored old-class Gaussians is at most tau = 0.25 times the parent map's own transport displacement amplitude on the same probes recovers the refit optimisation gain (C116: +1 refit epoch lifted all six 10ep deltas) while bounding the off-support distortion that caused the C120 30ep retention collapse.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-    "updated_utc": "2026-12-29T20:31:22Z"
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-29T20:23:40Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-    "updated_utc": "2026-12-29T20:31:22Z"
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-29T20:23:40Z"
    }
   },
   "200ep": {
@@ -46,9 +46,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "200ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T21:38:03Z"
+    "state": "COMPLETED",
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-30T01:00:57Z"
    },
    "P0_s1": {
     "attempt": 1,
@@ -58,9 +58,9 @@
     "protocol": "P0",
     "seed": 1,
     "stage": "200ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T21:38:04Z"
+    "state": "COMPLETED",
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-30T01:00:57Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -70,9 +70,9 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "200ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T21:38:04Z"
+    "state": "COMPLETED",
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-30T01:00:57Z"
    },
    "P3_s1": {
     "attempt": 1,
@@ -82,9 +82,9 @@
     "protocol": "P3",
     "seed": 1,
     "stage": "200ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-29T21:38:04Z"
+    "state": "COMPLETED",
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-30T01:00:57Z"
    }
   },
   "30ep": {
@@ -97,8 +97,8 @@
     "seed": 0,
     "stage": "30ep",
     "state": "ARCHIVED",
-    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-    "updated_utc": "2026-12-29T21:38:02Z"
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-29T21:29:23Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -109,23 +109,23 @@
     "seed": 0,
     "stage": "30ep",
     "state": "ARCHIVED",
-    "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-    "updated_utc": "2026-12-29T21:38:02Z"
+    "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+    "updated_utc": "2026-12-29T21:29:23Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02a024fd38e581590a136a0447c89803a3de4cf8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "completed_cells": 4,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b2e69735934aa4712963f31a14c4e71739b7f782:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "controller_status": "RUNNING_200EP",
- "current_candidate": "C122",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02a024fd38e581590a136a0447c89803a3de4cf8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
- "current_protocol": "P0",
- "current_seed": 0,
+ "controller_status": "ARCHIVING_200EP",
+ "current_candidate": "C121",
+ "current_cell_status": "COMPLETED",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b2e69735934aa4712963f31a14c4e71739b7f782:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
+ "current_protocol": "P3",
+ "current_seed": 1,
  "current_stage": "200ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-30T00:58:56Z",
+ "evidence_sync_status": "LOCAL_VALIDATED",
+ "heartbeat_utc": "2026-12-30T01:01:26Z",
  "lanes": {
   "A": {
    "cells": {
@@ -139,8 +139,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-      "updated_utc": "2026-12-29T20:31:22Z"
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-29T20:23:40Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -151,8 +151,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-      "updated_utc": "2026-12-29T20:31:22Z"
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-29T20:23:40Z"
      }
     },
     "200ep": {
@@ -164,9 +164,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "200ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T21:38:03Z"
+      "state": "COMPLETED",
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-30T01:00:57Z"
      },
      "P0_s1": {
       "attempt": 1,
@@ -176,9 +176,9 @@
       "protocol": "P0",
       "seed": 1,
       "stage": "200ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T21:38:04Z"
+      "state": "COMPLETED",
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-30T01:00:57Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -188,9 +188,9 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "200ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T21:38:04Z"
+      "state": "COMPLETED",
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-30T01:00:57Z"
      },
      "P3_s1": {
       "attempt": 1,
@@ -200,9 +200,9 @@
       "protocol": "P3",
       "seed": 1,
       "stage": "200ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-29T21:38:04Z"
+      "state": "COMPLETED",
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-30T01:00:57Z"
      }
     },
     "30ep": {
@@ -215,8 +215,8 @@
       "seed": 0,
       "stage": "30ep",
       "state": "ARCHIVED",
-      "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-      "updated_utc": "2026-12-29T21:38:02Z"
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-29T21:29:23Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -227,35 +227,35 @@
       "seed": 0,
       "stage": "30ep",
       "state": "ARCHIVED",
-      "trial_sha": "4befe30fe9cf7be8c81ec36f68a35e951c78aa6d",
-      "updated_utc": "2026-12-29T21:38:02Z"
+      "trial_sha": "d6e0243b3989899d993bd13eeac412f2c5faa7be",
+      "updated_utc": "2026-12-29T21:29:23Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C122",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 4,
+   "current_candidate": "C121",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "200ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2026-12-29T21:38:02Z",
-    "candidate": "C122",
+    "at": "2026-12-29T21:30:05Z",
+    "candidate": "C121",
     "evidence_commit": null,
     "gate_pass": true,
     "gate_policy": "v4_dual_channel",
     "stage": "30ep",
     "vector": {
-     "P0.d_A_inc": 1.1197063492063393,
-     "P0.d_A_last": 1.6199999999999974,
-     "P0.d_F_last": 0.389999999999997,
-     "P3.d_A_inc": 0.8506470998471798,
-     "P3.d_A_last": 1.3200000000000003,
-     "P3.d_F_last": -0.3500000000000014
+     "P0.d_A_inc": 1.1099722222222184,
+     "P0.d_A_last": 1.3200000000000003,
+     "P0.d_F_last": -0.120000000000001,
+     "P3.d_A_inc": 1.4769965835677965,
+     "P3.d_A_last": 2.3099999999999987,
+     "P3.d_F_last": 0.5099999999999998
     },
     "verdict": "STAGE_PASSED"
    },
@@ -304,11 +304,11 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-30T00:59:21Z",
+ "last_updated_utc": "2026-12-30T01:01:32Z",
  "last_verified_evidence_commit": "c4a8313b98f0717aff379f705f0dd828951814ba",
  "last_verified_live_commit": "485c505e7f3ccbc66833bef82c427c7172ca6e8c",
  "last_verified_sync_commit": "c4a8313b98f0717aff379f705f0dd828951814ba",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02a024fd38e581590a136a0447c89803a3de4cf8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b2e69735934aa4712963f31a14c4e71739b7f782:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -317,8 +317,8 @@
  "predecessor_run_id": "263cace953d2414abf0dc1e88b4b1617",
  "schema_version": 1,
  "snapshot_controller_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
- "snapshot_event_seq": 21151,
- "snapshot_seq": 4558,
+ "snapshot_event_seq": 21160,
+ "snapshot_seq": 4559,
  "stage_seed_policy": {
   "10ep": [
    0

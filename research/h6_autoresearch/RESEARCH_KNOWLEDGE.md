@@ -38,18 +38,18 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C120 30ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C120 (VPL, sha 98630fa4, parent C074 3e2b5361) and sibling C119 (RHA, sha 8dd3d15f, parent C074). C120 10ep seed0 was STAGE_PASSED only via the exploratory Channel B (P0 9/10 d_A_inc +0.607 / d_A_last +2.260 / d_F_last +1.880; P3 13/20 +1.822/+2.420/-0.120; formal reasons P3 d_F_last -0.12 and P3 coverage 13/20, already"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C122 200ep (ALGORITHM_GATE_FAILED)): "Evolve round for failed reference C122 (AVP, alternating variable projection of the boundary transport refit, sha 4befe30fe9cf, parent C120 98630fa4 on the C074 lineage) and sibling C121 (STVP, support-trust-region variable projection, sha d6e0243b3989). Both are algorithmic gate failures (valid canonical acc_tag matrices, not runtime crashes): both passed 1"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C007、C008、C009 三个不同 APG/LEBT 机制变体均在 P0 长程覆盖上反复失败，说明这是跨机制的共同瓶颈。 [ref: C009 30ep]
-- C119 (RHA, sibling) 10ep seed0 (evidence/C119/10ep/result.json): ALGORITHM_GATE_FAILED only on coverage (P0 7/10, P3 15/20); six signed deltas positive (P0 +0.716/+1.710/+1.600; P3 +0.943/+1.660/+0.550); RHA active: rha_active=1, rha_calls 170/80, rha_weight_mean 0.8975/0.9036, rha_tail_frac_mean 0.0059/0.1197, rha_fallback_calls 0. [ref: C120 30ep]
-- C074 parent canonical: 10ep formal pass (P0 8/10 +0.767/+1.990/+1.740; P3 16/20 +0.924/+1.780/+0.680); 30ep fail (P0 7/10 +1.198/+1.360/-0.230; P3 14/20 +1.192/+2.410/+0.520); 200ep fail (2-seed mean P0 +0.897/-0.160/+0.825, per-seed coverage 6/10; P3 +0.277/+0.200/+5.190, coverage 9-10/20). 200ep P3 seed0 diagonal deltas t0..t4 >= 0 and LEBT-active t>=5 ... [ref: C120 30ep]
-- C116 raw 10ep STAGE_PASSED (a2bf6297db95): +1 refit epoch lifted all six deltas (P0 +1.000/+2.040/+1.860 cov 8/10; P3 +1.016/+1.870/+0.770 cov 16/20); c116_refit_stopped_early=0 -> refit is optimization-limited. [ref: C120 30ep]
-- Source facts (base 98630fa4): adapter = Sequential(Linear(64,2048), GELU, Linear(2048,64)); refit runs nepochs//2 epochs (5/15/100 at 10/30/200ep; P0 19 batches/epoch, P3 9) of SGD lr 0.01, momentum 0.9, wd 5e-4, clip 1.0; loss = F.mse_loss(A_g(z_old), z_new) + support_weight * support_anchor_loss(A_g, old_means, w_aff, b_aff) + alpha * loss_ac; A_g(x) = x ... [ref: C120 30ep]
-- Source algebra verified in unit tests: the routed pair loss ||A_W(x)-y||^2 equals ordinary least squares with routed target U* = x + (y-x) P^{-1} (P^2 cancels from the normal equations), and C120 solved the un-routed target y and guarded the un-routed MSE. [ref: C120 30ep]
-- Stage-0 server CPU (fresh /tmp/h6_c121task_c121_r1 and /tmp/h6_c121task_c122_r1, base 98630fa4 git archive + 10-file payload, SHA256 0 mismatches, AST rc=0): C121 new tests 8/8 OK and 17-module regression 119/119 OK; C122 new tests 7/7 OK and 17-module regression 119/119 OK; remote dirs removed. [ref: C120 30ep]
+- C008 raw-displacement APG gate passed 10ep/30ep but failed 200ep with A_last=-1.475/-0.720 on P0/P3 [ref: C039 10ep]
+- C121 STVP 200ep (sha d6e0243b3989): P0 3/10 (s0) and 6/10 (s1); P3 7/20 (s0) and 10/20 (s1); P0.d_A_last -0.74, P3.d_A_inc -0.1008, P3.d_A_last -1.0650; P3 s0 diagonal t5..t19 [-1.4, -2.4, -3.6, -5.6, -5.6, -5.6, -8.4, -8.6, -12.4, -14.6, -15.4, -13.6, -17.2, -22.0, -16.8] (same linear-in-hop collapse). [ref: C122 200ep]
+- Lineage context: C074 TTFC 200ep P0 cov 6/10 both seeds, P3 cov 9-10/20; C101 PVQ 200ep P0 cov 6/10, P3 cov 9-10/20; C120 VPL 30ep P0 d_F_last -4.39 cov 3/10 with weight norm 6.5 -> 19.5/27.9; C046/C071/C072/C092 readout/competition edits failed 10ep (P0 6/10, catastrophic, P0 7/10 + P3 15/20, P3 14/20). [ref: C122 200ep]
+- Source facts: adapter = Sequential(Linear(64,2048), GELU, Linear(2048,64)) refit for nepochs//2 epochs on current-task pairs; deployed A_g(x) = x + (adapter(x)-x) P_A with P_A = U_new diag(M_A) U_new^T, M_A in [0.15,1]; ridge-affine teacher T(x) = x W_aff + b_aff fitted on the same pairs with anchor weight C_old/N ~ 0.02; QMC-GC state write mu = ... [ref: C122 200ep]
+- Synthetic CPU calibration of the exact adapter architecture (64->2048->64 GELU, SGD lr 0.01/mom 0.9/wd 5e-4/clip 1.0, 5-class 2250-pair cloud, 100 stored prototypes): stored-prototype Mahalanobis leverage median 1668 vs in-cloud 62.3; transported cloud keeps 21-30% of scatter, mean pairwise cosine 0.355 -> 0.72-0.74, hub cosine 0.60 -> 0.85-0.86; err_MLP ... [ref: C122 200ep]
+- Both C122 and C121 are algorithmic Gate failures, not CANDIDATE_RUNTIME_ERROR: canonical acc_tag matrices and metric-based gate reasons exist for all four cells. [ref: C122 200ep]
+- Stage-0 CPU verification this round: C123 server r1 10 payload files SHA256 0 mismatches, AST rc=0, new tests 12/12 OK, 18-module regression 126/126 OK; C124 server r1 11 payload files SHA256 0 mismatches, AST rc=0, new tests 11/11 OK, 18-module regression 126/126 OK; remote dirs removed rc=0. [ref: C122 200ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -58,51 +58,41 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- C118 CSWR: the surviving verify log records the canonical 10ep metrics but no per-boundary telemetry (verify/1ce95caf2ad8 artifact is absent and the exp worktree was removed); the mechanism's realized weight ESS / logp gap / fallback counts on CIFAR-100 boundaries cannot be recovered from the surviving record. [ref: C117 10ep]
-- Inherited C074 mechanisms (TTFC readout, LEBT routing from t>=5, APG old-class projection from t>=6, QMC-GC transport) remained active in C118's raw artifact; activation is not evidence of benefit (P3 F_last -2.87). [ref: C117 10ep]
-- C120 VPL hypothesis that the exact ridge least-squares closure of the boundary adapter's linear output layer improves the deployed transport map and therefore retention is falsified at 30ep seed0: with the mechanism active at every boundary (vpl_applied=1, fallback=0) and pair MSE reduced 96-99% (0.658 -> 0.034 P0; 1.482 -> 0.033 P3), P0 collapsed to ... [ref: C120 30ep]
-- C119 RHA hypothesis that capping the per-sample influence of the anchor residual tail lifts 10ep coverage is not supported at 10ep seed0: all six deltas positive but coverage P0 7/10 and P3 15/20 (both below C074 8/10 and 16/20) with active weights (rha_weight_mean 0.90, tail fraction 0.6% P0 / 12.0% P3). [ref: C120 30ep]
-- C120 VPL was active at every boundary on both protocols (vpl_active=1, vpl_applied=1, vpl_fallback=0) and harmful at 30ep (P0 d_F_last -4.39, coverage 3/10); activation and a large pair-MSE reduction did not imply benefit. [ref: C120 30ep]
-- C119 RHA was active (rha_calls 170 P0 / 80 P3, rha_weight_mean ~0.90, rha_fallback_calls 0) yet slightly below C074 on both coverage cells at 10ep. [ref: C120 30ep]
-- Inherited H6-AR mechanisms (TTFC readout, LEBT routing from t>=5, APG old-class projection from t>=6, QMC-GC transport, affine support teacher, APG support refresh) remained active in both C119/C120 artifacts without preventing the failures. [ref: C120 30ep]
+- C121 STVP hypothesis that a deployment-support trust region on the closure recovers retention without loss is falsified at 200ep: P0 3/10 (s0) and 6/10 (s1), P3 7/20 and 10/20, P0 d_A_last -0.74, P3 d_A_inc -0.10, P3 d_A_last -1.065. [ref: C122 200ep]
+- The shared premise of the C120-C122 boundary-closure family (that improving the in-support refit objective / its optimisation allocation addresses the binding long-horizon failure) is falsified at 200ep: both independent closures reproduce the parent C074's late-task acquisition collapse while improving retention only. [ref: C122 200ep]
+- C122's monotone-guard semantics are not what the aggregate telemetry suggests at first reading: applied=1 can coexist with delta_w_norm=0 because the guard accepts the final objective equal to the initial one after the trunk moved; per-boundary JSONL telemetry is absent from the evidence bundle, so the P0 rejection conclusion rests on the exact equality ... [ref: C122 200ep]
+- C122 AVP was active on all boundaries (avp_active=1, avp_applied=1, avp_trunk_steps 36 P0 / 18 P3) yet did not prevent the 200ep failure; on P0 the linear solves were inert by rejection and only the trunk epochs acted; on P3 the solve acted in the C120 high-norm direction. [ref: C122 200ep]
+- C121 STVP was active at every boundary (support trust region, 10ep/30ep passes) yet failed 200ep on both protocols. [ref: C122 200ep]
+- Inherited H6-AR mechanisms (TTFC readout ttfc_active=1, QMC-GC quadrature state, LEBT whitened-Fisher routing from t>=5, APG old-class projection from t>=6 with support refresh and separability gate, affine support teacher) stayed active in all four cells without preventing the late-task acquisition collapse. [ref: C122 200ep]
+- The C122 2-epoch trunk refit with a frozen SGD last layer on P0 is a marginal, protocol-heterogeneous effect (P0 d_A_last -0.16 -> +0.235) that did not move terminal coverage (6/10 both). [ref: C122 200ep]
 
 ## Cross-experiment lessons
-- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
-- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
-- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- Single-seed 10ep/30ep results remain screening evidence only and must not be described as cross-seed robustness. [ref: C083 10ep]
-- C117's momentum-carry hypothesis remains untested; do not treat its record as falsification and do not put it in do_not_repeat. [ref: C117 10ep]
-- Solving the un-routed least-squares problem while the deployed map is routed by P_A is a specification error: the routed loss equals ordinary least squares with target U* = x + (y - x) P^{-1}, and the quadratic routed support-anchor term belongs to the same normal equations. [ref: C120 30ep]
-- A 3-4x last-layer weight-norm increase with a 96-99% pair-MSE drop is a warning sign of linear-block compensation on low-variance hidden directions and of off-support extrapolation risk. [ref: C120 30ep]
-- The 10ep Channel-B pass (exploratory tail) of C120 did not predict 30ep: P3 coverage was already 13/20 vs the parent 16/20 at 10ep. [ref: C120 30ep]
+- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
 - The anchor-tail channel is not the binding 10ep bottleneck: RHA (C119) was active with positive aggregate deltas yet one coverage cell short on both protocols. [ref: C120 30ep]
+- The 200ep failure is a redistribution of conserved aggregate accuracy from newborn to old tasks (row mean 42.5 vs 42.7) with a linear-in-hop immediate-accuracy deficit and positive newborn-to-next-hop jumps; a mechanism that only strengthens retention cannot clear terminal coverage. [ref: C122 200ep]
+- A 10ep formal pass with 10/10 and 16/20 coverage does not predict 30ep or 200ep: coverage decayed monotonically 10/10 -> 9/10 -> 6/10 (P0) and 16/20 -> 12/20 -> 8-11/20 (P3). [ref: C122 200ep]
+- The boundary adapter fitted on a narrow current-task cloud reverts to the mean of its targets off support: synthetic calibration of the exact architecture shows the stored prototype cloud keeps only 21-30% of its scatter and its hub cosine rises 0.60 -> 0.85, while the ridge-affine teacher on the same pairs is 7-19x more accurate on the stored prototypes — ... [ref: C122 200ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- 衰减重叠模态的 A-map 输运强度能否同时保住 P0 覆盖与 P3 正收益。 [ref: C009 30ep]
-- Does a support-bounded closure (C121 STVP) or a trunk-absorbed closure (C122 AVP) recover 30ep old-class retention without losing the refit optimisation gain? [ref: C120 30ep]
-- What are the realised deployment-support displacement (stvp_support_disp_rel vs unconstrained) and the linear-block weight norm (avp_w_norm_s0..s2) on real CIFAR-100 boundaries? [ref: C120 30ep]
-- Is the residual pair MSE after the exact linear solve (0.034/0.033 at 30ep) reducible by a few trunk epochs at equal weight norm, or is the hidden width 2048 itself the limit? [ref: C120 30ep]
-- Do C121/C122 pass the formal 10ep Channel A gate (six deltas > 0 and coverage 8/10 P0, 16/20 P3)? [ref: C120 30ep]
+- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
 - Is the 200ep acquisition collapse on LEBT-active tasks (diagonal -15..-22pp) independent of the boundary-closure retention channel? [ref: C120 30ep]
+- Does restoring the affine displacement fraction in the state write (C123) or subtracting the centrality bias (C124) lift the late-task (P3 t>=10, P0 t>=7) terminal deltas without costing d_F_last? [ref: C122 200ep]
+- Why did the C122 AVP monotone guard reject every P0 solve at 200ep while accepting P3 solves — is the routed ridge solve worse than the SGD endpoint on P0 because the trunk moved, or because the ridge/route target is misspecified at the 200ep scale? [ref: C122 200ep]
+- Is the C122 P0-only 2-epoch frozen-last-layer trunk refit (which lifted P0 d_A_last to +0.235) a usable standalone mechanism, or is its coverage ceiling (6/10) fixed by the lineage-level acquisition deficit? [ref: C122 200ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- 不要在 A/B 独立正式实验前合并 XPAS 与 pure-transport adapter fitting，也不要让一个候选依赖另一个候选的开关才能工作。 [ref: C040 10ep]
-- Do not re-submit C115 SGAT stored-class-count activation (LEBT n_old>=50, APG n_old>=60): canonical 10ep P3 coverage 11/20 with negative P3 d_A_inc/d_F_last. [ref: C117 10ep]
-- Do not claim a 10ep single-seed screen pass as long-horizon or coverage robustness evidence; C074 passed 10ep and failed 30ep/200ep. [ref: C117 10ep]
-- Do not re-submit an unconstrained exact ridge closure of the boundary adapter's last layer on the un-routed pair objective (C120 VPL): 30ep P0 d_F_last -4.39, coverage 3/10, P3 d_F_last -1.68 with active closure. [ref: C120 30ep]
-- Do not treat a 96-99% boundary-pair MSE reduction or a positive 10ep Channel-B pass as evidence of improved deployed transport or long-horizon retention. [ref: C120 30ep]
-- Do not re-submit C119 RHA (Huberized anchor residual) as a 10ep coverage fix: 7/10 P0, 15/20 P3 with active weights. [ref: C120 30ep]
-- Do not claim a 10ep single-seed screen pass as long-horizon or coverage robustness evidence; C074 and C120 passed 10ep and failed 30ep. [ref: C120 30ep]
+- Do not repeat C087/C088/C089 APG plastic-operator edits (AR-APG, AQW, RGC-APG) as P3 coverage fixes. [ref: C092 10ep]
+- Do not re-submit plain affine/support-anchor re-parameterisation of the refit objective (C001-C004) as C123; C123 does not touch the refit objective. [ref: C122 200ep]
+- Do not re-submit C046 precision-trace equalisation, C071 log-volume completion, C072 prototype-centroid centring, C054 tangent-projected covariance or C092 competition-margin hinge as C124; C124 is a per-class prototype-cloud centrality score offset, not a metric, coordinate or training edit. [ref: C122 200ep]
+- Do not re-submit C069 centroid translation gauge or C070 angular cycle closure as C123; C123 restores the measured lost fraction of the affine displacement with a convex scatter-calibrated weight. [ref: C122 200ep]
+- Do not treat a 10ep/30ep pass, positive aggregate deltas, active counters or nonzero telemetry as coverage or gate success; do not claim 30ep/200ep robustness from a single-seed screen; do not tune w, the affine cap, the neighbourhood or any coefficient after a failed stage. [ref: C122 200ep]
 
 ## Evidence index (knowledge_archive refs)
-- C109 -> knowledge_archive/C109.md
-- C110 -> knowledge_archive/C110.md
 - C111 -> knowledge_archive/C111.md
 - C112 -> knowledge_archive/C112.md
 - C113 -> knowledge_archive/C113.md
@@ -113,3 +103,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C118 -> knowledge_archive/C118.md
 - C119 -> knowledge_archive/C119.md
 - C120 -> knowledge_archive/C120.md
+- C121 -> knowledge_archive/C121.md
+- C122 -> knowledge_archive/C122.md

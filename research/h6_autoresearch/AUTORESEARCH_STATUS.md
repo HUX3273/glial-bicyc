@@ -5,53 +5,53 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T07:07:09Z
+Generated (snapshot): 2026-12-30T07:17:54Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `df69381c88e046dea252a796081be907` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T07:06:58Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| controller_status | **ARCHIVING_10EP** |
+| heartbeat_utc | 2026-12-30T07:14:28Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `0ba5e3c7fb73` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `15a6d4141621` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds |
-| current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C126** |
+| current_candidate | **C125** |
 | parent_candidate | C122 |
-| candidate_code_sha | `c93c494cc03d20a1e168e887c3ed376197fb8389` |
-| direction / hypothesis | newborn readout metric conditioning: precision-conditioning tempering of the new / The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls |
+| candidate_code_sha | `73431cbeb3c2cb27f463c1179dd15e4adf288eab` |
+| direction / hypothesis | boundary transport state geometry: angular-dispersion gauge on the transported p / The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal (immediate) accuracy of each LEBT-activ |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-30T05:51:03Z", "candidate": "C113", "evidence_commit": null, "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.0302301587301628, "P0.d_A_last": 0.09500000000000242, "P0.d_F_last": 0.8799999999999972, "P3.d_A_inc": 0.29971328924773744, "P3.d_A_last": 0.28999999999999915, "P3.d_F_last": 4.629999999999999}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **NOT_CREATED** |
-| last_verified_evidence_commit | `4becfaed7d9d` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `074aa46acee3` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C126 | 10ep | - |
+| A | True | 10EP | C125 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `73431cbeb3c2` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `73431cbeb3c2` |  |
 
 ## Recent candidate outcomes
 
@@ -199,6 +199,7 @@ Generated (snapshot): 2026-12-30T07:07:09Z
 | C122 | 30ep | SYNCED | True | `c4a8313b98f0` | 70 |
 | C123 | 10ep | SYNCED | True | `0be8686c3641` | 71 |
 | C124 | 10ep | SYNCED | True | `4becfaed7d9d` | 71 |
+| C125 | 10ep | SYNCED | True | `074aa46acee3` | 71 |
 
 ## Recent gate decisions
 
@@ -215,22 +216,22 @@ Generated (snapshot): 2026-12-30T07:07:09Z
 | D0136 | 2026-12-30T05:30:19Z | C123 | 10ep | GUARD_FAILED | 6 | `0be8686c3641` |
 | D0137 | 2026-12-30T05:33:42Z | C124 | 10ep | ALGORITHM_GATE_FAILED | 1 | `4becfaed7d9d` |
 
-## Latest events (last 12 of 6912)
+## Latest events (last 12 of 6922)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 21334 | 2026-12-30T06:30:37Z | STATE_TRANSITION | C125 | 10ep | None | RUNNING_10EP |
-| 21335 | 2026-12-30T06:30:37Z | STAGE_STARTED | C125 | 10ep | None | RUNNING |
-| 21336 | 2026-12-30T06:30:39Z | CELL_QUEUED | C126 | 10ep | P0_s0 | QUEUED |
-| 21337 | 2026-12-30T06:30:39Z | CELL_STARTED | C126 | 10ep | P0_s0 | RUNNING |
-| 21338 | 2026-12-30T06:30:39Z | CELL_QUEUED | C126 | 10ep | P3_s0 | QUEUED |
-| 21339 | 2026-12-30T06:30:39Z | CELL_STARTED | C126 | 10ep | P3_s0 | RUNNING |
-| 21340 | 2026-12-30T06:31:39Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
-| 21341 | 2026-12-30T06:31:41Z | STAGE_STARTED | C126 | 10ep | None | RUNNING |
-| 21342 | 2026-12-30T06:33:18Z | RESEARCH_MEMORY_SYNCED | C126 | 10ep | None | SYNCED |
-| 21343 | 2026-12-30T06:39:00Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
 | 21344 | 2026-12-30T06:42:38Z | LIVE_SYNC_VERIFIED | C126 | 10ep | None | SYNCED |
 | 21345 | 2026-12-30T06:47:11Z | LIVE_SYNC_PENDING | C126 | 10ep | None | SYNC_PENDING |
+| 21346 | 2026-12-30T07:17:02Z | STATE_TRANSITION | C126 | 10ep | None | FINALIZING_10EP |
+| 21347 | 2026-12-30T07:17:03Z | CELL_COMPLETED | C125 | 10ep | P0_s0 | COMPLETED |
+| 21348 | 2026-12-30T07:17:03Z | CELL_COMPLETED | C125 | 10ep | P3_s0 | COMPLETED |
+| 21349 | 2026-12-30T07:17:03Z | STAGE_FINALIZED | C125 | 10ep | None | metrics_computed |
+| 21350 | 2026-12-30T07:17:03Z | STATE_TRANSITION | C125 | 10ep | None | ARCHIVING_10EP |
+| 21351 | 2026-12-30T07:17:03Z | EVIDENCE_GENERATING | C125 | 10ep | None | GENERATING |
+| 21352 | 2026-12-30T07:17:08Z | EVIDENCE_LOCAL_VALIDATED | C125 | 10ep | None | LOCAL_VALIDATED |
+| 21353 | 2026-12-30T07:17:13Z | LIVE_SYNC_VERIFIED | C125 | 10ep | None | SYNCED |
+| 21354 | 2026-12-30T07:17:53Z | EVIDENCE_REMOTE_VERIFIED | C125 | 10ep | None | REMOTE_VERIFIED |
+| 21355 | 2026-12-30T07:17:54Z | EVIDENCE_ARCHIVED | C125 | 10ep | None | ARCHIVED |
 
 ## Next planned transition / notes
 

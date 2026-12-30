@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "c93c494cc03d20a1e168e887c3ed376197fb8389",
- "candidate_direction": "newborn readout metric conditioning: precision-conditioning tempering of the new",
- "candidate_hypothesis": "The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal accuracy of each LEBT-active task falls with hop count (C122 200ep P3 s0 t5 -2.0 -> t18 -19.6; P0 s0 t5 -1.1 -> t9 -4.3), row-mean accuracy is conserved, old-task retention improves, and a task's own accuracy recovers one boundary later (t15 45.8 -> 60.4, t16 49.4 -> 60.4, t18 42.2 -> 51.0). The canonical readout precision P_c = inv(norm_cov(shrink_cov(cov_c, 3))) is built from a correlation matrix C_c (unit diagonal, trace S=64), so tr(P_c)/S = mean_i 1/lambda_i(C_c) >= 1 with equality iff C_c = I; an anisotropic covariance therefore gives a sharpened metric whose trace exceeds S, and the correct-class query score E[q_c(u)] = tr(P_c Sigma_query) carries a systematic self-score handicap proportional to tr(P_c)/S - 1 in the argmin competition against milder classes. Newborn classes are the most anisotropic cohort at 200ep (their covariance is estimated once from the current model's memorised training features; C074 200ep telemetry shows stored covariance condition numbers 300-720, median 395 at 5 newborn classes falling to 80 at 95 classes as classes age through the transport map), so the newborn cohort is handicapped at birth and the handicap relaxes one boundary later - which is the linear-in-hop newborn diagonal collapse and its one-hop recovery.",
+ "candidate_code_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
+ "candidate_direction": "boundary transport state geometry: angular-dispersion gauge on the transported p",
+ "candidate_hypothesis": "The C122 lineage passes 10ep/30ep and fails the 200ep two-seed gate on a newborn-task acquisition collapse: the diagonal (immediate) accuracy of each LEBT-active task falls linearly with the number of boundary hops (C122 200ep P3 s0 t5 -2.0 -> t18 -19.6; P0 s0 t5 -1.1 -> t9 -4.3), the row-mean accuracy is conserved and old-task retention improves, and a task's own accuracy recovers one boundary later (C122 P3 s0 t15 45.8 -> 60.4, t16 49.4 -> 60.4, t18 42.2 -> 51.0). The canonical readout is the L2-normalised Mahalanobis readout of bicyc.Appr.eval with covs_inverted = inv(norm_cov(shrink_cov(covs, 3))), which is cosine-dominated, so prototype directions are the readout-consumed coordinate. The boundary map A_g is fitted on current-task pairs only and reverts towards the mean of its targets off support, so every hop concentrates the stored old-class prototype directions towards a common direction: C123 10ep telemetry shows hub cosine 0.648 -> 0.702 per boundary, and C074 200ep LEBT telemetry shows between-class scatter flat (85.9 -> 131.5) while within-class covariance trace grows 5.6x (123 -> 686) and feature scale grows ~2.5x, i.e. the unit-sphere angular dispersion of the stored old prototypes collapses ~4-5x over 14 hops. Under the cosine readout a concentrated transported cohort is a set of central hubs that absorb the newborn cohort's queries; the newborn diagonal therefore collapses with hops and recovers one boundary later when the task joins the transported cohort (C124 measured the old-vs-newborn centrality gap +0.084 P0 / +0.173 P3).",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-30T06:30:39Z"
+    "state": "COMPLETED",
+    "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
+    "updated_utc": "2026-12-30T07:17:03Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-30T06:30:39Z"
+    "state": "COMPLETED",
+    "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
+    "updated_utc": "2026-12-30T07:17:03Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "df69381c88e046dea252a796081be907",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C126",
- "current_cell_status": "RUNNING",
- "current_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds",
- "current_protocol": "P0",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C125",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "NOT_CREATED",
- "heartbeat_utc": "2026-12-30T07:14:28Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-30T07:17:29Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-30T06:30:39Z"
+      "state": "COMPLETED",
+      "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
+      "updated_utc": "2026-12-30T07:17:03Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-30T06:30:39Z"
+      "state": "COMPLETED",
+      "trial_sha": "73431cbeb3c2cb27f463c1179dd15e4adf288eab",
+      "updated_utc": "2026-12-30T07:17:03Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C126",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C125",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -135,21 +135,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-30T07:14:31Z",
- "last_verified_evidence_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25",
- "last_verified_live_commit": "0ba5e3c7fb73871685bc8fa03e9560d8b9cd8888",
- "last_verified_sync_commit": "4becfaed7d9d2e6780854f4bb02a8a407e8a1a25",
- "live_sync_error": "Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "last_updated_utc": "2026-12-30T07:17:54Z",
+ "last_verified_evidence_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
+ "last_verified_live_commit": "15a6d4141621bfdcb4bafeb6d34707a1c7379a36",
+ "last_verified_sync_commit": "074aa46acee3e76bb455a83fb03e9cb6f8070f39",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C122",
  "predecessor_run_id": "d34bd62cb04a4984ae50e6d7cec4fce7",
  "schema_version": 1,
  "snapshot_controller_run_id": "df69381c88e046dea252a796081be907",
- "snapshot_event_seq": 21345,
- "snapshot_seq": 4674,
+ "snapshot_event_seq": 21355,
+ "snapshot_seq": 4675,
  "stage_seed_policy": {
   "10ep": [
    0

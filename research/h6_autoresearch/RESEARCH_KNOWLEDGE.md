@@ -12,18 +12,16 @@
 - C122 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=4befe30fe9cf | 因果: Alternating variable projection on the routed refit object | 干预: Boundary refit adapter trunk and linear output layer in bicyc_ | 变化: W^(r) = (HH(theta_T^(r)) + lam0 I)^{-1} HY*(thet
 - C123 [stage10_failed|10ep:GUARD_FAILED] sha=6d6c4e672495 | 因果: Restoring the measured lost fraction of the ridge-affine t | 干预: Boundary state-write map A_g in bicyc_lebt.Appr._adapt_routed  | 变化: A_g(x) -> A_OCT(x) = x + (1-w)(adapter(x)-x)P + 
 - C124 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=2e94b3fe0a0d | 因果: Subtracting the shift-free prototype-cloud centrality bias | 干预: Canonical readout distance matrix in bicyc.Appr.eval (bayes br | 变化: q_c(u) -> q_c(u) - (kappa_c - mean_{c'} kappa_{c
-- C125 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C126 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C125 [stage10_running|-] sha=73431cbeb3c2 | 因果: Restoring the transported old-class cohort's unit-sphere a | 干预: Stored old-class prototype means self.means[:n_old] after the  | 变化: mu_c(s) = mubar' + s (mu'_c - mubar'), s = uniqu
+- C126 [stage10_running|-] sha=c93c494cc03d | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C122] C122 AVP hypothesis that alternating variable projection (trunk-absorbed fit with exact routed ridge solves) keeps the linear bloc
-- [C122] C121 STVP hypothesis that a deployment-support trust region on the closure recovers retention without loss is falsified at 200ep:
-- [C122] Do not re-submit the boundary transport closure family (C120 VPL linear closure, C121 STVP support trust region, C122 AVP alternat
-- [C122] Do not re-submit plain affine/support-anchor re-parameterisation of the refit objective (C001-C004) as C123; C123 does not touch t
+- [C124] C124 HCR hypothesis that subtracting the shift-free per-class prototype-cloud centrality bias kappa_c - mean(kappa) (weight 1) fro
+- [C124] The C123 OCT scatter-contraction premise (that the deployed boundary map contracts the stored prototype cloud's scatter at the ope
+- [C124] Do not re-submit C124's per-class centrality score offset (kappa_c - mean kappa at weight 1) as a readout-competition fix: 10ep P0
+- [C124] Do not re-submit C123's scatter-ratio-gated affine-teacher blend as-is: its dose vanished (oct_w=0 on P0) because the deployed tra
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C122] What are the real per-boundary contraction statistics (oct_w, oct_scatter_ratio, oct_hub_before/mlp/aff) of the C122/H6-AR boundar
-- [C122] What is the real prototype-cloud centrality dispersion and old-vs-newborn cohort gap (hcr_bias_range, hcr_cohort_gap) at each stag
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

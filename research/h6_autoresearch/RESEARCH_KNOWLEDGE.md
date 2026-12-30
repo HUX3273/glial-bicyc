@@ -13,7 +13,7 @@
 - C123 [stage10_failed|10ep:GUARD_FAILED] sha=6d6c4e672495 | 因果: Restoring the measured lost fraction of the ridge-affine t | 干预: Boundary state-write map A_g in bicyc_lebt.Appr._adapt_routed  | 变化: A_g(x) -> A_OCT(x) = x + (1-w)(adapter(x)-x)P + 
 - C124 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=2e94b3fe0a0d | 因果: Subtracting the shift-free prototype-cloud centrality bias | 干预: Canonical readout distance matrix in bicyc.Appr.eval (bayes br | 变化: q_c(u) -> q_c(u) - (kappa_c - mean_{c'} kappa_{c
 - C125 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=73431cbeb3c2 | 因果: Restoring the transported old-class cohort's unit-sphere a | 干预: Stored old-class prototype means self.means[:n_old] after the  | 变化: mu_c(s) = mubar' + s (mu'_c - mubar'), s = uniqu
-- C126 [stage10_verify_retry|-] sha=c93c494cc03d | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
+- C126 [stage10_running|-] sha=04fd61c87c15 | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C124] C124 HCR hypothesis that subtracting the shift-free per-class prototype-cloud centrality bias kappa_c - mean(kappa) (weight 1) fro

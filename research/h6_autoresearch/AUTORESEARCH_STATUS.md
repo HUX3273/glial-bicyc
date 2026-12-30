@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-30T07:04:34Z
+Generated (snapshot): 2026-12-30T07:07:09Z
 
 ## Controller
 
@@ -13,16 +13,14 @@ Generated (snapshot): 2026-12-30T07:04:34Z
 |---|---|
 | controller_run_id | `df69381c88e046dea252a796081be907` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-30T07:04:27Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-30T07:06:58Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `0ba5e3c7fb73` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e51ec293c478d6ab4885de379cf8d0d4fe9c9428:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e51ec293c478d6ab4885de379cf8d0d4fe9c9428:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
+| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds |
+| current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '33434de6e9d1ed6cd81e42af880a0d45ea4f3794:refs/heads/autoresearch-live']' timed out after 300 seconds |
 
 ## Current candidate & experiment
 

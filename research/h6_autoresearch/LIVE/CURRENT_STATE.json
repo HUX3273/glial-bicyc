@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b193c62deb5d95e931d7b07233fb1a2a1ff95574",
- "candidate_direction": "newborn prototype state estimation: held-out validation-split prototype (C132 VS",
- "candidate_hypothesis": "At long budgets the newborn class prototypes stored by the deployed readout are displaced by training-split memorisation. create_distributions estimates each new class's Gaussian (mean and covariance) from the backbone's features on the current task's training split; at 200ep the backbone is optimised on the same 450 images per class for up to 200 epochs with a task-local linear CE head, so the training features move to satisfy the CE margins while the features of unseen queries do not. The training-split prototype mu_train is therefore displaced from the query distribution by delta, which lowers cos(u_query, m_new) while the 50-95 transported old prototypes provide a dense competitor field, so newborn queries are captured by old prototypes and the newborn diagonal delta collapses with hop count (C129 200ep P3 s0 diag -8.0/-12.2/-6.6/-10.0/-15.8/-11.4 at t14..t19; C129/C122/C074 all fail coverage at 200ep while passing 10ep/30ep). Estimating the newborn sufficient statistics on the task's held-out validation split (val_loader: 10% per-class split of the current task's training images that the CE optimiser never sees) removes the displacement and restores the newborn cohort's competition margin. The displacement grows with the number of training epochs, so the effect is small at 10ep and largest at 200ep, while the val estimator's own noise floor is budget-independent and is measured online.",
+ "candidate_code_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+ "candidate_direction": "training-side routed anchor map: mastery-gated opening of the distiller gate P_D",
+ "candidate_hypothesis": "At long budgets the routed new->old anchor L_new2old = mean ||D_g(z_new) - z_old||^2 pins the backbone not only through the identity bypass (I - P_D) that C129 released, but also through the distiller gate P_D itself. On the ~52 non-discriminative complement modes D_g(x) = 0.85 x + 0.15 D(x), so once the bypass is released the whole anchor residual must still be absorbed by the 0.15-weighted distiller branch: D(z_new) ~ (z_old - 0.85 z_new)/0.15 ~ 6.7x the residual, its input Jacobian J_D grows by the same factor, and the anchor's backbone gradient keeps the term 0.15 J_D^T (D_g(z_new) - z_old) ~ O(1) even when the bypass factor m -> 0 (C129 200ep telemetry: release active in 93% of batches, dose at the 0.2 floor, yet the P3 late-hop newborn diagonal delta stayed -10..-23pp). C129's own failure therefore identifies the binding channel as the gate P_D of the map, not the bypass Jacobian: opening the gate itself after CE mastery, P_D^(m) = (1-m) P_D + m I, turns D_g into the official free-MLP distiller at m = 1 (D_g(x) = D(x), backbone gradient J_D^T (D(z_new) - z_old) -> 0 as D fits), so the distiller absorbs the frame drift with O(1) weights while the backbone is no longer pinned. The opening is a function of the task's own mastery-integrated training time D with a dead zone D <= 10 mastery-epochs, which makes the 10ep regime an exact bit-identical no-op and activates only the long post-saturation phase the hypothesis targets.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-31T03:04:58Z"
+    "state": "COMPLETED",
+    "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+    "updated_utc": "2026-12-31T03:52:36Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-31T03:04:58Z"
+    "state": "COMPLETED",
+    "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+    "updated_utc": "2026-12-31T03:52:36Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_edc60cd2 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C132",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_edc60cd2 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
- "current_protocol": "P0",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C131",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-31T03:50:16Z",
+ "evidence_sync_status": "LOCAL_VALIDATED",
+ "heartbeat_utc": "2026-12-31T03:52:46Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-31T03:04:58Z"
+      "state": "COMPLETED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T03:52:36Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-31T03:04:58Z"
+      "state": "COMPLETED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T03:52:36Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C132",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C131",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -136,11 +136,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-31T03:50:34Z",
+ "last_updated_utc": "2026-12-31T03:52:54Z",
  "last_verified_evidence_commit": "46b90dcb0601267376452c13a1321fb9aa818ae9",
  "last_verified_live_commit": "b4c3a505fbb441e3c1d255b99671d22d78507ae8",
  "last_verified_sync_commit": "46b90dcb0601267376452c13a1321fb9aa818ae9",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_edc60cd2 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 39e75b96f132a0941eb033118238561368cb293a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -149,8 +149,8 @@
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21970,
- "snapshot_seq": 5112,
+ "snapshot_event_seq": 21978,
+ "snapshot_seq": 5113,
  "stage_seed_policy": {
   "10ep": [
    0

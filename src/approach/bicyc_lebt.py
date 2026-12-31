@@ -60,6 +60,8 @@ from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import h6_c120_vpl
+from approach import h6_c122_avp
+from approach import h6_c132_vsp
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -816,10 +818,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, None, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -908,6 +925,19 @@ class Appr(OfficialAppr):
                 and ctl.r1_events_task):
             ctl._r1_settle(int(t))
         out = super().create_distributions(t, trn_loader, val_loader, num_classes_in_t)
+        # C132 VSP: estimate the newborn prototypes on the task's held-out
+        # validation split (inert unless the H6-AR flag is on).  Must run
+        # before the PGQ birth block so the birth cloud matches the state.
+        _vsp_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c132_vsp.flag_enabled(_vsp_cfg):
+            try:
+                _vsp_rec = h6_c132_vsp.replace_newborn_prototypes(
+                    self, int(t), val_loader, int(num_classes_in_t))
+                _vsp_emit = getattr(self, "_apg_emit", None)
+                if _vsp_emit is not None and _vsp_rec:
+                    _vsp_emit(_vsp_rec)
+            except Exception as _vsp_e:          # never break training
+                print(f"[c132-vsp] replacement skipped: {_vsp_e!r}", flush=True)
         # ---- R341 PGQ/QMC-GC: initialise class-quadrature state at birth ----
         # Only active for --h6-variant PGQ / QMC-GC.  The inherited official
         # create_distributions has already appended this task's new means/covs;
@@ -1479,10 +1509,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, ctl.P_A, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st

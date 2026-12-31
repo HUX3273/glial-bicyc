@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T10:51:21Z
+Generated (snapshot): 2026-12-31T10:52:22Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-31T10:51:21Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T10:48:07Z |
+| heartbeat_utc | 2026-12-31T10:52:07Z |
 | heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `c6681e4a79cc` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 563f5ad32ab2966267490c42cfd37fbc6726cd8a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 563f5ad32ab2966267490c42cfd37fbc6726cd8a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+ |
 
 ## Current candidate & experiment
 
@@ -233,11 +235,10 @@ Generated (snapshot): 2026-12-31T10:51:21Z
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
 
-## Latest events (last 12 of 201)
+## Latest events (last 12 of 202)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22226 | 2026-12-31T10:44:01Z | CANDIDATE_ARCHIVED | C133 | 10ep | None | GUARD_FAILED |
 | 22227 | 2026-12-31T10:46:35Z | RESEARCH_MEMORY_SYNCED | C133 | 10ep | None | SYNCED |
 | 22228 | 2026-12-31T10:46:59Z | EVIDENCE_REMOTE_VERIFIED | C133 | 10ep | None | REMOTE_VERIFIED |
 | 22229 | 2026-12-31T10:46:59Z | EVIDENCE_ARCHIVED | C133 | 10ep | None | ARCHIVED |
@@ -249,6 +250,7 @@ Generated (snapshot): 2026-12-31T10:51:21Z
 | 22235 | 2026-12-31T10:47:57Z | LIVE_SYNC_VERIFIED | C135 | 10ep | None | SYNCED |
 | 22236 | 2026-12-31T10:48:26Z | RESEARCH_MEMORY_SYNCED | C135 | 10ep | None | SYNCED |
 | 22237 | 2026-12-31T10:48:28Z | EVOLVE_TASK_WAITING | C135 | 10ep | None | WAITING |
+| 22238 | 2026-12-31T10:55:53Z | LIVE_SYNC_PENDING | C135 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

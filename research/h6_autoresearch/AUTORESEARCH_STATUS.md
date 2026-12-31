@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T05:18:52Z
+Generated (snapshot): 2026-12-31T05:21:46Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **RECOVERING** |
+| controller_status | **RUNNING_200EP** |
 | heartbeat_utc | 2026-12-31T05:18:52Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `76682e3a7c96` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `c575e1a640b1` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-31T05:18:52Z
 
 | field | value |
 |---|---|
-| current_candidate | **None** |
+| current_candidate | **C131** |
 | parent_candidate | C120 |
 | candidate_code_sha | `32e8ad6e78a45b1c573e73b5e675eeb9768ecf39` |
 | direction / hypothesis | training-side routed anchor map: mastery-gated opening of the distiller gate P_D / At long budgets the routed new->old anchor L_new2old = mean ||D_g(z_new) - z_old||^2 pins the backbone not only through the identity bypass (I - P_D) that C129  |
 | current_stage | 200ep |
 | current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 0** |
-| current_cell_status | RETRYING |
+| cells completed / total | **0 / 4** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T04:57:30Z", "candidate": "C131", "decision_id": "D0152", "evidence_commit": "a98cd6f114327459c3f2e2e60d605693c90556fb", "gate_pass": true, "gate_policy": "v4_dual_channel", "reasons": ["Channel B tail exploration pass (formal Channel A unmet: P3.d_F_last not > 0 (-0.3700); coverage P3 seed0 12/20 < 16/20 (80%))"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.0931507936507856, "P0.d_A_last": 1.509999999999998, "P0.d_F_last": 0.34999999999999964, "P3.d_A_inc": 0.8376763519847898, "P3.d_A_last": 1.3099999999999987, "P3.d_F_last": -0.3699999999999992}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,8 +43,17 @@ Generated (snapshot): 2026-12-31T05:18:52Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | - | - | - |
+| A | True | 200EP | C131 | 200ep | - |
 | B | False | IDLE | - | - | - |
+
+### Cells (200ep)
+
+| cell | protocol | seed | state | attempt | trial_sha | error |
+|---|---|---|---|---|---|---|
+| P0_s0 | P0 | 0 | RUNNING | 2 | `` |  |
+| P0_s1 | P0 | 1 | RUNNING | 2 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 2 | `` |  |
+| P3_s1 | P3 | 1 | RUNNING | 2 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -223,22 +232,22 @@ Generated (snapshot): 2026-12-31T05:18:52Z
 | D0151 | 2026-12-31T03:55:45Z | C132 | 10ep | ALGORITHM_GATE_FAILED | 5 | `4b0a2a615e38` |
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 
-## Latest events (last 12 of 42)
+## Latest events (last 12 of 57)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22067 | 2026-12-31T05:10:58Z | CELL_FAILED | C131 | 200ep | P0_s1 | FAILED_INFRA |
-| 22068 | 2026-12-31T05:10:58Z | CELL_RETRYING | C131 | 200ep | P0_s1 | RETRYING |
-| 22069 | 2026-12-31T05:10:58Z | CELL_FAILED | C131 | 200ep | P3_s0 | FAILED_INFRA |
-| 22070 | 2026-12-31T05:10:58Z | CELL_RETRYING | C131 | 200ep | P3_s0 | RETRYING |
-| 22071 | 2026-12-31T05:10:58Z | CELL_FAILED | C131 | 200ep | P3_s1 | FAILED_INFRA |
-| 22072 | 2026-12-31T05:10:58Z | CELL_RETRYING | C131 | 200ep | P3_s1 | RETRYING |
-| 22073 | 2026-12-31T05:11:19Z | STATE_TRANSITION | C131 | 200ep | None | IDLE |
-| 22074 | 2026-12-31T05:12:24Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 200ep | None | SYNC_PENDING |
-| 22075 | 2026-12-31T05:13:32Z | LIVE_SYNC_PENDING | C131 | 200ep | None | SYNC_PENDING |
-| 22076 | 2026-12-31T05:14:00Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 200ep | None | SYNC_PENDING |
-| 22077 | 2026-12-31T05:18:52Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
-| 22078 | 2026-12-31T05:18:52Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
+| 22082 | 2026-12-31T05:20:07Z | STATE_TRANSITION | None | 200ep | None | RUNNING_200EP |
+| 22083 | 2026-12-31T05:20:07Z | CELL_QUEUED | C131 | 200ep | P0_s0 | QUEUED |
+| 22084 | 2026-12-31T05:20:07Z | CELL_STARTED | C131 | 200ep | P0_s0 | RUNNING |
+| 22085 | 2026-12-31T05:20:07Z | CELL_QUEUED | C131 | 200ep | P0_s1 | QUEUED |
+| 22086 | 2026-12-31T05:20:07Z | CELL_STARTED | C131 | 200ep | P0_s1 | RUNNING |
+| 22087 | 2026-12-31T05:20:07Z | CELL_QUEUED | C131 | 200ep | P3_s0 | QUEUED |
+| 22088 | 2026-12-31T05:20:07Z | CELL_STARTED | C131 | 200ep | P3_s0 | RUNNING |
+| 22089 | 2026-12-31T05:20:07Z | CELL_QUEUED | C131 | 200ep | P3_s1 | QUEUED |
+| 22090 | 2026-12-31T05:20:07Z | CELL_STARTED | C131 | 200ep | P3_s1 | RUNNING |
+| 22091 | 2026-12-31T05:21:05Z | STAGE_STARTED | C131 | 200ep | None | RUNNING |
+| 22092 | 2026-12-31T05:21:46Z | LIVE_SYNC_VERIFIED | C131 | 200ep | None | SYNCED |
+| 22093 | 2026-12-31T05:22:17Z | RESEARCH_MEMORY_SYNCED | C131 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

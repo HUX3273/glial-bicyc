@@ -2,24 +2,27 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=132; latest=C132; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=134; latest=C134; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C125 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=73431cbeb3c2 | 因果: Restoring the transported old-class cohort's unit-sphere a | 干预: Stored old-class prototype means self.means[:n_old] after the  | 变化: mu_c(s) = mubar' + s (mu'_c - mubar'), s = uniqu
-- C126 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=db16338d501b | 因果: Tempering the newborn covariance shape at birth by the sta | 干预: Newborn rows of self.covs written by bicyc_lebt.Appr.create_di | 变化: cov' = m V diag(lambda_i^gamma / mean_j lambda_j
 - C127 [stage10_failed|10ep:GUARD_FAILED] sha=d28ebcdc2423 | 因果: The deployed LEBT raw readout's single-view query vs two-v | 干预: bicyc_lebt.Appr._evaluate_raw_gate (deployed readout on LEBT-a | 变化: d_c(u) = (u-m_c)^T P_c (u-m_c) -> 0.5 [d_c(u_+) 
 - C128 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=443217c7f49f | 因果: The KD/CE force ratio drift with feature-scale growth is t | 干预: bicyc_lebt.Appr._distill_routed and _distill_bidirectional_raw | 变化: kd_mse * clip(sqrt(E_ref/E_ema), 0.1, 1.0) with 
 - C129 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=f994be89b379 | 因果: After the task-local CE saturates, the LEBT-routed anchor' | 干预: Input Jacobian of the routed new->old distiller D_g = x + (D(x | 变化: D_g^m(x) = D_g(x) + (m-1)(x - detach(x))(I - P_D
 - C130 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=92599602ee7f | 因果: The boundary transport write re-estimates old-class covari | 干预: Stored old-class covariances self.covs and self.covs_raw writt | 变化: Sigma_c <- g Sigma_c^trans, Sigma_c^raw <- g Sig
 - C131 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=7f4e8d9ebcef | 因果: With the bypass released the anchor residual is absorbed t | 干预: Gate P_D (and forward map) of the routed new->old distiller D_ | 变化: P_D^(m) = (1-m) P_D + m I, D_g^(m)(x) = x + (D(x
 - C132 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b193c62deb5d | 因果: At 200ep the newborn class Gaussian stored by create_distr | 干预: Newborn rows of self.means / self.covs / self.covs_raw written | 变化: mu_c^val = mean of two-view pooled f(x) over the
+- C133 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C134 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C129] C129 MGBR's sufficiency claim is falsified at 200ep: releasing only the identity-bypass Jacobian (I-P_D) of D_g after CE mastery w
 - [C129] C130 SCTW's hypothesis that rescaling the transported old-class covariance cohort to the measured feature-scale ratio restores 200
 - [C129] Do not re-submit C129's straight-through bypass-only gate (forward map and P_D gate unchanged) or a floor-constant tweak of it as
 - [C129] Do not re-submit C130's transported-cohort covariance trace gauge (SCTW) as a 200ep coverage fix: it was applied and worsened P3 (
+
+### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C129] Is the residual 200ep coverage gap (after C129) removed by opening the distiller gate (C131) so the anchor becomes the official fr
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

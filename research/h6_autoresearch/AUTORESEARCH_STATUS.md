@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T04:42:06Z
+Generated (snapshot): 2026-12-31T04:47:10Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T04:42:06Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-31T04:41:51Z |
-| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T04:43:52Z |
+| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `bde92dc70afa` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `df0c8d6c5a76` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db4fd51e038a4e08e15ae3fa37ab8e9b2c8320d0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -231,11 +231,10 @@ Generated (snapshot): 2026-12-31T04:42:06Z
 | D0150 | 2026-12-31T03:53:18Z | C131 | 10ep | STAGE_PASSED | 6 | `340d5ea758e5` |
 | D0151 | 2026-12-31T03:55:45Z | C132 | 10ep | ALGORITHM_GATE_FAILED | 5 | `4b0a2a615e38` |
 
-## Latest events (last 12 of 7598)
+## Latest events (last 12 of 7599)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22020 | 2026-12-31T03:57:53Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 30ep | None | SYNC_PENDING |
 | 22021 | 2026-12-31T03:58:44Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 30ep | None | SYNC_PENDING |
 | 22022 | 2026-12-31T03:58:45Z | LIVE_SYNC_PENDING | C131 | 30ep | None | SYNC_PENDING |
 | 22023 | 2026-12-31T04:00:51Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 30ep | None | SYNC_PENDING |
@@ -247,6 +246,7 @@ Generated (snapshot): 2026-12-31T04:42:06Z
 | 22029 | 2026-12-31T04:17:02Z | LIVE_SYNC_PENDING | C131 | 30ep | None | SYNC_PENDING |
 | 22030 | 2026-12-31T04:21:05Z | LIVE_SYNC_VERIFIED | C131 | 30ep | None | SYNCED |
 | 22031 | 2026-12-31T04:29:40Z | LIVE_SYNC_PENDING | C131 | 30ep | None | SYNC_PENDING |
+| 22032 | 2026-12-31T04:47:10Z | LIVE_SYNC_VERIFIED | C131 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -1,0 +1,11 @@
+{
+ "archive": "events_000000022036_20261231T045617Z.jsonl",
+ "baseline_seq": 16483,
+ "bytes": 4000173,
+ "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
+ "first_seq": 62754,
+ "last_seq": 22036,
+ "post_baseline": true,
+ "rotated_utc": "2026-12-31T04:56:17Z",
+ "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
+}

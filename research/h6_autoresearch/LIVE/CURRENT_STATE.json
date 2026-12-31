@@ -46,9 +46,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-31T03:55:46Z"
+    "state": "COMPLETED",
+    "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+    "updated_utc": "2026-12-31T04:56:17Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -58,24 +58,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-31T03:55:46Z"
+    "state": "COMPLETED",
+    "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+    "updated_utc": "2026-12-31T04:56:17Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db4fd51e038a4e08e15ae3fa37ab8e9b2c8320d0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "controller_status": "RUNNING_30EP",
+ "controller_status": "ARCHIVING_30EP",
  "current_candidate": "C131",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db4fd51e038a4e08e15ae3fa37ab8e9b2c8320d0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "current_protocol": "P0",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "30ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-31T04:51:53Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-31T04:55:53Z",
  "lanes": {
   "A": {
    "cells": {
@@ -114,9 +114,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "30ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-31T03:55:46Z"
+      "state": "COMPLETED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T04:56:17Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -126,17 +126,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "30ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-31T03:55:46Z"
+      "state": "COMPLETED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T04:56:17Z"
      }
     }
    },
-   "completed_cells": 0,
+   "completed_cells": 2,
    "current_candidate": "C131",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "30ep",
    "enabled": true,
    "error": null,
@@ -182,9 +182,15 @@
   }
  },
  "last_event_log_rotation": {
-  "archive": "events_000000016277_20261223T191532Z.jsonl",
-  "last_seq": 16277,
-  "rotated_utc": "2026-12-23T19:15:32Z"
+  "archive": "events_000000022036_20261231T045617Z.jsonl",
+  "baseline_seq": 16483,
+  "bytes": 4000173,
+  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
+  "first_seq": 62754,
+  "last_seq": 22036,
+  "post_baseline": true,
+  "rotated_utc": "2026-12-31T04:56:17Z",
+  "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
   "at": "2026-12-31T03:55:45Z",
@@ -204,9 +210,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-31T04:52:20Z",
+ "last_updated_utc": "2026-12-31T04:56:17Z",
  "last_verified_evidence_commit": "340d5ea758e5f2a748ca2051b16188c055c6b9c9",
- "last_verified_live_commit": "9fc71080aa69b2e7ee085c8a82dcfb8b91fecbaa",
+ "last_verified_live_commit": "427c1f82450bfc5ca8e77fd69cb5e8bc99399e30",
  "last_verified_sync_commit": "340d5ea758e5f2a748ca2051b16188c055c6b9c9",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -217,8 +223,8 @@
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 22032,
- "snapshot_seq": 5130,
+ "snapshot_event_seq": 22038,
+ "snapshot_seq": 5131,
  "stage_seed_policy": {
   "10ep": [
    0

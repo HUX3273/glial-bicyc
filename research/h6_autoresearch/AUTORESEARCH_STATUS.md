@@ -5,56 +5,55 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T19:22:55Z
+Generated (snapshot): 2026-12-31T19:27:33Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T19:20:18Z |
-| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
+| controller_status | **ARCHIVING_200EP** |
+| heartbeat_utc | 2026-12-31T19:23:49Z |
+| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `f66b42404b1c` |
+| last_verified_live_commit (previous) | `1c1ffcfe95f2` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a565c51282b9c2710f041fb63f0515edb593da53:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
- |
-| current_error (lane A mirror) | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9514206349206304, "d_A_last": 0.045000000000001705, "d_F_last": 0.9849999999999994}, "P3": {"d_A_inc": -0.27196928391955666, "d_A_last": -0.7550000000000026, "d_F_last": 3.3499999999999996}} |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C135** |
+| current_candidate | **C136** |
 | parent_candidate | C120 |
-| candidate_code_sha | `edc747cb52b0b336ddd2fe0195e6792f65e40969` |
-| direction / hypothesis | state-side boundary moment transport: linearized (affine-regression) covariance  / The residual 200ep late-hop newborn deficit of the C122/C131 lineage is a hop-cumulative state-side pathology of the stored old-class Gaussian field created by  |
+| candidate_code_sha | `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413` |
+| direction / hypothesis | acquisition-channel gradient routing: anchor-redundant protection release, activ / On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the  |
 | current_stage | 200ep |
 | current_protocol / seed | P3 / 1 |
 | cells completed / total | **4 / 4** |
-| current_cell_status | ARCHIVED |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T17:15:51Z", "candidate": "C135", "decision_id": "D0160", "evidence_commit": "e6a6b828e30d68ab929a9c03960e68acedab04f8", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 0.9514206349206304, "P0.d_A_last": 0.045000000000001705, "P0.d_F_last": 0.9849999999999994, "P3.d_A_inc": -0.27196928391955666, "P3.d_A_last": -0.7550000000000026, "P3.d_F_last": 3.3499999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `e6a6b828e30d` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | POSTMORTEM | C135 | 200ep | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9514206349206304, "d_A_last": 0.045000000000001705, "d_F_last": 0.98 |
+| A | True | 200EP | C136 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (200ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `edc747cb52b0` |  |
-| P0_s1 | P0 | 1 | ARCHIVED | 1 | `edc747cb52b0` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `edc747cb52b0` |  |
-| P3_s1 | P3 | 1 | ARCHIVED | 1 | `edc747cb52b0` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `9b87ed1cefcb` |  |
+| P0_s1 | P0 | 1 | COMPLETED | 1 | `9b87ed1cefcb` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `9b87ed1cefcb` |  |
+| P3_s1 | P3 | 1 | COMPLETED | 1 | `9b87ed1cefcb` |  |
 
 ## Recent candidate outcomes
 
@@ -241,22 +240,22 @@ Generated (snapshot): 2026-12-31T19:22:55Z
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 | D0160 | 2026-12-31T17:15:51Z | C135 | 200ep | ALGORITHM_GATE_FAILED | 4 | `e6a6b828e30d` |
 
-## Latest events (last 12 of 403)
+## Latest events (last 12 of 413)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22428 | 2026-12-31T17:56:04Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
-| 22429 | 2026-12-31T18:00:29Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
-| 22430 | 2026-12-31T18:09:06Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
-| 22431 | 2026-12-31T18:27:43Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
-| 22432 | 2026-12-31T18:39:34Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
-| 22433 | 2026-12-31T18:45:48Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
-| 22434 | 2026-12-31T18:48:36Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
-| 22435 | 2026-12-31T19:08:42Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
-| 22436 | 2026-12-31T19:11:36Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
-| 22437 | 2026-12-31T19:16:08Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
 | 22438 | 2026-12-31T19:20:08Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
 | 22439 | 2026-12-31T19:22:55Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
+| 22440 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C135 | 200ep | None | ERROR_RECOVERY |
+| 22441 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C135 | 200ep | None | RUNNING_200EP |
+| 22442 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C135 | 200ep | None | FINALIZING_200EP |
+| 22443 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P0_s0 | COMPLETED |
+| 22444 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P0_s1 | COMPLETED |
+| 22445 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P3_s0 | COMPLETED |
+| 22446 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P3_s1 | COMPLETED |
+| 22447 | 2026-12-31T19:27:33Z | STAGE_FINALIZED | C136 | 200ep | None | metrics_computed |
+| 22448 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C136 | 200ep | None | ARCHIVING_200EP |
+| 22449 | 2026-12-31T19:27:33Z | EVIDENCE_GENERATING | C136 | 200ep | None | GENERATING |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T13:38:42Z
+Generated (snapshot): 2026-12-31T13:45:20Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T13:38:42Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-31T13:38:20Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T13:41:51Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `8bb0de0b91e8` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `8aaf4fa12de6` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 00995ccaa2f71742f15011e00f52b940af0a7fac:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': TLS connect error: error:0A000126:SSL routines::unexpected eof while reading
  |
@@ -241,11 +241,10 @@ Generated (snapshot): 2026-12-31T13:38:42Z
 | D0158 | 2026-12-31T13:23:31Z | C135 | 30ep | STAGE_PASSED | 5 | `a07db27ed433` |
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 
-## Latest events (last 12 of 343)
+## Latest events (last 12 of 344)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22368 | 2026-12-31T13:25:58Z | CELL_QUEUED | C136 | 200ep | P0_s1 | QUEUED |
 | 22369 | 2026-12-31T13:25:58Z | CELL_STARTED | C136 | 200ep | P0_s1 | RUNNING |
 | 22370 | 2026-12-31T13:25:58Z | CELL_QUEUED | C136 | 200ep | P3_s0 | QUEUED |
 | 22371 | 2026-12-31T13:25:58Z | CELL_STARTED | C136 | 200ep | P3_s0 | RUNNING |
@@ -257,6 +256,7 @@ Generated (snapshot): 2026-12-31T13:38:42Z
 | 22377 | 2026-12-31T13:27:53Z | EVIDENCE_REMOTE_VERIFIED | C135 | 30ep | None | REMOTE_VERIFIED |
 | 22378 | 2026-12-31T13:29:03Z | RESEARCH_MEMORY_SYNCED | C136 | 200ep | None | SYNCED |
 | 22379 | 2026-12-31T13:41:27Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
+| 22380 | 2026-12-31T13:45:20Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -5,7 +5,7 @@
  "controller_status": "RUNNING_200EP",
  "current_candidate": "C131",
  "current_cell_status": "RUNNING",
- "heartbeat_utc": "2026-12-31T08:44:55Z",
+ "heartbeat_utc": "2026-12-31T08:51:56Z",
  "last_verified_evidence_commit": "a98cd6f114327459c3f2e2e60d605693c90556fb",
  "last_verified_live_commit": "aa8f7cf905b2e2783faace12c28c003c6df5859d",
  "note": "Heartbeat is refreshed only by the live controller process; GitHub age > stale_after_seconds means state is STALE.",

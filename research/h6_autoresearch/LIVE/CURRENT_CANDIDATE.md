@@ -1,25 +1,20 @@
-# Candidate C136
+# Candidate C135
 
-- status: `stage30_running`  stage_status: `30ep_confirmation`
-- direction: `acquisition-channel gradient routing: anchor-redundant protection release, activ`  gate_policy: `v4_dual_channel`
-- parent: `C120` (C136)  parent_sha: `98630fa47059`
-- branch: `ar/C136-10ep`  candidate_code_sha: `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413`
-- hypothesis: On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the unrouted anchor gradient grad_z[lambda_bi L_new2old]. The APG plastic-channel operator routes the acquisition gradient with P_eff = 0.975 I + 0.025 P_APG - 0.375 Q_eff Q_eff^T, removing up to 32% of it along the top-16 stored old-class discriminative directions (measured grad_cls_after/before 0.81-0.89) while the anchor already pulls the backbone toward the old frame; the measured KD/CE feature-gradient force ratio grows from 0.38 (t6) to 1.14 (t19) at 200ep and is already ~0.98 at the 10ep screen. At large force ratio the old-class projection is redundant double protection that biases the new-task equilibrium away from the most informative directions; its release should lift the late-hop newborn deficit that persists after C131 opened the anchor gate P_D itself (P3 t14..t19 diagonal -16..-23pp). C134 (ARPR) proposed exactly this release but gated it with a mastery dead zone (g = 0 for D <= 10), so on a 10-epoch task s == 1 on every batch and the guard rejected it as an empty op (GUARD_FAILED mechanism_evidence, arpr_r_ema_delta 0.977 < 1); its hypothesis was never tested. C136 keeps the C134 release unchanged and removes the dead zone: g(D) = min(1, (D/20)^2), strictly positive for any D > 0, so the mechanism fires mildly at 10ep and at full strength from 30ep/200ep.
-- created_utc: None  updated_utc: 2026-12-31T12:09:08Z
+- status: `stage10_running`  stage_status: `10ep_screening`
+- direction: `state-side boundary moment transport: linearized (affine-regression) covariance `  gate_policy: `v4_dual_channel`
+- parent: `C120` (C135)  parent_sha: `98630fa47059`
+- branch: `ar/C135-10ep`  candidate_code_sha: `edc747cb52b0b336ddd2fe0195e6792f65e40969`
+- hypothesis: The residual 200ep late-hop newborn deficit of the C122/C131 lineage is a hop-cumulative state-side pathology of the stored old-class Gaussian field created by the boundary moment write. At every boundary the deployed transport map A_g pushes each old-class Gaussian through a nonlinear 64->2048->64 GELU adapter fitted on current-task pairs and the parent re-estimates the covariance from the mapped QMC cloud (Sigma' = Cov(A_g(X))). For a nonlinear map Cov(Y) = Cov(Y,X) Sigma^{-1} Cov(X,Y) + Cov(Y - T(X)): the second term is a PSD curvature residual independent of the class's own shape, and adding it at every hop is an isotropising blur. C074 200ep P3 telemetry shows stored covariance condition-number median 395 -> 80, old-class SNR 0.698 -> 0.192 and newborn->old capture 13.4% (stage 1) -> 36.6% (10) -> 50.2% (17). In the L2-normalised Mahalanobis readout a flattened old correlation shape gives tr(P_c)/S -> 1, i.e. smaller quadratic distances on generic queries than the fresh sharp newborn Gaussian (cond 300-700 from memorised train features), so the newborn loses its own queries. The affine-regression (linear) part of the push-forward removes the curvature residual while keeping the stored shape under the local map. C133 (LCT) proposed precisely this but gated it by a mastery dead zone (g=0 for D <= 10), so on a 10-epoch task the mechanism was an empty op and the guard rejected it (GUARD_FAILED mechanism_evidence); its hypothesis was never tested. C135 keeps the C133 estimator unchanged and removes the dead zone: g(D) = min(1, (D/20)^2), strictly positive for any D > 0, so the 10ep screen actually exercises the mechanism while staying mild there.
+- created_utc: 2026-12-31T10:47:01Z  updated_utc: 2026-12-31T11:25:06Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |
-
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5755
-- deltas: `{"P0": {"d_A_inc": 0.8770357142857215, "d_A_last": 2.599999999999998, "d_F_last": 1.42}, "P3": {"d_A_inc": 1.3756825154120058, "d_A_last": 2.4299999999999997, "d_F_last": 0.75}}`
-- coverage: `{"P0": "10/10", "P3": "15/20"}`
-- vector: `{"P0.d_A_inc": 0.8770357142857215, "P0.d_A_last": 2.599999999999998, "P0.d_F_last": 1.42, "P3.d_A_inc": 1.3756825154120058, "P3.d_A_last": 2.4299999999999997, "P3.d_F_last": 0.75}`
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `edc747cb52b0` |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `edc747cb52b0` |
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `9b87ed1cefcb` | keep | 1.5755 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `edc747cb52b0` | keep | 1.5852 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

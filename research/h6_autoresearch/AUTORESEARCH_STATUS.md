@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T12:09:08Z
+Generated (snapshot): 2026-12-31T12:12:04Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T12:09:08Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-31T12:05:43Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T12:08:43Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `37cf19f1af57` |
+| last_verified_live_commit (previous) | `2dbd474be71e` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -30,10 +30,10 @@ Generated (snapshot): 2026-12-31T12:09:08Z
 | parent_candidate | C120 |
 | candidate_code_sha | `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413` |
 | direction / hypothesis | acquisition-channel gradient routing: anchor-redundant protection release, activ / On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the  |
-| current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_stage | 30ep |
+| current_protocol / seed | None / None |
+| cells completed / total | **0 / 2** |
+| current_cell_status | None |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T12:09:08Z", "candidate": "C136", "decision_id": "D0156", "evidence_commit": "838e0887266b70e1ed7647da7539d977f5a12b0b", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.8770357142857215, "P0.d_A_last": 2.599999999999998, "P0.d_F_last": 1.42, "P3.d_A_inc": 1.3756825154120058, "P3.d_A_last": 2.4299999999999997, "P3.d_F_last": 0.75}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,15 +43,8 @@ Generated (snapshot): 2026-12-31T12:09:08Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C136 | 10ep | - |
+| A | True | 30EP | C136 | 30ep | - |
 | B | False | IDLE | - | - | - |
-
-### Cells (10ep)
-
-| cell | protocol | seed | state | attempt | trial_sha | error |
-|---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |  |
 
 ## Recent candidate outcomes
 
@@ -234,11 +227,10 @@ Generated (snapshot): 2026-12-31T12:09:08Z
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
 | D0156 | 2026-12-31T12:09:08Z | C136 | 10ep | STAGE_PASSED | 6 | `838e0887266b` |
 
-## Latest events (last 12 of 241)
+## Latest events (last 12 of 242)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22266 | 2026-12-31T12:08:26Z | EVIDENCE_GENERATING | C136 | 10ep | None | GENERATING |
 | 22267 | 2026-12-31T12:08:33Z | EVIDENCE_LOCAL_VALIDATED | C136 | 10ep | None | LOCAL_VALIDATED |
 | 22268 | 2026-12-31T12:09:07Z | EVIDENCE_REMOTE_VERIFIED | C136 | 10ep | None | REMOTE_VERIFIED |
 | 22269 | 2026-12-31T12:09:08Z | EVIDENCE_ARCHIVED | C136 | 10ep | None | ARCHIVED |
@@ -250,6 +242,7 @@ Generated (snapshot): 2026-12-31T12:09:08Z
 | 22275 | 2026-12-31T12:09:08Z | STATE_TRANSITION | C136 | 10ep | None | ERROR_RECOVERY |
 | 22276 | 2026-12-31T12:09:08Z | STATE_TRANSITION | C136 | 10ep | None | RUNNING_30EP |
 | 22277 | 2026-12-31T12:09:08Z | CANDIDATE_PROMOTED | C136 | 10ep | None | STAGE_PASSED |
+| 22278 | 2026-12-31T12:10:29Z | RESEARCH_MEMORY_SYNCED | C136 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

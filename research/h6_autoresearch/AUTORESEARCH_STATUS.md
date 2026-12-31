@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T17:31:18Z
+Generated (snapshot): 2026-12-31T17:37:59Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T17:31:18Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T17:31:07Z |
+| heartbeat_utc | 2026-12-31T17:34:07Z |
 | heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `3ffac3552a16` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `b9027073beec` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git a87aaed2ed61b308334487cb699bd7672c21b658:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
  |
@@ -241,11 +241,10 @@ Generated (snapshot): 2026-12-31T17:31:18Z
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 | D0160 | 2026-12-31T17:15:51Z | C135 | 200ep | ALGORITHM_GATE_FAILED | 4 | `e6a6b828e30d` |
 
-## Latest events (last 12 of 390)
+## Latest events (last 12 of 391)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22415 | 2026-12-31T17:15:51Z | CELL_ARCHIVED | C135 | 200ep | P3_s0 | ARCHIVED |
 | 22416 | 2026-12-31T17:15:51Z | CELL_ARCHIVED | C135 | 200ep | P3_s1 | ARCHIVED |
 | 22417 | 2026-12-31T17:15:51Z | GATE_EVALUATED | C135 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 22418 | 2026-12-31T17:15:51Z | DECISION_RECORDED | C135 | 200ep | None | ALGORITHM_GATE_FAILED |
@@ -257,6 +256,7 @@ Generated (snapshot): 2026-12-31T17:31:18Z
 | 22424 | 2026-12-31T17:22:34Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
 | 22425 | 2026-12-31T17:26:48Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
 | 22426 | 2026-12-31T17:30:48Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
+| 22427 | 2026-12-31T17:37:59Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

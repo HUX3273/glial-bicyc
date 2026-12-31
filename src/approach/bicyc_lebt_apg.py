@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c136_arpr
 
 
 _FUSION_TO_BASE = {
@@ -215,6 +216,25 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
+        # C136 ARPR-A: reset the per-task mastery / force-ratio state (inert
+        # unless the H6-AR flag use_anchor_redundant_protection_release is on).
+        _arpr_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c136_arpr.flag_enabled(_arpr_cfg):
+            try:
+                _arpr_B = 1
+                if hasattr(trn_loader, "__len__"):
+                    try:
+                        _arpr_B = max(1, int(len(trn_loader)))
+                    except Exception:
+                        _arpr_B = 1
+                if _arpr_B <= 1:
+                    _arpr_ds = getattr(trn_loader, "dataset", None)
+                    _arpr_bs = int(getattr(trn_loader, "batch_size", 0) or 0)
+                    if _arpr_ds is not None and _arpr_bs > 0:
+                        _arpr_B = max(1, int(len(_arpr_ds)) // _arpr_bs)
+                h6_c136_arpr.reset_task(self, _arpr_B)
+            except Exception as _arpr_e:          # diagnostics never break training
+                print(f"[c136-arpr] reset skipped: {_arpr_e!r}", flush=True)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
         # current-task batch plus the stored old-class count -- no task id, no
@@ -419,6 +439,13 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # ---- C136 ARPR-A: per-task release telemetry (diagnostic only) ------
+        _arpr_tcfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c136_arpr.flag_enabled(_arpr_tcfg):
+            try:
+                self._apg_emit(h6_c136_arpr.telemetry_record(self, int(t)))
+            except Exception as _arpr_te:
+                print(f"[c136-arpr] telemetry skipped: {_arpr_te!r}", flush=True)
         # ---- C074 TTFC: per-stage two-view readout telemetry ----------------
         # Emit the query-side flip displacement and the fraction of eval
         # decisions changed by the two-view readout since the previous stage.
@@ -618,6 +645,11 @@ class Appr(LEBTAppr, APGAppr):
             _hooks = getattr(self, "_h6_hooks", None)
             if _hooks is not None and getattr(_hooks.cfg, "use_amap_separability_apg", False):
                 _proj *= float(getattr(self, "_h6_apg_exposure_gain", 1.0))
+            # C136 ARPR-A: release the old-class projection when the unrouted
+            # anchor gradient already dominates the routed acquisition gradient
+            # (state-derived factor s in [0.25, 1]; no dead zone).
+            if _hooks is not None and h6_c136_arpr.flag_enabled(getattr(_hooks, "cfg", None)):
+                _proj *= float(h6_c136_arpr.release_factor(self))
             # C015: P_old uses relative-confidence weights calibrated by the
             # best-supported direction, while APG refresh keeps C014's raw c.
             _pold_w = getattr(self, "_h6_apg_pold_weights", None)

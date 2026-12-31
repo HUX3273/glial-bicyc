@@ -165,6 +165,27 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C136 ARPR-A: anchor-redundant protection release.  On LEBT-active tasks
+    # the APG old-class projection (net coefficient 0.375 q q^T on the routed
+    # CE + loss_ac feature gradient) is redundant once the unrouted anchor
+    # gradient dominates the acquisition gradient (measured KD/CE feature-force
+    # ratio r grows across hops).  The flag scales the old-class projection by
+    # a state-derived release factor s = clamp(1 - g(D) (1 - rho(r)), 0.25, 1)
+    # with rho(r) = 1/(1 + (r/r0)^2), r0 = 1, and a quadratic mastery ramp
+    # g(D) = min(1, (D/20)^2) with NO dead zone.  Appended last to preserve
+    # positional dataclass layout.
+    use_anchor_redundant_protection_release: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

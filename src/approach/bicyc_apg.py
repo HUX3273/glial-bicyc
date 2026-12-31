@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c136_arpr
 
 from approach.apg_geometry import (
     APG,
@@ -968,6 +969,11 @@ class Appr(OfficialAppr):
                         self._glia40.prepare_gradients(
                             self, cls_loss, kd_loss, flat_params, batch_idx)
                     total_loss.backward()
+                    # C136 ARPR-A: per-batch mastery + anchor/acquisition force
+                    # ratio observation (inert unless the H6-AR ARPR flag is on).
+                    _arpr_mcfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                    if h6_c136_arpr.flag_enabled(_arpr_mcfg):
+                        h6_c136_arpr.observe_batch(self, cls_loss, probe_cls, probe_kd)
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)
                     )

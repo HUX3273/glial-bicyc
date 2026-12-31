@@ -1,52 +1,23 @@
-# Candidate C131
+# Candidate C134
 
-- status: `stage200_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `training-side routed anchor map: mastery-gated opening of the distiller gate P_D`  gate_policy: `v4_dual_channel`
-- parent: `C120` (C131)  parent_sha: `98630fa47059`
-- branch: `harness/C131-32e8ad6e`  candidate_code_sha: `7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c`
-- hypothesis: At long budgets the routed new->old anchor L_new2old = mean ||D_g(z_new) - z_old||^2 pins the backbone not only through the identity bypass (I - P_D) that C129 released, but also through the distiller gate P_D itself. On the ~52 non-discriminative complement modes D_g(x) = 0.85 x + 0.15 D(x), so once the bypass is released the whole anchor residual must still be absorbed by the 0.15-weighted distiller branch: D(z_new) ~ (z_old - 0.85 z_new)/0.15 ~ 6.7x the residual, its input Jacobian J_D grows by the same factor, and the anchor's backbone gradient keeps the term 0.15 J_D^T (D_g(z_new) - z_old) ~ O(1) even when the bypass factor m -> 0 (C129 200ep telemetry: release active in 93% of batches, dose at the 0.2 floor, yet the P3 late-hop newborn diagonal delta stayed -10..-23pp). C129's own failure therefore identifies the binding channel as the gate P_D of the map, not the bypass Jacobian: opening the gate itself after CE mastery, P_D^(m) = (1-m) P_D + m I, turns D_g into the official free-MLP distiller at m = 1 (D_g(x) = D(x), backbone gradient J_D^T (D(z_new) - z_old) -> 0 as D fits), so the distiller absorbs the frame drift with O(1) weights while the backbone is no longer pinned. The opening is a function of the task's own mastery-integrated training time D with a dead zone D <= 10 mastery-epochs, which makes the 10ep regime an exact bit-identical no-op and activates only the long post-saturation phase the hypothesis targets.
-- created_utc: 2026-12-31T02:02:16Z  updated_utc: 2026-12-31T08:59:47Z
+- status: `stage10_failed`  stage_status: `GUARD_FAILED`
+- direction: `acquisition-channel gradient routing: anchor-redundant protection release (C134 `  gate_policy: `v4_dual_channel`
+- parent: `C120` (C134)  parent_sha: `98630fa47059`
+- branch: `ar/C134-10ep`  candidate_code_sha: `43683b4154e3674137d4e8196b6feb0c11d4b7f1`
+- hypothesis: With the anchor gate opened (C131 MGO: mgo_open_frac_delta 0.917/0.911, mean deltas positive, coverage still P0 [8,7]/10 and P3 [13,11]/20), the only persistent training-side difference from B0 on LEBT-active tasks is the acquisition-channel anisotropy of the APG plastic-channel operator P_eff = 0.975 I + 0.025 P_APG - 0.375 Q_eff Q_eff^T: the CE + loss_ac feature gradient is suppressed by up to 32% along the top-16 stored old-class discriminative directions while the stability anchor L_new2old reaches the backbone unrouted. C074 200ep P3 seed0 telemetry shows this double protection grows with hops: the KD/CE feature-gradient ratio climbs from 0.38 (t6) to 1.14 (t19), the routed CE gradient is shrunk to 0.84 of its pre-routing norm on average (grad_cls_after/before 0.81-0.89), and the backbone preclip gradient grows 1.95 -> 8.67 while clip_scale falls 0.524 -> 0.090. At late hops the unrouted anchor already supplies the dominant stabilising force along the old frame, so the extra old-class projection is redundant: it biases the new-task equilibrium away from the most informative directions and forces the new task to be fitted in the 48-dimensional complement, degrading late-hop newborn accuracy. Releasing the old-class projection in proportion to the measured anchor-to-acquisition force ratio r = ||g_kd||/||g_ce||, after the task's own CE mastery, removes the double protection while keeping retention protection bounded.
+- created_utc: None  updated_utc: 2026-12-31T10:41:33Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `32e8ad6e78a4` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `32e8ad6e78a4` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `43683b4154e3` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `43683b4154e3` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
+- gate_verdict: **GUARD_FAILED**  pass: False  score: 1.5869
 - deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4699999999999989}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
 - coverage: `{"P0": "10/10", "P3": "16/20"}`
 - vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
 
-## 30ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `32e8ad6e78a4` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `32e8ad6e78a4` |
-
-- gate_verdict: **STAGE_PASSED**  pass: True  score: 0.7885
-- deltas: `{"P0": {"d_A_inc": 1.0931507936507927, "d_A_last": 1.509999999999998, "d_F_last": 0.34999999999999964}, "P3": {"d_A_inc": 0.8376763519847898, "d_A_last": 1.3099999999999987, "d_F_last": -0.3699999999999992}}`
-- coverage: `{"P0": "8/10", "P3": "12/20"}`
-- vector: `{"P0.d_A_inc": 1.0931507936507856, "P0.d_A_last": 1.509999999999998, "P0.d_F_last": 0.34999999999999964, "P3.d_A_inc": 0.8376763519847898, "P3.d_A_last": 1.3099999999999987, "P3.d_F_last": -0.3699999999999992}`
-
-## 200ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 2 | `7f4e8d9ebcef` |
-| P0_s1 | P0 | 1 | ARCHIVED | 2 | `7f4e8d9ebcef` |
-| P3_s0 | P3 | 0 | ARCHIVED | 2 | `7f4e8d9ebcef` |
-| P3_s1 | P3 | 1 | ARCHIVED | 2 | `7f4e8d9ebcef` |
-
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 2.1496
-- deltas: `{"P0": {"d_A_inc": 1.3766746031746067, "d_A_last": 1.8900000000000041, "d_F_last": 1.8100000000000005}, "P3": {"d_A_inc": 0.7960537165363029, "d_A_last": 0.9800000000000004, "d_F_last": 6.045}}`
-- coverage: `{"P0": "7/10", "P3": "13/20"}`
-- vector: `{"P0.d_A_inc": 1.3766746031746067, "P0.d_A_last": 1.8900000000000041, "P0.d_F_last": 1.8100000000000005, "P3.d_A_inc": 0.7960537165363029, "P3.d_A_last": 0.9800000000000004, "P3.d_F_last": 6.045}`
-
 ## Failure reason
-200ep final acceptance failed: {"P0": {"d_A_inc": 1.3766746031746067, "d_A_last": 1.8900000000000041, "d_F_last": 1.8100000000000005}, "P3": {"d_A_inc": 0.7960537165363029, "d_A_last": 0.9800000000000004, "d_F_last": 6.045}}
-
-## Inner trials (10ep screening)
-| # | trial sha | outcome | search_score | gate verdict | description |
-|---|---|---|---|---|---|
-| 1 | `32e8ad6e78a4` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+10ep compliance guard failed: mechanism_evidence
 

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "43683b4154e3674137d4e8196b6feb0c11d4b7f1",
- "candidate_direction": "acquisition-channel gradient routing: anchor-redundant protection release (C134 ",
- "candidate_hypothesis": "With the anchor gate opened (C131 MGO: mgo_open_frac_delta 0.917/0.911, mean deltas positive, coverage still P0 [8,7]/10 and P3 [13,11]/20), the only persistent training-side difference from B0 on LEBT-active tasks is the acquisition-channel anisotropy of the APG plastic-channel operator P_eff = 0.975 I + 0.025 P_APG - 0.375 Q_eff Q_eff^T: the CE + loss_ac feature gradient is suppressed by up to 32% along the top-16 stored old-class discriminative directions while the stability anchor L_new2old reaches the backbone unrouted. C074 200ep P3 seed0 telemetry shows this double protection grows with hops: the KD/CE feature-gradient ratio climbs from 0.38 (t6) to 1.14 (t19), the routed CE gradient is shrunk to 0.84 of its pre-routing norm on average (grad_cls_after/before 0.81-0.89), and the backbone preclip gradient grows 1.95 -> 8.67 while clip_scale falls 0.524 -> 0.090. At late hops the unrouted anchor already supplies the dominant stabilising force along the old frame, so the extra old-class projection is redundant: it biases the new-task equilibrium away from the most informative directions and forces the new task to be fitted in the 48-dimensional complement, degrading late-hop newborn accuracy. Releasing the old-class projection in proportion to the measured anchor-to-acquisition force ratio r = ||g_kd||/||g_ce||, after the task's own CE mastery, removes the double protection while keeping retention protection bounded.",
+ "candidate_code_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
+ "candidate_direction": "state-side boundary moment transport: linearized (affine-regression) covariance ",
+ "candidate_hypothesis": "The residual 200ep late-hop newborn deficit of the C122/C131 lineage is a hop-cumulative state-side pathology of the stored old-class Gaussian field created by the boundary moment write. At every boundary the deployed transport map A_g pushes each old-class Gaussian through a nonlinear 64->2048->64 GELU adapter fitted on current-task pairs, and the parent re-estimates the covariance from the mapped QMC cloud (Sigma' = Cov(A_g(X))). For a nonlinear map Cov(Y) = Cov(Y,X) Sigma^{-1} Cov(X,Y) + Cov(Y - T(X)): the second term is a PSD curvature residual independent of the class's own shape, and adding it at every hop is an isotropising blur. C074 200ep P3 telemetry shows the stored old-class within-class trace grows x1.13 per hop (lebt_old_sig_trace 123.1 at t5 -> 686.3 at t19) while the between-class scatter grows only x1.03 per hop (85.9 -> 131.5), so the old-class field's SNR collapses 0.698 -> 0.192 and the stored covariance condition-number median falls 395 -> 80. In the L2-normalised Mahalanobis readout a flattened old correlation shape gives tr(P_c)/S = mean 1/lambda_i(C_c) -> 1, i.e. smaller quadratic distances on generic queries than the fresh, sharp newborn Gaussian (cond 300-700 from 900 memorised train features), so the newborn loses its own queries to old prototypes: newborn->old capture rises 13.4% (stage 1) -> 36.6% (stage 10) -> 50.2% (stage 17) (C074 200ep pgq_eval). The linear part of the push-forward (affine regression over the class's own Gaussian support) removes the curvature residual and keeps the stored shape under the local map.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-31T09:58:06Z"
+    "state": "COMPLETED",
+    "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
+    "updated_utc": "2026-12-31T10:43:08Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "RUNNING",
-    "trial_sha": null,
-    "updated_utc": "2026-12-31T09:58:06Z"
+    "state": "COMPLETED",
+    "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
+    "updated_utc": "2026-12-31T10:43:08Z"
    }
   }
  },
- "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ee0d13cd9c472b6770ca5bc8a1f35466fa699ca6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "completed_cells": 2,
+ "controller_error": null,
  "controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "controller_status": "RUNNING_10EP",
- "current_candidate": "C134",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ee0d13cd9c472b6770ca5bc8a1f35466fa699ca6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "current_protocol": "P0",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C133",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-31T10:40:06Z",
+ "evidence_sync_status": "GENERATING",
+ "heartbeat_utc": "2026-12-31T10:43:07Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-31T09:58:06Z"
+      "state": "COMPLETED",
+      "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
+      "updated_utc": "2026-12-31T10:43:08Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "RUNNING",
-      "trial_sha": null,
-      "updated_utc": "2026-12-31T09:58:06Z"
+      "state": "COMPLETED",
+      "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
+      "updated_utc": "2026-12-31T10:43:08Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C134",
-   "current_cell_status": "RUNNING",
-   "current_protocol": "P0",
-   "current_seed": 0,
+   "completed_cells": 2,
+   "current_candidate": "C133",
+   "current_cell_status": null,
+   "current_protocol": null,
+   "current_seed": null,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -125,28 +125,28 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2026-12-31T08:59:47Z",
-  "candidate": "C131",
-  "decision_id": "D0153",
-  "evidence_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
+  "at": "2026-12-31T10:41:33Z",
+  "candidate": "C134",
+  "decision_id": "D0154",
+  "evidence_commit": "228560c27d8d8dd14c043b990b3644d10af302db",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.3766746031746067,
-   "P0.d_A_last": 1.8900000000000041,
-   "P0.d_F_last": 1.8100000000000005,
-   "P3.d_A_inc": 0.7960537165363029,
-   "P3.d_A_last": 0.9800000000000004,
-   "P3.d_F_last": 6.045
+   "P0.d_A_inc": 0.8871468253968366,
+   "P0.d_A_last": 2.6400000000000006,
+   "P0.d_F_last": 1.4699999999999989,
+   "P3.d_A_inc": 1.364168722058814,
+   "P3.d_A_last": 2.4700000000000006,
+   "P3.d_F_last": 0.6899999999999995
   },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "verdict": "GUARD_FAILED"
  },
- "last_updated_utc": "2026-12-31T10:40:12Z",
+ "last_updated_utc": "2026-12-31T10:43:22Z",
  "last_verified_evidence_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
  "last_verified_live_commit": "c54ab256192458cb60def77f62b79e8ed0d100c2",
  "last_verified_sync_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ee0d13cd9c472b6770ca5bc8a1f35466fa699ca6:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3cd84a318f8bd378459ce22847a0f1f5df1e57eb:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -155,8 +155,8 @@
  "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "schema_version": 1,
  "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22185,
- "snapshot_seq": 5218,
+ "snapshot_event_seq": 22214,
+ "snapshot_seq": 5219,
  "stage_seed_policy": {
   "10ep": [
    0

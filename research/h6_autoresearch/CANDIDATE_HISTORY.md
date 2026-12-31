@@ -144,4 +144,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C135 | C120 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage200_failed | `edc747cb52b0` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C135.md | `45d5c7873bd8` |
 | C136 | C120 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | `9b87ed1cefcb` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C136.md | `838e0887266b` |
 | C137 | C120 | state-side readout-geometry calibration: cohort-referenced newborn correlation t | stage30_running | `b2fe1798b6be` | STAGE_PASSED | - | - | knowledge_archive/C137.md | `2eb0272fc468` |
-| C138 | C120 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage30_running | `8e04aeb6ca03` | STAGE_PASSED | - | - | knowledge_archive/C138.md | `c2b6ca071571` |
+| C138 | C120 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_running | `8e04aeb6ca03` | STAGE_PASSED | STAGE_PASSED | - | knowledge_archive/C138.md | `c2b6ca071571` |

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T04:47:10Z
+Generated (snapshot): 2026-12-31T04:51:19Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T04:47:10Z
 |---|---|
 | controller_run_id | `05e53610c162419ba8f767135f3cd2ba` |
 | controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-31T04:43:52Z |
-| heartbeat freshness | **FRESH** (age 18 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T04:47:52Z |
+| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `df0c8d6c5a76` |
+| last_verified_live_commit (previous) | `9fc71080aa69` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git db4fd51e038a4e08e15ae3fa37ab8e9b2c8320d0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |

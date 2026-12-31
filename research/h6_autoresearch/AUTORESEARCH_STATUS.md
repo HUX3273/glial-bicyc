@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T20:12:57Z
+Generated (snapshot): 2026-12-31T20:17:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T20:12:57Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-31T20:12:52Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T20:14:53Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `117c05df6e60` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `73edf4013072` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git dbc1824552bcd2a96ece4e22b47c1dbfea6df566:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -241,12 +241,10 @@ Generated (snapshot): 2026-12-31T20:12:57Z
 | D0160 | 2026-12-31T17:15:51Z | C135 | 200ep | ALGORITHM_GATE_FAILED | 4 | `e6a6b828e30d` |
 | D0161 | 2026-12-31T19:28:09Z | C136 | 200ep | ALGORITHM_GATE_FAILED | 4 | `861a465b0acc` |
 
-## Latest events (last 12 of 457)
+## Latest events (last 12 of 459)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22482 | 2026-12-31T20:11:19Z | CELL_QUEUED | C137 | 10ep | P3_s0 | QUEUED |
-| 22483 | 2026-12-31T20:11:19Z | CELL_STARTED | C137 | 10ep | P3_s0 | RUNNING |
 | 22484 | 2026-12-31T20:11:31Z | STATE_TRANSITION | C137 | 10ep | None | RUNNING_10EP |
 | 22485 | 2026-12-31T20:11:31Z | STAGE_STARTED | C137 | 10ep | None | RUNNING |
 | 22486 | 2026-12-31T20:11:31Z | CELL_QUEUED | C138 | 10ep | P0_s0 | QUEUED |
@@ -257,6 +255,8 @@ Generated (snapshot): 2026-12-31T20:12:57Z
 | 22491 | 2026-12-31T20:12:53Z | RESEARCH_MEMORY_SYNC_PENDING | C138 | 10ep | None | SYNC_PENDING |
 | 22492 | 2026-12-31T20:13:19Z | RESEARCH_MEMORY_SYNC_PENDING | C138 | 10ep | None | SYNC_PENDING |
 | 22493 | 2026-12-31T20:14:21Z | RESEARCH_MEMORY_SYNC_PENDING | C138 | 10ep | None | SYNC_PENDING |
+| 22494 | 2026-12-31T20:16:31Z | RESEARCH_MEMORY_SYNCED | C138 | 10ep | None | SYNCED |
+| 22495 | 2026-12-31T20:17:21Z | LIVE_SYNC_VERIFIED | C138 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

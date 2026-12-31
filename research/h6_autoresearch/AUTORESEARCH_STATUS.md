@@ -5,23 +5,23 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T21:56:44Z
+Generated (snapshot): 2026-12-31T22:02:28Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2026-12-31T21:56:31Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| controller_status | **ARCHIVING_30EP** |
+| heartbeat_utc | 2026-12-31T22:00:01Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `e9633b89477b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f97efcc8cb406e1eb1653712acc2ccfd009191da:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2e661bbadd21445ca381f57ce1eaf9d69f8a792b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git f97efcc8cb406e1eb1653712acc2ccfd009191da:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2e661bbadd21445ca381f57ce1eaf9d69f8a792b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
 
 ## Current candidate & experiment
@@ -33,12 +33,12 @@ Generated (snapshot): 2026-12-31T21:56:44Z
 | candidate_code_sha | `8e04aeb6ca03b2c574866e8b2678e16b04aeb235` |
 | direction / hypothesis | training-objective side: class-conditional (centroid) anchor decomposition with  / The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (diagonal delta negative from the LEBT onset, deepening with h |
 | current_stage | 30ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T21:00:07Z", "candidate": "C138", "decision_id": "D0163", "evidence_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.8964920634920688, "P0.d_A_last": 2.539999999999999, "P0.d_F_last": 1.3399999999999999, "P3.d_A_inc": 1.3588475224465917, "P3.d_A_last": 2.369999999999999, "P3.d_F_last": 0.6899999999999995}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **LOCAL_VALIDATED** |
 | last_verified_evidence_commit | `c2b6ca071571` |
 
 ## Lanes
@@ -52,8 +52,8 @@ Generated (snapshot): 2026-12-31T21:56:44Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `8e04aeb6ca03` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `8e04aeb6ca03` |  |
 
 ## Recent candidate outcomes
 
@@ -243,22 +243,22 @@ Generated (snapshot): 2026-12-31T21:56:44Z
 | D0162 | 2026-12-31T20:56:53Z | C137 | 10ep | STAGE_PASSED | 6 | `2eb0272fc468` |
 | D0163 | 2026-12-31T21:00:07Z | C138 | 10ep | STAGE_PASSED | 6 | `c2b6ca071571` |
 
-## Latest events (last 12 of 524)
+## Latest events (last 12 of 531)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22549 | 2026-12-31T21:00:28Z | STAGE_STARTED | C137 | 30ep | None | RUNNING |
-| 22550 | 2026-12-31T21:00:29Z | CELL_QUEUED | C138 | 30ep | P0_s0 | QUEUED |
-| 22551 | 2026-12-31T21:00:29Z | CELL_STARTED | C138 | 30ep | P0_s0 | RUNNING |
-| 22552 | 2026-12-31T21:00:29Z | CELL_QUEUED | C138 | 30ep | P3_s0 | QUEUED |
-| 22553 | 2026-12-31T21:00:29Z | CELL_STARTED | C138 | 30ep | P3_s0 | RUNNING |
-| 22554 | 2026-12-31T21:00:41Z | STAGE_STARTED | C138 | 30ep | None | RUNNING |
-| 22555 | 2026-12-31T21:01:59Z | RESEARCH_MEMORY_SYNCED | C138 | 30ep | None | SYNCED |
 | 22556 | 2026-12-31T21:02:16Z | LIVE_SYNC_PENDING | C138 | 30ep | None | SYNC_PENDING |
 | 22557 | 2026-12-31T21:06:44Z | LIVE_SYNC_VERIFIED | C138 | 30ep | None | SYNCED |
 | 22558 | 2026-12-31T21:12:38Z | LIVE_SYNC_PENDING | C138 | 30ep | None | SYNC_PENDING |
 | 22559 | 2026-12-31T21:18:01Z | LIVE_SYNC_VERIFIED | C138 | 30ep | None | SYNCED |
 | 22560 | 2026-12-31T21:36:48Z | LIVE_SYNC_PENDING | C138 | 30ep | None | SYNC_PENDING |
+| 22561 | 2026-12-31T22:02:20Z | STATE_TRANSITION | C138 | 30ep | None | FINALIZING_30EP |
+| 22562 | 2026-12-31T22:02:20Z | CELL_COMPLETED | C138 | 30ep | P0_s0 | COMPLETED |
+| 22563 | 2026-12-31T22:02:20Z | CELL_COMPLETED | C138 | 30ep | P3_s0 | COMPLETED |
+| 22564 | 2026-12-31T22:02:20Z | STAGE_FINALIZED | C138 | 30ep | None | metrics_computed |
+| 22565 | 2026-12-31T22:02:20Z | STATE_TRANSITION | C138 | 30ep | None | ARCHIVING_30EP |
+| 22566 | 2026-12-31T22:02:20Z | EVIDENCE_GENERATING | C138 | 30ep | None | GENERATING |
+| 22567 | 2026-12-31T22:02:28Z | EVIDENCE_LOCAL_VALIDATED | C138 | 30ep | None | LOCAL_VALIDATED |
 
 ## Next planned transition / notes
 

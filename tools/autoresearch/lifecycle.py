@@ -5144,6 +5144,22 @@ def _parallel_launch_allowed(state, cand, active_recs, max_par):
     """
     if len(active_recs) >= max(1, int(max_par)):
         return False
+    # Server GPU-card budget: total active cells (protocols x seeds) across ALL
+    # Controller-managed experiments must never exceed max_concurrent_gpu_cards.
+    budget = C.CFG.get("gpu_budget") or {}
+    cap_cards = int(budget.get("max_concurrent_gpu_cards") or 4)
+    if cap_cards > 0:
+        def _cards(rec):
+            if not isinstance(rec, dict):
+                return 1
+            return max(1, len(rec.get("protocols") or ["P0", "P3"])
+                       * len(rec.get("seeds") or [0]))
+        used = sum(_cards(r) for r in (state.get("experiments") or {}).values()
+                   if isinstance(r, dict) and r.get("state") not in _EXP_TERMINAL_STATES
+                   and not r.get("completion_handled"))
+        need = 4 if str(cand.get("status")) == "stage200_running" else 2
+        if used + need > cap_cards:
+            return False
     active_cids = {h.get("candidate_id") for h in active_recs if isinstance(h, dict)}
     active_cands = [(state.get("candidates") or {}).get(cid) or {} for cid in active_cids]
     if not _candidate_parallel_capable(cand):

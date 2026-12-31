@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T09:40:32Z
+Generated (snapshot): 2026-12-31T09:41:33Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-31T09:40:32Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T09:37:31Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T09:41:31Z |
+| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `faedec6a5f2a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 32494b858995e356997b5d1e311de610a17fcc7f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d7646c17576eb5f35cf1049557fe9c6a0645d80a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 32494b858995e356997b5d1e311de610a17fcc7f:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d7646c17576eb5f35cf1049557fe9c6a0645d80a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0
  |
 
 ## Current candidate & experiment
@@ -233,11 +233,10 @@ Generated (snapshot): 2026-12-31T09:40:32Z
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 | D0153 | 2026-12-31T08:59:47Z | C131 | 200ep | ALGORITHM_GATE_FAILED | 6 | `6762682c6f60` |
 
-## Latest events (last 12 of 124)
+## Latest events (last 12 of 125)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22149 | 2026-12-31T09:03:50Z | RESEARCH_MEMORY_SYNCED | C133 | 10ep | None | SYNCED |
 | 22150 | 2026-12-31T09:04:20Z | EVIDENCE_REMOTE_VERIFIED | C131 | 200ep | None | REMOTE_VERIFIED |
 | 22151 | 2026-12-31T09:04:20Z | EVIDENCE_ARCHIVED | C131 | 200ep | None | ARCHIVED |
 | 22152 | 2026-12-31T09:04:36Z | EVOLVE_TASK_QUEUED | C133 | 10ep | None | WAITING |
@@ -249,6 +248,7 @@ Generated (snapshot): 2026-12-31T09:40:32Z
 | 22158 | 2026-12-31T09:21:14Z | LIVE_SYNC_VERIFIED | C133 | 10ep | None | SYNCED |
 | 22159 | 2026-12-31T09:24:26Z | LIVE_SYNC_PENDING | C133 | 10ep | None | SYNC_PENDING |
 | 22160 | 2026-12-31T09:32:58Z | LIVE_SYNC_VERIFIED | C133 | 10ep | None | SYNCED |
+| 22161 | 2026-12-31T09:44:03Z | LIVE_SYNC_PENDING | C133 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

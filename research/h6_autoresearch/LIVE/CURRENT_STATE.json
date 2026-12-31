@@ -125,7 +125,7 @@
  "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-31T08:04:20Z",
+ "heartbeat_utc": "2026-12-31T08:09:21Z",
  "lanes": {
   "A": {
    "cells": {
@@ -313,21 +313,21 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-31T08:04:30Z",
+ "last_updated_utc": "2026-12-31T08:09:34Z",
  "last_verified_evidence_commit": "a98cd6f114327459c3f2e2e60d605693c90556fb",
- "last_verified_live_commit": "7f7c385fa3c504b14ff80e3ebd815ce0f1253a98",
+ "last_verified_live_commit": "eabd4703e553dc144fa80b71a4a692b91c3d92cb",
  "last_verified_sync_commit": "a98cd6f114327459c3f2e2e60d605693c90556fb",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2ebdf774f21715ab67b3fb5c185e55875b667e53:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "schema_version": 1,
  "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22112,
- "snapshot_seq": 5177,
+ "snapshot_event_seq": 22113,
+ "snapshot_seq": 5178,
  "stage_seed_policy": {
   "10ep": [
    0

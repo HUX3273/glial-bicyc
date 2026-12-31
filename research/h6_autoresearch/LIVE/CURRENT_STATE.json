@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
-    "updated_utc": "2026-12-31T03:52:36Z"
+    "updated_utc": "2026-12-31T03:53:18Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
-    "updated_utc": "2026-12-31T03:52:36Z"
+    "updated_utc": "2026-12-31T03:53:18Z"
+   }
+  },
+  "30ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-31T03:55:46Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-31T03:55:46Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "controller_status": "ARCHIVING_10EP",
+ "controller_status": "RUNNING_30EP",
  "current_candidate": "C131",
- "current_cell_status": "COMPLETED",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "10ep",
- "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-31T03:52:46Z",
+ "current_stage": "30ep",
+ "evidence_sync_status": "SYNC_PENDING",
+ "heartbeat_utc": "2026-12-31T03:56:47Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +88,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
-      "updated_utc": "2026-12-31T03:52:36Z"
+      "updated_utc": "2026-12-31T03:53:18Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +100,67 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
-      "updated_utc": "2026-12-31T03:52:36Z"
+      "updated_utc": "2026-12-31T03:53:18Z"
+     }
+    },
+    "30ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-31T03:55:46Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-31T03:55:46Z"
      }
     }
    },
-   "completed_cells": 2,
+   "completed_cells": 0,
    "current_candidate": "C131",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": "10ep",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "30ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-31T03:53:18Z",
+    "candidate": "C131",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v4_dual_channel",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.8871468253968366,
+     "P0.d_A_last": 2.6400000000000006,
+     "P0.d_F_last": 1.4699999999999989,
+     "P3.d_A_inc": 1.364168722058814,
+     "P3.d_A_last": 2.4700000000000006,
+     "P3.d_F_last": 0.6899999999999995
+    },
+    "verdict": "STAGE_PASSED"
+   },
    "pending_postmortem": null,
-   "state": "10EP",
+   "state": "30EP",
    "total_cells": 2
   },
   "B": {
@@ -119,38 +187,38 @@
   "rotated_utc": "2026-12-23T19:15:32Z"
  },
  "last_stage_gate": {
-  "at": "2026-12-31T02:00:24Z",
-  "candidate": "C129",
-  "decision_id": "D0149",
-  "evidence_commit": "46b90dcb0601267376452c13a1321fb9aa818ae9",
+  "at": "2026-12-31T03:55:45Z",
+  "candidate": "C132",
+  "decision_id": "D0151",
+  "evidence_commit": "4b0a2a615e380f40b5bf306c91d5263947f34d78",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.2403908730158761,
-   "P0.d_A_last": 1.1600000000000001,
-   "P0.d_F_last": 0.41999999999999993,
-   "P3.d_A_inc": 0.6359819016767538,
-   "P3.d_A_last": 0.25,
-   "P3.d_F_last": 2.3999999999999986
+   "P0.d_A_inc": -1.0548730158730137,
+   "P0.d_A_last": 0.4800000000000004,
+   "P0.d_F_last": 1.3100000000000005,
+   "P3.d_A_inc": 1.2327757435632876,
+   "P3.d_A_last": 2.3200000000000003,
+   "P3.d_F_last": 0.4599999999999991
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-31T03:52:54Z",
+ "last_updated_utc": "2026-12-31T03:56:49Z",
  "last_verified_evidence_commit": "46b90dcb0601267376452c13a1321fb9aa818ae9",
- "last_verified_live_commit": "b4c3a505fbb441e3c1d255b99671d22d78507ae8",
+ "last_verified_live_commit": "386028a3f3eb4740b2aba94ff461d772727916a1",
  "last_verified_sync_commit": "46b90dcb0601267376452c13a1321fb9aa818ae9",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 39e75b96f132a0941eb033118238561368cb293a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "f3b6b5e9b0ca40e9a26aec80c88c3b4e",
  "schema_version": 1,
  "snapshot_controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
- "snapshot_event_seq": 21978,
- "snapshot_seq": 5113,
+ "snapshot_event_seq": 22019,
+ "snapshot_seq": 5114,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -5,22 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T12:04:44Z
+Generated (snapshot): 2026-12-31T12:09:08Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-31T12:01:43Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **RUNNING_30EP** |
+| heartbeat_utc | 2026-12-31T12:05:43Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `55b6ffa36c24` |
+| last_verified_live_commit (previous) | `37cf19f1af57` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '4954102e21d80525caebe4ad84c276fd0c8d9eb0:refs/heads/autoresearch-live']' timed out after 300 seconds |
-| current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', '4954102e21d80525caebe4ad84c276fd0c8d9eb0:refs/heads/autoresearch-live']' timed out after 300 seconds |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -31,13 +31,13 @@ Generated (snapshot): 2026-12-31T12:04:44Z
 | candidate_code_sha | `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413` |
 | direction / hypothesis | acquisition-channel gradient routing: anchor-redundant protection release, activ / On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the  |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-31T10:44:00Z", "candidate": "C133", "decision_id": "D0155", "evidence_commit": "b1aa526c15f9b4039bf73ee540ad5b88825590a1", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}, "verdict": "GUARD_FAILED"}` |
+| last_stage_gate | `{"at": "2026-12-31T12:09:08Z", "candidate": "C136", "decision_id": "D0156", "evidence_commit": "838e0887266b70e1ed7647da7539d977f5a12b0b", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.8770357142857215, "P0.d_A_last": 2.599999999999998, "P0.d_F_last": 1.42, "P3.d_A_inc": 1.3756825154120058, "P3.d_A_last": 2.4299999999999997, "P3.d_F_last": 0.75}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
-| last_verified_evidence_commit | `b1aa526c15f9` |
+| last_verified_evidence_commit | `838e0887266b` |
 
 ## Lanes
 
@@ -50,8 +50,8 @@ Generated (snapshot): 2026-12-31T12:04:44Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |  |
 
 ## Recent candidate outcomes
 
@@ -64,7 +64,7 @@ Generated (snapshot): 2026-12-31T12:04:44Z
 | C133 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C134 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C135 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_running | - | - | - |  |
-| C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage10_running | - | - | - |  |
+| C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage30_running | STAGE_PASSED | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -217,12 +217,12 @@ Generated (snapshot): 2026-12-31T12:04:44Z
 | C132 | 10ep | SYNCED | True | `4b0a2a615e38` | 71 |
 | C133 | 10ep | SYNCED | True | `b1aa526c15f9` | 71 |
 | C134 | 10ep | SYNCED | True | `228560c27d8d` | 71 |
+| C136 | 10ep | SYNCED | True | `838e0887266b` | 71 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0146 | 2026-12-30T19:31:37Z | C130 | 30ep | STAGE_PASSED | 5 | `9d797b933e1b` |
 | D0147 | 2026-12-30T19:34:46Z | C129 | 30ep | STAGE_PASSED | 5 | `bf3f2c340fdf` |
 | D0148 | 2026-12-30T23:05:39Z | C130 | 200ep | ALGORITHM_GATE_FAILED | 3 | `480e5d16fbdf` |
 | D0149 | 2026-12-31T02:00:24Z | C129 | 200ep | ALGORITHM_GATE_FAILED | 6 | `46b90dcb0601` |
@@ -232,23 +232,24 @@ Generated (snapshot): 2026-12-31T12:04:44Z
 | D0153 | 2026-12-31T08:59:47Z | C131 | 200ep | ALGORITHM_GATE_FAILED | 6 | `6762682c6f60` |
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
+| D0156 | 2026-12-31T12:09:08Z | C136 | 10ep | STAGE_PASSED | 6 | `838e0887266b` |
 
-## Latest events (last 12 of 223)
+## Latest events (last 12 of 241)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22248 | 2026-12-31T11:25:23Z | STATE_TRANSITION | C135 | 10ep | None | RUNNING_10EP |
-| 22249 | 2026-12-31T11:25:23Z | STAGE_STARTED | C135 | 10ep | None | RUNNING |
-| 22250 | 2026-12-31T11:25:24Z | CELL_QUEUED | C136 | 10ep | P0_s0 | QUEUED |
-| 22251 | 2026-12-31T11:25:24Z | CELL_STARTED | C136 | 10ep | P0_s0 | RUNNING |
-| 22252 | 2026-12-31T11:25:24Z | CELL_QUEUED | C136 | 10ep | P3_s0 | QUEUED |
-| 22253 | 2026-12-31T11:25:24Z | CELL_STARTED | C136 | 10ep | P3_s0 | RUNNING |
-| 22254 | 2026-12-31T11:25:41Z | STAGE_STARTED | C136 | 10ep | None | RUNNING |
-| 22255 | 2026-12-31T11:27:17Z | RESEARCH_MEMORY_SYNCED | C136 | 10ep | None | SYNCED |
-| 22256 | 2026-12-31T11:38:52Z | LIVE_SYNC_PENDING | C136 | 10ep | None | SYNC_PENDING |
-| 22257 | 2026-12-31T11:45:09Z | LIVE_SYNC_VERIFIED | C136 | 10ep | None | SYNCED |
-| 22258 | 2026-12-31T12:01:16Z | LIVE_SYNC_PENDING | C136 | 10ep | None | SYNC_PENDING |
-| 22259 | 2026-12-31T12:04:44Z | LIVE_SYNC_VERIFIED | C136 | 10ep | None | SYNCED |
+| 22266 | 2026-12-31T12:08:26Z | EVIDENCE_GENERATING | C136 | 10ep | None | GENERATING |
+| 22267 | 2026-12-31T12:08:33Z | EVIDENCE_LOCAL_VALIDATED | C136 | 10ep | None | LOCAL_VALIDATED |
+| 22268 | 2026-12-31T12:09:07Z | EVIDENCE_REMOTE_VERIFIED | C136 | 10ep | None | REMOTE_VERIFIED |
+| 22269 | 2026-12-31T12:09:08Z | EVIDENCE_ARCHIVED | C136 | 10ep | None | ARCHIVED |
+| 22270 | 2026-12-31T12:09:08Z | CELL_ARCHIVED | C136 | 10ep | P0_s0 | ARCHIVED |
+| 22271 | 2026-12-31T12:09:08Z | CELL_ARCHIVED | C136 | 10ep | P3_s0 | ARCHIVED |
+| 22272 | 2026-12-31T12:09:08Z | GATE_EVALUATED | C136 | 10ep | None | STAGE_PASSED |
+| 22273 | 2026-12-31T12:09:08Z | DECISION_RECORDED | C136 | 10ep | None | STAGE_PASSED |
+| 22274 | 2026-12-31T12:09:08Z | GATE_PASSED | C136 | 10ep | None | STAGE_PASSED |
+| 22275 | 2026-12-31T12:09:08Z | STATE_TRANSITION | C136 | 10ep | None | ERROR_RECOVERY |
+| 22276 | 2026-12-31T12:09:08Z | STATE_TRANSITION | C136 | 10ep | None | RUNNING_30EP |
+| 22277 | 2026-12-31T12:09:08Z | CANDIDATE_PROMOTED | C136 | 10ep | None | STAGE_PASSED |
 
 ## Next planned transition / notes
 

@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
- "candidate_direction": "state-side readout-geometry calibration: cohort-referenced newborn correlation t",
- "candidate_hypothesis": "The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (per-task diagonal delta positive before the LEBT onset and -10..-25 pp on P3 late hops at 200ep, terminal row mean conserved, old-task retention strongly positive) in which 42-50% of newborn queries are captured by old prototypes. The deployed readout is bicyc.Appr.eval (patch_eval_official): L2-normalised queries and prototypes scored by P_c = inv(norm_cov(shrink_cov(Sigma_c, 3))). C126's synthetic calibration of this exact readout gives newborn accuracy 0.515 / 0.343 / 0.167 for newborn covariance condition number 1 / 50 / 400, and the C074 200ep telemetry shows the stored covariance condition number is highest on the newborn cohort (~395 median at birth) and falls to ~80 as classes age through the boundary transport map. The newborn cohort therefore carries a self-precision handicap relative to the aged cohort it competes with, and the gap grows with hop count. C137 removes that excess at birth: each newborn class's correlation matrix is shrunk toward the identity (convex combination, unit diagonal and marginal variances preserved) until its *deployed* condition number matches the median of the already stored old cohort, scaled by the mastery dose g(D) = min(1, (D/20)^2) so the gauge is mild at 10ep and full at 30ep/200ep. It never sharpens and is an exact no-op when the cohorts match.",
+ "candidate_code_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
+ "candidate_direction": "training-objective side: class-conditional (centroid) anchor decomposition with ",
+ "candidate_hypothesis": "The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (diagonal delta negative from the LEBT onset, deepening with hops to -10..-25 pp on P3 late tasks at 200ep, terminal row mean conserved, retention strongly positive). Releasing the anchor gate P_D (C131), the bypass Jacobian (C129) or the APG old-class projection (C136) each moved the late diagonal by at most ~4 pp. On LEBT-active tasks the only backbone-reaching distillation term is the instance-wise anchor L_inst = MSE(D_g(z_new), z_old). With the batch's own CE labels it decomposes exactly into a class-conditional centroid part L_cc and a within-class part L_within. The deployed readout is a class-conditional Gaussian classifier (class means and covariances, not instance coordinates), so L_cc is the part that anchors what the readout uses; L_within additionally pins every sample's deviation from its class centroid to the previous model's deviation on the same image. At 200ep the task-local CE saturates by epoch ~20 (~81% train accuracy, ~87% by epoch 199) and the backbone then spends ~170 epochs in the anchor-dominated regime. C138 keeps the full instance anchor for the distiller and scales only the backbone's within-class anchor component by (1 - g(D)) with g(D) = min(1, (D/20)^2), so after mastery the backbone is anchored to the class-conditional centroids only.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-    "updated_utc": "2026-12-31T20:56:53Z"
+    "state": "COMPLETED",
+    "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
+    "updated_utc": "2026-12-31T20:59:19Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-    "updated_utc": "2026-12-31T20:56:53Z"
+    "state": "COMPLETED",
+    "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
+    "updated_utc": "2026-12-31T20:59:19Z"
    }
   }
  },
- "completed_cells": 0,
+ "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "controller_status": "RUNNING_30EP",
- "current_candidate": "C137",
- "current_cell_status": null,
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2eb0272fc4682a5fce95d2aa291c63e41285d2d9:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "current_protocol": null,
- "current_seed": null,
- "current_stage": "30ep",
- "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2026-12-31T20:56:56Z",
+ "controller_status": "ARCHIVING_10EP",
+ "current_candidate": "C138",
+ "current_cell_status": "COMPLETED",
+ "current_error": null,
+ "current_protocol": "P3",
+ "current_seed": 0,
+ "current_stage": "10ep",
+ "evidence_sync_status": "REMOTE_VERIFIED",
+ "heartbeat_utc": "2026-12-31T20:59:56Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-      "updated_utc": "2026-12-31T20:56:53Z"
+      "state": "COMPLETED",
+      "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
+      "updated_utc": "2026-12-31T20:59:19Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,48 +74,25 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-      "updated_utc": "2026-12-31T20:56:53Z"
+      "state": "COMPLETED",
+      "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
+      "updated_utc": "2026-12-31T20:59:19Z"
      }
     }
    },
-   "completed_cells": 0,
-   "current_candidate": "C137",
+   "completed_cells": 2,
+   "current_candidate": "C138",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": "30ep",
+   "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C137",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2eb0272fc4682a5fce95d2aa291c63e41285d2d9:refs/heads/autoresearch-evidence failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
-    "stage": "10ep",
-    "timestamp": "2026-12-31T20:56:52Z"
-   },
+   "error": null,
    "evolve_task_id": "evolve_C131_01_2ea3bf73",
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2026-12-31T20:56:53Z",
-    "candidate": "C137",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v4_dual_channel",
-    "stage": "10ep",
-    "vector": {
-     "P0.d_A_inc": 0.8889246031746083,
-     "P0.d_A_last": 2.5799999999999983,
-     "P0.d_F_last": 1.3999999999999986,
-     "P3.d_A_inc": 1.35898988438462,
-     "P3.d_A_last": 2.41,
-     "P3.d_F_last": 0.6699999999999999
-    },
-    "verdict": "STAGE_PASSED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": "C132",
-   "state": "30EP",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -165,21 +142,21 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-31T20:57:09Z",
- "last_verified_evidence_commit": "861a465b0accf96c27c9b2550ca9cee13bb8596f",
- "last_verified_live_commit": "c8d7cd583cf045315e4c9a312fc7493306c2eb36",
- "last_verified_sync_commit": "861a465b0accf96c27c9b2550ca9cee13bb8596f",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5b87ffd196a6331419f54225c5c52f74476c22d8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 0\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "last_updated_utc": "2026-12-31T21:00:07Z",
+ "last_verified_evidence_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
+ "last_verified_live_commit": "adec06f6327c626d77f66e12b6b6db1a69540d6b",
+ "last_verified_sync_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "schema_version": 1,
  "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22519,
- "snapshot_seq": 5405,
+ "snapshot_event_seq": 22535,
+ "snapshot_seq": 5406,
  "stage_seed_policy": {
   "10ep": [
    0

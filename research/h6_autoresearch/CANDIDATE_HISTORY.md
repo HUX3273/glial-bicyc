@@ -138,4 +138,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C129 | C120 | training-side routed anchor dynamics: post-saturation mastery-gated release of t | stage200_failed | `f994be89b379` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C129.md | `8899873933f1` |
 | C130 | C120 | state-side boundary transport geometry: scale-consistent cohort covariance gauge | stage200_failed | `92599602ee7f` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C130.md | `24afb4db5058` |
 | C131 | C120 | training-side routed anchor map: mastery-gated opening of the distiller gate P_D | stage30_running | `32e8ad6e78a4` | STAGE_PASSED | - | - | knowledge_archive/C131.md | `-` |
-| C132 | C120 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_running | `b193c62deb5d` | - | - | - | knowledge_archive/C132.md | `-` |
+| C132 | C120 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | `b193c62deb5d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C132.md | `-` |

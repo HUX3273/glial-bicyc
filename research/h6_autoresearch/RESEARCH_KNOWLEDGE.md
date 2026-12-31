@@ -13,7 +13,7 @@
 - C133 [stage10_failed|10ep:GUARD_FAILED] sha=b9e037fc78bf | 因果: Repeated nonlinear QMC push-forward of the stored old-clas | 干预: Second-moment write cov(A_g(X)) of the transported old-class G | 变化: Sigma_lin = Cov(Y,X) Sigma^{-1} Cov(X,Y) (affine
 - C134 [stage10_failed|10ep:GUARD_FAILED] sha=43683b4154e3 | 因果: The APG old-class projection suppresses the CE+loss_ac fea | 干预: Old-class projector Q_eff Q_eff^T inside bicyc_lebt_apg.Appr._ | 变化: P_eff(s) = 0.975 I + 0.025 P_APG - 0.375 s Q_eff
 - C135 [stage10_running|-] sha=edc747cb52b0 | 因果: Repeated nonlinear QMC push-forward of the stored old-clas | 干预: Second-moment write cov(A_g(X)) of the transported old-class G | 变化: Sigma_lin = Cov(Y,X) Sigma^{-1} Cov(X,Y) (affine
-- C136 [stage10_running|-] sha=9b87ed1cefcb | 因果: The APG old-class projection suppresses the CE+loss_ac fea | 干预: Old-class projector Q_eff Q_eff^T inside bicyc_lebt_apg.Appr._ | 变化: P_eff(s) = 0.975 I + 0.025 P_APG - 0.375 s Q_eff
+- C136 [stage30_running|10ep:STAGE_PASSED] sha=9b87ed1cefcb | 因果: The APG old-class projection suppresses the CE+loss_ac fea | 干预: Old-class projector Q_eff Q_eff^T inside bicyc_lebt_apg.Appr._ | 变化: P_eff(s) = 0.975 I + 0.025 P_APG - 0.375 s Q_eff
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C133] Procedural premise (NOT a scientific mechanism falsification): the assumption that a candidate may be made exactly inactive at 10e

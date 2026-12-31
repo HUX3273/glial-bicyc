@@ -5,37 +5,35 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T11:21:53Z
+Generated (snapshot): 2026-12-31T11:27:09Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T11:18:39Z |
-| heartbeat freshness | **FRESH** (age 14 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2026-12-31T11:22:40Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c6088d7f6fe6` |
+| last_verified_live_commit (previous) | `c3b168de176b` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff68a83d04b69cf409665cd6d198bb631f0fb401:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff68a83d04b69cf409665cd6d198bb631f0fb401:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C135** |
+| current_candidate | **C136** |
 | parent_candidate | C120 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | apg_long_horizon / [direction E] APG long-horizon readout exposure and interaction with the A-map |
+| candidate_code_sha | `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413` |
+| direction / hypothesis | acquisition-channel gradient routing: anchor-redundant protection release, activ / On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the  |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T10:44:00Z", "candidate": "C133", "decision_id": "D0155", "evidence_commit": "b1aa526c15f9b4039bf73ee540ad5b88825590a1", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}, "verdict": "GUARD_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2026-12-31T11:21:53Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C135 | 10ep | - |
+| A | True | 10EP | C136 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b9e037fc78bf` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b9e037fc78bf` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +63,8 @@ Generated (snapshot): 2026-12-31T11:21:53Z
 | C132 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.0549) |
 | C133 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C134 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
-| C135 | apg_long_horizon | agent_waiting | - | - | - |  |
-| C136 | apg_long_horizon | agent_waiting | - | - | - |  |
+| C135 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_running | - | - | - |  |
+| C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -235,22 +233,22 @@ Generated (snapshot): 2026-12-31T11:21:53Z
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
 
-## Latest events (last 12 of 204)
+## Latest events (last 12 of 219)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22229 | 2026-12-31T10:46:59Z | EVIDENCE_ARCHIVED | C133 | 10ep | None | ARCHIVED |
-| 22230 | 2026-12-31T10:46:59Z | EVIDENCE_REMOTE_VERIFIED | C134 | 10ep | None | REMOTE_VERIFIED |
-| 22231 | 2026-12-31T10:47:01Z | STATE_TRANSITION | C133 | 10ep | None | DESIGNING_CANDIDATE |
-| 22232 | 2026-12-31T10:47:01Z | STATE_TRANSITION | C133 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 22233 | 2026-12-31T10:47:01Z | CANDIDATE_CREATED | C135 | 10ep | None | created |
-| 22234 | 2026-12-31T10:47:06Z | EVOLVE_TASK_QUEUED | C135 | 10ep | None | WAITING |
-| 22235 | 2026-12-31T10:47:57Z | LIVE_SYNC_VERIFIED | C135 | 10ep | None | SYNCED |
-| 22236 | 2026-12-31T10:48:26Z | RESEARCH_MEMORY_SYNCED | C135 | 10ep | None | SYNCED |
-| 22237 | 2026-12-31T10:48:28Z | EVOLVE_TASK_WAITING | C135 | 10ep | None | WAITING |
-| 22238 | 2026-12-31T10:55:53Z | LIVE_SYNC_PENDING | C135 | 10ep | None | SYNC_PENDING |
-| 22239 | 2026-12-31T11:00:43Z | EVOLVE_TASK_WAITING | C135 | 10ep | None | WAITING |
-| 22240 | 2026-12-31T11:05:55Z | LIVE_SYNC_VERIFIED | C135 | 10ep | None | SYNCED |
+| 22244 | 2026-12-31T11:25:06Z | CELL_QUEUED | C135 | 10ep | P0_s0 | QUEUED |
+| 22245 | 2026-12-31T11:25:06Z | CELL_STARTED | C135 | 10ep | P0_s0 | RUNNING |
+| 22246 | 2026-12-31T11:25:06Z | CELL_QUEUED | C135 | 10ep | P3_s0 | QUEUED |
+| 22247 | 2026-12-31T11:25:06Z | CELL_STARTED | C135 | 10ep | P3_s0 | RUNNING |
+| 22248 | 2026-12-31T11:25:23Z | STATE_TRANSITION | C135 | 10ep | None | RUNNING_10EP |
+| 22249 | 2026-12-31T11:25:23Z | STAGE_STARTED | C135 | 10ep | None | RUNNING |
+| 22250 | 2026-12-31T11:25:24Z | CELL_QUEUED | C136 | 10ep | P0_s0 | QUEUED |
+| 22251 | 2026-12-31T11:25:24Z | CELL_STARTED | C136 | 10ep | P0_s0 | RUNNING |
+| 22252 | 2026-12-31T11:25:24Z | CELL_QUEUED | C136 | 10ep | P3_s0 | QUEUED |
+| 22253 | 2026-12-31T11:25:24Z | CELL_STARTED | C136 | 10ep | P3_s0 | RUNNING |
+| 22254 | 2026-12-31T11:25:41Z | STAGE_STARTED | C136 | 10ep | None | RUNNING |
+| 22255 | 2026-12-31T11:27:17Z | RESEARCH_MEMORY_SYNCED | C136 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

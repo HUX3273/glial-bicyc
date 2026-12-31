@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T11:35:12Z
+Generated (snapshot): 2026-12-31T11:36:12Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-31T11:35:12Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-31T11:31:41Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T11:36:11Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `3a4fc722bb9a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 87524a7456a5522e0c7da32e8089f6e50db10673:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 87524a7456a5522e0c7da32e8089f6e50db10673:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
 
 ## Current candidate & experiment
 
@@ -233,11 +235,10 @@ Generated (snapshot): 2026-12-31T11:35:12Z
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
 
-## Latest events (last 12 of 219)
+## Latest events (last 12 of 220)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22244 | 2026-12-31T11:25:06Z | CELL_QUEUED | C135 | 10ep | P0_s0 | QUEUED |
 | 22245 | 2026-12-31T11:25:06Z | CELL_STARTED | C135 | 10ep | P0_s0 | RUNNING |
 | 22246 | 2026-12-31T11:25:06Z | CELL_QUEUED | C135 | 10ep | P3_s0 | QUEUED |
 | 22247 | 2026-12-31T11:25:06Z | CELL_STARTED | C135 | 10ep | P3_s0 | RUNNING |
@@ -249,6 +250,7 @@ Generated (snapshot): 2026-12-31T11:35:12Z
 | 22253 | 2026-12-31T11:25:24Z | CELL_STARTED | C136 | 10ep | P3_s0 | RUNNING |
 | 22254 | 2026-12-31T11:25:41Z | STAGE_STARTED | C136 | 10ep | None | RUNNING |
 | 22255 | 2026-12-31T11:27:17Z | RESEARCH_MEMORY_SYNCED | C136 | 10ep | None | SYNCED |
+| 22256 | 2026-12-31T11:38:52Z | LIVE_SYNC_PENDING | C136 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

@@ -1,9 +1,9 @@
 {
- "active_log_offset": 906995,
- "baseline_seq": 16483,
- "controller_run_id": "1c3fa650b2a94dafb0adee4276101248",
- "created_utc": "2026-12-24T01:13:46Z",
- "legacy_discontinuity_count_pre_baseline": 1,
- "note": "Only events appended AFTER active_log_offset are chain-enforced; pre-baseline history is preserved verbatim.",
- "schema_version": 1
+  "schema_version": 1,
+  "baseline_seq": 22062,
+  "active_log_offset": 13192,
+  "created_utc": "2026-12-31T05:09:17Z",
+  "controller_run_id": "05e53610c162419ba8f767135f3cd2ba",
+  "legacy_discontinuity_count_pre_baseline": 0,
+  "note": "Rotation re-baseline after 2026-12-31T04:56:17Z archive rotation; rotated events preserved verbatim in archive; chain enforced from active log offset."
 }

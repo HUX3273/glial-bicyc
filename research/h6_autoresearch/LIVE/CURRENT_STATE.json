@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
- "candidate_direction": "state-side boundary moment transport: linearized (affine-regression) covariance ",
- "candidate_hypothesis": "The residual 200ep late-hop newborn deficit of the C122/C131 lineage is a hop-cumulative state-side pathology of the stored old-class Gaussian field created by the boundary moment write. At every boundary the deployed transport map A_g pushes each old-class Gaussian through a nonlinear 64->2048->64 GELU adapter fitted on current-task pairs, and the parent re-estimates the covariance from the mapped QMC cloud (Sigma' = Cov(A_g(X))). For a nonlinear map Cov(Y) = Cov(Y,X) Sigma^{-1} Cov(X,Y) + Cov(Y - T(X)): the second term is a PSD curvature residual independent of the class's own shape, and adding it at every hop is an isotropising blur. C074 200ep P3 telemetry shows the stored old-class within-class trace grows x1.13 per hop (lebt_old_sig_trace 123.1 at t5 -> 686.3 at t19) while the between-class scatter grows only x1.03 per hop (85.9 -> 131.5), so the old-class field's SNR collapses 0.698 -> 0.192 and the stored covariance condition-number median falls 395 -> 80. In the L2-normalised Mahalanobis readout a flattened old correlation shape gives tr(P_c)/S = mean 1/lambda_i(C_c) -> 1, i.e. smaller quadratic distances on generic queries than the fresh, sharp newborn Gaussian (cond 300-700 from 900 memorised train features), so the newborn loses its own queries to old prototypes: newborn->old capture rises 13.4% (stage 1) -> 36.6% (stage 10) -> 50.2% (stage 17) (C074 200ep pgq_eval). The linear part of the push-forward (affine regression over the class's own Gaussian support) removes the curvature residual and keeps the stored shape under the local map.",
+ "candidate_code_sha": null,
+ "candidate_direction": "apg_long_horizon",
+ "candidate_hypothesis": "[direction E] APG long-horizon readout exposure and interaction with the A-map",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
-    "updated_utc": "2026-12-31T10:43:08Z"
+    "updated_utc": "2026-12-31T10:44:00Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,56 +32,29 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
-    "updated_utc": "2026-12-31T10:43:08Z"
+    "updated_utc": "2026-12-31T10:44:00Z"
    }
   }
  },
  "completed_cells": 2,
  "controller_error": null,
  "controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "controller_status": "ARCHIVING_10EP",
- "current_candidate": "C133",
- "current_cell_status": "COMPLETED",
+ "controller_status": "IMPLEMENTING_CANDIDATE",
+ "current_candidate": "C135",
+ "current_cell_status": "ARCHIVED",
  "current_error": null,
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
- "evidence_sync_status": "GENERATING",
- "heartbeat_utc": "2026-12-31T10:43:07Z",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-31T10:48:07Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
-      "updated_utc": "2026-12-31T10:43:08Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "b9e037fc78bfb655c2971eb7f00ecb0121d6a272",
-      "updated_utc": "2026-12-31T10:43:08Z"
-     }
-    }
-   },
-   "completed_cells": 2,
-   "current_candidate": "C133",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C135",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
@@ -92,7 +65,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": "C132",
-   "state": "10EP",
+   "state": "IMPLEMENTING",
    "total_cells": 2
   },
   "B": {
@@ -125,10 +98,10 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2026-12-31T10:41:33Z",
-  "candidate": "C134",
-  "decision_id": "D0154",
-  "evidence_commit": "228560c27d8d8dd14c043b990b3644d10af302db",
+  "at": "2026-12-31T10:44:00Z",
+  "candidate": "C133",
+  "decision_id": "D0155",
+  "evidence_commit": "b1aa526c15f9b4039bf73ee540ad5b88825590a1",
   "gate_pass": false,
   "gate_policy": "v4_dual_channel",
   "stage": "10ep",
@@ -142,21 +115,21 @@
   },
   "verdict": "GUARD_FAILED"
  },
- "last_updated_utc": "2026-12-31T10:43:22Z",
- "last_verified_evidence_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
- "last_verified_live_commit": "c54ab256192458cb60def77f62b79e8ed0d100c2",
- "last_verified_sync_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3cd84a318f8bd378459ce22847a0f1f5df1e57eb:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "last_updated_utc": "2026-12-31T10:48:27Z",
+ "last_verified_evidence_commit": "b1aa526c15f9b4039bf73ee540ad5b88825590a1",
+ "last_verified_live_commit": "b17cf98f04421a56d55ebd2f156730d7283413bf",
+ "last_verified_sync_commit": "b1aa526c15f9b4039bf73ee540ad5b88825590a1",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "schema_version": 1,
  "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22214,
- "snapshot_seq": 5219,
+ "snapshot_event_seq": 22236,
+ "snapshot_seq": 5220,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -170,5 +143,5 @@
   ]
  },
  "total_cells": 2,
- "worker_wakeup_requested": false
+ "worker_wakeup_requested": true
 }

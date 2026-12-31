@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T15:47:29Z
+Generated (snapshot): 2026-12-31T15:55:09Z
 
 ## Controller
 
@@ -13,14 +13,16 @@ Generated (snapshot): 2026-12-31T15:47:29Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-31T15:47:01Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T15:55:01Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `f87e31c03f4a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', 'c60d50f9a5039d8f96426d966ca12bf6d49f1650:refs/heads/autoresearch-live']' timed out after 300 seconds |
-| current_error (lane A mirror) | Command '['git', '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'push', '--quiet', 'https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git', 'c60d50f9a5039d8f96426d966ca12bf6d49f1650:refs/heads/autoresearch-live']' timed out after 300 seconds |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git efd7940fadc5a9431f70853ee1e29dfa8dc81a51:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git efd7940fadc5a9431f70853ee1e29dfa8dc81a51:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+ |
 
 ## Current candidate & experiment
 

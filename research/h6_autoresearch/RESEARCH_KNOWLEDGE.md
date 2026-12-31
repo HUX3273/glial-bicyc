@@ -12,17 +12,16 @@
 - C130 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=92599602ee7f | 因果: The boundary transport write re-estimates old-class covari | 干预: Stored old-class covariances self.covs and self.covs_raw writt | 变化: Sigma_c <- g Sigma_c^trans, Sigma_c^raw <- g Sig
 - C131 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=7f4e8d9ebcef | 因果: With the bypass released the anchor residual is absorbed t | 干预: Gate P_D (and forward map) of the routed new->old distiller D_ | 变化: P_D^(m) = (1-m) P_D + m I, D_g^(m)(x) = x + (D(x
 - C132 [stage10_failed|10ep:ALGORITHM_GATE_FAILED] sha=b193c62deb5d | 因果: At 200ep the newborn class Gaussian stored by create_distr | 干预: Newborn rows of self.means / self.covs / self.covs_raw written | 变化: mu_c^val = mean of two-view pooled f(x) over the
-- C133 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C134 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C133 [stage10_running|-] sha=b9e037fc78bf | 因果: Repeated nonlinear QMC push-forward of the stored old-clas | 干预: Second-moment write cov(A_g(X)) of the transported old-class G | 变化: Sigma_lin = Cov(Y,X) Sigma^{-1} Cov(X,Y) (affine
+- C134 [stage10_running|-] sha=43683b4154e3 | 因果: The APG old-class projection suppresses the CE+loss_ac fea | 干预: Old-class projector Q_eff Q_eff^T inside bicyc_lebt_apg.Appr._ | 变化: P_eff(s) = 0.975 I + 0.025 P_APG - 0.375 s Q_eff
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C129] C129 MGBR's sufficiency claim is falsified at 200ep: releasing only the identity-bypass Jacobian (I-P_D) of D_g after CE mastery w
-- [C129] C130 SCTW's hypothesis that rescaling the transported old-class covariance cohort to the measured feature-scale ratio restores 200
-- [C129] Do not re-submit C129's straight-through bypass-only gate (forward map and P_D gate unchanged) or a floor-constant tweak of it as
-- [C129] Do not re-submit C130's transported-cohort covariance trace gauge (SCTW) as a 200ep coverage fix: it was applied and worsened P3 (
+- [C131] C131 MGO's sufficiency claim is falsified at 200ep: opening the distiller gate P_D to identity after CE mastery was active (mgo_m_
+- [C131] C132 VSP's premise that a held-out 50-image validation-split newborn Gaussian is a safe replacement at short budgets is falsified
+- [C131] Do not re-submit C131's mastery-gated P_D opening (P_D^(m) = (1-m)P_D + mI, m(D) ramp) unchanged as a 200ep coverage fix: the gate
+- [C131] Do not re-submit C132's val-split newborn prototype replacement unchanged as a 10ep-safe estimator: P0.d_A_inc -1.0549 at 10ep wit
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C129] Is the residual 200ep coverage gap (after C129) removed by opening the distiller gate (C131) so the anchor becomes the official fr
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

@@ -37,18 +37,18 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C129 200ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C129 (MGBR, sha f994be89b379, parent C122 AVP on the C120 base; 200ep ALGORITHM_GATE_FAILED) and sibling C130 (SCTW, sha 92599602ee7f, 200ep ALGORITHM_GATE_FAILED). C129 is a genuine gate failure, not a crash: all six 2-seed mean deltas are positive (P0 d_A_inc +1.240, d_A_last +1.160, d_F_last +0.420; P3 +0.636, +0.250,"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C131 200ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C131 (MGO, sha 7f4e8d9ebcef, parent C120 with C122 AVP ported; 200ep ALGORITHM_GATE_FAILED) and sibling C132 (VSP, sha b193c62deb5d, 10ep ALGORITHM_GATE_FAILED). Both are genuine gate failures, not crashes. C131: all six 2-seed mean deltas are positive (P0 d_A_inc +1.377, d_A_last +1.890, d_F_last +1.810; P3 +0.796, +0.9"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
-- C122 (AVP, sha 4befe30fe9cf) 200ep for comparison: coverage P0 [6,6], P3 [8,11]; deltas P0 +1.020/+0.235/+1.175, P3 +0.030/-0.430/+3.920; 10ep formal pass (10/10, 16/20), 30ep Channel-B pass (9/10, 12/20). [ref: C128 200ep]
-- C129 200ep final deltas: P0 s0 [4.4, 1.5, 1.8, -2.2, 0.3, 3.3, 2.8, -2.1, 2.4, 0.3]; P0 s1 [-1.1, -2.5, 2.0, 1.1, 5.3, 6.8, 2.9, -6.2, 1.9, 0.5]; P3 s0 [12.8, 2.6, 7.4, 10.8, 4.0, -5.2, 2.2, -1.8, 1.0, -0.2, -2.2, 0.6, 4.2, -5.0, 3.8, -2.4, -1.8, -7.0, -0.4, -11.4]; P3 s1 [8.8, 3.6, 5.2, 10.6, 4.8, -7.6, 9.0, -1.8, -1.6, 0.8, -8.2, -4.2, 1.6, -3.0, 1.8, ... [ref: C129 200ep]
-- C129 one-boundary recovery (P3 s0): t16 diag 57.6 -> final 62.6; t18 diag 46.0 -> final 55.6 (B0 t18 diag 61.8 -> final 56.0); t19 diag = final 50.2 vs B0 61.6. [ref: C129 200ep]
-- C130 (SCTW, sha 92599602ee7f) 200ep ALGORITHM_GATE_FAILED: deltas P0 +0.902/-0.225/+0.640, P3 -0.485/-0.265/+3.700; coverage P0 [5,5]/10, P3 [11,13]/20; 30ep STAGE_PASSED via Channel B (P3 d_F_last -0.23, P3 coverage 12/20). [ref: C129 200ep]
-- Lineage 200ep references: C074 +0.90/-0.16/+0.83 (cov [6,6]/[9,10]); C122 +1.02/+0.24/+1.17 (cov [6,6]/[8,11]); C128 +1.08/+0.29/+0.83 (cov [6,5]/[10,11]); C120 (VPL only) -1.92/-11.46/-16.31 and -9.22/-11.30/-15.65. [ref: C129 200ep]
-- Source fact (base a12bb192 = C120 + harness, content-identical to 1777e158 in src/tests): D_g = LEBTSpectralTransport(distiller, P_D) with forward x + (D(x)-x) P_D, M_D = 0.15 + 0.85 core + 0.55 bridge, so on the ~52 non-discriminative modes M_D ~ 0.15 and D_g(x) = 0.85 x + 0.15 D(x); only L_new2old carries KD gradient into the backbone (lambda_bi 2.95, ... [ref: C129 200ep]
-- Source/data fact: bicyc.Appr.create_distributions builds each newborn class's mean/cov from the current task's training split (two-view pooled, shrink_cov(cov, 0.0), diag if strategy diag); data_loader builds a 10% per-class validation split (50 val / 450 train images per CIFAR-100 class, global labels) that the CE optimiser never sees; the deployed ... [ref: C129 200ep]
+- C131 200ep per-task final deltas: P3 s0 t10..t19 = -2.0/+0.6/+2.8/-4.4/+0.8/-1.8/-7.4/-15.2/-6.0/-20.6; P3 s1 = -3.8/-5.0/-0.4/-8.0/-0.8/+5.2/-8.4/-14.6/-14.2/-14.2; P0 s1 t7..t9 = -3.0/-0.9/-2.6. [ref: C131 200ep]
+- C132 (VSP, sha b193c62deb5d) 10ep ALGORITHM_GATE_FAILED: P0.d_A_inc -1.0549 (A_last +0.480, F_last +1.310, coverage 8/10); P3 +1.233/+2.320/+0.460, coverage 16/20. [ref: C131 200ep]
+- Lineage 200ep references: C074 +0.897/-0.160/+0.825 cov [6,6]/[9,10]; C122 +1.020/+0.235/+1.175 cov [6,6]/[8,11]; C128 +1.081/+0.285/+0.830 cov [6,5]/[10,11]; C129 +1.240/+1.160/+0.420 cov [8,7]/[10,10]; C130 +0.902/-0.225/+0.640 cov [5,5]/[11,13]; C120 (VPL only) -1.920/-11.465/-16.315 and -9.216/-11.300/-15.645. [ref: C131 200ep]
+- C074 200ep P3 s0 raw telemetry (autoresearch-evidence 5ad619ecc): lebt_old_sig_trace 123.1 (t5) -> 686.3 (t19), between_trace 85.9 -> 131.5, SNR 0.698 -> 0.192; stored covariance condition-number median 395 -> 80; newborn->old capture 13.4% (stage 1) -> 36.6% (10) -> 50.2% (17), stage 19 per-class margins -62.9/-15.1/+80.9/+3.3/+21.4; KD/CE feature-gradient ... [ref: C131 200ep]
+- Source fact: P_eff = 0.975 I + 0.025 P_APG - 0.375 Q_eff Q_eff^T is applied only to the CE + loss_ac feature gradient (features_cls); the only backbone-reaching KD term L_new2old is unrouted (features_kd identity view). Only L_new2old sends KD gradient into the backbone on LEBT-active tasks. [ref: C131 200ep]
+- Source fact: the readout P_c = inv(norm_cov(shrink_cov(cov_c,3))) is exactly invariant to a scalar multiple of cov_c, so only the correlation shape of each class covariance enters the score; scalar covariance gauges (C130 SCTW) cannot change the readout. [ref: C131 200ep]
+- Source fact: bicyc_lebt.Appr._adapt_routed and _adapt_unrouted_quadrature re-estimate each old-class covariance from the mapped QMC cloud (torch.cov(samples_new.t())); QMC-GC regenerates a moment-matched cloud (mean 0, cov I to 1e-3) from the stored Gaussian at every boundary. [ref: C131 200ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -57,46 +57,46 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- C125 ADG was near-neutral at 10ep (P0 identical to C122, P3 14-15/20) and did not lift the thin P3 coverage cell. [ref: C126 10ep]
-- C127 R2V was not active (empty op: r2v counters absent, metrics identical to C122); its hypothesis is untested, not falsified. [ref: C128 200ep]
-- C129 MGBR's sufficiency claim is falsified at 200ep: releasing only the identity-bypass Jacobian (I-P_D) of D_g after CE mastery was active (mgbr_release_frac_delta=0.93, dose floor reached) yet left terminal coverage at P0 [8,7]/10 and P3 [10,10]/20 with late-hop newborn diagonal deficits of 10-23pp. [ref: C129 200ep]
-- C130 SCTW's hypothesis that rescaling the transported old-class covariance cohort to the measured feature-scale ratio restores 200ep coverage is falsified at 200ep: the gauge was applied and P3 worsened (d_A_inc -0.485, d_A_last -0.265, coverage [11,13]). [ref: C129 200ep]
-- C128 SRDH's feature-scale dose on the anchor/cycle block (parent of this round) is not a 200ep coverage fix (active at s ~0.44-0.80, coverage 6/5 and 10/11). [ref: C129 200ep]
-- The C126/C127 premise that the deployed LEBT readout is bicyc_lebt.Appr._evaluate_raw_gate is false (patch_eval_official routes LEBT-active evaluation to bicyc.Appr.eval with TTFC two-view averaging). [ref: C129 200ep]
-- C129 MGBR was active at 200ep (93% of the releasing task's batches at the 0.2 dose floor) but did not move coverage; the straight-through gate leaves the forward map and the P_D gate unchanged, so the anchor residual is still absorbed through the 0.15-weighted distiller branch. [ref: C129 200ep]
+- : [ref: C037 10ep]
+- 9 [ref: C039 10ep]
+- < [ref: C094 10ep]
 - C130 SCTW was active at the boundary write but harmful on P3 mean metrics and coverage. [ref: C129 200ep]
-- The inherited H6-AR stack (C122 AVP boundary closure, C074 TTFC, QMC-GC transport, LEBT routing from t=5, APG old-class protection from t=6) stayed active in all C129/C130 200ep cells without preventing the late-task newborn diagonal collapse. [ref: C129 200ep]
+- C131 MGO's sufficiency claim is falsified at 200ep: opening the distiller gate P_D to identity after CE mastery was active (mgo_m_mean_delta 0.84, mgo_open_frac_delta 0.91, mgo_mastery_epochs 171, bypass_dim ~32) and improved the mean deltas and coverage relative to C122, yet terminal coverage stayed P0 [8,7]/10 and P3 [13,11]/20 with late-hop newborn ... [ref: C131 200ep]
+- C132 VSP's premise that a held-out 50-image validation-split newborn Gaussian is a safe replacement at short budgets is falsified at 10ep: P0.d_A_inc -1.0549 (coverage 8/10) while P3 improved (+1.233/+2.320/+0.460, 16/20). The estimator's sampling variance dominates at 10ep; its 200ep displacement claim remains untested. [ref: C131 200ep]
+- C131's expectation that the free-MLP anchor (m = 1) would recover the late-hop newborn diagonal toward B0 is falsified: at m = 1 for ~91% of batches the P3 late-hop diagonal is no better than the gated C122 parent (C131 P3 s0 t17..t19 -22.0/-23.2/-20.6 vs C122 -14.2/-19.6/-14.2). [ref: C131 200ep]
+- C131 MGO was fully active at 200ep (gate open 91% of batches, m_last 1.0) and moved the aggregate means (A_last +1.89 P0 / +0.98 P3; F_last +1.81 / +6.05) but left the hop-growing late-task newborn diagonal deficit and the coverage gate unchanged. [ref: C131 200ep]
+- C132 VSP was applied at 10ep and moved metrics (P3 means positive, P0 A_inc negative) but failed the screen on P0 A_inc. [ref: C131 200ep]
+- The inherited H6-AR stack (C122 AVP boundary closure, C074 TTFC, QMC-GC transport, LEBT routing from t=5, APG old-class projection from t=6, APG support prior) stayed active in every 200ep cell without preventing the state-side SNR collapse (0.70 -> 0.19) and the acquisition-channel double protection (KD/CE 0.38 -> 1.14). [ref: C131 200ep]
 
 ## Cross-experiment lessons
-- **R344 QMC-GC is a useful numerical foundation, not a complete solution.** R343 rejected persistent PGQ particle-cloud retention: it changed intermediate state geometry but produced essentially zero old-query decision/terminal-accuracy benefit over QMC-GC. The common deterministic, moment-whitened Gaussian cubature estimator had a separate positive ... [ref: legacy baseline/R3xx synthesis]
-- 融合 evolve 任务首次在 C009 失败后正确创建（C010），复盘与新候选在同一任务中完成。 [ref: C009 30ep]
-- Releasing a Jacobian factor is not the same as releasing the map: a straight-through gate on (I-P_D) leaves the forward map D_g and the 0.15-weighted distiller branch intact, so the anchor residual is re-absorbed by the learned distiller (D ~ 6.7x residual) and the pin persists through J_D; the causal object to change is the gate/forward map, not only the ... [ref: C129 200ep]
-- The newborn prototype estimate is a budget-dependent object: it is computed from training-split features that the CE optimiser memorises over 200 epochs, while queries come from unseen images; the 10% validation split already provided to the method is a held-out, zero-cost alternative whose gap to the training-split prototype can be measured directly ... [ref: C129 200ep]
-- Hop count rather than old-class count drives the P3 collapse (P0 t9 with 90 old classes is healthy, P3 t9 with 45 old classes already loses 5-10pp); protocol-level analyses should stratify by hops and by newborn-vs-old capture, not by task length alone. [ref: C129 200ep]
+- **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
+- 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
+- APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
+- Coverage failures with all six deltas positive (C125) show the 10ep P3 cell is decided by one or two tasks; mechanisms should shift the whole per-task profile rather than a narrow cell. [ref: C126 10ep]
+- A scalar multiple of a class covariance is invisible to the readout (norm_cov + shrink_cov are scale-equivariant): only the correlation shape matters, which explains why C130's covariance trace gauge was a readout no-op and why shape-level state changes are the right target. [ref: C131 200ep]
+- The 200ep state drift is measurable and gives direct observables: old-class SNR 0.698 -> 0.192, stored covariance condition-number median 395 -> 80, newborn->old capture 13.4% -> 50.2%, KD/CE ratio 0.38 -> 1.14, routed CE shrink 0.84, clip_scale 0.524 -> 0.090. [ref: C131 200ep]
+- Short-budget screening punishes variance-adding estimators: C132's 50-image val-split newborn Gaussian failed 10ep on P0 A_inc (-1.055) even though P3 improved; long-horizon-only corrections should be gated by a state observable that is exactly inactive at 10ep (e.g. mastery-integrated CE epochs D <= 10). [ref: C131 200ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
-- A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- What are the realised mastery-integrated epochs D at 10/30/200ep (i.e. how early does the task-local CE actually saturate)? [ref: C128 200ep]
-- How large is the training-split vs held-out validation-split prototype gap at 10/30/200ep relative to the val estimator's own noise floor, and does replacing the newborn prototype with the held-out estimate lift the newborn diagonal (C132)? [ref: C129 200ep]
-- Why does the newborn task's diagonal accuracy recover one boundary later (C129 P3 s0 t18 diag 46.0 -> final 55.6)? Is it the boundary transport of the newborn covariance (a state-side effect neither MGO nor VSP targets) or the backbone moving during the next task? [ref: C129 200ep]
-- Can the boundary-refit pairs (z_old(x), z_new(x)), also drawn from the training split, be biased by the same memorisation (C106/C114 tested pooled-view pairs, not held-out pairs)? [ref: C129 200ep]
+- Which diagnostics predict 10ep->30ep drop (terminal coverage, P0 vs P3 gap, long-horizon update-direction drift)? [ref: legacy baseline/R3xx synthesis]
+- Is the late-hop newborn collapse driven mainly by the stored old-class covariance shape (hop-cumulative curvature blur of the nonlinear push-forward) or by the acquisition-channel CE suppression (redundant old-class projection on top of a dominant anchor)? C133 and C134 test the two channels independently. [ref: C131 200ep]
+- How large is the per-boundary curvature residual tr(Cov(Y)-Sigma_lin)/tr(Cov(Y)) of the real 200ep adapter, and how much of the covariance flattening is curvature vs Jacobian magnitude? [ref: C131 200ep]
+- What is the realised KD/CE force ratio on the C122/C131 lineage at 200ep (C074 numbers 0.38 -> 1.14 are the H6-AR foundation without AVP/MGO)? [ref: C131 200ep]
+- Is the P3 30ep coverage shortfall (12/20 with all means positive) a mild version of the same hop-growing acquisition deficit, or a separate mechanism? [ref: C131 200ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- Do not modify readout, evaluation, B0, Gate, or protected files [ref: C039 10ep]
-- Do not re-submit C127 R2V as implemented (hook in bicyc_lebt.Appr._evaluate_raw_gate): the official runner's patch_eval_official bypasses that method on lebt_active tasks, so the mechanism is an empty op; any readout-side mechanism must target bicyc.Appr.eval. [ref: C128 200ep]
-- Do not treat a 10ep/30ep pass, positive aggregate deltas or active counters as long-horizon coverage success. [ref: C128 200ep]
-- Do not re-submit C129's straight-through bypass-only gate (forward map and P_D gate unchanged) or a floor-constant tweak of it as a 200ep coverage fix: it was active (93% of batches at the 0.2 floor) and coverage stayed P0 [8,7]/10, P3 [10,10]/20. [ref: C129 200ep]
-- Do not re-submit C130's transported-cohort covariance trace gauge (SCTW) as a 200ep coverage fix: it was applied and worsened P3 (d_A_inc -0.485, coverage [11,13]). [ref: C129 200ep]
+- 不要在 A/B 独立正式实验前合并 XPAS 与 pure-transport adapter fitting，也不要让一个候选依赖另一个候选的开关才能工作。 [ref: C040 10ep]
 - Do not re-submit C128 SRDH's feature-scale anchor dose (coverage 6/5 and 10/11) or C045/C083/C050 all-time bypass/gate edits (failed 10ep) unchanged. [ref: C129 200ep]
+- Do not re-submit C131's mastery-gated P_D opening (P_D^(m) = (1-m)P_D + mI, m(D) ramp) unchanged as a 200ep coverage fix: the gate was opened (mgo_m_mean_delta 0.84, mgo_open_frac_delta 0.91) and coverage stayed P0 [8,7]/10, P3 [13,11]/20; its mean-delta gains may only be combined with a mechanism that changes a different binding channel. [ref: C131 200ep]
+- Do not re-submit C132's val-split newborn prototype replacement unchanged as a 10ep-safe estimator: P0.d_A_inc -1.0549 at 10ep with a 50-image val split. [ref: C131 200ep]
+- Do not re-submit C129's straight-through bypass gate, C130's scalar covariance trace gauge (readout-invariant), C128's feature-scale anchor dose, C126's newborn covariance shape tempering, C125/C123 mean-side gauges or the readout score corrections (C124/C126/C071/C036/C046 family) unchanged. [ref: C131 200ep]
 
 ## Evidence index (knowledge_archive refs)
-- C119 -> knowledge_archive/C119.md
-- C120 -> knowledge_archive/C120.md
 - C121 -> knowledge_archive/C121.md
 - C122 -> knowledge_archive/C122.md
 - C123 -> knowledge_archive/C123.md
@@ -107,3 +107,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C128 -> knowledge_archive/C128.md
 - C129 -> knowledge_archive/C129.md
 - C130 -> knowledge_archive/C130.md
+- C131 -> knowledge_archive/C131.md
+- C132 -> knowledge_archive/C132.md

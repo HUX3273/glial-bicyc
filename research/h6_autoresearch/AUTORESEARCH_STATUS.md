@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T12:16:25Z
+Generated (snapshot): 2026-12-31T12:20:13Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **ARCHIVING_10EP** |
-| heartbeat_utc | 2026-12-31T12:12:44Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| controller_status | **RUNNING_30EP** |
+| heartbeat_utc | 2026-12-31T12:16:14Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b6db530ba825` |
+| last_verified_live_commit (previous) | `7a5ae5c0e34b` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,14 +26,14 @@ Generated (snapshot): 2026-12-31T12:16:25Z
 
 | field | value |
 |---|---|
-| current_candidate | **C135** |
+| current_candidate | **C136** |
 | parent_candidate | C120 |
-| candidate_code_sha | `edc747cb52b0b336ddd2fe0195e6792f65e40969` |
-| direction / hypothesis | state-side boundary moment transport: linearized (affine-regression) covariance  / The residual 200ep late-hop newborn deficit of the C122/C131 lineage is a hop-cumulative state-side pathology of the stored old-class Gaussian field created by  |
-| current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| candidate_code_sha | `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413` |
+| direction / hypothesis | acquisition-channel gradient routing: anchor-redundant protection release, activ / On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the  |
+| current_stage | 30ep |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T12:16:25Z", "candidate": "C135", "decision_id": "D0157", "evidence_commit": "45d5c7873bd86b1b7187b3deabb51e74bdb942c8", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.9064484126984134, "P0.d_A_last": 2.66, "P0.d_F_last": 1.4399999999999995, "P3.d_A_inc": 1.3249345844643798, "P3.d_A_last": 2.42, "P3.d_F_last": 0.7599999999999998}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2026-12-31T12:16:25Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C135 | 10ep | - |
+| A | True | 30EP | C136 | 30ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `edc747cb52b0` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `edc747cb52b0` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -235,22 +235,22 @@ Generated (snapshot): 2026-12-31T12:16:25Z
 | D0156 | 2026-12-31T12:09:08Z | C136 | 10ep | STAGE_PASSED | 6 | `838e0887266b` |
 | D0157 | 2026-12-31T12:16:25Z | C135 | 10ep | STAGE_PASSED | 6 | `45d5c7873bd8` |
 
-## Latest events (last 12 of 259)
+## Latest events (last 12 of 273)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22284 | 2026-12-31T12:15:22Z | STAGE_FINALIZED | C135 | 10ep | None | metrics_computed |
-| 22285 | 2026-12-31T12:15:34Z | PREPROMOTION_GUARD | C135 | 10ep | None | PASS |
-| 22286 | 2026-12-31T12:15:34Z | STATE_TRANSITION | C135 | 10ep | None | ARCHIVING_10EP |
-| 22287 | 2026-12-31T12:15:34Z | EVIDENCE_GENERATING | C135 | 10ep | None | GENERATING |
-| 22288 | 2026-12-31T12:15:41Z | EVIDENCE_LOCAL_VALIDATED | C135 | 10ep | None | LOCAL_VALIDATED |
-| 22289 | 2026-12-31T12:16:24Z | EVIDENCE_REMOTE_VERIFIED | C135 | 10ep | None | REMOTE_VERIFIED |
-| 22290 | 2026-12-31T12:16:25Z | EVIDENCE_ARCHIVED | C135 | 10ep | None | ARCHIVED |
-| 22291 | 2026-12-31T12:16:25Z | CELL_ARCHIVED | C135 | 10ep | P0_s0 | ARCHIVED |
-| 22292 | 2026-12-31T12:16:25Z | CELL_ARCHIVED | C135 | 10ep | P3_s0 | ARCHIVED |
-| 22293 | 2026-12-31T12:16:25Z | GATE_EVALUATED | C135 | 10ep | None | STAGE_PASSED |
-| 22294 | 2026-12-31T12:16:25Z | DECISION_RECORDED | C135 | 10ep | None | STAGE_PASSED |
-| 22295 | 2026-12-31T12:16:25Z | GATE_PASSED | C135 | 10ep | None | STAGE_PASSED |
+| 22298 | 2026-12-31T12:16:26Z | CANDIDATE_PROMOTED | C135 | 10ep | None | STAGE_PASSED |
+| 22299 | 2026-12-31T12:16:26Z | CELL_QUEUED | C135 | 30ep | P0_s0 | QUEUED |
+| 22300 | 2026-12-31T12:16:26Z | CELL_STARTED | C135 | 30ep | P0_s0 | RUNNING |
+| 22301 | 2026-12-31T12:16:26Z | CELL_QUEUED | C135 | 30ep | P3_s0 | QUEUED |
+| 22302 | 2026-12-31T12:16:26Z | CELL_STARTED | C135 | 30ep | P3_s0 | RUNNING |
+| 22303 | 2026-12-31T12:16:42Z | STAGE_STARTED | C135 | 30ep | None | RUNNING |
+| 22304 | 2026-12-31T12:16:42Z | CELL_QUEUED | C136 | 30ep | P0_s0 | QUEUED |
+| 22305 | 2026-12-31T12:16:42Z | CELL_STARTED | C136 | 30ep | P0_s0 | RUNNING |
+| 22306 | 2026-12-31T12:16:42Z | CELL_QUEUED | C136 | 30ep | P3_s0 | QUEUED |
+| 22307 | 2026-12-31T12:16:42Z | CELL_STARTED | C136 | 30ep | P3_s0 | RUNNING |
+| 22308 | 2026-12-31T12:17:00Z | STAGE_STARTED | C136 | 30ep | None | RUNNING |
+| 22309 | 2026-12-31T12:18:43Z | RESEARCH_MEMORY_SYNCED | C136 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

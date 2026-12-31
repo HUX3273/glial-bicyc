@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T19:27:33Z
+Generated (snapshot): 2026-12-31T19:30:25Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
-| controller_status | **ARCHIVING_200EP** |
-| heartbeat_utc | 2026-12-31T19:23:49Z |
-| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2026-12-31T19:27:19Z |
+| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `1c1ffcfe95f2` |
+| last_verified_live_commit (previous) | `f0194dd12f07` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,47 +26,45 @@ Generated (snapshot): 2026-12-31T19:27:33Z
 
 | field | value |
 |---|---|
-| current_candidate | **C136** |
+| current_candidate | **C137** |
 | parent_candidate | C120 |
-| candidate_code_sha | `9b87ed1cefcbf5fd7156f514e2e8c90f204ec413` |
-| direction / hypothesis | acquisition-channel gradient routing: anchor-redundant protection release, activ / On H6-AR's LEBT-active tasks the backbone feature tensor receives two gradient channels: the APG-routed acquisition gradient grad_z[CE + alpha loss_ac] and the  |
-| current_stage | 200ep |
-| current_protocol / seed | P3 / 1 |
-| cells completed / total | **4 / 4** |
-| current_cell_status | COMPLETED |
+| candidate_code_sha | `-` |
+| direction / hypothesis | open_direction / [direction F] New source-grounded mechanisms beyond the fixed directions |
+| current_stage | 10ep |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2026-12-31T17:15:51Z", "candidate": "C135", "decision_id": "D0160", "evidence_commit": "e6a6b828e30d68ab929a9c03960e68acedab04f8", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 0.9514206349206304, "P0.d_A_last": 0.045000000000001705, "P0.d_F_last": 0.9849999999999994, "P3.d_A_inc": -0.27196928391955666, "P3.d_A_last": -0.7550000000000026, "P3.d_F_last": 3.3499999999999996}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **GENERATING** |
-| last_verified_evidence_commit | `e6a6b828e30d` |
+| last_stage_gate | `{"at": "2026-12-31T19:28:09Z", "candidate": "C136", "decision_id": "D0161", "evidence_commit": "861a465b0accf96c27c9b2550ca9cee13bb8596f", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.001079365079356, "P0.d_A_last": 0.09000000000000341, "P0.d_F_last": 1.0099999999999998, "P3.d_A_inc": -0.007218141035085779, "P3.d_A_last": -0.379999999999999, "P3.d_F_last": 3.6849999999999987}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `861a465b0acc` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | C136 | 200ep | - |
+| A | True | IMPLEMENTING | C137 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (200ep)
+### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | COMPLETED | 1 | `9b87ed1cefcb` |  |
-| P0_s1 | P0 | 1 | COMPLETED | 1 | `9b87ed1cefcb` |  |
-| P3_s0 | P3 | 0 | COMPLETED | 1 | `9b87ed1cefcb` |  |
-| P3_s1 | P3 | 1 | COMPLETED | 1 | `9b87ed1cefcb` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `9b87ed1cefcb` |  |
 
 ## Recent candidate outcomes
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C129 | training-side routed anchor dynamics: post-saturation mastery-gated release of t | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.2403908730158761, "d_A_last": 1.160000 |
-| C130 | state-side boundary transport geometry: scale-consistent cohort covariance gauge | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9020892857142826, "d_A_last": -0.22499 |
 | C131 | training-side routed anchor map: mastery-gated opening of the distiller gate P_D | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.3766746031746067, "d_A_last": 1.890000 |
 | C132 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.0549) |
 | C133 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C134 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C135 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9514206349206304, "d_A_last": 0.045000 |
-| C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_running | STAGE_PASSED | STAGE_PASSED | - |  |
+| C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.001079365079356, "d_A_last": 0.0900000 |
+| C137 | open_direction | agent_waiting | - | - | - |  |
+| C138 | open_direction | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -223,13 +221,13 @@ Generated (snapshot): 2026-12-31T19:27:33Z
 | C135 | 200ep | SYNCED | True | `e6a6b828e30d` | 81 |
 | C135 | 30ep | SYNCED | True | `a07db27ed433` | 71 |
 | C136 | 10ep | SYNCED | True | `838e0887266b` | 71 |
+| C136 | 200ep | SYNCED | True | `861a465b0acc` | 81 |
 | C136 | 30ep | SYNCED | True | `4b99ca6133a3` | 71 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0151 | 2026-12-31T03:55:45Z | C132 | 10ep | ALGORITHM_GATE_FAILED | 5 | `4b0a2a615e38` |
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 | D0153 | 2026-12-31T08:59:47Z | C131 | 200ep | ALGORITHM_GATE_FAILED | 6 | `6762682c6f60` |
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
@@ -239,23 +237,24 @@ Generated (snapshot): 2026-12-31T19:27:33Z
 | D0158 | 2026-12-31T13:23:31Z | C135 | 30ep | STAGE_PASSED | 5 | `a07db27ed433` |
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 | D0160 | 2026-12-31T17:15:51Z | C135 | 200ep | ALGORITHM_GATE_FAILED | 4 | `e6a6b828e30d` |
+| D0161 | 2026-12-31T19:28:09Z | C136 | 200ep | ALGORITHM_GATE_FAILED | 4 | `861a465b0acc` |
 
-## Latest events (last 12 of 413)
+## Latest events (last 12 of 433)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22438 | 2026-12-31T19:20:08Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
-| 22439 | 2026-12-31T19:22:55Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
-| 22440 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C135 | 200ep | None | ERROR_RECOVERY |
-| 22441 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C135 | 200ep | None | RUNNING_200EP |
-| 22442 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C135 | 200ep | None | FINALIZING_200EP |
-| 22443 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P0_s0 | COMPLETED |
-| 22444 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P0_s1 | COMPLETED |
-| 22445 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P3_s0 | COMPLETED |
-| 22446 | 2026-12-31T19:27:33Z | CELL_COMPLETED | C136 | 200ep | P3_s1 | COMPLETED |
-| 22447 | 2026-12-31T19:27:33Z | STAGE_FINALIZED | C136 | 200ep | None | metrics_computed |
-| 22448 | 2026-12-31T19:27:33Z | STATE_TRANSITION | C136 | 200ep | None | ARCHIVING_200EP |
-| 22449 | 2026-12-31T19:27:33Z | EVIDENCE_GENERATING | C136 | 200ep | None | GENERATING |
+| 22458 | 2026-12-31T19:28:09Z | GATE_EVALUATED | C136 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 22459 | 2026-12-31T19:28:09Z | DECISION_RECORDED | C136 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 22460 | 2026-12-31T19:28:09Z | GATE_FAILED | C136 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 22461 | 2026-12-31T19:28:09Z | DECISION_PUBLISHED | C136 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 22462 | 2026-12-31T19:28:09Z | STATE_TRANSITION | C136 | 200ep | None | CREATING_NEXT_CANDIDATE |
+| 22463 | 2026-12-31T19:28:09Z | CANDIDATE_ARCHIVED | C136 | 200ep | None | ALGORITHM_GATE_FAILED |
+| 22464 | 2026-12-31T19:29:37Z | RESEARCH_MEMORY_SYNCED | C136 | 200ep | None | SYNCED |
+| 22465 | 2026-12-31T19:29:39Z | STATE_TRANSITION | C136 | 200ep | None | DESIGNING_CANDIDATE |
+| 22466 | 2026-12-31T19:29:40Z | STATE_TRANSITION | C136 | 200ep | None | IMPLEMENTING_CANDIDATE |
+| 22467 | 2026-12-31T19:29:40Z | CANDIDATE_CREATED | C137 | 10ep | None | created |
+| 22468 | 2026-12-31T19:29:45Z | EVOLVE_TASK_QUEUED | C137 | 10ep | None | WAITING |
+| 22469 | 2026-12-31T19:30:50Z | RESEARCH_MEMORY_SYNCED | C137 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

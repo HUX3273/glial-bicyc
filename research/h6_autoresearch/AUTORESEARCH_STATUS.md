@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T09:15:08Z
+Generated (snapshot): 2026-12-31T09:21:14Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T09:15:08Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T09:14:59Z |
-| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T09:17:29Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `7ce1f1ed1e5f` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `4686d9b339f7` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 6c3fa144453347d786c589dbe9c8856684c0ab33:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -233,12 +233,10 @@ Generated (snapshot): 2026-12-31T09:15:08Z
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 | D0153 | 2026-12-31T08:59:47Z | C131 | 200ep | ALGORITHM_GATE_FAILED | 6 | `6762682c6f60` |
 
-## Latest events (last 12 of 120)
+## Latest events (last 12 of 122)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22145 | 2026-12-31T09:01:56Z | STATE_TRANSITION | C131 | 200ep | None | DESIGNING_CANDIDATE |
-| 22146 | 2026-12-31T09:01:56Z | STATE_TRANSITION | C131 | 200ep | None | IMPLEMENTING_CANDIDATE |
 | 22147 | 2026-12-31T09:01:56Z | CANDIDATE_CREATED | C133 | 10ep | None | created |
 | 22148 | 2026-12-31T09:01:57Z | AGENT_OUTPUT_REJECTED | C133 | 10ep | None | INVALID |
 | 22149 | 2026-12-31T09:03:50Z | RESEARCH_MEMORY_SYNCED | C133 | 10ep | None | SYNCED |
@@ -249,6 +247,8 @@ Generated (snapshot): 2026-12-31T09:15:08Z
 | 22154 | 2026-12-31T09:06:37Z | EVOLVE_TASK_WAITING | C133 | 10ep | None | WAITING |
 | 22155 | 2026-12-31T09:07:16Z | LIVE_SYNC_VERIFIED | C133 | 10ep | None | SYNCED |
 | 22156 | 2026-12-31T09:14:37Z | LIVE_SYNC_PENDING | C133 | 10ep | None | SYNC_PENDING |
+| 22157 | 2026-12-31T09:21:14Z | EVOLVE_TASK_WAITING | C133 | 10ep | None | WAITING |
+| 22158 | 2026-12-31T09:21:14Z | LIVE_SYNC_VERIFIED | C133 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

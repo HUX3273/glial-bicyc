@@ -165,6 +165,28 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C135 LCT-A: linearized (affine-regression) covariance transport of the
+    # stored old-class Gaussians at each task boundary.  The parent re-estimates
+    # the transported covariance from the nonlinear QMC push-forward
+    # cov(A_g(X)); for a nonlinear map that includes a PSD curvature residual
+    # Cov(Y - T(X)) which blurs the stored correlation shape toward isotropy at
+    # every hop.  The flag replaces the second-moment write by the
+    # affine-regression (linear) push-forward cov(Y,X) cov(X)^{-1} cov(X,Y),
+    # blended with the parent covariance by a mastery-derived quadratic ramp
+    # g(D) = min(1, (D/20)^2) with NO dead zone (strictly positive for D > 0).
+    # Appended last to preserve positional dataclass layout.
+    use_linearized_cov_transport: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

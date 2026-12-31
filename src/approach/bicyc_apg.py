@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c135_lct
 
 from approach.apg_geometry import (
     APG,
@@ -968,6 +969,11 @@ class Appr(OfficialAppr):
                         self._glia40.prepare_gradients(
                             self, cls_loss, kd_loss, flat_params, batch_idx)
                     total_loss.backward()
+                    # C135 LCT-A: per-batch mastery observation (state observable
+                    # only; inert unless the H6-AR LCT flag is on).
+                    _lct_mcfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                    if h6_c135_lct.flag_enabled(_lct_mcfg):
+                        h6_c135_lct.observe_mastery(self, cls_loss)
                     self._apg_capture_gradients(
                         param_groups, batch_idx, len(trn_loader)
                     )

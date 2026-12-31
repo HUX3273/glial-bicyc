@@ -60,6 +60,8 @@ from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import h6_c120_vpl
+from approach import h6_c122_avp
+from approach import h6_c135_lct
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -529,6 +531,26 @@ class Appr(OfficialAppr):
             self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
+        # C135 LCT-A: reset the per-task mastery state (inert unless the H6-AR
+        # flag use_linearized_cov_transport is on).  B is the number of batches
+        # per epoch so D is a bounded mastery-epoch count (<= nepochs).
+        _lct_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c135_lct.flag_enabled(_lct_cfg):
+            try:
+                _lct_B = 1
+                if hasattr(trn_loader, "__len__"):
+                    try:
+                        _lct_B = max(1, int(len(trn_loader)))
+                    except Exception:
+                        _lct_B = 1
+                if _lct_B <= 1:
+                    _lct_ds = getattr(trn_loader, "dataset", None)
+                    _lct_bs = int(getattr(trn_loader, "batch_size", 0) or 0)
+                    if _lct_ds is not None and _lct_bs > 0:
+                        _lct_B = max(1, int(len(_lct_ds)) // _lct_bs)
+                h6_c135_lct.reset_task(self, _lct_B)
+            except Exception as _lct_e:          # diagnostics never break training
+                print(f"[c135-lct] reset skipped: {_lct_e!r}", flush=True)
 
     # ---------------------------------------------------------------- hook 3
     def _task_scale(self, t):
@@ -816,10 +838,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, None, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -838,6 +875,10 @@ class Appr(OfficialAppr):
                 _shapes = []
                 _jit = 0
                 _fb = 0
+                _lct_cfg_u = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                _lct_on_u = h6_c135_lct.flag_enabled(_lct_cfg_u)
+                _lct_blend_u = h6_c135_lct.mastery_blend(self) if _lct_on_u else 0.0
+                _lct_stats_u = []
                 for c in range(self.means.size(0)):
                     samples_new, _pmeta = _pgq.map_class(
                         c, old_means[c], old_covs[c], adapter, self.device)
@@ -845,14 +886,24 @@ class Appr(OfficialAppr):
                     _jit += int(float(_pmeta.get("jitter", 0.0)) > 0.0)
                     _fb += int(bool(_pmeta.get("fallback")))
                     mu_new = samples_new.mean(0)
-                    cov_new = torch.cov(samples_new.T)
-                    cov_new = self.shrink_cov(cov_new, self.shrink)
+                    cov_raw_new = torch.cov(samples_new.T)
+                    if _lct_on_u and _lct_blend_u > 0.0:
+                        _lct_cov, _lct_st = h6_c135_lct.transported_covariance(
+                            _pgq, old_means[c], old_covs[c], samples_new, _lct_blend_u)
+                        if _lct_cov is not None:
+                            cov_raw_new = _lct_cov
+                            _lct_stats_u.append(_lct_st)
+                        else:
+                            self._lct_fallback = int(getattr(self, "_lct_fallback", 0)) + 1
+                    cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
                     self.means[c] = mu_new
                     self.covs[c] = cov_new
                     # Official unwrapped path does not refresh covs_raw; keep
                     # that exact semantics here (no new state-write behaviour).
+                if _lct_on_u and _lct_blend_u > 0.0:
+                    h6_c135_lct.record_boundary(self, _lct_stats_u, _lct_blend_u)
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),
                     "n_seen": int(self.means.size(0)),
@@ -1030,6 +1081,15 @@ class Appr(OfficialAppr):
                            os.path.join(mdir, f"task{int(t)}_model.pth"))
             except Exception as exc:
                 print("[model-save] failed:", repr(exc), flush=True)
+        # C135 LCT-A: per-task boundary-transport telemetry (diagnostic only).
+        _lct_cfg2 = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c135_lct.flag_enabled(_lct_cfg2):
+            try:
+                _lct_emit = getattr(self, "_apg_emit", None)
+                if _lct_emit is not None:
+                    _lct_emit(h6_c135_lct.telemetry_record(self, int(t)))
+            except Exception as _lct_e:
+                print(f"[c135-lct] telemetry skipped: {_lct_e!r}", flush=True)
         return out
 
     # ------------------------------------------------------------------------
@@ -1479,10 +1539,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, ctl.P_A, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -1520,6 +1595,10 @@ class Appr(OfficialAppr):
             if self.adaptation_strategy in ("full", "diag"):
                 _t0 = time.time() if _pgq is not None else 0.0
                 _pgq_shapes, _pgq_jit, _pgq_fb = [], 0, 0
+                _lct_cfg_r = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                _lct_on_r = h6_c135_lct.flag_enabled(_lct_cfg_r)
+                _lct_blend_r = h6_c135_lct.mastery_blend(self) if _lct_on_r else 0.0
+                _lct_stats_r = []
                 for c in range(self.means.size(0)):
                     if _pgq is not None:
                         # R341: PGQ persistent cloud or matched QMC-GC
@@ -1536,6 +1615,14 @@ class Appr(OfficialAppr):
                         samples_new = A_g(samples)
                     mu_new = samples_new.mean(0)
                     cov_raw_new = torch.cov(samples_new.t())
+                    if _lct_on_r and _lct_blend_r > 0.0 and _pgq is not None:
+                        _lct_cov, _lct_st = h6_c135_lct.transported_covariance(
+                            _pgq, old_means[c], old_covs[c], samples_new, _lct_blend_r)
+                        if _lct_cov is not None:
+                            cov_raw_new = _lct_cov
+                            _lct_stats_r.append(_lct_st)
+                        else:
+                            self._lct_fallback = int(getattr(self, "_lct_fallback", 0)) + 1
                     cov_new = self.shrink_cov(cov_raw_new, self.shrink)
                     if self.adaptation_strategy == "diag":
                         cov_new = torch.diag(torch.diag(cov_new))
@@ -1610,6 +1697,8 @@ class Appr(OfficialAppr):
                             "mu_src": [round(float(x), 5) for x in old_means[c]],
                             "mu_tgt": [round(float(x), 5) for x in mu_new],
                         })
+            if _lct_on_r and _lct_blend_r > 0.0:
+                h6_c135_lct.record_boundary(self, _lct_stats_r, _lct_blend_r)
             if _pgq is not None:
                 _pgq.record_task(int(t), "adapt", {
                     "n_old": int(self.means.size(0)),

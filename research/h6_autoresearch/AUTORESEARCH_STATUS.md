@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T10:25:13Z
+Generated (snapshot): 2026-12-31T10:30:57Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T10:25:13Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2026-12-31T10:25:05Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T10:27:36Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `6d7e437cea6a` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `c54ab2561924` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git b72c47d496d727ad35d5fff1fad7583d2f3b04fa:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -233,11 +233,10 @@ Generated (snapshot): 2026-12-31T10:25:13Z
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 | D0153 | 2026-12-31T08:59:47Z | C131 | 200ep | ALGORITHM_GATE_FAILED | 6 | `6762682c6f60` |
 
-## Latest events (last 12 of 147)
+## Latest events (last 12 of 148)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22172 | 2026-12-31T09:58:06Z | CELL_STARTED | C134 | 10ep | P0_s0 | RUNNING |
 | 22173 | 2026-12-31T09:58:06Z | CELL_QUEUED | C134 | 10ep | P3_s0 | QUEUED |
 | 22174 | 2026-12-31T09:58:06Z | CELL_STARTED | C134 | 10ep | P3_s0 | RUNNING |
 | 22175 | 2026-12-31T09:58:22Z | STAGE_STARTED | C134 | 10ep | None | RUNNING |
@@ -249,6 +248,7 @@ Generated (snapshot): 2026-12-31T10:25:13Z
 | 22181 | 2026-12-31T10:07:14Z | RESEARCH_MEMORY_SYNC_PENDING | C134 | 10ep | None | SYNC_PENDING |
 | 22182 | 2026-12-31T10:15:34Z | RESEARCH_MEMORY_SYNCED | C134 | 10ep | None | SYNCED |
 | 22183 | 2026-12-31T10:19:05Z | LIVE_SYNC_PENDING | C134 | 10ep | None | SYNC_PENDING |
+| 22184 | 2026-12-31T10:30:57Z | LIVE_SYNC_VERIFIED | C134 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

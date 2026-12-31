@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T16:21:35Z
+Generated (snapshot): 2026-12-31T16:25:37Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T16:21:35Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-31T16:21:33Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T16:23:33Z |
+| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `66a55357a653` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `b3ad96000150` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 20ce10b6ec9806158e4b6cb47bee6d61febd4308:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -241,11 +241,10 @@ Generated (snapshot): 2026-12-31T16:21:35Z
 | D0158 | 2026-12-31T13:23:31Z | C135 | 30ep | STAGE_PASSED | 5 | `a07db27ed433` |
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 
-## Latest events (last 12 of 357)
+## Latest events (last 12 of 358)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22382 | 2026-12-31T14:23:00Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 | 22383 | 2026-12-31T14:26:10Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
 | 22384 | 2026-12-31T14:33:19Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 | 22385 | 2026-12-31T14:40:32Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
@@ -257,6 +256,7 @@ Generated (snapshot): 2026-12-31T16:21:35Z
 | 22391 | 2026-12-31T16:03:13Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
 | 22392 | 2026-12-31T16:16:09Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 | 22393 | 2026-12-31T16:19:04Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
+| 22394 | 2026-12-31T16:25:37Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

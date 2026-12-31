@@ -139,5 +139,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C130 | C120 | state-side boundary transport geometry: scale-consistent cohort covariance gauge | stage200_failed | `92599602ee7f` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C130.md | `24afb4db5058` |
 | C131 | C120 | training-side routed anchor map: mastery-gated opening of the distiller gate P_D | stage200_failed | `7f4e8d9ebcef` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C131.md | `340d5ea758e5` |
 | C132 | C120 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | `b193c62deb5d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C132.md | `4b0a2a615e38` |
-| C133 | C120 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
-| C134 | C120 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C133 | C120 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_running | `b9e037fc78bf` | - | - | - | knowledge_archive/C133.md | `-` |
+| C134 | C120 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_running | `43683b4154e3` | - | - | - | knowledge_archive/C134.md | `-` |

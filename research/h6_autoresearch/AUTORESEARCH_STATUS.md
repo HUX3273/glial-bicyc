@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T09:48:37Z
+Generated (snapshot): 2026-12-31T09:55:34Z
 
 ## Controller
 
@@ -13,28 +13,28 @@ Generated (snapshot): 2026-12-31T09:48:37Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T09:48:32Z |
-| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T09:52:02Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `faedec6a5f2a` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ad1169718a4330fdc2b567bad513b9221dab2ba8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6fee593a0deed7655f726f5960c9299b04b790d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ad1169718a4330fdc2b567bad513b9221dab2ba8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6fee593a0deed7655f726f5960c9299b04b790d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C133** |
+| current_candidate | **C131** |
 | parent_candidate | C120 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | lebt_basis_geometry / [direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation) |
-| current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
+| candidate_code_sha | `7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c` |
+| direction / hypothesis | training-side routed anchor map: mastery-gated opening of the distiller gate P_D / At long budgets the routed new->old anchor L_new2old = mean ||D_g(z_new) - z_old||^2 pins the backbone not only through the identity bypass (I - P_D) that C129  |
+| current_stage | 200ep |
+| current_protocol / seed | P3 / 1 |
+| cells completed / total | **4 / 4** |
 | current_cell_status | ARCHIVED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T08:59:47Z", "candidate": "C131", "decision_id": "D0153", "evidence_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.3766746031746067, "P0.d_A_last": 1.8900000000000041, "P0.d_F_last": 1.8100000000000005, "P3.d_A_inc": 0.7960537165363029, "P3.d_A_last": 0.9800000000000004, "P3.d_F_last": 6.045}, "verdict": "ALGORITHM_GATE_FAILED"}` |
@@ -45,15 +45,17 @@ Generated (snapshot): 2026-12-31T09:48:37Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C133 | 10ep | - |
+| A | True | POSTMORTEM | C131 | 200ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (200ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `32e8ad6e78a4` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `32e8ad6e78a4` |  |
+| P0_s0 | P0 | 0 | ARCHIVED | 2 | `7f4e8d9ebcef` |  |
+| P0_s1 | P0 | 1 | ARCHIVED | 2 | `7f4e8d9ebcef` |  |
+| P3_s0 | P3 | 0 | ARCHIVED | 2 | `7f4e8d9ebcef` |  |
+| P3_s1 | P3 | 1 | ARCHIVED | 2 | `7f4e8d9ebcef` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +67,8 @@ Generated (snapshot): 2026-12-31T09:48:37Z
 | C130 | state-side boundary transport geometry: scale-consistent cohort covariance gauge | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9020892857142826, "d_A_last": -0.22499 |
 | C131 | training-side routed anchor map: mastery-gated opening of the distiller gate P_D | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.3766746031746067, "d_A_last": 1.890000 |
 | C132 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.0549) |
-| C133 | lebt_basis_geometry | agent_waiting | - | - | - |  |
-| C134 | lebt_basis_geometry | agent_waiting | - | - | - |  |
+| C133 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_running | - | - | - |  |
+| C134 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -233,12 +235,10 @@ Generated (snapshot): 2026-12-31T09:48:37Z
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 | D0153 | 2026-12-31T08:59:47Z | C131 | 200ep | ALGORITHM_GATE_FAILED | 6 | `6762682c6f60` |
 
-## Latest events (last 12 of 125)
+## Latest events (last 12 of 127)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22150 | 2026-12-31T09:04:20Z | EVIDENCE_REMOTE_VERIFIED | C131 | 200ep | None | REMOTE_VERIFIED |
-| 22151 | 2026-12-31T09:04:20Z | EVIDENCE_ARCHIVED | C131 | 200ep | None | ARCHIVED |
 | 22152 | 2026-12-31T09:04:36Z | EVOLVE_TASK_QUEUED | C133 | 10ep | None | WAITING |
 | 22153 | 2026-12-31T09:06:35Z | RESEARCH_MEMORY_SYNCED | C133 | 10ep | None | SYNCED |
 | 22154 | 2026-12-31T09:06:37Z | EVOLVE_TASK_WAITING | C133 | 10ep | None | WAITING |
@@ -249,6 +249,8 @@ Generated (snapshot): 2026-12-31T09:48:37Z
 | 22159 | 2026-12-31T09:24:26Z | LIVE_SYNC_PENDING | C133 | 10ep | None | SYNC_PENDING |
 | 22160 | 2026-12-31T09:32:58Z | LIVE_SYNC_VERIFIED | C133 | 10ep | None | SYNCED |
 | 22161 | 2026-12-31T09:44:03Z | LIVE_SYNC_PENDING | C133 | 10ep | None | SYNC_PENDING |
+| 22162 | 2026-12-31T09:55:33Z | RESEARCH_MEMORY_SYNC_PENDING | C133 | 10ep | None | SYNC_PENDING |
+| 22163 | 2026-12-31T09:55:34Z | POSTMORTEM_RECORDED | C131 | 200ep | None | KNOWLEDGE_APPENDED |
 
 ## Next planned transition / notes
 

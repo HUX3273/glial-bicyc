@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "lebt_basis_geometry",
- "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
+ "candidate_code_sha": "7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c",
+ "candidate_direction": "training-side routed anchor map: mastery-gated opening of the distiller gate P_D",
+ "candidate_hypothesis": "At long budgets the routed new->old anchor L_new2old = mean ||D_g(z_new) - z_old||^2 pins the backbone not only through the identity bypass (I - P_D) that C129 released, but also through the distiller gate P_D itself. On the ~52 non-discriminative complement modes D_g(x) = 0.85 x + 0.15 D(x), so once the bypass is released the whole anchor residual must still be absorbed by the 0.15-weighted distiller branch: D(z_new) ~ (z_old - 0.85 z_new)/0.15 ~ 6.7x the residual, its input Jacobian J_D grows by the same factor, and the anchor's backbone gradient keeps the term 0.15 J_D^T (D_g(z_new) - z_old) ~ O(1) even when the bypass factor m -> 0 (C129 200ep telemetry: release active in 93% of batches, dose at the 0.2 floor, yet the P3 late-hop newborn diagonal delta stayed -10..-23pp). C129's own failure therefore identifies the binding channel as the gate P_D of the map, not the bypass Jacobian: opening the gate itself after CE mastery, P_D^(m) = (1-m) P_D + m I, turns D_g into the official free-MLP distiller at m = 1 (D_g(x) = D(x), backbone gradient J_D^T (D(z_new) - z_old) -> 0 as D fits), so the distiller absorbs the frame drift with O(1) weights while the backbone is no longer pinned. The opening is a function of the task's own mastery-integrated training time D with a dead zone D <= 10 mastery-epochs, which makes the 10ep regime an exact bit-identical no-op and activates only the long post-saturation phase the hypothesis targets.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -114,35 +114,154 @@
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ad1169718a4330fdc2b567bad513b9221dab2ba8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "completed_cells": 4,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6fee593a0deed7655f726f5960c9299b04b790d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
  "controller_status": "IMPLEMENTING_CANDIDATE",
- "current_candidate": "C133",
+ "current_candidate": "C131",
  "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ad1169718a4330fdc2b567bad513b9221dab2ba8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6fee593a0deed7655f726f5960c9299b04b790d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "current_protocol": "P3",
- "current_seed": 0,
- "current_stage": "10ep",
+ "current_seed": 1,
+ "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2026-12-31T09:52:02Z",
+ "heartbeat_utc": "2026-12-31T09:55:32Z",
  "lanes": {
   "A": {
-   "cells": {},
-   "completed_cells": 0,
-   "current_candidate": "C133",
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T03:53:18Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "ARCHIVED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T03:53:18Z"
+     }
+    },
+    "200ep": {
+     "P0_s0": {
+      "attempt": 2,
+      "cell_id": "P0_s0",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "200ep",
+      "state": "ARCHIVED",
+      "trial_sha": "7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c",
+      "updated_utc": "2026-12-31T08:59:47Z"
+     },
+     "P0_s1": {
+      "attempt": 2,
+      "cell_id": "P0_s1",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P0",
+      "seed": 1,
+      "stage": "200ep",
+      "state": "ARCHIVED",
+      "trial_sha": "7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c",
+      "updated_utc": "2026-12-31T08:59:47Z"
+     },
+     "P3_s0": {
+      "attempt": 2,
+      "cell_id": "P3_s0",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "200ep",
+      "state": "ARCHIVED",
+      "trial_sha": "7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c",
+      "updated_utc": "2026-12-31T08:59:47Z"
+     },
+     "P3_s1": {
+      "attempt": 2,
+      "cell_id": "P3_s1",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P3",
+      "seed": 1,
+      "stage": "200ep",
+      "state": "ARCHIVED",
+      "trial_sha": "7f4e8d9ebcefb4ea68c31b87a91651b57e2b892c",
+      "updated_utc": "2026-12-31T08:59:47Z"
+     }
+    },
+    "30ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "ARCHIVED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T04:57:30Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "ARCHIVED",
+      "trial_sha": "32e8ad6e78a45b1c573e73b5e675eeb9768ecf39",
+      "updated_utc": "2026-12-31T04:57:30Z"
+     }
+    }
+   },
+   "completed_cells": 4,
+   "current_candidate": "C131",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": "10ep",
+   "current_stage": "200ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C131_01_2ea3bf73",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-31T08:59:47Z",
+    "candidate": "C131",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v4_dual_channel",
+    "stage": "200ep",
+    "vector": {
+     "P0.d_A_inc": 1.3766746031746067,
+     "P0.d_A_last": 1.8900000000000041,
+     "P0.d_F_last": 1.8100000000000005,
+     "P3.d_A_inc": 0.7960537165363029,
+     "P3.d_A_last": 0.9800000000000004,
+     "P3.d_F_last": 6.045
+    },
+    "verdict": "ALGORITHM_GATE_FAILED"
+   },
    "pending_postmortem": "C132",
-   "state": "IMPLEMENTING",
-   "total_cells": 2
+   "state": "POSTMORTEM",
+   "total_cells": 4
   },
   "B": {
    "cells": {},
@@ -191,11 +310,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-31T09:52:10Z",
+ "last_updated_utc": "2026-12-31T09:55:54Z",
  "last_verified_evidence_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
  "last_verified_live_commit": "faedec6a5f2ad76c4bcee56ab5f638353fcedbc3",
  "last_verified_sync_commit": "6762682c6f6058da4f792c3d7dc0d8638194e933",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ad1169718a4330fdc2b567bad513b9221dab2ba8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6fee593a0deed7655f726f5960c9299b04b790d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -204,8 +323,8 @@
  "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "schema_version": 1,
  "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22161,
- "snapshot_seq": 5204,
+ "snapshot_event_seq": 22163,
+ "snapshot_seq": 5205,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -218,6 +337,6 @@
    0
   ]
  },
- "total_cells": 2,
+ "total_cells": 4,
  "worker_wakeup_requested": false
 }

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T10:47:57Z
+Generated (snapshot): 2026-12-31T10:51:21Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T10:47:57Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T10:43:07Z |
-| heartbeat freshness | **FRESH** (age 20 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T10:48:07Z |
+| heartbeat freshness | **FRESH** (age 15 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `b17cf98f0442` |
+| last_verified_live_commit (previous) | `c6681e4a79cc` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -233,11 +233,10 @@ Generated (snapshot): 2026-12-31T10:47:57Z
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
 
-## Latest events (last 12 of 200)
+## Latest events (last 12 of 201)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22225 | 2026-12-31T10:44:01Z | STATE_TRANSITION | C133 | 10ep | None | CREATING_NEXT_CANDIDATE |
 | 22226 | 2026-12-31T10:44:01Z | CANDIDATE_ARCHIVED | C133 | 10ep | None | GUARD_FAILED |
 | 22227 | 2026-12-31T10:46:35Z | RESEARCH_MEMORY_SYNCED | C133 | 10ep | None | SYNCED |
 | 22228 | 2026-12-31T10:46:59Z | EVIDENCE_REMOTE_VERIFIED | C133 | 10ep | None | REMOTE_VERIFIED |
@@ -249,6 +248,7 @@ Generated (snapshot): 2026-12-31T10:47:57Z
 | 22234 | 2026-12-31T10:47:06Z | EVOLVE_TASK_QUEUED | C135 | 10ep | None | WAITING |
 | 22235 | 2026-12-31T10:47:57Z | LIVE_SYNC_VERIFIED | C135 | 10ep | None | SYNCED |
 | 22236 | 2026-12-31T10:48:26Z | RESEARCH_MEMORY_SYNCED | C135 | 10ep | None | SYNCED |
+| 22237 | 2026-12-31T10:48:28Z | EVOLVE_TASK_WAITING | C135 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

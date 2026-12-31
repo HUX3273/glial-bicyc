@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T18:20:46Z
+Generated (snapshot): 2026-12-31T18:27:43Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T18:20:46Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **CREATING_NEXT_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T18:20:43Z |
-| heartbeat freshness | **FRESH** (age 3 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T18:23:43Z |
+| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `4b6ee541976d` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `11b15058c719` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 5cf6e0b3717e67d655647d66620a52382f69f057:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -241,11 +241,10 @@ Generated (snapshot): 2026-12-31T18:20:46Z
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 | D0160 | 2026-12-31T17:15:51Z | C135 | 200ep | ALGORITHM_GATE_FAILED | 4 | `e6a6b828e30d` |
 
-## Latest events (last 12 of 394)
+## Latest events (last 12 of 395)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22419 | 2026-12-31T17:15:51Z | GATE_FAILED | C135 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 22420 | 2026-12-31T17:15:51Z | DECISION_PUBLISHED | C135 | 200ep | None | ALGORITHM_GATE_FAILED |
 | 22421 | 2026-12-31T17:15:51Z | STATE_TRANSITION | C135 | 200ep | None | CREATING_NEXT_CANDIDATE |
 | 22422 | 2026-12-31T17:15:51Z | CANDIDATE_ARCHIVED | C135 | 200ep | None | ALGORITHM_GATE_FAILED |
@@ -257,6 +256,7 @@ Generated (snapshot): 2026-12-31T18:20:46Z
 | 22428 | 2026-12-31T17:56:04Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
 | 22429 | 2026-12-31T18:00:29Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
 | 22430 | 2026-12-31T18:09:06Z | LIVE_SYNC_PENDING | C135 | 200ep | None | SYNC_PENDING |
+| 22431 | 2026-12-31T18:27:43Z | LIVE_SYNC_VERIFIED | C135 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

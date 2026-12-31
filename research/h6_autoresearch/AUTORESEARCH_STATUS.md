@@ -5,18 +5,18 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T05:10:55Z
+Generated (snapshot): 2026-12-31T05:18:52Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `63113099da41485bb7628aa6fa08967f` |
+| controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RECOVERING** |
-| heartbeat_utc | 2026-12-31T05:10:55Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T05:18:52Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `76682e3a7c96` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
@@ -33,7 +33,7 @@ Generated (snapshot): 2026-12-31T05:10:55Z
 | current_stage | 200ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 0** |
-| current_cell_status | RUNNING |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2026-12-31T04:57:30Z", "candidate": "C131", "decision_id": "D0152", "evidence_commit": "a98cd6f114327459c3f2e2e60d605693c90556fb", "gate_pass": true, "gate_policy": "v4_dual_channel", "reasons": ["Channel B tail exploration pass (formal Channel A unmet: P3.d_F_last not > 0 (-0.3700); coverage P3 seed0 12/20 < 16/20 (80%))"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.0931507936507856, "P0.d_A_last": 1.509999999999998, "P0.d_F_last": 0.34999999999999964, "P3.d_A_inc": 0.8376763519847898, "P3.d_A_last": 1.3099999999999987, "P3.d_F_last": -0.3699999999999992}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -56,7 +56,7 @@ Generated (snapshot): 2026-12-31T05:10:55Z
 | C128 | open_direction | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.0813214285714352, "d_A_last": 0.285000 |
 | C129 | training-side routed anchor dynamics: post-saturation mastery-gated release of t | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.2403908730158761, "d_A_last": 1.160000 |
 | C130 | state-side boundary transport geometry: scale-consistent cohort covariance gauge | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9020892857142826, "d_A_last": -0.22499 |
-| C131 | training-side routed anchor map: mastery-gated opening of the distiller gate P_D | stage200_verify_retry | STAGE_PASSED | STAGE_PASSED | - |  |
+| C131 | training-side routed anchor map: mastery-gated opening of the distiller gate P_D | stage200_running | STAGE_PASSED | STAGE_PASSED | - |  |
 | C132 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.0549) |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -223,22 +223,22 @@ Generated (snapshot): 2026-12-31T05:10:55Z
 | D0151 | 2026-12-31T03:55:45Z | C132 | 10ep | ALGORITHM_GATE_FAILED | 5 | `4b0a2a615e38` |
 | D0152 | 2026-12-31T04:57:30Z | C131 | 30ep | STAGE_PASSED | 5 | `a98cd6f11432` |
 
-## Latest events (last 12 of 28)
+## Latest events (last 12 of 42)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22053 | 2026-12-31T04:57:32Z | CELL_QUEUED | C131 | 200ep | P0_s1 | QUEUED |
-| 22054 | 2026-12-31T04:57:32Z | CELL_STARTED | C131 | 200ep | P0_s1 | RUNNING |
-| 22055 | 2026-12-31T04:57:32Z | CELL_QUEUED | C131 | 200ep | P3_s0 | QUEUED |
-| 22056 | 2026-12-31T04:57:32Z | CELL_STARTED | C131 | 200ep | P3_s0 | RUNNING |
-| 22057 | 2026-12-31T04:57:32Z | CELL_QUEUED | C131 | 200ep | P3_s1 | QUEUED |
-| 22058 | 2026-12-31T04:57:32Z | CELL_STARTED | C131 | 200ep | P3_s1 | RUNNING |
-| 22059 | 2026-12-31T04:57:46Z | STAGE_STARTED | C131 | 200ep | None | RUNNING |
-| 22060 | 2026-12-31T04:59:52Z | RESEARCH_MEMORY_SYNCED | C131 | 200ep | None | SYNCED |
-| 22061 | 2026-12-31T04:59:55Z | STATE_TRANSITION | C131 | 200ep | None | PAUSED |
-| 22062 | 2026-12-31T04:59:55Z | RECOVERY_REQUIRED | C131 | 200ep | None | RECOVERY_REQUIRED |
-| 22063 | 2026-12-31T05:10:55Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
-| 22064 | 2026-12-31T05:10:55Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
+| 22067 | 2026-12-31T05:10:58Z | CELL_FAILED | C131 | 200ep | P0_s1 | FAILED_INFRA |
+| 22068 | 2026-12-31T05:10:58Z | CELL_RETRYING | C131 | 200ep | P0_s1 | RETRYING |
+| 22069 | 2026-12-31T05:10:58Z | CELL_FAILED | C131 | 200ep | P3_s0 | FAILED_INFRA |
+| 22070 | 2026-12-31T05:10:58Z | CELL_RETRYING | C131 | 200ep | P3_s0 | RETRYING |
+| 22071 | 2026-12-31T05:10:58Z | CELL_FAILED | C131 | 200ep | P3_s1 | FAILED_INFRA |
+| 22072 | 2026-12-31T05:10:58Z | CELL_RETRYING | C131 | 200ep | P3_s1 | RETRYING |
+| 22073 | 2026-12-31T05:11:19Z | STATE_TRANSITION | C131 | 200ep | None | IDLE |
+| 22074 | 2026-12-31T05:12:24Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 200ep | None | SYNC_PENDING |
+| 22075 | 2026-12-31T05:13:32Z | LIVE_SYNC_PENDING | C131 | 200ep | None | SYNC_PENDING |
+| 22076 | 2026-12-31T05:14:00Z | RESEARCH_MEMORY_SYNC_PENDING | C131 | 200ep | None | SYNC_PENDING |
+| 22077 | 2026-12-31T05:18:52Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
+| 22078 | 2026-12-31T05:18:52Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

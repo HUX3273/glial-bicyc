@@ -141,5 +141,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C132 | C120 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | `b193c62deb5d` | ALGORITHM_GATE_FAILED | - | - | knowledge_archive/C132.md | `4b0a2a615e38` |
 | C133 | C120 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_failed | `b9e037fc78bf` | GUARD_FAILED | - | - | knowledge_archive/C133.md | `b1aa526c15f9` |
 | C134 | C120 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_failed | `43683b4154e3` | GUARD_FAILED | - | - | knowledge_archive/C134.md | `228560c27d8d` |
-| C135 | C120 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
-| C136 | C120 | apg_long_horizon | agent_waiting | `-` | - | - | - | - | `-` |
+| C135 | C120 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_running | `edc747cb52b0` | - | - | - | knowledge_archive/C135.md | `-` |
+| C136 | C120 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage10_running | `9b87ed1cefcb` | - | - | - | knowledge_archive/C136.md | `-` |

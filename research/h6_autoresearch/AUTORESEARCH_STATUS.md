@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T13:27:03Z
+Generated (snapshot): 2026-12-31T13:30:11Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T13:27:03Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-31T13:23:19Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T13:27:19Z |
+| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `1ea1fdab85a0` |
+| last_verified_live_commit (previous) | `7fa3d0b32e1f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -220,7 +220,7 @@ Generated (snapshot): 2026-12-31T13:27:03Z
 | C133 | 10ep | SYNCED | True | `b1aa526c15f9` | 71 |
 | C134 | 10ep | SYNCED | True | `228560c27d8d` | 71 |
 | C135 | 10ep | SYNCED | True | `45d5c7873bd8` | 71 |
-| C135 | 30ep | SYNC_PENDING | False | `None` | 71 |
+| C135 | 30ep | SYNCED | True | `a07db27ed433` | 71 |
 | C136 | 10ep | SYNCED | True | `838e0887266b` | 71 |
 | C136 | 30ep | SYNCED | True | `4b99ca6133a3` | 71 |
 
@@ -239,12 +239,10 @@ Generated (snapshot): 2026-12-31T13:27:03Z
 | D0158 | 2026-12-31T13:23:31Z | C135 | 30ep | STAGE_PASSED | 5 | `a07db27ed433` |
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 
-## Latest events (last 12 of 340)
+## Latest events (last 12 of 342)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22365 | 2026-12-31T13:25:57Z | CANDIDATE_PROMOTED | C136 | 30ep | None | STAGE_PASSED |
-| 22366 | 2026-12-31T13:25:58Z | CELL_QUEUED | C136 | 200ep | P0_s0 | QUEUED |
 | 22367 | 2026-12-31T13:25:58Z | CELL_STARTED | C136 | 200ep | P0_s0 | RUNNING |
 | 22368 | 2026-12-31T13:25:58Z | CELL_QUEUED | C136 | 200ep | P0_s1 | QUEUED |
 | 22369 | 2026-12-31T13:25:58Z | CELL_STARTED | C136 | 200ep | P0_s1 | RUNNING |
@@ -255,6 +253,8 @@ Generated (snapshot): 2026-12-31T13:27:03Z
 | 22374 | 2026-12-31T13:26:17Z | STAGE_STARTED | C136 | 200ep | None | RUNNING |
 | 22375 | 2026-12-31T13:27:03Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 | 22376 | 2026-12-31T13:27:40Z | RESEARCH_MEMORY_SYNCED | C136 | 200ep | None | SYNCED |
+| 22377 | 2026-12-31T13:27:53Z | EVIDENCE_REMOTE_VERIFIED | C135 | 30ep | None | REMOTE_VERIFIED |
+| 22378 | 2026-12-31T13:29:03Z | RESEARCH_MEMORY_SYNCED | C136 | 200ep | None | SYNCED |
 
 ## Next planned transition / notes
 

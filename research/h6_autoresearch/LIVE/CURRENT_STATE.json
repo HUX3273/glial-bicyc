@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-    "updated_utc": "2026-12-31T20:59:19Z"
+    "updated_utc": "2026-12-31T21:00:07Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,50 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
+    "state": "ARCHIVED",
     "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-    "updated_utc": "2026-12-31T20:59:19Z"
+    "updated_utc": "2026-12-31T21:00:07Z"
+   }
+  },
+  "30ep": {
+   "P0_s0": {
+    "attempt": 1,
+    "cell_id": "P0_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-31T21:00:29Z"
+   },
+   "P3_s0": {
+    "attempt": 1,
+    "cell_id": "P3_s0",
+    "epochs": 30,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "30ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2026-12-31T21:00:29Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": null,
+ "completed_cells": 0,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0a5e3f58f2816efd05c6cb481beb0a971a9b1bfe:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
  "controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "controller_status": "ARCHIVING_10EP",
+ "controller_status": "RUNNING_30EP",
  "current_candidate": "C138",
- "current_cell_status": "COMPLETED",
- "current_error": null,
- "current_protocol": "P3",
+ "current_cell_status": "RUNNING",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0a5e3f58f2816efd05c6cb481beb0a971a9b1bfe:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "10ep",
- "evidence_sync_status": "REMOTE_VERIFIED",
- "heartbeat_utc": "2026-12-31T20:59:56Z",
+ "current_stage": "30ep",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2026-12-31T21:02:27Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +88,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-      "updated_utc": "2026-12-31T20:59:19Z"
+      "updated_utc": "2026-12-31T21:00:07Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,25 +100,67 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
+      "state": "ARCHIVED",
       "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-      "updated_utc": "2026-12-31T20:59:19Z"
+      "updated_utc": "2026-12-31T21:00:07Z"
+     }
+    },
+    "30ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-31T21:00:29Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 30,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "30ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2026-12-31T21:00:29Z"
      }
     }
    },
-   "completed_cells": 2,
+   "completed_cells": 0,
    "current_candidate": "C138",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": "10ep",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "30ep",
    "enabled": true,
    "error": null,
    "evolve_task_id": "evolve_C131_01_2ea3bf73",
    "lane_id": "A",
-   "last_stage_gate": null,
+   "last_stage_gate": {
+    "at": "2026-12-31T21:00:07Z",
+    "candidate": "C138",
+    "evidence_commit": null,
+    "gate_pass": false,
+    "gate_policy": "v4_dual_channel",
+    "stage": "10ep",
+    "vector": {
+     "P0.d_A_inc": 0.8964920634920688,
+     "P0.d_A_last": 2.539999999999999,
+     "P0.d_F_last": 1.3399999999999999,
+     "P3.d_A_inc": 1.3588475224465917,
+     "P3.d_A_last": 2.369999999999999,
+     "P3.d_F_last": 0.6899999999999995
+    },
+    "verdict": "STAGE_PASSED"
+   },
    "pending_postmortem": "C132",
-   "state": "10EP",
+   "state": "30EP",
    "total_cells": 2
   },
   "B": {
@@ -125,38 +193,38 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2026-12-31T20:56:53Z",
-  "candidate": "C137",
-  "decision_id": "D0162",
-  "evidence_commit": "2eb0272fc4682a5fce95d2aa291c63e41285d2d9",
+  "at": "2026-12-31T21:00:07Z",
+  "candidate": "C138",
+  "decision_id": "D0163",
+  "evidence_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
   "gate_pass": true,
   "gate_policy": "v4_dual_channel",
   "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 0.8889246031746083,
-   "P0.d_A_last": 2.5799999999999983,
-   "P0.d_F_last": 1.3999999999999986,
-   "P3.d_A_inc": 1.35898988438462,
-   "P3.d_A_last": 2.41,
-   "P3.d_F_last": 0.6699999999999999
+   "P0.d_A_inc": 0.8964920634920688,
+   "P0.d_A_last": 2.539999999999999,
+   "P0.d_F_last": 1.3399999999999999,
+   "P3.d_A_inc": 1.3588475224465917,
+   "P3.d_A_last": 2.369999999999999,
+   "P3.d_F_last": 0.6899999999999995
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2026-12-31T21:00:07Z",
+ "last_updated_utc": "2026-12-31T21:02:47Z",
  "last_verified_evidence_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
  "last_verified_live_commit": "adec06f6327c626d77f66e12b6b6db1a69540d6b",
  "last_verified_sync_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
- "live_sync_error": null,
- "live_sync_pending": false,
- "live_sync_status": "SYNCED",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 0a5e3f58f2816efd05c6cb481beb0a971a9b1bfe:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Error in the HTTP2 framing layer\n",
+ "live_sync_pending": true,
+ "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
  "schema_version": 1,
  "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22535,
- "snapshot_seq": 5406,
+ "snapshot_event_seq": 22556,
+ "snapshot_seq": 5407,
  "stage_seed_policy": {
   "10ep": [
    0

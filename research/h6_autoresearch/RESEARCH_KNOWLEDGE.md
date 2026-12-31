@@ -12,18 +12,16 @@
 - C134 [stage10_failed|10ep:GUARD_FAILED] sha=43683b4154e3 | 因果: The APG old-class projection suppresses the CE+loss_ac fea | 干预: Old-class projector Q_eff Q_eff^T inside bicyc_lebt_apg.Appr._ | 变化: P_eff(s) = 0.975 I + 0.025 P_APG - 0.375 s Q_eff
 - C135 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=edc747cb52b0 | 因果: Repeated nonlinear QMC push-forward of the stored old-clas | 干预: Second-moment write cov(A_g(X)) of the transported old-class G | 变化: Sigma_lin = Cov(Y,X) Sigma^{-1} Cov(X,Y) (affine
 - C136 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=9b87ed1cefcb | 因果: The APG old-class projection suppresses the CE+loss_ac fea | 干预: Old-class projector Q_eff Q_eff^T inside bicyc_lebt_apg.Appr._ | 变化: P_eff(s) = 0.975 I + 0.025 P_APG - 0.375 s Q_eff
-- C137 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
-- C138 [agent_waiting|-] sha=- | 因果: [direction F] New source-grounded mechanisms beyond the fi | 干预: -
+- C137 [stage10_running|-] sha=b2fe1798b6be | 因果: the hop-growing newborn acquisition deficit is driven by t | 干预: newborn rows of self.covs at class birth (bicyc_lebt.Appr.crea | 变化: Sigma_c <- D0 ((1 - t_eff) C + t_eff I) D0 with 
+- C138 [stage10_running|-] sha=8e04aeb6ca03 | 因果: the readout consumes class-conditional means/covariances,  | 干预: the anchor loss L_new2old in bicyc_lebt._distill_routed (backb | 变化: L_eff = L_cc + (1-g) L_within(z_new) + g L_withi
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C133] Procedural premise (NOT a scientific mechanism falsification): the assumption that a candidate may be made exactly inactive at 10e
-- [C133] C134's effect-counter calibration (arpr_r_ema_delta >= 1.0) is falsified by its own measurement: the 10ep P0 force ratio is 0.977
-- [C133] Do not re-submit C133's mastery dead zone (g = 0 for D <= 10) or C134's dead-zone release: the 10ep compliance guard rejects a can
-- [C133] Do not declare activation counters that are not real diag_counts keys (C133 'lct') or effect thresholds outside the measured range
+- [C136] C136 ARPR sufficiency claim is falsified at 200ep: partially releasing the APG old-class projection (s down to ~0.43, coefficient
+- [C136] C135 LCT sufficiency claim is falsified at 200ep: replacing the transported covariance by the linearized (affine-regression) secon
+- [C136] Do not re-submit C131's mastery-gated P_D opening, C129's straight-through bypass gate, C136's APG old-class projection release or
+- [C136] Do not re-submit C126's unreferenced absolute newborn covariance tempering (gamma = 1/(1+ln cond), failed 10ep), C046's precision-
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C133] Is the late-hop newborn collapse driven mainly by the stored old-class covariance shape (hop-cumulative curvature blur of the nonl
-- [C133] How large is the per-boundary curvature residual fraction tr(Cov(Y)-Sigma_lin)/tr(Cov(Y)) of the real adapter at 10ep/30ep/200ep?
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

@@ -143,5 +143,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C134 | C120 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_failed | `43683b4154e3` | GUARD_FAILED | - | - | knowledge_archive/C134.md | `228560c27d8d` |
 | C135 | C120 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage200_failed | `edc747cb52b0` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C135.md | `45d5c7873bd8` |
 | C136 | C120 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | `9b87ed1cefcb` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C136.md | `838e0887266b` |
-| C137 | C120 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
-| C138 | C120 | open_direction | agent_waiting | `-` | - | - | - | - | `-` |
+| C137 | C120 | state-side readout-geometry calibration: cohort-referenced newborn correlation t | stage10_running | `b2fe1798b6be` | - | - | - | knowledge_archive/C137.md | `-` |
+| C138 | C120 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage10_running | `8e04aeb6ca03` | - | - | - | knowledge_archive/C138.md | `-` |

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T10:59:01Z
+Generated (snapshot): 2026-12-31T11:05:55Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2026-12-31T10:59:01Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2026-12-31T10:58:38Z |
-| heartbeat freshness | **FRESH** (age 9 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T11:01:38Z |
+| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `c6681e4a79cc` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `2f44ad4eb6cb` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ff68a83d04b69cf409665cd6d198bb631f0fb401:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
  |
@@ -235,11 +235,10 @@ Generated (snapshot): 2026-12-31T10:59:01Z
 | D0154 | 2026-12-31T10:41:33Z | C134 | 10ep | GUARD_FAILED | 6 | `228560c27d8d` |
 | D0155 | 2026-12-31T10:44:00Z | C133 | 10ep | GUARD_FAILED | 6 | `b1aa526c15f9` |
 
-## Latest events (last 12 of 203)
+## Latest events (last 12 of 204)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22228 | 2026-12-31T10:46:59Z | EVIDENCE_REMOTE_VERIFIED | C133 | 10ep | None | REMOTE_VERIFIED |
 | 22229 | 2026-12-31T10:46:59Z | EVIDENCE_ARCHIVED | C133 | 10ep | None | ARCHIVED |
 | 22230 | 2026-12-31T10:46:59Z | EVIDENCE_REMOTE_VERIFIED | C134 | 10ep | None | REMOTE_VERIFIED |
 | 22231 | 2026-12-31T10:47:01Z | STATE_TRANSITION | C133 | 10ep | None | DESIGNING_CANDIDATE |
@@ -251,6 +250,7 @@ Generated (snapshot): 2026-12-31T10:59:01Z
 | 22237 | 2026-12-31T10:48:28Z | EVOLVE_TASK_WAITING | C135 | 10ep | None | WAITING |
 | 22238 | 2026-12-31T10:55:53Z | LIVE_SYNC_PENDING | C135 | 10ep | None | SYNC_PENDING |
 | 22239 | 2026-12-31T11:00:43Z | EVOLVE_TASK_WAITING | C135 | 10ep | None | WAITING |
+| 22240 | 2026-12-31T11:05:55Z | LIVE_SYNC_VERIFIED | C135 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

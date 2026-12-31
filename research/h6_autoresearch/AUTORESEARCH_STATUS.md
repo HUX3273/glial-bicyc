@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2026-12-31T16:53:02Z
+Generated (snapshot): 2026-12-31T16:54:02Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2026-12-31T16:53:02Z
 |---|---|
 | controller_run_id | `45cbb692e6894fcaa3e272cfccdaa384` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2026-12-31T16:50:34Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| heartbeat_utc | 2026-12-31T16:53:35Z |
+| heartbeat freshness | **FRESH** (age 8 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `ac024258583d` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3b523f0ad13d474938356fdd16e04343831b013e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_67157c51 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3b523f0ad13d474938356fdd16e04343831b013e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git +refs/heads/autoresearch-live:refs/remotes/evidence_verify_67157c51 failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Operation too slow. Less than 1000 bytes/sec transferred the last 30 seconds
  |
 
 ## Current candidate & experiment
@@ -241,11 +241,10 @@ Generated (snapshot): 2026-12-31T16:53:02Z
 | D0158 | 2026-12-31T13:23:31Z | C135 | 30ep | STAGE_PASSED | 5 | `a07db27ed433` |
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 
-## Latest events (last 12 of 360)
+## Latest events (last 12 of 361)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22385 | 2026-12-31T14:40:32Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
 | 22386 | 2026-12-31T15:26:53Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 | 22387 | 2026-12-31T15:33:46Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
 | 22388 | 2026-12-31T15:42:29Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
@@ -257,6 +256,7 @@ Generated (snapshot): 2026-12-31T16:53:02Z
 | 22394 | 2026-12-31T16:25:37Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
 | 22395 | 2026-12-31T16:48:08Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
 | 22396 | 2026-12-31T16:53:02Z | LIVE_SYNC_VERIFIED | C136 | 200ep | None | SYNCED |
+| 22397 | 2026-12-31T16:56:12Z | LIVE_SYNC_PENDING | C136 | 200ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

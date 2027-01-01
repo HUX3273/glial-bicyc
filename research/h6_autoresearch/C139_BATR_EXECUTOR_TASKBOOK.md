@@ -20,7 +20,7 @@
 5. The only dose is the task's own CE-mastery-integrated value \(D\), with the already specified \(g(D)=\min(1,(D/20)^2)\). This is not a raw epoch counter.
 6. Flag-off behavior must be bit-identical to C101. Invalid/missing statistics fail closed to the exact parent anchor.
 7. Do not weaken or reinterpret any promotion gate. No tail exception.
-8. **GPU scheduling block:** the latest live state has C137 200ep cells in RETRYING and a single-writer conflict. CPU implementation/tests may proceed. Do not queue or launch C139 GPU work until C137 is terminal, then re-read the live state and use the normal Controller submission path. Do not claim that C139 has been dispatched before that happens.
+8. **GPU scheduling block:** the latest live state has C137 P0_s0/P0_s1/P3_s0/P3_s1 all RUNNING at attempt 2 under controller_status RUNNING_200EP; live_sync_status is SYNC_PENDING after a git update-index error. CPU implementation/tests may proceed. Do not queue or launch C139 GPU work until C137 is terminal, then re-read the live state and use the normal Controller submission path. Do not claim that C139 has been dispatched before that happens.
 
 ## 1. Exact C139 mechanism
 
@@ -235,7 +235,7 @@ Before GPU submission, re-read:
 - the current candidate card and stage summary for C137;
 - Controller queue/running-cell state.
 
-C137's latest observed 200ep cells were RETRYING (P0_s0/P0_s1/P3_s0/P3_s1), with a live-branch single-writer conflict. Do not infer that it is finished from an old timestamp. If any Controller worker is still active or the live state is ambiguous, do not submit C139. CPU implementation is independent and may proceed.
+C137's latest observed 200ep cells are RUNNING at attempt 2 (P0_s0/P0_s1/P3_s0/P3_s1), controller_status RUNNING_200EP, with live_sync_status SYNC_PENDING after a git update-index error. Do not infer that it is finished from an old timestamp. If any Controller worker is still active or the live state is ambiguous, do not submit C139. CPU implementation is independent and may proceed.
 
 Do not edit the C137 task, override its lock, bypass the Controller, or start a second writer. Once C137 is terminal and the queue is free, submit C139 through the existing Controller process.
 

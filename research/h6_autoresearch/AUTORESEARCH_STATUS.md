@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T19:40:16Z
+Generated (snapshot): 2027-01-01T19:43:28Z
 
 ## Controller
 
@@ -13,43 +13,37 @@ Generated (snapshot): 2027-01-01T19:40:16Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-01T19:38:42Z |
-| heartbeat freshness | **FRESH** (age 4 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T19:41:13Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `458b6f309aff` |
+| last_verified_live_commit (previous) | `c37ba7a5cd81` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4f09e97445e9fd6ad373d2b585f29298b58afe06:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4f09e97445e9fd6ad373d2b585f29298b58afe06:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C139** |
+| current_candidate | **C140** |
 | parent_candidate | C120 |
-| candidate_code_sha | `b430145c172c9826c0780b704d70de2278690436` |
-| direction / hypothesis | state/readout prototype estimation: empirical-Bayes held-out bias correction of  / The 200ep coverage failure of the C074/C122/C131 lineage is a newborn acquisition deficit: the per-task diagonal delta is negative from the LEBT onset and deepe |
+| candidate_code_sha | `6fee63b88c0202e0731d9bb79c1ad974e7a09511` |
+| direction / hypothesis | boundary transport optimisation: validation-gated boundary refit early stopping  / The 200ep coverage failure of the C074/C122/C131 lineage is a newborn acquisition deficit that appears only at long budgets: the per-task diagonal delta is nega |
 | current_stage | 10ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
 | current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2027-01-01T18:05:48Z", "candidate": "C137", "decision_id": "D0167", "evidence_commit": "485bd8d4c1cf8b366873efe0c9fc4008dafd2f4c", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.3781646825396834, "P0.d_A_last": 1.9550000000000018, "P0.d_F_last": 1.9449999999999976, "P3.d_A_inc": 0.7439034842221801, "P3.d_A_last": 0.8049999999999997, "P3.d_F_last": 6.055}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| last_stage_gate | `{"at": "2027-01-01T19:42:00Z", "candidate": "C139", "decision_id": "D0168", "evidence_commit": "61ea5efa966b08f8223edd6d2cd55412330c98a9", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.9700317460317507, "P0.d_A_last": 2.6999999999999993, "P0.d_F_last": 1.6799999999999997, "P3.d_A_inc": 1.3368805613031611, "P3.d_A_last": 2.41, "P3.d_F_last": 0.8599999999999994}, "verdict": "GUARD_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
-| last_verified_evidence_commit | `485bd8d4c1cf` |
+| last_verified_evidence_commit | `61ea5efa966b` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C139 | 10ep | - |
+| A | True | 10EP | C140 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
@@ -69,7 +63,7 @@ fatal: the remote end hung up unexpectedly
 | C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.001079365079356, "d_A_last": 0.0900000 |
 | C137 | state-side readout-geometry calibration: cohort-referenced newborn correlation t | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.3781646825396834, "d_A_last": 1.955000 |
 | C138 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -1.6379365079365087, "d_A_last": -8.3949 |
-| C139 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_running | - | - | - |  |
+| C139 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C140 | boundary transport optimisation: validation-gated boundary refit early stopping  | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
@@ -235,12 +229,12 @@ fatal: the remote end hung up unexpectedly
 | C138 | 10ep | SYNCED | True | `c2b6ca071571` | 72 |
 | C138 | 200ep | SYNCED | True | `b9b2ab8b88f1` | 82 |
 | C138 | 30ep | SYNCED | True | `da8a384fc22f` | 72 |
+| C139 | 10ep | SYNCED | True | `61ea5efa966b` | 72 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0158 | 2026-12-31T13:23:31Z | C135 | 30ep | STAGE_PASSED | 5 | `a07db27ed433` |
 | D0159 | 2026-12-31T13:25:57Z | C136 | 30ep | STAGE_PASSED | 5 | `4b99ca6133a3` |
 | D0160 | 2026-12-31T17:15:51Z | C135 | 200ep | ALGORITHM_GATE_FAILED | 4 | `e6a6b828e30d` |
 | D0161 | 2026-12-31T19:28:09Z | C136 | 200ep | ALGORITHM_GATE_FAILED | 4 | `861a465b0acc` |
@@ -250,23 +244,24 @@ fatal: the remote end hung up unexpectedly
 | D0165 | 2026-12-31T22:05:11Z | C137 | 30ep | STAGE_PASSED | 5 | `f02916549f40` |
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
+| D0168 | 2027-01-01T19:42:00Z | C139 | 10ep | GUARD_FAILED | 6 | `61ea5efa966b` |
 
-## Latest events (last 12 of 754)
+## Latest events (last 12 of 780)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22779 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P0_s0 | QUEUED |
-| 22780 | 2027-01-01T18:57:57Z | CELL_STARTED | C139 | 10ep | P0_s0 | RUNNING |
-| 22781 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P3_s0 | QUEUED |
-| 22782 | 2027-01-01T18:57:57Z | CELL_STARTED | C139 | 10ep | P3_s0 | RUNNING |
-| 22783 | 2027-01-01T18:58:05Z | STATE_TRANSITION | C139 | 10ep | None | RUNNING_10EP |
-| 22784 | 2027-01-01T18:58:05Z | STAGE_STARTED | C139 | 10ep | None | RUNNING |
-| 22785 | 2027-01-01T19:09:58Z | RESEARCH_MEMORY_SYNCED | C139 | 10ep | None | SYNCED |
-| 22786 | 2027-01-01T19:10:09Z | EVIDENCE_REMOTE_VERIFIED | C137 | 200ep | None | REMOTE_VERIFIED |
-| 22787 | 2027-01-01T19:10:09Z | EVIDENCE_ARCHIVED | C137 | 200ep | None | ARCHIVED |
-| 22788 | 2027-01-01T19:10:34Z | RESEARCH_MEMORY_SYNCED | C139 | 10ep | None | SYNCED |
-| 22789 | 2027-01-01T19:23:48Z | LIVE_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
-| 22790 | 2027-01-01T19:25:41Z | LIVE_SYNC_VERIFIED | C139 | 10ep | None | SYNCED |
+| 22805 | 2027-01-01T19:42:00Z | GATE_FAILED | C139 | 10ep | None | GUARD_FAILED |
+| 22806 | 2027-01-01T19:42:01Z | STATE_TRANSITION | C139 | 10ep | None | EVALUATING_10EP_GATE |
+| 22807 | 2027-01-01T19:42:01Z | STATE_TRANSITION | C139 | 10ep | None | CREATING_NEXT_CANDIDATE |
+| 22808 | 2027-01-01T19:42:01Z | CANDIDATE_ARCHIVED | C139 | 10ep | None | GUARD_FAILED |
+| 22809 | 2027-01-01T19:42:01Z | CELL_QUEUED | C140 | 10ep | P0_s0 | QUEUED |
+| 22810 | 2027-01-01T19:42:01Z | CELL_STARTED | C140 | 10ep | P0_s0 | RUNNING |
+| 22811 | 2027-01-01T19:42:01Z | CELL_QUEUED | C140 | 10ep | P3_s0 | QUEUED |
+| 22812 | 2027-01-01T19:42:01Z | CELL_STARTED | C140 | 10ep | P3_s0 | RUNNING |
+| 22813 | 2027-01-01T19:42:08Z | STATE_TRANSITION | C140 | 10ep | None | ERROR_RECOVERY |
+| 22814 | 2027-01-01T19:42:08Z | STATE_TRANSITION | C140 | 10ep | None | RUNNING_10EP |
+| 22815 | 2027-01-01T19:42:08Z | STAGE_STARTED | C140 | 10ep | None | RUNNING |
+| 22816 | 2027-01-01T19:42:50Z | RESEARCH_MEMORY_SYNCED | C140 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

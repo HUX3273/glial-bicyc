@@ -60,6 +60,9 @@ from approach import h6_support_probes
 from approach import h6_adapter_metric
 from approach import h6_affine_support
 from approach import h6_c120_vpl
+from approach import h6_c122_avp
+from approach import h6_c131_mgo
+from approach import h6_c140_vgr
 from approach import r358_diag
 from approach import r359_state
 from approach.apg_geometry import route_gradient
@@ -529,6 +532,21 @@ class Appr(OfficialAppr):
             self.lebt_active = bool(self.lebt_mode and int(t) >= int(self.lebt_start_task))
         if self.lebt_active:
             self._lebt.build(t, self, trn_loader)
+        # C131 MGO: reset the per-task mastery state (inert unless the H6-AR
+        # flag use_mastery_gated_distiller_gate is on).
+        _mgo_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c131_mgo.flag_enabled(_mgo_cfg):
+            try:
+                _mgo_B = 1
+                _mgo_ds = getattr(trn_loader, "dataset", None)
+                _mgo_bs = int(getattr(trn_loader, "batch_size", 0) or 0)
+                if _mgo_ds is not None and _mgo_bs > 0:
+                    _mgo_B = max(1, int(len(_mgo_ds)) // _mgo_bs)
+                elif hasattr(trn_loader, "__len__"):
+                    _mgo_B = max(1, int(len(trn_loader)))
+                h6_c131_mgo.reset_task(self, _mgo_B)
+            except Exception as _mgo_e:          # diagnostics never break training
+                print(f"[c131-mgo] reset skipped: {_mgo_e!r}", flush=True)
 
     # ---------------------------------------------------------------- hook 3
     def _task_scale(self, t):
@@ -741,6 +759,19 @@ class Appr(OfficialAppr):
             except Exception as e:
                 print(f"[adapt_distributions] Warm-start failed: {e}")
         optimizer, lr_scheduler = self.get_adapter_optimizer(adapter.parameters())
+        # C140 VGR: validation-gated boundary refit (held-out pair early stop).
+        _vgr_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _vgr_on = h6_c140_vgr.flag_enabled(_vgr_cfg)
+        _vgr_gate = None
+        if _vgr_on:
+            try:
+                _vgr_gate = h6_c140_vgr.RefitGate(
+                    adapter, adapter, self.old_model, self.model,
+                    h6_c140_vgr.make_static_batches(val_loader.dataset),
+                    self.device, self.nepochs // 2, task=int(t))
+            except Exception as _vgr_e:
+                print(f"[c140-vgr] init skipped: {_vgr_e!r}", flush=True)
+                _vgr_gate = None
         old_means = self.means.clone()
         old_covs = self.covs.clone()
         _affine_support = self._h6_affine_support_teacher(trn_loader, old_means)
@@ -768,6 +799,8 @@ class Appr(OfficialAppr):
             diag_pairs_new = []
         for epoch in range(self.nepochs // 2):
             adapter.train()
+            _vgr_tr_sum = 0.0
+            _vgr_tr_n = 0
             for images, targets in trn_loader:
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
@@ -781,6 +814,9 @@ class Appr(OfficialAppr):
                     r346_capsule.capture_pair(_cap, z_old, z_new, targets)
                 z_old_to_new = adapter(z_old)
                 loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _vgr_gate is not None:
+                    _vgr_tr_sum += float(loss_cur.detach()) * int(images.size(0))
+                    _vgr_tr_n += int(images.size(0))
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(adapter(_u_p), _v_p)
@@ -801,8 +837,26 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            if _vgr_gate is not None:
+                try:
+                    _vgr_rec = _vgr_gate.observe(
+                        int(epoch), _vgr_tr_sum / float(max(_vgr_tr_n, 1)))
+                except Exception as _vgr_e:
+                    print(f"[c140-vgr] observe skipped: {_vgr_e!r}", flush=True)
+                    _vgr_rec = {"stop": False}
+                if _vgr_rec.get("stop"):
+                    print(f"[c140-vgr] early stop at epoch {epoch} best={_vgr_gate.best_epoch}", flush=True)
+                    break
             if epoch % 10 == 9:
                 print(f"[adapt_distributions] epoch {epoch:03d}")
+        if _vgr_gate is not None:
+            try:
+                _vgr_emit = getattr(self, "_apg_emit", None)
+                if _vgr_emit is not None:
+                    _vgr_emit(h6_c140_vgr.telemetry_record(
+                        _vgr_gate.stats(), int(t), "refit_unrouted"))
+            except Exception as _vgr_e:
+                print(f"[c140-vgr] telemetry skipped: {_vgr_e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -816,10 +870,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, None, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st
@@ -1030,6 +1099,15 @@ class Appr(OfficialAppr):
                            os.path.join(mdir, f"task{int(t)}_model.pth"))
             except Exception as exc:
                 print("[model-save] failed:", repr(exc), flush=True)
+        # C131 MGO: per-task gate-opening telemetry (diagnostic only).
+        _mgo_cfg2 = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c131_mgo.flag_enabled(_mgo_cfg2):
+            try:
+                _mgo_emit = getattr(self, "_apg_emit", None)
+                if _mgo_emit is not None:
+                    _mgo_emit(h6_c131_mgo.telemetry_record(self, int(t)))
+            except Exception as _mgo_e:
+                print(f"[c131-mgo] telemetry skipped: {_mgo_e!r}", flush=True)
         return out
 
     # ------------------------------------------------------------------------
@@ -1061,7 +1139,19 @@ class Appr(OfficialAppr):
         ctl.ecaf_batch(t, base_loss, z_old)
         z_new = features
         ctl.glial_step(z_new)          # glial modulation of M_A (no-op when GLIA_GLIAL=off)
+        # C131 MGO: mastery-gated opening of the routed distiller gate P_D.
+        _mgo_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _mgo_on = h6_c131_mgo.flag_enabled(_mgo_cfg)
+        _mgo_m = 0.0
+        if _mgo_on:
+            try:
+                _mgo_m = h6_c131_mgo.update(self, base_loss, getattr(ctl, "P_D", None))
+            except Exception as _mgo_e:      # diagnostics never break training
+                print(f"[c131-mgo] update skipped: {_mgo_e!r}", flush=True)
+                _mgo_m = 0.0
         D_g = ctl.wrap(distiller, "D")          # new -> old, routed in the OLD-space basis
+        if _mgo_on and _mgo_m > 0.0:
+            D_g = h6_c131_mgo.open_gate_map(ctl, distiller, _mgo_m)
         A_g = ctl.wrap(adapter, "A")            # old -> new, routed in the NEW-space basis
         z_old_hat = D_g(z_new)
         z_new_hat = A_g(z_old)
@@ -1278,6 +1368,19 @@ class Appr(OfficialAppr):
             ctl._sh_acc = torch.zeros(old_means.shape[0], device=self.device)
             ctl._sh_cnt = 0
         A_g = ctl.wrap(adapter, "A")
+        # C140 VGR: validation-gated boundary refit (held-out pair early stop).
+        _vgr_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        _vgr_on = h6_c140_vgr.flag_enabled(_vgr_cfg)
+        _vgr_gate = None
+        if _vgr_on:
+            try:
+                _vgr_gate = h6_c140_vgr.RefitGate(
+                    adapter, A_g, self.old_model, self.model,
+                    h6_c140_vgr.make_static_batches(val_loader.dataset),
+                    self.device, self.nepochs // 2, task=int(t))
+            except Exception as _vgr_e:
+                print(f"[c140-vgr] init skipped: {_vgr_e!r}", flush=True)
+                _vgr_gate = None
         # ---- R351 margin (default-off) ----
         _margin = None
         if h6_margin.enabled():
@@ -1336,6 +1439,8 @@ class Appr(OfficialAppr):
             diag_pairs_new = []
         for epoch in range(self.nepochs // 2):
             adapter.train()
+            _vgr_tr_sum = 0.0
+            _vgr_tr_n = 0
             for images, targets in trn_loader:
                 images = images.to(self.device, non_blocking=True)
                 optimizer.zero_grad()
@@ -1365,6 +1470,9 @@ class Appr(OfficialAppr):
                         self.task_offset[t], self.is_normalization)
                 else:
                     loss_cur = F.mse_loss(z_old_to_new, z_new)
+                if _vgr_gate is not None:
+                    _vgr_tr_sum += float(loss_cur.detach()) * int(images.size(0))
+                    _vgr_tr_n += int(images.size(0))
                 if _asp is not None:
                     _u_p, _v_p = _asp.sample(images.size(0), _asp_gen)
                     loss_probe = F.mse_loss(A_g(_u_p), _v_p)
@@ -1460,12 +1568,30 @@ class Appr(OfficialAppr):
                 torch.nn.utils.clip_grad_norm_(adapter.parameters(), 1.0)
                 optimizer.step()
             lr_scheduler.step()
+            if _vgr_gate is not None:
+                try:
+                    _vgr_rec = _vgr_gate.observe(
+                        int(epoch), _vgr_tr_sum / float(max(_vgr_tr_n, 1)))
+                except Exception as _vgr_e:
+                    print(f"[c140-vgr] observe skipped: {_vgr_e!r}", flush=True)
+                    _vgr_rec = {"stop": False}
+                if _vgr_rec.get("stop"):
+                    print(f"[c140-vgr] early stop at epoch {epoch} best={_vgr_gate.best_epoch}", flush=True)
+                    break
             if sh is not None:
                 sh["r_epoch"].append((ctl._sh_acc / max(1, ctl._sh_cnt)).detach().cpu().tolist())
                 ctl._sh_acc = torch.zeros_like(ctl._sh_acc)
                 ctl._sh_cnt = 0
             if epoch % 10 == 9:
                 print(f"[LEBT adapt_distributions] epoch {epoch:03d}")
+        if _vgr_gate is not None:
+            try:
+                _vgr_emit = getattr(self, "_apg_emit", None)
+                if _vgr_emit is not None:
+                    _vgr_emit(h6_c140_vgr.telemetry_record(
+                        _vgr_gate.stats(), int(t), "refit_routed"))
+            except Exception as _vgr_e:
+                print(f"[c140-vgr] telemetry skipped: {_vgr_e!r}", flush=True)
         if _cap is not None:
             _cap["tensors"]["adapter_state"] = {
                 k: v.detach().to("cpu", dtype=torch.float32).clone()
@@ -1479,10 +1605,25 @@ class Appr(OfficialAppr):
                 _cap["meta"]["router_version"] = str(getattr(_ctl, "version", ""))
             _cap["tensors"]["wrapped_probe"] = torch.linspace(
                 -1.0, 1.0, self.S * 8, dtype=torch.float32).reshape(8, self.S)
-        # C120 VPL: closed-form variable-projection closure of the linear
-        # output layer of the refit adapter (flag off -> parent bit-identical).
+        # C122 AVP: alternating variable projection of the refit adapter
+        # (replaces the single-shot C120 linear closure when enabled).
         _vpl_cfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
-        if h6_c120_vpl.flag_enabled(_vpl_cfg):
+        if h6_c122_avp.flag_enabled(_vpl_cfg):
+            _avp_st = h6_c122_avp.alternating_varpro_close(
+                adapter, self.old_model, self.model, trn_loader,
+                old_means, old_covs, ctl.P_A, self.device,
+                affine_teacher=_affine_support,
+                rounds=h6_c122_avp.rounds_of(_vpl_cfg),
+                lr=float(self.lr_adapter), alpha=float(self.alpha),
+                beta=float(self.beta))
+            self._h6_c122_avp_stats = _avp_st
+            _vpl_emit = getattr(self, "_apg_emit", None)
+            if _vpl_emit is not None:
+                try:
+                    _vpl_emit(h6_c122_avp.telemetry_record(_avp_st, task=int(t)))
+                except Exception as _vpl_e:      # telemetry must never break a run
+                    print(f"[c122-avp] telemetry skipped: {_vpl_e!r}", flush=True)
+        elif h6_c120_vpl.flag_enabled(_vpl_cfg):
             _vpl_st = h6_c120_vpl.varpro_close_last_layer(
                 adapter, self.old_model, self.model, trn_loader, self.device)
             self._h6_c120_vpl_stats = _vpl_st

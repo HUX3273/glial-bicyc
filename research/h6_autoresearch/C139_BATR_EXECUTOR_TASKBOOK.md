@@ -89,6 +89,21 @@ Because both matrices are trace-normalized PSD, \(0\prec A_o\preceq I\), \(0\pre
 0\preceq P_{\mathrm{safe}}\preceq I.
 \]
 
+### 1.5 Exact mastery-dose estimator
+
+Do not substitute the raw epoch index. Use the CE-mastery integral already used by the C136/C138 mechanism family, with no new schedule:
+- Let \(B=\max(1,\operatorname{len}(\text{current training loader}))\).
+- Reset task-local state only when a new task's training begins: CE EMA unset, reference sum/count zero, reference unset, \(D=0\).
+- For each batch, let \(\ell_b\) be the detached current-task CE loss (\`base_loss\`). Update \(e_b=\ell_b\) on the first batch, otherwise \(e_b=0.95e_{b-1}+0.05\ell_b\).
+- During the first \(B\) batches, accumulate the raw CE reference mean. Once \(B\) samples have been seen, set \(\ell_{\mathrm{ref}}=\max(\operatorname{mean}(\ell_1,\ldots,\ell_B),10^{-12})\).
+- On each later batch, update
+\[
+D\leftarrow D+\frac{1}{B}\operatorname{clip}\left(1-\frac{e_b}{\ell_{\mathrm{ref}}},0,1\right).
+\]
+- Use \(g(D)=\min(1,(D/20)^2)\) for the current/next batch consistently; document the chosen update order and test it.
+
+The scale 20 is the inherited mastery-dose scale, not a raw fixed-epoch switch. No condition may inspect the task index or epoch number to decide when to release. Record \(D\), \(g\), CE EMA, reference CE, and batches since reset.
+
 ### 1.4 Apply only to within-class anchor gradients
 
 The existing routed anchor is `L_new2old = F.mse_loss(z_old_hat, z_old)`, where `z_old_hat = D_g(z_new)`.

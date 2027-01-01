@@ -65,14 +65,13 @@ Symmetrize and trace-normalize. If fewer than two usable classes or negligible t
 
 ### 1.3 Safe release operator
 
-With feature dimension \(S\) and \(\epsilon=1/S\):
+With feature dimension \(S\):
 \[
-C=B_n+F_o+\epsilon I,\qquad
-P_{\mathrm{safe}}=C^{-1/2}B_nC^{-1/2}.
+A_o=(I+S F_o)^{-1/2},\qquad P_{\mathrm{safe}}=A_oB_nA_o.
 \]
-Use a stable symmetric eigendecomposition with eigenvalues clamped only for numerical inverse-square-root evaluation. Symmetrize the output and clamp its eigenvalues to [0,1] only for numerical roundoff. Do not introduce a tunable rank or cutoff.
+Use a stable symmetric eigendecomposition for the inverse square root. Symmetrize the output and clamp eigenvalues to [0,1] only for numerical roundoff. Do not introduce a tunable rank or cutoff.
 
-Required invariant:
+Because both matrices are trace-normalized PSD, \(0\prec A_o\preceq I\), \(0\preceq B_n\preceq I\), and the required invariant is:
 \[
 0\preceq P_{\mathrm{safe}}\preceq I.
 \]

@@ -3,17 +3,17 @@
 
 **Taskbook status:** READY_FOR_CPU_IMPLEMENTATION; GPU launch is blocked until the live Controller is confirmed free.  
 **Repository:** HUX3273/glial-bicyc  
-**Implementation branch:** \`ar/C139-10ep\`  
-**Exact parent commit:** \`08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b\` (C101 PVQ)  
-**Research design:** \`research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md\`  
-**Candidate identity:** \`H6-AR-C139-BATR\`  
-**New module:** \`src/approach/h6_c139_batr.py\`
+**Implementation branch:** `ar/C139-10ep`  
+**Exact parent commit:** `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` (C101 PVQ)  
+**Research design:** `research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md`  
+**Candidate identity:** `H6-AR-C139-BATR`  
+**New module:** `src/approach/h6_c139_batr.py`
 
 ---
 
 ## 0. Hard execution constraints
 
-1. Create \`ar/C139-10ep\` directly from exact parent SHA \`08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b\`. Do not branch from C120, C137, C138, or a moving default branch.
+1. Create `ar/C139-10ep` directly from exact parent SHA `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`. Do not branch from C120, C137, C138, or a moving default branch.
 2. C101 PVQ remains the fixed algorithm base. Preserve its PVQ scoring, two-view query pooling, stored means/covariances, PGQ/QMC-GC state, Gaussian transport, APG operator, LEBT maps, optimizer, loss weights, and schedule.
 3. Add only the C139 BATR mechanism. Do not enable C129 MGBR, C131 MGO, C135 LCT, C136 ARPR, C137 covariance calibration, or C138 BCA.
 4. No task-ID-dependent parameter, raw fixed-epoch schedule, future information, replay, new architecture, new trainable parameters, new loss coefficient, or protocol-specific branch.
@@ -27,9 +27,9 @@
 ### 1.1 Old decision-boundary sensitivity
 
 Inputs are only the old class means and the exact deployed precision matrices already stored by C101:
-- old means: \`self.means[:n_old]\`;
-- old precisions: \`self.covs_inverted[:n_old]\`;
-- normalization convention: the same \`self.is_normalization\` and L2-normalized prototypes as the official readout.
+- old means: `self.means[:n_old]`;
+- old precisions: `self.covs_inverted[:n_old]`;
+- normalization convention: the same `self.is_normalization` and L2-normalized prototypes as the official readout.
 
 For each pair \(j<k\):
 \[
@@ -50,7 +50,7 @@ Compute \(F_o\) once per task and cache it. Invalidate the cache when the old cl
 
 ### 1.2 Current-task between-class scatter
 
-The training loop has local labels after subtracting \`self.task_offset[t]\`. Pass those local labels into the routed distillation call.
+The training loop has local labels after subtracting `self.task_offset[t]`. Pass those local labels into the routed distillation call.
 
 For each batch:
 - \(u_i=\operatorname{normalize}(z_i^{new})\), computed from detached features;
@@ -79,7 +79,7 @@ Required invariant:
 
 ### 1.4 Apply only to within-class anchor gradients
 
-The existing routed anchor is \`L_new2old = F.mse_loss(z_old_hat, z_old)\`, where \`z_old_hat = D_g(z_new)\`.
+The existing routed anchor is `L_new2old = F.mse_loss(z_old_hat, z_old)`, where `z_old_hat = D_g(z_new)`.
 
 Use exact class decomposition of \(r=z_{\mathrm{old\_hat}}-z_{\mathrm{old}}\):
 \[
@@ -94,7 +94,7 @@ Detach \(J_i\) and \(P_{\mathrm{safe}}\). Define \(\delta_i=J_ir_i^w\) and
 \[
 L_{\mathrm{safe}}=\operatorname{mean}_i(\delta_i^TP_{\mathrm{safe}}\delta_i)/S.
 \]
-Build the detached counterpart from \`D_g(z_new.detach()) - z_old.detach()\`, with the same labels, class centering, \(J_i\), and \(P_{\mathrm{safe}}\). It must have the same forward value as \(L_{\mathrm{safe}}\), but no gradient into the backbone.
+Build the detached counterpart from `D_g(z_new.detach()) - z_old.detach()`, with the same labels, class centering, \(J_i\), and \(P_{\mathrm{safe}}\). It must have the same forward value as \(L_{\mathrm{safe}}\), but no gradient into the backbone.
 
 With \(g(D)=\min(1,(D/20)^2)\), return:
 \[
@@ -104,26 +104,26 @@ L_{cc}/S+L_w/S-g(D)L_{\mathrm{safe}}+g(D)L_{\mathrm{safe}}^{det}.
 
 This preserves the full class-centroid anchor. It preserves the within-class anchor in old-sensitive directions and reduces it only in the bounded current-task-discriminative/old-boundary-safe component. The detached counterpart ensures the distiller still receives the full within-anchor parameter gradient.
 
-Do not change \`L_old2new\`, \`L_cycle_new\`, \`L_cycle_old\`, \`L_pair\`, \`L_engram\`, \`lambda_bi\`, or any other term.
+Do not change `L_old2new`, `L_cycle_new`, `L_cycle_old`, `L_pair`, `L_engram`, `lambda_bi`, or any other term.
 
 ## 2. Code integration points
 
 ### 2.1 Pass labels into the routed distillation path
 
-The current base training loop in \`src/approach/bicyc.py\` has \`targets\` in scope after conversion to local labels and device. It currently calls \`self.distill_bidirectional(..., images=images)\`.
+The current base training loop in `src/approach/bicyc.py` has `targets` in scope after conversion to local labels and device. It currently calls `self.distill_bidirectional(..., images=images)`.
 
 Make the smallest backward-compatible API extension:
-- add optional \`targets=None\` to \`bicyc.Appr.distill_bidirectional\`; the base implementation ignores it;
-- pass \`targets=targets\` from the training-loop call;
-- add optional \`targets=None\` to the LEBT override in \`bicyc_lebt.py\`;
-- pass it through \`_distill_bidirectional_raw\` and into \`_distill_routed\`;
+- add optional `targets=None` to `bicyc.Appr.distill_bidirectional`; the base implementation ignores it;
+- pass `targets=targets` from the training-loop call;
+- add optional `targets=None` to the LEBT override in `bicyc_lebt.py`;
+- pass it through `_distill_bidirectional_raw` and into `_distill_routed`;
 - pre-LEBT/task-0 parent fallback must continue to call the base path without running C139 math.
 
 No other caller should break. If a subclass overrides this method, preserve backward compatibility with an optional keyword/default.
 
 ### 2.2 New module and flag
 
-Create \`src/approach/h6_c139_batr.py\` with pure/testable helpers for:
+Create `src/approach/h6_c139_batr.py` with pure/testable helpers for:
 - old pairwise boundary sensitivity \(F_o\);
 - current batch between-class scatter \(B_n\);
 - bounded \(P_{\mathrm{safe}}\);
@@ -133,16 +133,16 @@ Create \`src/approach/h6_c139_batr.py\` with pure/testable helpers for:
 - mastery-dose state and telemetry.
 
 Use a single default-off H6 invariant flag:
-- config: \`use_boundary_aware_tangent_release\`;
-- environment kill switch: \`GLIA_H6_C139_BATR=0\`.
+- config: `use_boundary_aware_tangent_release`;
+- environment kill switch: `GLIA_H6_C139_BATR=0`.
 
-Enable it only for \`H6-AR-C139-BATR\`. Do not enable for generic H6-AR or any other candidate. No other candidate flag may be active.
+Enable it only for `H6-AR-C139-BATR`. Do not enable for generic H6-AR or any other candidate. No other candidate flag may be active.
 
 ### 2.3 Fail-closed rules
 
-Return the exact parent \`L_new2old\` when any of the following holds:
+Return the exact parent `L_new2old` when any of the following holds:
 - flag disabled;
-- task is pre-LEBT or \`ctl.P_A is None\`;
+- task is pre-LEBT or `ctl.P_A is None`;
 - labels missing/misaligned;
 - fewer than two usable current classes;
 - no valid old pairwise normals;
@@ -231,7 +231,7 @@ Apply the current official two-seed 200ep gate and 80% terminal coverage exactly
 ## 6. Single-writer and Controller handoff
 
 Before GPU submission, re-read:
-- \`research/h6_autoresearch/LIVE/CURRENT_STATE.json\`;
+- `research/h6_autoresearch/LIVE/CURRENT_STATE.json`;
 - the current candidate card and stage summary for C137;
 - Controller queue/running-cell state.
 

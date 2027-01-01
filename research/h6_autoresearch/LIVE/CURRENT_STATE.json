@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "f738b7b8a973fb97667955c3337cc58919d65eb0",
- "candidate_direction": "state-side readout-geometry calibration: cohort-referenced newborn correlation t",
- "candidate_hypothesis": "The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (per-task diagonal delta positive before the LEBT onset and -10..-25 pp on P3 late hops at 200ep, terminal row mean conserved, old-task retention strongly positive) in which 42-50% of newborn queries are captured by old prototypes. The deployed readout is bicyc.Appr.eval (patch_eval_official): L2-normalised queries and prototypes scored by P_c = inv(norm_cov(shrink_cov(Sigma_c, 3))). C126's synthetic calibration of this exact readout gives newborn accuracy 0.515 / 0.343 / 0.167 for newborn covariance condition number 1 / 50 / 400, and the C074 200ep telemetry shows the stored covariance condition number is highest on the newborn cohort (~395 median at birth) and falls to ~80 as classes age through the boundary transport map. The newborn cohort therefore carries a self-precision handicap relative to the aged cohort it competes with, and the gap grows with hop count. C137 removes that excess at birth: each newborn class's correlation matrix is shrunk toward the identity (convex combination, unit diagonal and marginal variances preserved) until its *deployed* condition number matches the median of the already stored old cohort, scaled by the mastery dose g(D) = min(1, (D/20)^2) so the gauge is mild at 10ep and full at 30ep/200ep. It never sharpens and is an exact no-op when the cohorts match.",
+ "candidate_code_sha": null,
+ "candidate_direction": "affine_support_anchor",
+ "candidate_hypothesis": "[direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004)",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -114,161 +114,35 @@
    }
   }
  },
- "completed_cells": 4,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02819f774b9e4f1efc8a0709e4333cdb47e00351:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2087 ms: Could not connect to server\n",
+ "completed_cells": 2,
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 13a532ae7e7105bdab6ea6a1ddd592257e90a6bd:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server\n",
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "controller_status": "CREATING_NEXT_CANDIDATE",
- "current_candidate": "C137",
+ "controller_status": "ERROR_RECOVERY",
+ "current_candidate": "C139",
  "current_cell_status": "ARCHIVED",
- "current_error": "200ep final acceptance failed: {\"P0\": {\"d_A_inc\": 1.3781646825396834, \"d_A_last\": 1.9550000000000018, \"d_F_last\": 1.9449999999999976}, \"P3\": {\"d_A_inc\": 0.7439034842221801, \"d_A_last\": 0.8049999999999997, \"d_F_last\": 6.055}}",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 13a532ae7e7105bdab6ea6a1ddd592257e90a6bd:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server\n",
  "current_protocol": "P3",
- "current_seed": 1,
- "current_stage": "200ep",
+ "current_seed": 0,
+ "current_stage": "10ep",
  "evidence_sync_status": "SYNC_PENDING",
- "heartbeat_utc": "2027-01-01T18:06:06Z",
+ "heartbeat_utc": "2027-01-01T18:08:06Z",
  "lanes": {
   "A": {
-   "cells": {
-    "10ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-      "updated_utc": "2026-12-31T20:56:53Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 10,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "10ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-      "updated_utc": "2026-12-31T20:56:53Z"
-     }
-    },
-    "200ep": {
-     "P0_s0": {
-      "attempt": 4,
-      "cell_id": "P0_s0",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "f738b7b8a973fb97667955c3337cc58919d65eb0",
-      "updated_utc": "2027-01-01T18:05:48Z"
-     },
-     "P0_s1": {
-      "attempt": 4,
-      "cell_id": "P0_s1",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P0",
-      "seed": 1,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "f738b7b8a973fb97667955c3337cc58919d65eb0",
-      "updated_utc": "2027-01-01T18:05:48Z"
-     },
-     "P3_s0": {
-      "attempt": 4,
-      "cell_id": "P3_s0",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "f738b7b8a973fb97667955c3337cc58919d65eb0",
-      "updated_utc": "2027-01-01T18:05:48Z"
-     },
-     "P3_s1": {
-      "attempt": 4,
-      "cell_id": "P3_s1",
-      "epochs": 200,
-      "error": null,
-      "protocol": "P3",
-      "seed": 1,
-      "stage": "200ep",
-      "state": "ARCHIVED",
-      "trial_sha": "f738b7b8a973fb97667955c3337cc58919d65eb0",
-      "updated_utc": "2027-01-01T18:05:48Z"
-     }
-    },
-    "30ep": {
-     "P0_s0": {
-      "attempt": 1,
-      "cell_id": "P0_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P0",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-      "updated_utc": "2026-12-31T22:05:11Z"
-     },
-     "P3_s0": {
-      "attempt": 1,
-      "cell_id": "P3_s0",
-      "epochs": 30,
-      "error": null,
-      "protocol": "P3",
-      "seed": 0,
-      "stage": "30ep",
-      "state": "ARCHIVED",
-      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
-      "updated_utc": "2026-12-31T22:05:11Z"
-     }
-    }
-   },
-   "completed_cells": 4,
-   "current_candidate": "C137",
+   "cells": {},
+   "completed_cells": 0,
+   "current_candidate": "C139",
    "current_cell_status": null,
    "current_protocol": null,
    "current_seed": null,
-   "current_stage": "200ep",
+   "current_stage": "10ep",
    "enabled": true,
-   "error": {
-    "candidate_id": "C137",
-    "category": "STAGE_ERROR",
-    "evidence_ref": null,
-    "message": "200ep final acceptance failed: {\"P0\": {\"d_A_inc\": 1.3781646825396834, \"d_A_last\": 1.9550000000000018, \"d_F_last\": 1.9449999999999976}, \"P3\": {\"d_A_inc\": 0.7439034842221801, \"d_A_last\": 0.8049999999999997, \"d_F_last\": 6.055}}",
-    "stage": "200ep",
-    "timestamp": "2027-01-01T18:05:48Z"
-   },
+   "error": null,
    "evolve_task_id": null,
    "lane_id": "A",
-   "last_stage_gate": {
-    "at": "2027-01-01T18:05:48Z",
-    "candidate": "C137",
-    "evidence_commit": null,
-    "gate_pass": false,
-    "gate_policy": "v4_dual_channel",
-    "stage": "200ep",
-    "vector": {
-     "P0.d_A_inc": 1.3781646825396834,
-     "P0.d_A_last": 1.9550000000000018,
-     "P0.d_F_last": 1.9449999999999976,
-     "P3.d_A_inc": 0.7439034842221801,
-     "P3.d_A_last": 0.8049999999999997,
-     "P3.d_F_last": 6.055
-    },
-    "verdict": "ALGORITHM_GATE_FAILED"
-   },
+   "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "POSTMORTEM",
-   "total_cells": 4
+   "state": "IMPLEMENTING",
+   "total_cells": 2
   },
   "B": {
    "cells": {},
@@ -317,11 +191,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-01T18:06:30Z",
+ "last_updated_utc": "2027-01-01T18:08:06Z",
  "last_verified_evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
  "last_verified_live_commit": "da039ce7825e39ea1981faa86baaa398074cae83",
  "last_verified_sync_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 02819f774b9e4f1efc8a0709e4333cdb47e00351:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2087 ms: Could not connect to server\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 13a532ae7e7105bdab6ea6a1ddd592257e90a6bd:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -330,8 +204,8 @@
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 22748,
- "snapshot_seq": 5719,
+ "snapshot_event_seq": 22755,
+ "snapshot_seq": 5720,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -344,6 +218,6 @@
    0
   ]
  },
- "total_cells": 4,
+ "total_cells": 2,
  "worker_wakeup_requested": false
 }

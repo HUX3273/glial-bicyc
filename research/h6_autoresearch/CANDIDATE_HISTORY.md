@@ -145,5 +145,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C136 | C120 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | `9b87ed1cefcb` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C136.md | `838e0887266b` |
 | C137 | C120 | state-side readout-geometry calibration: cohort-referenced newborn correlation t | stage200_failed | `f738b7b8a973` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C137.md | `2eb0272fc468` |
 | C138 | C120 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_failed | `8e04aeb6ca03` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C138.md | `c2b6ca071571` |
-| C139 | C120 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_running | `b430145c172c` | - | - | - | knowledge_archive/C139.md | `-` |
+| C139 | C120 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_failed | `b430145c172c` | GUARD_FAILED | - | - | knowledge_archive/C139.md | `61ea5efa966b` |
 | C140 | C120 | boundary transport optimisation: validation-gated boundary refit early stopping  | stage10_running | `6fee63b88c02` | - | - | - | knowledge_archive/C140.md | `-` |

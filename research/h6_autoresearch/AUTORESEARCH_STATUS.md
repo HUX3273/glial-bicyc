@@ -5,23 +5,23 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T18:15:28Z
+Generated (snapshot): 2027-01-01T18:18:29Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2027-01-01T18:15:06Z |
+| controller_status | **IMPLEMENTING_CANDIDATE** |
+| heartbeat_utc | 2027-01-01T18:16:36Z |
 | heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `da039ce7825e` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9edad3f307397f74b3f0ad250f6a3b7127f8cbf5:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2088 ms: Could not connect to server
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3261aa1d1facb15b8779498fccb1501f98b2e075:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2066 ms: Could not connect to server
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9edad3f307397f74b3f0ad250f6a3b7127f8cbf5:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2088 ms: Could not connect to server
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 3261aa1d1facb15b8779498fccb1501f98b2e075:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2066 ms: Could not connect to server
  |
 
 ## Current candidate & experiment
@@ -59,14 +59,14 @@ Generated (snapshot): 2027-01-01T18:15:28Z
 
 | candidate | direction | status | 10ep | 30ep | 200ep | failure reason |
 |---|---|---|---|---|---|---|
-| C132 | newborn prototype state estimation: held-out validation-split prototype (C132 VS | stage10_failed | ALGORITHM_GATE_FAILED | - | - | 10ep screening gate failed: P0.d_A_inc not > 0 (-1.0549) |
 | C133 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C134 | acquisition-channel gradient routing: anchor-redundant protection release (C134  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C135 | state-side boundary moment transport: linearized (affine-regression) covariance  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 0.9514206349206304, "d_A_last": 0.045000 |
 | C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.001079365079356, "d_A_last": 0.0900000 |
 | C137 | state-side readout-geometry calibration: cohort-referenced newborn correlation t | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.3781646825396834, "d_A_last": 1.955000 |
 | C138 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -1.6379365079365087, "d_A_last": -8.3949 |
-| C139 | affine_support_anchor | new | - | - | - |  |
+| C139 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C140 | affine_support_anchor | agent_waiting | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -247,15 +247,10 @@ Generated (snapshot): 2027-01-01T18:15:28Z
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 731)
+## Latest events (last 12 of 736)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22756 | 2027-01-01T18:08:19Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
-| 22757 | 2027-01-01T18:08:26Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
-| 22758 | 2027-01-01T18:09:16Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
-| 22759 | 2027-01-01T18:09:25Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
-| 22760 | 2027-01-01T18:10:31Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22761 | 2027-01-01T18:11:42Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22762 | 2027-01-01T18:11:51Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22763 | 2027-01-01T18:12:58Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
@@ -263,6 +258,11 @@ Generated (snapshot): 2027-01-01T18:15:28Z
 | 22765 | 2027-01-01T18:15:10Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22766 | 2027-01-01T18:16:22Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22767 | 2027-01-01T18:16:32Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
+| 22768 | 2027-01-01T18:17:39Z | STATE_TRANSITION | C139 | 10ep | None | PAUSED |
+| 22769 | 2027-01-01T18:17:39Z | STATE_TRANSITION | C139 | 10ep | None | IMPLEMENTING_CANDIDATE |
+| 22770 | 2027-01-01T18:17:40Z | AGENT_STARTED | C139 | 10ep | None | RUNNING |
+| 22771 | 2027-01-01T18:17:40Z | AGENT_TASK_QUEUED | C139 | 10ep | None | WAITING |
+| 22772 | 2027-01-01T18:17:42Z | AGENT_TASK_WAITING | C139 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

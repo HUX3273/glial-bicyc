@@ -5,37 +5,37 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T08:03:07Z
+Generated (snapshot): 2027-01-01T13:19:56Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `74a9e1687f254cbb85a7790b6da3fc75` |
-| controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2027-01-01T08:02:53Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| controller_run_id | `981d273af97a430bbdb8cec709fd6665` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2027-01-01T13:19:56Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `1af9acb9da68` |
+| last_verified_live_commit (previous) | `da039ce7825e` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git update-index --add --cacheinfo 100644,7ffb684c38b8c9619f61dfba64ad4025f80aa141,research/h6_autoresearch/LIVE/EVENT_LOG.jsonl failed (5):  |
-| current_error (lane A mirror) | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=1; retry same candidate |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
 | field | value |
 |---|---|
-| current_candidate | **C137** |
+| current_candidate | **None** |
 | parent_candidate | C120 |
-| candidate_code_sha | `b2fe1798b6bed167cc01240413e9137fc8d0af37` |
+| candidate_code_sha | `f738b7b8a973fb97667955c3337cc58919d65eb0` |
 | direction / hypothesis | state-side readout-geometry calibration: cohort-referenced newborn correlation t / The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (per-task diagonal delta positive before the LEBT onset and -1 |
 | current_stage | 200ep |
 | current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 4** |
-| current_cell_status | RUNNING |
+| cells completed / total | **0 / 0** |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2027-01-01T01:50:16Z", "candidate": "C138", "decision_id": "D0166", "evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2", "gate_pass": false, "gate_policy": "v4_dual_channel", "reasons": ["P0.d_A_inc not > 0 (-1.6379)", "P0.d_A_last not > 0 (-8.3950)", "P0.d_F_last not > 0 (-14.1800)", "P3.d_A_inc not > 0 (-5.8638)"], "stage": "200ep", "vector": {"P0.d_A_inc": -1.6379365079365087, "P0.d_A_last": -8.394999999999996, "P0.d_F_last": -14.180000000000001, "P3.d_A_inc": -5.863830245348044, "P3.d_A_last": -13.945, "P3.d_F_last": -19.994999999999997}, "verdict": "ALGORITHM_GATE_FAILED"}` |
+| last_stage_gate | `{"at": "2027-01-01T08:24:18Z", "candidate": "C137", "decision_id": "D0165", "evidence_commit": "f02916549f40984a75b3f101e21a8a3c945f36a7", "gate_pass": true, "gate_policy": "v4_dual_channel", "reasons": ["Channel B tail exploration pass (formal Channel A unmet: P3.d_F_last not > 0 (-0.0400); coverage P3 seed0 12/20 < 16/20 (80%))"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.079555555555551, "P0.d_A_last": 1.5300000000000011, "P0.d_F_last": 0.5499999999999989, "P3.d_A_inc": 0.8240114253221833, "P3.d_A_last": 1.3999999999999986, "P3.d_F_last": -0.040000000000000924}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
 | last_verified_evidence_commit | `b9b2ab8b88f1` |
 
@@ -43,17 +43,8 @@ Generated (snapshot): 2027-01-01T08:03:07Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | C137 | 200ep | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=1; retry same candidate |
+| A | True | 200EP | - | - | - |
 | B | False | IDLE | - | - | - |
-
-### Cells (200ep)
-
-| cell | protocol | seed | state | attempt | trial_sha | error |
-|---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 2 | `` |  |
-| P0_s1 | P0 | 1 | RUNNING | 2 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 2 | `` |  |
-| P3_s1 | P3 | 1 | RUNNING | 2 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -246,22 +237,22 @@ Generated (snapshot): 2027-01-01T08:03:07Z
 | D0165 | 2026-12-31T22:05:11Z | C137 | 30ep | STAGE_PASSED | 5 | `f02916549f40` |
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 
-## Latest events (last 12 of 639)
+## Latest events (last 12 of 654)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22664 | 2027-01-01T05:59:24Z | CELL_QUEUED | C137 | 200ep | P0_s0 | QUEUED |
-| 22665 | 2027-01-01T05:59:24Z | CELL_STARTED | C137 | 200ep | P0_s0 | RUNNING |
-| 22666 | 2027-01-01T05:59:24Z | CELL_QUEUED | C137 | 200ep | P0_s1 | QUEUED |
-| 22667 | 2027-01-01T05:59:24Z | CELL_STARTED | C137 | 200ep | P0_s1 | RUNNING |
-| 22668 | 2027-01-01T05:59:24Z | CELL_QUEUED | C137 | 200ep | P3_s0 | QUEUED |
-| 22669 | 2027-01-01T05:59:24Z | CELL_STARTED | C137 | 200ep | P3_s0 | RUNNING |
-| 22670 | 2027-01-01T05:59:24Z | CELL_QUEUED | C137 | 200ep | P3_s1 | QUEUED |
-| 22671 | 2027-01-01T05:59:24Z | CELL_STARTED | C137 | 200ep | P3_s1 | RUNNING |
-| 22672 | 2027-01-01T06:05:07Z | STAGE_STARTED | C137 | 200ep | None | RUNNING |
-| 22673 | 2027-01-01T06:08:28Z | RESEARCH_MEMORY_SYNCED | C137 | 200ep | None | SYNCED |
-| 22674 | 2027-01-01T07:23:41Z | LIVE_SYNC_VERIFIED | C137 | 200ep | None | SYNCED |
-| 22675 | 2027-01-01T08:03:41Z | LIVE_SYNC_PENDING | C137 | 200ep | None | SYNC_PENDING |
+| 22679 | 2027-01-01T08:24:18Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
+| 22680 | 2027-01-01T08:24:18Z | CELL_FAILED | C137 | 200ep | P0_s0 | FAILED_INFRA |
+| 22681 | 2027-01-01T08:24:18Z | CELL_RETRYING | C137 | 200ep | P0_s0 | RETRYING |
+| 22682 | 2027-01-01T08:24:18Z | CELL_FAILED | C137 | 200ep | P0_s1 | FAILED_INFRA |
+| 22683 | 2027-01-01T08:24:18Z | CELL_RETRYING | C137 | 200ep | P0_s1 | RETRYING |
+| 22684 | 2027-01-01T08:24:19Z | CELL_FAILED | C137 | 200ep | P3_s0 | FAILED_INFRA |
+| 22685 | 2027-01-01T08:24:19Z | CELL_RETRYING | C137 | 200ep | P3_s0 | RETRYING |
+| 22686 | 2027-01-01T08:24:19Z | CELL_FAILED | C137 | 200ep | P3_s1 | FAILED_INFRA |
+| 22687 | 2027-01-01T08:24:19Z | CELL_RETRYING | C137 | 200ep | P3_s1 | RETRYING |
+| 22688 | 2027-01-01T08:24:48Z | STATE_TRANSITION | C137 | 200ep | None | IDLE |
+| 22689 | 2027-01-01T13:19:56Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
+| 22690 | 2027-01-01T13:19:56Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
 
 ## Next planned transition / notes
 

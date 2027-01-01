@@ -160,6 +160,14 @@ r_i^{cc}=\bar r_{y_i},\quad
 r_i^{w}=r_i-r_i^{cc}.
 \]
 
+The dose uses the task-local CE mastery integral (the same observable family used by the C131/C136 mechanisms), not the raw epoch number. Let \(B\) be the number of minibatches in the current training loader. Track the EMA \(e_b=0.95e_{b-1}+0.05\ell_b^{CE}\). During the first \(B\) batches, accumulate the reference CE mean \(\ell_{\mathrm{ref}}\). After that reference is established, update
+
+\[
+D\leftarrow D+\frac{1}{B}\operatorname{clip}\left(1-\frac{e_b}{\ell_{\mathrm{ref}}},0,1\right).
+\]
+
+Then use \(g(D)=\min(1,(D/20)^2)\). Reset only this task-local estimator at the task boundary. The value 20 is the existing mastery-dose scale, not an epoch switch; there is no branch on the task index or current epoch number.
+
 The class-centroid anchor remains fully active. For the within residual, map raw feature perturbations into the normalized-query tangent:
 
 \[

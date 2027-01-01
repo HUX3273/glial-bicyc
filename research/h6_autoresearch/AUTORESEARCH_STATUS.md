@@ -5,21 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T14:17:51Z
+Generated (snapshot): 2027-01-01T14:18:02Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **RECOVERING** |
+| controller_status | **IDLE** |
 | heartbeat_utc | 2027-01-01T14:17:50Z |
-| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `da039ce7825e` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 9df118682b26c5686d2d9e0b6fb29b5114b2e20a:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2106 ms: Could not connect to server
+ |
 | current_error (lane A mirror) | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=3; retry same candidate |
 
 ## Current candidate & experiment
@@ -246,11 +247,10 @@ Generated (snapshot): 2027-01-01T14:17:51Z
 | D0165 | 2026-12-31T22:05:11Z | C137 | 30ep | STAGE_PASSED | 5 | `f02916549f40` |
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 
-## Latest events (last 12 of 676)
+## Latest events (last 12 of 677)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22701 | 2027-01-01T13:20:11Z | CELL_STARTED | C137 | 200ep | P3_s1 | RUNNING |
 | 22702 | 2027-01-01T13:20:20Z | STAGE_STARTED | C137 | 200ep | None | RUNNING |
 | 22703 | 2027-01-01T14:17:50Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
 | 22704 | 2027-01-01T14:17:50Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
@@ -262,6 +262,7 @@ Generated (snapshot): 2027-01-01T14:17:51Z
 | 22710 | 2027-01-01T14:17:51Z | CELL_RETRYING | C137 | 200ep | P3_s0 | RETRYING |
 | 22711 | 2027-01-01T14:17:51Z | CELL_FAILED | C137 | 200ep | P3_s1 | FAILED_INFRA |
 | 22712 | 2027-01-01T14:17:51Z | CELL_RETRYING | C137 | 200ep | P3_s1 | RETRYING |
+| 22713 | 2027-01-01T14:18:02Z | STATE_TRANSITION | C137 | 200ep | None | IDLE |
 
 ## Next planned transition / notes
 

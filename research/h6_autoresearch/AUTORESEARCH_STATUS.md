@@ -5,24 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T13:28:36Z
+Generated (snapshot): 2027-01-01T14:17:51Z
 
 ## Controller
 
 | field | value |
 |---|---|
-| controller_run_id | `981d273af97a430bbdb8cec709fd6665` |
-| controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2027-01-01T13:28:27Z |
-| heartbeat freshness | **FRESH** (age 6 s, stale after 900 s) |
+| controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
+| controller_status | **RECOVERING** |
+| heartbeat_utc | 2027-01-01T14:17:50Z |
+| heartbeat freshness | **FRESH** (age 1 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `da039ce7825e` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eeecb21ab4d0fbb255be38b52eaeb2439008b8f8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2069 ms: Could not connect to server
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eeecb21ab4d0fbb255be38b52eaeb2439008b8f8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2069 ms: Could not connect to server
- |
+| controller_error | - |
+| current_error (lane A mirror) | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=3; retry same candidate |
 
 ## Current candidate & experiment
 
@@ -35,7 +33,7 @@ Generated (snapshot): 2027-01-01T13:28:36Z
 | current_stage | 200ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 4** |
-| current_cell_status | RUNNING |
+| current_cell_status | RETRYING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-01T08:24:18Z", "candidate": "C137", "decision_id": "D0165", "evidence_commit": "f02916549f40984a75b3f101e21a8a3c945f36a7", "gate_pass": true, "gate_policy": "v4_dual_channel", "reasons": ["Channel B tail exploration pass (formal Channel A unmet: P3.d_F_last not > 0 (-0.0400); coverage P3 seed0 12/20 < 16/20 (80%))"], "stage": "30ep", "vector": {"P0.d_A_inc": 1.079555555555551, "P0.d_A_last": 1.5300000000000011, "P0.d_F_last": 0.5499999999999989, "P3.d_A_inc": 0.8240114253221833, "P3.d_A_last": 1.3999999999999986, "P3.d_F_last": -0.040000000000000924}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -45,17 +43,17 @@ Generated (snapshot): 2027-01-01T13:28:36Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 200EP | C137 | 200ep | - |
+| A | True | 200EP | C137 | 200ep | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=3; retry same candidate |
 | B | False | IDLE | - | - | - |
 
 ### Cells (200ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 3 | `` |  |
-| P0_s1 | P0 | 1 | RUNNING | 3 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 3 | `` |  |
-| P3_s1 | P3 | 1 | RUNNING | 3 | `` |  |
+| P0_s0 | P0 | 0 | RETRYING | 3 | `` | EXPERIMENT_INCOMPLETE: D:\Desktop\H6 generalization\glial-bi |
+| P0_s1 | P0 | 1 | RETRYING | 3 | `` | EXPERIMENT_INCOMPLETE: D:\Desktop\H6 generalization\glial-bi |
+| P3_s0 | P3 | 0 | RETRYING | 3 | `` | EXPERIMENT_INCOMPLETE: D:\Desktop\H6 generalization\glial-bi |
+| P3_s1 | P3 | 1 | RETRYING | 3 | `` | EXPERIMENT_INCOMPLETE: D:\Desktop\H6 generalization\glial-bi |
 
 ## Recent candidate outcomes
 
@@ -248,22 +246,22 @@ Generated (snapshot): 2027-01-01T13:28:36Z
 | D0165 | 2026-12-31T22:05:11Z | C137 | 30ep | STAGE_PASSED | 5 | `f02916549f40` |
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 
-## Latest events (last 12 of 666)
+## Latest events (last 12 of 676)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22691 | 2027-01-01T13:20:10Z | STATE_TRANSITION | None | 200ep | None | IDLE |
-| 22692 | 2027-01-01T13:20:11Z | STATE_TRANSITION | None | 200ep | None | ERROR_RECOVERY |
-| 22693 | 2027-01-01T13:20:11Z | STATE_TRANSITION | None | 200ep | None | RUNNING_200EP |
-| 22694 | 2027-01-01T13:20:11Z | CELL_QUEUED | C137 | 200ep | P0_s0 | QUEUED |
-| 22695 | 2027-01-01T13:20:11Z | CELL_STARTED | C137 | 200ep | P0_s0 | RUNNING |
-| 22696 | 2027-01-01T13:20:11Z | CELL_QUEUED | C137 | 200ep | P0_s1 | QUEUED |
-| 22697 | 2027-01-01T13:20:11Z | CELL_STARTED | C137 | 200ep | P0_s1 | RUNNING |
-| 22698 | 2027-01-01T13:20:11Z | CELL_QUEUED | C137 | 200ep | P3_s0 | QUEUED |
-| 22699 | 2027-01-01T13:20:11Z | CELL_STARTED | C137 | 200ep | P3_s0 | RUNNING |
-| 22700 | 2027-01-01T13:20:11Z | CELL_QUEUED | C137 | 200ep | P3_s1 | QUEUED |
 | 22701 | 2027-01-01T13:20:11Z | CELL_STARTED | C137 | 200ep | P3_s1 | RUNNING |
 | 22702 | 2027-01-01T13:20:20Z | STAGE_STARTED | C137 | 200ep | None | RUNNING |
+| 22703 | 2027-01-01T14:17:50Z | STATE_TRANSITION | None | 200ep | None | RECOVERING |
+| 22704 | 2027-01-01T14:17:50Z | CONTROLLER_STARTED | None | 200ep | None | RECOVERING |
+| 22705 | 2027-01-01T14:17:51Z | CELL_FAILED | C137 | 200ep | P0_s0 | FAILED_INFRA |
+| 22706 | 2027-01-01T14:17:51Z | CELL_RETRYING | C137 | 200ep | P0_s0 | RETRYING |
+| 22707 | 2027-01-01T14:17:51Z | CELL_FAILED | C137 | 200ep | P0_s1 | FAILED_INFRA |
+| 22708 | 2027-01-01T14:17:51Z | CELL_RETRYING | C137 | 200ep | P0_s1 | RETRYING |
+| 22709 | 2027-01-01T14:17:51Z | CELL_FAILED | C137 | 200ep | P3_s0 | FAILED_INFRA |
+| 22710 | 2027-01-01T14:17:51Z | CELL_RETRYING | C137 | 200ep | P3_s0 | RETRYING |
+| 22711 | 2027-01-01T14:17:51Z | CELL_FAILED | C137 | 200ep | P3_s1 | FAILED_INFRA |
+| 22712 | 2027-01-01T14:17:51Z | CELL_RETRYING | C137 | 200ep | P3_s1 | RETRYING |
 
 ## Next planned transition / notes
 

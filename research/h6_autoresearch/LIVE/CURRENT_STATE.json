@@ -42,49 +42,49 @@
     "attempt": 3,
     "cell_id": "P0_s0",
     "epochs": 200,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
     "protocol": "P0",
     "seed": 0,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2027-01-01T13:20:11Z"
+    "updated_utc": "2027-01-01T14:17:51Z"
    },
    "P0_s1": {
     "attempt": 3,
     "cell_id": "P0_s1",
     "epochs": 200,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
     "protocol": "P0",
     "seed": 1,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2027-01-01T13:20:11Z"
+    "updated_utc": "2027-01-01T14:17:51Z"
    },
    "P3_s0": {
     "attempt": 3,
     "cell_id": "P3_s0",
     "epochs": 200,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
     "protocol": "P3",
     "seed": 0,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2027-01-01T13:20:11Z"
+    "updated_utc": "2027-01-01T14:17:51Z"
    },
    "P3_s1": {
     "attempt": 3,
     "cell_id": "P3_s1",
     "epochs": 200,
-    "error": null,
+    "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
     "protocol": "P3",
     "seed": 1,
     "stage": "200ep",
-    "state": "RUNNING",
+    "state": "RETRYING",
     "trial_sha": null,
-    "updated_utc": "2027-01-01T13:20:11Z"
+    "updated_utc": "2027-01-01T14:17:51Z"
    }
   },
   "30ep": {
@@ -115,17 +115,17 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eeecb21ab4d0fbb255be38b52eaeb2439008b8f8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2069 ms: Could not connect to server\n",
- "controller_run_id": "981d273af97a430bbdb8cec709fd6665",
- "controller_status": "RUNNING_200EP",
+ "controller_error": null,
+ "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
+ "controller_status": "RECOVERING",
  "current_candidate": "C137",
- "current_cell_status": "RUNNING",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eeecb21ab4d0fbb255be38b52eaeb2439008b8f8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2069 ms: Could not connect to server\n",
+ "current_cell_status": "RETRYING",
+ "current_error": "200ep validation failure EXPERIMENT_INCOMPLETE attempt=3; retry same candidate",
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-01T13:29:57Z",
+ "heartbeat_utc": "2027-01-01T14:17:50Z",
  "lanes": {
   "A": {
    "cells": {
@@ -160,49 +160,49 @@
       "attempt": 3,
       "cell_id": "P0_s0",
       "epochs": 200,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
       "protocol": "P0",
       "seed": 0,
       "stage": "200ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2027-01-01T13:20:11Z"
+      "updated_utc": "2027-01-01T14:17:51Z"
      },
      "P0_s1": {
       "attempt": 3,
       "cell_id": "P0_s1",
       "epochs": 200,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
       "protocol": "P0",
       "seed": 1,
       "stage": "200ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2027-01-01T13:20:11Z"
+      "updated_utc": "2027-01-01T14:17:51Z"
      },
      "P3_s0": {
       "attempt": 3,
       "cell_id": "P3_s0",
       "epochs": 200,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
       "protocol": "P3",
       "seed": 0,
       "stage": "200ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2027-01-01T13:20:11Z"
+      "updated_utc": "2027-01-01T14:17:51Z"
      },
      "P3_s1": {
       "attempt": 3,
       "cell_id": "P3_s1",
       "epochs": 200,
-      "error": null,
+      "error": "EXPERIMENT_INCOMPLETE: D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\reports\\validation_C137_200ep.log",
       "protocol": "P3",
       "seed": 1,
       "stage": "200ep",
-      "state": "RUNNING",
+      "state": "RETRYING",
       "trial_sha": null,
-      "updated_utc": "2027-01-01T13:20:11Z"
+      "updated_utc": "2027-01-01T14:17:51Z"
      }
     },
     "30ep": {
@@ -234,16 +234,23 @@
    },
    "completed_cells": 0,
    "current_candidate": "C137",
-   "current_cell_status": "RUNNING",
+   "current_cell_status": "RETRYING",
    "current_protocol": "P0",
    "current_seed": 0,
    "current_stage": "200ep",
    "enabled": true,
-   "error": null,
+   "error": {
+    "candidate_id": "C137",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "200ep validation failure EXPERIMENT_INCOMPLETE attempt=3; retry same candidate",
+    "stage": "200ep",
+    "timestamp": "2027-01-01T14:17:51Z"
+   },
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2027-01-01T08:24:18Z",
+    "at": "2027-01-01T14:17:51Z",
     "candidate": "C137",
     "evidence_commit": null,
     "gate_pass": true,
@@ -313,11 +320,11 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2027-01-01T13:30:03Z",
+ "last_updated_utc": "2027-01-01T14:17:52Z",
  "last_verified_evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
  "last_verified_live_commit": "da039ce7825e39ea1981faa86baaa398074cae83",
  "last_verified_sync_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git eeecb21ab4d0fbb255be38b52eaeb2439008b8f8:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2069 ms: Could not connect to server\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d04ca4c6d2fd2f4eeace406e6522d7370bf0ba4c:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2071 ms: Could not connect to server\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -325,9 +332,9 @@
  "parent_candidate": "C120",
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
- "snapshot_controller_run_id": "981d273af97a430bbdb8cec709fd6665",
- "snapshot_event_seq": 22702,
- "snapshot_seq": 5580,
+ "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
+ "snapshot_event_seq": 22712,
+ "snapshot_seq": 5581,
  "stage_seed_policy": {
   "10ep": [
    0

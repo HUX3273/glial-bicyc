@@ -5,7 +5,7 @@
 - parent: `C120` (C137)  parent_sha: `98630fa47059`
 - branch: `harness/C137-b2fe1798`  candidate_code_sha: `f738b7b8a973fb97667955c3337cc58919d65eb0`
 - hypothesis: The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (per-task diagonal delta positive before the LEBT onset and -10..-25 pp on P3 late hops at 200ep, terminal row mean conserved, old-task retention strongly positive) in which 42-50% of newborn queries are captured by old prototypes. The deployed readout is bicyc.Appr.eval (patch_eval_official): L2-normalised queries and prototypes scored by P_c = inv(norm_cov(shrink_cov(Sigma_c, 3))). C126's synthetic calibration of this exact readout gives newborn accuracy 0.515 / 0.343 / 0.167 for newborn covariance condition number 1 / 50 / 400, and the C074 200ep telemetry shows the stored covariance condition number is highest on the newborn cohort (~395 median at birth) and falls to ~80 as classes age through the boundary transport map. The newborn cohort therefore carries a self-precision handicap relative to the aged cohort it competes with, and the gap grows with hop count. C137 removes that excess at birth: each newborn class's correlation matrix is shrunk toward the identity (convex combination, unit diagonal and marginal variances preserved) until its *deployed* condition number matches the median of the already stored old cohort, scaled by the mastery dose g(D) = min(1, (D/20)^2) so the gauge is mild at 10ep and full at 30ep/200ep. It never sharpens and is an exact no-op when the cohorts match.
-- created_utc: 2026-12-31T19:29:39Z  updated_utc: 2027-01-01T08:24:18Z
+- created_utc: 2026-12-31T19:29:39Z  updated_utc: 2027-01-01T14:17:51Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
@@ -32,10 +32,10 @@
 ## 200ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RETRYING | 2 | `` |
-| P0_s1 | P0 | 1 | RETRYING | 2 | `` |
-| P3_s0 | P3 | 0 | RETRYING | 2 | `` |
-| P3_s1 | P3 | 1 | RETRYING | 2 | `` |
+| P0_s0 | P0 | 0 | RETRYING | 3 | `` |
+| P0_s1 | P0 | 1 | RETRYING | 3 | `` |
+| P3_s0 | P3 | 0 | RETRYING | 3 | `` |
+| P3_s1 | P3 | 1 | RETRYING | 3 | `` |
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |

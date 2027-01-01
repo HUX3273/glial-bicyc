@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T18:54:55Z
+Generated (snapshot): 2027-01-01T18:57:04Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-01T18:54:55Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-01T18:53:09Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T18:54:39Z |
+| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `da039ce7825e` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `352250c615b8` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09617592e61e618e19e688e4074dc9ae58b9814d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2060 ms: Could not connect to server
  |
@@ -247,11 +247,10 @@ Generated (snapshot): 2027-01-01T18:54:55Z
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 740)
+## Latest events (last 12 of 741)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22765 | 2027-01-01T18:15:10Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22766 | 2027-01-01T18:16:22Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22767 | 2027-01-01T18:16:32Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22768 | 2027-01-01T18:17:39Z | STATE_TRANSITION | C139 | 10ep | None | PAUSED |
@@ -263,6 +262,7 @@ Generated (snapshot): 2027-01-01T18:54:55Z
 | 22774 | 2027-01-01T18:24:44Z | AGENT_TASK_WAITING | C139 | 10ep | None | WAITING |
 | 22775 | 2027-01-01T18:39:23Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22776 | 2027-01-01T18:54:27Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
+| 22777 | 2027-01-01T18:57:04Z | LIVE_SYNC_VERIFIED | C139 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

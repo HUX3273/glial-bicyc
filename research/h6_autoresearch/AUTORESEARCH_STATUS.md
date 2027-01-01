@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T19:22:34Z
+Generated (snapshot): 2027-01-01T19:25:41Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-01T19:22:34Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-01T19:22:11Z |
-| heartbeat freshness | **FRESH** (age 7 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T19:24:11Z |
+| heartbeat freshness | **FRESH** (age 30 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `66d0d67c2cb6` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `1afc28e8253f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4f09e97445e9fd6ad373d2b585f29298b58afe06:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
 send-pack: unexpected disconnect while reading sideband packet
@@ -251,11 +251,10 @@ fatal: the remote end hung up unexpectedly
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 753)
+## Latest events (last 12 of 754)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22778 | 2027-01-01T18:57:08Z | AGENT_OUTPUT_RECEIVED | C139 | 10ep | None | structured_output |
 | 22779 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P0_s0 | QUEUED |
 | 22780 | 2027-01-01T18:57:57Z | CELL_STARTED | C139 | 10ep | P0_s0 | RUNNING |
 | 22781 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P3_s0 | QUEUED |
@@ -267,6 +266,7 @@ fatal: the remote end hung up unexpectedly
 | 22787 | 2027-01-01T19:10:09Z | EVIDENCE_ARCHIVED | C137 | 200ep | None | ARCHIVED |
 | 22788 | 2027-01-01T19:10:34Z | RESEARCH_MEMORY_SYNCED | C139 | 10ep | None | SYNCED |
 | 22789 | 2027-01-01T19:23:48Z | LIVE_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
+| 22790 | 2027-01-01T19:25:41Z | LIVE_SYNC_VERIFIED | C139 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

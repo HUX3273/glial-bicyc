@@ -49,7 +49,7 @@
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-01T19:24:11Z",
+ "heartbeat_utc": "2027-01-01T19:26:12Z",
  "lanes": {
   "A": {
    "cells": {
@@ -142,21 +142,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-01T19:24:18Z",
+ "last_updated_utc": "2027-01-01T19:26:42Z",
  "last_verified_evidence_commit": "485bd8d4c1cf8b366873efe0c9fc4008dafd2f4c",
- "last_verified_live_commit": "66d0d67c2cb65452f6b49cf9018e48a3d8781d41",
+ "last_verified_live_commit": "1afc28e8253f48ad02cea52a48deebb014acba2f",
  "last_verified_sync_commit": "485bd8d4c1cf8b366873efe0c9fc4008dafd2f4c",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 4f09e97445e9fd6ad373d2b585f29298b58afe06:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 22789,
- "snapshot_seq": 5763,
+ "snapshot_event_seq": 22790,
+ "snapshot_seq": 5764,
  "stage_seed_policy": {
   "10ep": [
    0

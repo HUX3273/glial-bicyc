@@ -5,24 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T18:57:04Z
+Generated (snapshot): 2027-01-01T18:58:51Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-01T18:54:39Z |
-| heartbeat freshness | **FRESH** (age 27 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2027-01-01T18:56:39Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `352250c615b8` |
+| last_verified_live_commit (previous) | `106061d49254` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09617592e61e618e19e688e4074dc9ae58b9814d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2060 ms: Could not connect to server
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 09617592e61e618e19e688e4074dc9ae58b9814d:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2060 ms: Could not connect to server
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -30,12 +28,12 @@ Generated (snapshot): 2027-01-01T18:57:04Z
 |---|---|
 | current_candidate | **C139** |
 | parent_candidate | C120 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | affine_support_anchor / [direction B] Support-extrapolation-aware affine A-map anchor on Gaussian sufficient statistics (already explored in C001-C004) |
+| candidate_code_sha | `b430145c172c9826c0780b704d70de2278690436` |
+| direction / hypothesis | state/readout prototype estimation: empirical-Bayes held-out bias correction of  / The 200ep coverage failure of the C074/C122/C131 lineage is a newborn acquisition deficit: the per-task diagonal delta is negative from the LEBT onset and deepe |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-01T18:05:48Z", "candidate": "C137", "decision_id": "D0167", "evidence_commit": "485bd8d4c1cf8b366873efe0c9fc4008dafd2f4c", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.3781646825396834, "P0.d_A_last": 1.9550000000000018, "P0.d_F_last": 1.9449999999999976, "P3.d_A_inc": 0.7439034842221801, "P3.d_A_last": 0.8049999999999997, "P3.d_F_last": 6.055}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **SYNC_PENDING** |
@@ -45,15 +43,15 @@ Generated (snapshot): 2027-01-01T18:57:04Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C139 | 10ep | - |
+| A | True | 10EP | C139 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b2fe1798b6be` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b2fe1798b6be` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -65,8 +63,8 @@ Generated (snapshot): 2027-01-01T18:57:04Z
 | C136 | acquisition-channel gradient routing: anchor-redundant protection release, activ | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.001079365079356, "d_A_last": 0.0900000 |
 | C137 | state-side readout-geometry calibration: cohort-referenced newborn correlation t | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.3781646825396834, "d_A_last": 1.955000 |
 | C138 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -1.6379365079365087, "d_A_last": -8.3949 |
-| C139 | affine_support_anchor | agent_waiting | - | - | - |  |
-| C140 | affine_support_anchor | agent_waiting | - | - | - |  |
+| C139 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_running | - | - | - |  |
+| C140 | boundary transport optimisation: validation-gated boundary refit early stopping  | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -247,22 +245,22 @@ Generated (snapshot): 2027-01-01T18:57:04Z
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 741)
+## Latest events (last 12 of 748)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22766 | 2027-01-01T18:16:22Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
-| 22767 | 2027-01-01T18:16:32Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
-| 22768 | 2027-01-01T18:17:39Z | STATE_TRANSITION | C139 | 10ep | None | PAUSED |
-| 22769 | 2027-01-01T18:17:39Z | STATE_TRANSITION | C139 | 10ep | None | IMPLEMENTING_CANDIDATE |
-| 22770 | 2027-01-01T18:17:40Z | AGENT_STARTED | C139 | 10ep | None | RUNNING |
-| 22771 | 2027-01-01T18:17:40Z | AGENT_TASK_QUEUED | C139 | 10ep | None | WAITING |
-| 22772 | 2027-01-01T18:17:42Z | AGENT_TASK_WAITING | C139 | 10ep | None | WAITING |
 | 22773 | 2027-01-01T18:24:39Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22774 | 2027-01-01T18:24:44Z | AGENT_TASK_WAITING | C139 | 10ep | None | WAITING |
 | 22775 | 2027-01-01T18:39:23Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22776 | 2027-01-01T18:54:27Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22777 | 2027-01-01T18:57:04Z | LIVE_SYNC_VERIFIED | C139 | 10ep | None | SYNCED |
+| 22778 | 2027-01-01T18:57:08Z | AGENT_OUTPUT_RECEIVED | C139 | 10ep | None | structured_output |
+| 22779 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P0_s0 | QUEUED |
+| 22780 | 2027-01-01T18:57:57Z | CELL_STARTED | C139 | 10ep | P0_s0 | RUNNING |
+| 22781 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P3_s0 | QUEUED |
+| 22782 | 2027-01-01T18:57:57Z | CELL_STARTED | C139 | 10ep | P3_s0 | RUNNING |
+| 22783 | 2027-01-01T18:58:05Z | STATE_TRANSITION | C139 | 10ep | None | RUNNING_10EP |
+| 22784 | 2027-01-01T18:58:05Z | STAGE_STARTED | C139 | 10ep | None | RUNNING |
 
 ## Next planned transition / notes
 

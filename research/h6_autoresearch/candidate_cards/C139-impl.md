@@ -21,7 +21,7 @@ C101 PVQ preserves old knowledge but late-hop new-class diagonal acquisition is 
 
 1. Build old boundary sensitivity \(F_o\) from pairwise gradients of the exact stored normalized Mahalanobis scores.
 2. Build current-task class-balanced between-class scatter \(B_n\) from detached current-batch normalized features and local labels.
-3. Compute \(P_{\mathrm{safe}}=(B_n+F_o+\epsilon I)^{-1/2}B_n(B_n+F_o+\epsilon I)^{-1/2}\), with \(\epsilon=1/S\), so \(0\preceq P_{\mathrm{safe}}\preceq I\).
+3. Compute \(A_o=(I+S F_o)^{-1/2}\) and \(P_{\mathrm{safe}}=A_oB_nA_o\), so \(0\preceq P_{\mathrm{safe}}\preceq I\).
 4. Apply \(g(D)=\min(1,(D/20)^2)\) only to the tangent-mapped within-class residual of the LEBT new-to-old anchor, retaining the centroid anchor and full distiller gradient.
 5. Fail closed to exact parent behavior when inputs or geometry are invalid.
 

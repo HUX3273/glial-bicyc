@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T07:32:20Z
+Generated (snapshot): 2027-01-01T07:42:28Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-01T07:32:20Z
 |---|---|
 | controller_run_id | `74a9e1687f254cbb85a7790b6da3fc75` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2027-01-01T07:24:21Z |
-| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T07:32:59Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `73cb7d158038` |
+| last_verified_live_commit (previous) | `3a75f663b766` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | live branch autoresearch-live conflict: remote=aadd06a58a95 local=e209413e046e expected_verified=e9633b89477b (single-writer violated) |
 | current_error (lane A mirror) | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=1; retry same candidate |

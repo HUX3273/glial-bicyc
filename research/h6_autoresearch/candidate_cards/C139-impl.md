@@ -1,17 +1,17 @@
 # Candidate C139 — PVQ Boundary-Aware Tangent Release (BATR)
 
-- status: \`design_ready_not_implemented\`
-- stage_status: \`WAITING_FOR_EXECUTOR_CPU_IMPLEMENTATION\`
+- status: `design_ready_not_implemented`
+- stage_status: `WAITING_FOR_EXECUTOR_CPU_IMPLEMENTATION`
 - direction: selective within-class LEBT anchor release using current-task discriminative scatter versus stored old Gaussian decision-boundary sensitivity
 - parent: C101 PVQ
-- parent_sha: \`08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b\`
-- research_branch: \`brain/C139-PVQ-BATR\`
-- implementation_branch: \`ar/C139-10ep\` (to be created by Executor from exact parent SHA)
+- parent_sha: `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`
+- research_branch: `brain/C139-PVQ-BATR`
+- implementation_branch: `ar/C139-10ep` (to be created by Executor from exact parent SHA)
 - candidate_code_sha: pending
-- candidate_config: \`H6-AR-C139-BATR\`
-- new_module: \`src/approach/h6_c139_batr.py\`
-- research_design: \`research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md\`
-- executor_taskbook: \`research/h6_autoresearch/C139_BATR_EXECUTOR_TASKBOOK.md\`
+- candidate_config: `H6-AR-C139-BATR`
+- new_module: `src/approach/h6_c139_batr.py`
+- research_design: `research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md`
+- executor_taskbook: `research/h6_autoresearch/C139_BATR_EXECUTOR_TASKBOOK.md`
 
 ## Hypothesis
 

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T18:12:34Z
+Generated (snapshot): 2027-01-01T18:14:01Z
 
 ## Controller
 
@@ -13,15 +13,15 @@ Generated (snapshot): 2027-01-01T18:12:34Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **ERROR_RECOVERY** |
-| heartbeat_utc | 2027-01-01T18:12:06Z |
-| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T18:13:36Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `da039ce7825e` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 67a3e4f30aea7101d94d855f87ff0499ad149a0e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2ec3c0bdb8091ea6865ea5294441217fa2174dac:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 67a3e4f30aea7101d94d855f87ff0499ad149a0e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2ec3c0bdb8091ea6865ea5294441217fa2174dac:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2075 ms: Could not connect to server
  |
 
 ## Current candidate & experiment
@@ -247,12 +247,10 @@ Generated (snapshot): 2027-01-01T18:12:34Z
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 727)
+## Latest events (last 12 of 729)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22752 | 2027-01-01T18:06:42Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
-| 22753 | 2027-01-01T18:06:42Z | STATE_TRANSITION | C139 | 10ep | None | ERROR_RECOVERY |
 | 22754 | 2027-01-01T18:07:21Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22755 | 2027-01-01T18:07:32Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22756 | 2027-01-01T18:08:19Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
@@ -263,6 +261,8 @@ Generated (snapshot): 2027-01-01T18:12:34Z
 | 22761 | 2027-01-01T18:11:42Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22762 | 2027-01-01T18:11:51Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 | 22763 | 2027-01-01T18:12:58Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
+| 22764 | 2027-01-01T18:14:04Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
+| 22765 | 2027-01-01T18:15:10Z | CONTROLLER_EXCEPTION | C139 | 10ep | None | error |
 
 ## Next planned transition / notes
 

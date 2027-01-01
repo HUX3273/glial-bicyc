@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T19:09:03Z
+Generated (snapshot): 2027-01-01T19:11:35Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-01T19:09:03Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-01T19:07:09Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T19:09:40Z |
+| heartbeat freshness | **FRESH** (age 26 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `cc3a3ffb6849` |
+| last_verified_live_commit (previous) | `7c7fb4a8a62d` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -36,8 +36,8 @@ Generated (snapshot): 2027-01-01T19:09:03Z
 | current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-01T18:05:48Z", "candidate": "C137", "decision_id": "D0167", "evidence_commit": "485bd8d4c1cf8b366873efe0c9fc4008dafd2f4c", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.3781646825396834, "P0.d_A_last": 1.9550000000000018, "P0.d_F_last": 1.9449999999999976, "P3.d_A_inc": 0.7439034842221801, "P3.d_A_last": 0.8049999999999997, "P3.d_F_last": 6.055}, "verdict": "ALGORITHM_GATE_FAILED"}` |
-| evidence_sync_status | **SYNC_PENDING** |
-| last_verified_evidence_commit | `b9b2ab8b88f1` |
+| evidence_sync_status | **ARCHIVED** |
+| last_verified_evidence_commit | `485bd8d4c1cf` |
 
 ## Lanes
 
@@ -224,7 +224,7 @@ Generated (snapshot): 2027-01-01T19:09:03Z
 | C136 | 200ep | SYNCED | True | `861a465b0acc` | 81 |
 | C136 | 30ep | SYNCED | True | `4b99ca6133a3` | 71 |
 | C137 | 10ep | SYNCED | True | `2eb0272fc468` | 72 |
-| C137 | 200ep | SYNC_PENDING | False | `None` | 82 |
+| C137 | 200ep | SYNCED | True | `485bd8d4c1cf` | 82 |
 | C137 | 30ep | SYNCED | True | `f02916549f40` | 72 |
 | C138 | 10ep | SYNCED | True | `c2b6ca071571` | 72 |
 | C138 | 200ep | SYNCED | True | `b9b2ab8b88f1` | 82 |
@@ -245,13 +245,10 @@ Generated (snapshot): 2027-01-01T19:09:03Z
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 749)
+## Latest events (last 12 of 752)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22774 | 2027-01-01T18:24:44Z | AGENT_TASK_WAITING | C139 | 10ep | None | WAITING |
-| 22775 | 2027-01-01T18:39:23Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
-| 22776 | 2027-01-01T18:54:27Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22777 | 2027-01-01T18:57:04Z | LIVE_SYNC_VERIFIED | C139 | 10ep | None | SYNCED |
 | 22778 | 2027-01-01T18:57:08Z | AGENT_OUTPUT_RECEIVED | C139 | 10ep | None | structured_output |
 | 22779 | 2027-01-01T18:57:57Z | CELL_QUEUED | C139 | 10ep | P0_s0 | QUEUED |
@@ -261,6 +258,9 @@ Generated (snapshot): 2027-01-01T19:09:03Z
 | 22783 | 2027-01-01T18:58:05Z | STATE_TRANSITION | C139 | 10ep | None | RUNNING_10EP |
 | 22784 | 2027-01-01T18:58:05Z | STAGE_STARTED | C139 | 10ep | None | RUNNING |
 | 22785 | 2027-01-01T19:09:58Z | RESEARCH_MEMORY_SYNCED | C139 | 10ep | None | SYNCED |
+| 22786 | 2027-01-01T19:10:09Z | EVIDENCE_REMOTE_VERIFIED | C137 | 200ep | None | REMOTE_VERIFIED |
+| 22787 | 2027-01-01T19:10:09Z | EVIDENCE_ARCHIVED | C137 | 200ep | None | ARCHIVED |
+| 22788 | 2027-01-01T19:10:34Z | RESEARCH_MEMORY_SYNCED | C139 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

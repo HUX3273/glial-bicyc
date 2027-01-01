@@ -35,7 +35,7 @@ Their candidate cards and 200ep source manifests identify parent C120 (parent SH
 
 ### 2.3 C137 is promising but incomplete and also not C101-based
 
-C137 is a state-side newborn-covariance correlation shrinkage calibrated to the old cohort's median deployed condition number. Its P0/P3 10ep and 30ep results are promising exploratory results; 30ep P3 has F_last delta -0.04pp and coverage 12/20, so it did not pass the formal three-metric/80%-coverage gate. Its 200ep P0/P3 seed0/1 cells are still marked RETRYING in the latest candidate card. It is parented on C120, not C101. Do not stack it with C139 before its own 200ep outcome is available.
+C137 is a state-side newborn-covariance correlation shrinkage calibrated to the old cohort's median deployed condition number. Its P0/P3 10ep and 30ep results are promising exploratory results; 30ep P3 has F_last delta -0.04pp and coverage 12/20, so it did not pass the formal three-metric/80%-coverage gate. Its candidate card records the first 200ep attempt as incomplete; the latest live state now shows attempt 2 with all four P0/P3 seed0/1 cells RUNNING under controller_status RUNNING_200EP. The live sync is pending after a git update-index error. It is parented on C120, not C101. Do not stack it with C139 before its own 200ep outcome is available.
 
 ## 3. Matrix-derived diagnosis
 
@@ -243,3 +243,48 @@ No gate changes. Preserve the currently configured strict policy exactly:
 - current official protocol-matched B0 only for acceptance; B0-H6WEIGHT only for historical mechanism diagnosis.
 
 The latest Controller has C137 200ep cells in RETRYING state and the live branch reports a single-writer conflict. C139 may be implemented and CPU-tested now, but **must not start GPU work until C137 is terminal and the latest live state is re-read**. C139 is not yet dispatched or running.
+
+
+## 10. Additional full-budget historical comparison
+
+The full evidence tree contains 12 archived 200ep candidate reports: C008, C074, C101, C121, C122, C128, C129, C130, C131, C135, C136, and C138. The taskwise comparison above focuses on the newer C120-lineage interventions; the earlier C008/C074 runs establish the progression into PVQ.
+
+### 10.1 Baseline progression from C008 to C074 to C101
+
+From the same paired B0-H6WEIGHT matrix family, the P3 last-eight-task means are:
+
+| Candidate | P3 tail I | P3 tail D | P3 tail R |
+|---|---:|---:|---:|
+| C008 | -18.70 | -8.54 | +10.16 |
+| C074 | -16.01 | -6.24 | +9.78 |
+| C101 PVQ | -13.98 | -5.60 | +8.38 |
+
+C101 PVQ improves P3 tail immediate acquisition by about +2.03pp over C074, and improves final-row tail accuracy by about +0.64pp. Its relative-retention contribution is about 1.40pp smaller than C074's, but remains strongly positive. This is the key starting phenotype: PVQ already moves the diagonal in the right direction while preserving substantial long-range retention; it does not close the late-task acquisition gap.
+
+The C101 two-seed aggregate deltas remain modest and coverage-limited: P0 mean \(\Delta A_{last}=+0.215\), \(\Delta A_{inc}=+1.054\), forgetting improvement \(+0.970\), coverage 6/10 in both seeds; P3 \(+0.205,+0.342,+4.765\), coverage 9/20 and 10/20. These are still B0-H6WEIGHT diagnostics, not official B0 acceptance.
+
+### 10.2 Aggregate 200ep gate context for the newer candidates
+
+| Candidate | P0 mean \(\Delta A_{last}/\Delta A_{inc}/\Delta F\) | P3 mean \(\Delta A_{last}/\Delta A_{inc}/\Delta F\) | P0 coverage (s0,s1) | P3 coverage (s0,s1) |
+|---|---|---|---|---|
+| C121 | -0.740 / +0.916 / +0.335 | -1.065 / -0.101 / +2.985 | 3/10, 6/10 | 7/20, 10/20 |
+| C122 | +0.235 / +1.020 / +1.175 | -0.430 / +0.030 / +3.920 | 6/10, 6/10 | 8/20, 11/20 |
+| C128 | +0.285 / +1.081 / +0.830 | +0.790 / +0.487 / +4.175 | 6/10, 5/10 | 10/20, 11/20 |
+| C129 | +1.160 / +1.240 / +0.420 | +0.250 / +0.636 / +2.400 | 8/10, 7/10 | 10/20, 10/20 |
+| C130 | -0.225 / +0.902 / +0.640 | -0.265 / -0.485 / +3.700 | 5/10, 5/10 | 11/20, 13/20 |
+| C131 | +1.890 / +1.377 / +1.810 | +0.980 / +0.796 / +6.045 | 8/10, 7/10 | 13/20, 11/20 |
+| C135 | +0.045 / +0.951 / +0.985 | -0.755 / -0.272 / +3.350 | 6/10, 6/10 | 8/20, 11/20 |
+| C136 | +0.090 / +1.001 / +1.010 | -0.380 / -0.007 / +3.685 | 6/10, 6/10 | 9/20, 10/20 |
+| C138 | -8.395 / -1.638 / -14.180 | -13.945 / -5.864 / -19.995 | 2/10, 2/10 | 5/20, 4/20 |
+
+\(\Delta F\) is the improvement in forgetting (B0 minus candidate), so positive is better. This table makes two points clear:
+- C129 is the best acquisition-side candidate among the recent 200ep variants by its P3 tail diagonal, but still fails 80% coverage and does not pass the P0 seed1 coverage gate.
+- C131 has strong scalar P0/P3 averages and strong forgetting improvement, but its P3 terminal coverage is only 13/20 and 11/20; the taskwise diagonal analysis shows it did not repair the late-task acquisition mechanism.
+
+### 10.3 What this changes in the C139 decision
+
+The historical progression supports a targeted rather than global release:
+- C008 → C074 → C101 improves the late P3 diagonal incrementally, with C101 retaining a substantial positive R.
+- C129 improves late I more than C101, but generic bypass release leaves the taskwise gap too large.
+- C138 demonstrates that broad removal of within-class anchoring overshoots and destroys R.
+- C139's design objective is therefore to retain the C101 PVQ base and only release within-anchor residual energy that is both newborn-class-discriminative and weakly coupled to the old readout's pairwise decision boundaries.

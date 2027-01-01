@@ -165,6 +165,38 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C131 MGO: mastery-gated opening of the routed distiller gate P_D.  After
+    # the task's CE mastery-integrated time D exceeds a dead zone, the gate of
+    # the new->old transport map D_g (P_D, floor 0.15) is raised to identity:
+    # P_D^(m) = (1-m) P_D + m I, so the distiller becomes the official free MLP
+    # on the released modes and can absorb the frame drift with O(1) weights
+    # instead of pinning the backbone through its learned Jacobian.  Appended
+    # last to preserve positional layout.
+    use_mastery_gated_distiller_gate: bool = False
+
+    # C139 EBPC: empirical-Bayes held-out correction of the newborn prototype
+    # directions.  At class birth the stored prototype mean is the two-view
+    # pooled mean on the task's training split; at long budgets the backbone
+    # memorises that split and the prototype direction is biased away from the
+    # unseen-query distribution.  The same model on the task's held-out
+    # validation split gives an unbiased but noisier direction; the empirical
+    # Bayes weight tau^2/(tau^2 + noise) (tau^2 pooled across the task's new
+    # classes by positive-part method of moments) blends the two, preserving
+    # the stored prototype norm and leaving the stored covariance untouched.
+    # Self-dosing: exact identity when the measured gap is within noise.
+    # Appended last to preserve positional dataclass layout.
+    use_ebpc_newborn_prototype_correction: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

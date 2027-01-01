@@ -22,6 +22,19 @@
 7. Do not weaken or reinterpret any promotion gate. No tail exception.
 8. **GPU scheduling block:** the latest live state has C137 P0_s0/P0_s1/P3_s0/P3_s1 all RUNNING at attempt 2 under controller_status RUNNING_200EP; live_sync_status is SYNC_PENDING after a git update-index error. CPU implementation/tests may proceed. Do not queue or launch C139 GPU work until C137 is terminal, then re-read the live state and use the normal Controller submission path. Do not claim that C139 has been dispatched before that happens.
 
+
+## 0.1 Read-only recovery of the missing C101 third-seed evidence
+
+The identity note \`research/h6_autoresearch/C101_PVQ_3SEED_200EP_IDENTITY.md\` identifies an already-completed seed2 diagnostic:
+- server worktree: \`/data/hxz/fsccl74_h6_autoresearch/ar_worktrees/c101_diag_seed2\`;
+- intended branch: \`diag/c101-pvq-seed2\`, HEAD \`284d20c\` (not currently published as a GitHub branch);
+- candidate run root: \`/data/hxz/fsccl74_h6_autoresearch/ar_runs/284d20c1d266/200ep/{P0_s2,P3_s2}/\`;
+- combined validation summary: \`/data/hxz/fsccl74_h6_autoresearch/ar_runs/08d06ee8c598/validate_200ep_seed2.json\`.
+
+During Stage 0, perform a **read-only archival recovery** of these already-completed cells; do not retrain or use GPU. Recover candidate and paired B0-H6WEIGHT matrices, metrics, full run manifests, identity hashes, and relevant telemetry. Populate \`research/h6_autoresearch/candidates/C101/200ep_full_3seed/\` plus a three-seed report that exposes every seed separately. Confirm that the diagnostic-only runner change is the sole difference from the exact C101 scientific source SHA and that the scientific source manifest, argv, dataset/split, evaluator, and paired baseline identities match the existing seed0/1 archive.
+
+The identity note locks historical label P2 as identical to current P3 (20 tasks × 5 classes); do not create a separate P2 run. If the server path or raw files are unavailable, record the precise missing artifact and stop the recovery attempt. Do not infer the seed that regressed or fabricate any third-seed metric. This archival recovery does not alter C139's current stage gate or seed policy.
+
 ## 1. Exact C139 mechanism
 
 ### 1.1 Old decision-boundary sensitivity

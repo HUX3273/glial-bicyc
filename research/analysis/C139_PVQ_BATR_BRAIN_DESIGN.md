@@ -3,7 +3,7 @@
 
 **Status:** design-ready; not implemented or run.  
 **Branch:** brain/C139-PVQ-BATR  
-**Exact parent:** C101 PVQ commit \`08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b\`.  
+**Exact parent:** C101 PVQ commit `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`.  
 **Question:** preserve PVQ's long-horizon retention while restoring late-task immediate acquisition.  
 **Candidate identity:** H6-AR-C139-BATR; one H6-internal, default-off mechanism.
 
@@ -19,11 +19,11 @@ This is a deliberately narrow synthesis of C129/C131/C136/C138 evidence, impleme
 
 ### 2.1 C101 three-seed artifact is not present in the current repository snapshot
 
-I inspected the branch named \`evidence/C101-PVQ-3seed-200ep\` and the full recursive tree of \`autoresearch-evidence\`. The currently retrievable C101 200ep bundle contains only:
+I inspected the branch named `evidence/C101-PVQ-3seed-200ep` and the full recursive tree of `autoresearch-evidence`. The currently retrievable C101 200ep bundle contains only:
 
 - P0 seed0 and seed1 matrices/metrics;
 - P3 seed0 and seed1 matrices/metrics;
-- a report whose evidence scope is explicitly \`two_seed_confirmation\`.
+- a report whose evidence scope is explicitly `two_seed_confirmation`.
 
 There is no C101 P0/P3 seed2 directory, no third-seed task matrix, and no three-seed report in the checked branch trees. The branch name/identity note alone is not the third-seed result. Thus I cannot truthfully quantify the newly mentioned seed that lowered average final accuracy. This is an evidence-sync gap, not evidence that the run did not happen. Before any future three-seed statement, sync the exact seed2 raw matrices, paired B0 matrices, metrics, run manifest, and identity hashes into the repository.
 

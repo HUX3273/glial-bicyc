@@ -125,7 +125,7 @@
  "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-01T07:16:18Z",
+ "heartbeat_utc": "2027-01-01T07:24:21Z",
  "lanes": {
   "A": {
    "cells": {
@@ -323,21 +323,21 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-01T07:16:22Z",
+ "last_updated_utc": "2027-01-01T07:24:41Z",
  "last_verified_evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
- "last_verified_live_commit": "e9633b89477ba374d490575148f297bb555bdac4",
+ "last_verified_live_commit": "b7048220cb8c573dd0334773824a85822071113a",
  "last_verified_sync_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
- "live_sync_error": "live branch autoresearch-live conflict: remote=aadd06a58a95 local=e209413e046e expected_verified=e9633b89477b (single-writer violated)",
- "live_sync_pending": true,
- "live_sync_status": "SYNC_PENDING",
+ "live_sync_error": null,
+ "live_sync_pending": false,
+ "live_sync_status": "SYNCED",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
  "predecessor_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
  "schema_version": 1,
  "snapshot_controller_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
- "snapshot_event_seq": 22673,
- "snapshot_seq": 5563,
+ "snapshot_event_seq": 22674,
+ "snapshot_seq": 5564,
  "stage_seed_policy": {
   "10ep": [
    0

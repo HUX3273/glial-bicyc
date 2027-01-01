@@ -136,23 +136,19 @@ Symmetrize and trace-normalize \(B_n\). If fewer than two usable classes or negl
 
 ### 5.3 Bounded boundary-safe acquisition operator
 
-Let \(S\) be the feature dimension and \(\epsilon=1/S\). Define
+Let \(S\) be the feature dimension. Define the old-boundary attenuation
 
 \[
-C=B_n+F_o+\epsilon I,
+A_o=(I+S F_o)^{-1/2},\qquad P_{\mathrm{safe}}=A_oB_nA_o.
 \]
 
-\[
-P_{\mathrm{safe}}=C^{-1/2}B_nC^{-1/2}.
-\]
-
-Because \(B_n\succeq0\), \(F_o\succeq0\), and \(\epsilon I\succ0\),
+Both \(F_o\) and \(B_n\) are trace-normalized PSD matrices. Therefore \(0\prec A_o\preceq I\), \(0\preceq B_n\preceq I\), and by congruence
 
 \[
 0\preceq P_{\mathrm{safe}}\preceq I.
 \]
 
-Thus this operator is symmetric PSD and cannot amplify the anchor residual. Directions with strong current-task between-class energy and weak old-boundary sensitivity receive larger release weights; directions that strongly affect old boundaries remain anchored. This is a soft generalized-eigenvalue competition, not a binary nullspace projection.
+This is a bounded old-boundary attenuation applied to the current-task scatter: when \(F_o\) is isotropic with eigenvalue \(1/S\), the corresponding attenuation is \(1/\sqrt{2}\); directions with larger old-boundary sensitivity are suppressed more, while low-sensitivity directions retain more of the newborn scatter. The operator is symmetric PSD and cannot amplify the anchor residual. It is a soft sensitivity filter, not a binary nullspace projection.
 
 ### 5.4 Apply only to the within-class component of the LEBT anchor
 

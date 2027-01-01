@@ -115,7 +115,7 @@
   }
  },
  "completed_cells": 0,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d12f69f6b5a6bacc76485de974702fedfe79896e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2080 ms: Could not connect to server\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ae7a66b08d0b5d734962ab7fff358d0e6811bfb0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2039 ms: Could not connect to server\n",
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
  "controller_status": "RUNNING_200EP",
  "current_candidate": "C137",
@@ -125,7 +125,7 @@
  "current_seed": 0,
  "current_stage": "200ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-01T15:17:25Z",
+ "heartbeat_utc": "2027-01-01T15:18:55Z",
  "lanes": {
   "A": {
    "cells": {
@@ -320,11 +320,11 @@
   },
   "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2027-01-01T15:17:32Z",
+ "last_updated_utc": "2027-01-01T15:19:12Z",
  "last_verified_evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
  "last_verified_live_commit": "da039ce7825e39ea1981faa86baaa398074cae83",
  "last_verified_sync_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d12f69f6b5a6bacc76485de974702fedfe79896e:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2080 ms: Could not connect to server\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git ae7a66b08d0b5d734962ab7fff358d0e6811bfb0:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': Failed to connect to github.com:443 after 2039 ms: Could not connect to server\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -334,7 +334,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
  "snapshot_event_seq": 22724,
- "snapshot_seq": 5616,
+ "snapshot_seq": 5617,
  "stage_seed_policy": {
   "10ep": [
    0

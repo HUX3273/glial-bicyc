@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T07:52:29Z
+Generated (snapshot): 2027-01-01T08:03:07Z
 
 ## Controller
 
@@ -13,13 +13,13 @@ Generated (snapshot): 2027-01-01T07:52:29Z
 |---|---|
 | controller_run_id | `74a9e1687f254cbb85a7790b6da3fc75` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2027-01-01T07:43:05Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T08:02:53Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `c72955918dc5` |
+| live_sync_status | SYNC_PENDING |
+| last_verified_live_commit (previous) | `1af9acb9da68` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | live branch autoresearch-live conflict: remote=aadd06a58a95 local=e209413e046e expected_verified=e9633b89477b (single-writer violated) |
+| controller_error | git update-index --add --cacheinfo 100644,7ffb684c38b8c9619f61dfba64ad4025f80aa141,research/h6_autoresearch/LIVE/EVENT_LOG.jsonl failed (5):  |
 | current_error (lane A mirror) | 200ep validation failure EXPERIMENT_INCOMPLETE attempt=1; retry same candidate |
 
 ## Current candidate & experiment
@@ -246,11 +246,10 @@ Generated (snapshot): 2027-01-01T07:52:29Z
 | D0165 | 2026-12-31T22:05:11Z | C137 | 30ep | STAGE_PASSED | 5 | `f02916549f40` |
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 
-## Latest events (last 12 of 638)
+## Latest events (last 12 of 639)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22663 | 2027-01-01T05:59:24Z | STATE_TRANSITION | C137 | 200ep | None | RUNNING_200EP |
 | 22664 | 2027-01-01T05:59:24Z | CELL_QUEUED | C137 | 200ep | P0_s0 | QUEUED |
 | 22665 | 2027-01-01T05:59:24Z | CELL_STARTED | C137 | 200ep | P0_s0 | RUNNING |
 | 22666 | 2027-01-01T05:59:24Z | CELL_QUEUED | C137 | 200ep | P0_s1 | QUEUED |
@@ -262,6 +261,7 @@ Generated (snapshot): 2027-01-01T07:52:29Z
 | 22672 | 2027-01-01T06:05:07Z | STAGE_STARTED | C137 | 200ep | None | RUNNING |
 | 22673 | 2027-01-01T06:08:28Z | RESEARCH_MEMORY_SYNCED | C137 | 200ep | None | SYNCED |
 | 22674 | 2027-01-01T07:23:41Z | LIVE_SYNC_VERIFIED | C137 | 200ep | None | SYNCED |
+| 22675 | 2027-01-01T08:03:41Z | LIVE_SYNC_PENDING | C137 | 200ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

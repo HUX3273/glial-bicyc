@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
- "candidate_direction": "training-objective side: class-conditional (centroid) anchor decomposition with ",
- "candidate_hypothesis": "The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (diagonal delta negative from the LEBT onset, deepening with hops to -10..-25 pp on P3 late tasks at 200ep, terminal row mean conserved, retention strongly positive). Releasing the anchor gate P_D (C131), the bypass Jacobian (C129) or the APG old-class projection (C136) each moved the late diagonal by at most ~4 pp. On LEBT-active tasks the only backbone-reaching distillation term is the instance-wise anchor L_inst = MSE(D_g(z_new), z_old). With the batch's own CE labels it decomposes exactly into a class-conditional centroid part L_cc and a within-class part L_within. The deployed readout is a class-conditional Gaussian classifier (class means and covariances, not instance coordinates), so L_cc is the part that anchors what the readout uses; L_within additionally pins every sample's deviation from its class centroid to the previous model's deviation on the same image. At 200ep the task-local CE saturates by epoch ~20 (~81% train accuracy, ~87% by epoch 199) and the backbone then spends ~170 epochs in the anchor-dominated regime. C138 keeps the full instance anchor for the distiller and scales only the backbone's within-class anchor component by (1 - g(D)) with g(D) = min(1, (D/20)^2), so after mastery the backbone is anchored to the class-conditional centroids only.",
+ "candidate_code_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+ "candidate_direction": "state-side readout-geometry calibration: cohort-referenced newborn correlation t",
+ "candidate_hypothesis": "The 200ep failure of the C122/C131/C135/C136 lineage is a hop-growing newborn acquisition deficit (per-task diagonal delta positive before the LEBT onset and -10..-25 pp on P3 late hops at 200ep, terminal row mean conserved, old-task retention strongly positive) in which 42-50% of newborn queries are captured by old prototypes. The deployed readout is bicyc.Appr.eval (patch_eval_official): L2-normalised queries and prototypes scored by P_c = inv(norm_cov(shrink_cov(Sigma_c, 3))). C126's synthetic calibration of this exact readout gives newborn accuracy 0.515 / 0.343 / 0.167 for newborn covariance condition number 1 / 50 / 400, and the C074 200ep telemetry shows the stored covariance condition number is highest on the newborn cohort (~395 median at birth) and falls to ~80 as classes age through the boundary transport map. The newborn cohort therefore carries a self-precision handicap relative to the aged cohort it competes with, and the gap grows with hop count. C137 removes that excess at birth: each newborn class's correlation matrix is shrunk toward the identity (convex combination, unit diagonal and marginal variances preserved) until its *deployed* condition number matches the median of the already stored old cohort, scaled by the mastery dose g(D) = min(1, (D/20)^2) so the gauge is mild at 10ep and full at 30ep/200ep. It never sharpens and is an exact no-op when the cohorts match.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-    "updated_utc": "2026-12-31T21:00:07Z"
+    "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+    "updated_utc": "2026-12-31T20:56:53Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,58 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-    "updated_utc": "2026-12-31T21:00:07Z"
+    "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+    "updated_utc": "2026-12-31T20:56:53Z"
+   }
+  },
+  "200ep": {
+   "P0_s0": {
+    "attempt": 2,
+    "cell_id": "P0_s0",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P0",
+    "seed": 0,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-01T05:59:24Z"
+   },
+   "P0_s1": {
+    "attempt": 2,
+    "cell_id": "P0_s1",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P0",
+    "seed": 1,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-01T05:59:24Z"
+   },
+   "P3_s0": {
+    "attempt": 2,
+    "cell_id": "P3_s0",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P3",
+    "seed": 0,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-01T05:59:24Z"
+   },
+   "P3_s1": {
+    "attempt": 2,
+    "cell_id": "P3_s1",
+    "epochs": 200,
+    "error": null,
+    "protocol": "P3",
+    "seed": 1,
+    "stage": "200ep",
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-01T05:59:24Z"
    }
   },
   "30ep": {
@@ -46,9 +96,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "30ep",
-    "state": "COMPLETED",
-    "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-    "updated_utc": "2026-12-31T22:02:20Z"
+    "state": "ARCHIVED",
+    "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+    "updated_utc": "2026-12-31T22:05:11Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -58,24 +108,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "30ep",
-    "state": "COMPLETED",
-    "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-    "updated_utc": "2026-12-31T22:02:20Z"
+    "state": "ARCHIVED",
+    "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+    "updated_utc": "2026-12-31T22:05:11Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2e661bbadd21445ca381f57ce1eaf9d69f8a792b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "controller_status": "ARCHIVING_30EP",
- "current_candidate": "C138",
- "current_cell_status": "COMPLETED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2e661bbadd21445ca381f57ce1eaf9d69f8a792b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
- "current_protocol": "P3",
+ "completed_cells": 0,
+ "controller_error": "live branch autoresearch-live conflict: remote=aadd06a58a95 local=e209413e046e expected_verified=e9633b89477b (single-writer violated)",
+ "controller_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
+ "controller_status": "RUNNING_200EP",
+ "current_candidate": "C137",
+ "current_cell_status": "RUNNING",
+ "current_error": "200ep validation failure EXPERIMENT_INCOMPLETE attempt=1; retry same candidate",
+ "current_protocol": "P0",
  "current_seed": 0,
- "current_stage": "30ep",
- "evidence_sync_status": "LOCAL_VALIDATED",
- "heartbeat_utc": "2026-12-31T22:03:01Z",
+ "current_stage": "200ep",
+ "evidence_sync_status": "ARCHIVED",
+ "heartbeat_utc": "2027-01-01T07:16:18Z",
  "lanes": {
   "A": {
    "cells": {
@@ -89,8 +139,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-      "updated_utc": "2026-12-31T21:00:07Z"
+      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+      "updated_utc": "2026-12-31T20:56:53Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -101,8 +151,58 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-      "updated_utc": "2026-12-31T21:00:07Z"
+      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+      "updated_utc": "2026-12-31T20:56:53Z"
+     }
+    },
+    "200ep": {
+     "P0_s0": {
+      "attempt": 2,
+      "cell_id": "P0_s0",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-01T05:59:24Z"
+     },
+     "P0_s1": {
+      "attempt": 2,
+      "cell_id": "P0_s1",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P0",
+      "seed": 1,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-01T05:59:24Z"
+     },
+     "P3_s0": {
+      "attempt": 2,
+      "cell_id": "P3_s0",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-01T05:59:24Z"
+     },
+     "P3_s1": {
+      "attempt": 2,
+      "cell_id": "P3_s1",
+      "epochs": 200,
+      "error": null,
+      "protocol": "P3",
+      "seed": 1,
+      "stage": "200ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-01T05:59:24Z"
      }
     },
     "30ep": {
@@ -114,9 +214,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "30ep",
-      "state": "COMPLETED",
-      "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-      "updated_utc": "2026-12-31T22:02:20Z"
+      "state": "ARCHIVED",
+      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+      "updated_utc": "2026-12-31T22:05:11Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -126,42 +226,49 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "30ep",
-      "state": "COMPLETED",
-      "trial_sha": "8e04aeb6ca03b2c574866e8b2678e16b04aeb235",
-      "updated_utc": "2026-12-31T22:02:20Z"
+      "state": "ARCHIVED",
+      "trial_sha": "b2fe1798b6bed167cc01240413e9137fc8d0af37",
+      "updated_utc": "2026-12-31T22:05:11Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C138",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
-   "current_stage": "30ep",
+   "completed_cells": 0,
+   "current_candidate": "C137",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
+   "current_stage": "200ep",
    "enabled": true,
-   "error": null,
-   "evolve_task_id": "evolve_C131_01_2ea3bf73",
+   "error": {
+    "candidate_id": "C137",
+    "category": "STAGE_ERROR",
+    "evidence_ref": null,
+    "message": "200ep validation failure EXPERIMENT_INCOMPLETE attempt=1; retry same candidate",
+    "stage": "200ep",
+    "timestamp": "2027-01-01T05:58:59Z"
+   },
+   "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2026-12-31T21:00:07Z",
-    "candidate": "C138",
+    "at": "2027-01-01T05:58:54Z",
+    "candidate": "C137",
     "evidence_commit": null,
-    "gate_pass": false,
+    "gate_pass": true,
     "gate_policy": "v4_dual_channel",
-    "stage": "10ep",
+    "stage": "30ep",
     "vector": {
-     "P0.d_A_inc": 0.8964920634920688,
-     "P0.d_A_last": 2.539999999999999,
-     "P0.d_F_last": 1.3399999999999999,
-     "P3.d_A_inc": 1.3588475224465917,
-     "P3.d_A_last": 2.369999999999999,
-     "P3.d_F_last": 0.6899999999999995
+     "P0.d_A_inc": 1.079555555555551,
+     "P0.d_A_last": 1.5300000000000011,
+     "P0.d_F_last": 0.5499999999999989,
+     "P3.d_A_inc": 0.8240114253221833,
+     "P3.d_A_last": 1.3999999999999986,
+     "P3.d_F_last": -0.040000000000000924
     },
     "verdict": "STAGE_PASSED"
    },
-   "pending_postmortem": "C132",
-   "state": "30EP",
-   "total_cells": 2
+   "pending_postmortem": null,
+   "state": "200EP",
+   "total_cells": 4
   },
   "B": {
    "cells": {},
@@ -193,38 +300,44 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2026-12-31T21:00:07Z",
+  "at": "2027-01-01T01:50:16Z",
   "candidate": "C138",
-  "decision_id": "D0163",
-  "evidence_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
-  "gate_pass": true,
+  "decision_id": "D0166",
+  "evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
+  "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "10ep",
+  "reasons": [
+   "P0.d_A_inc not > 0 (-1.6379)",
+   "P0.d_A_last not > 0 (-8.3950)",
+   "P0.d_F_last not > 0 (-14.1800)",
+   "P3.d_A_inc not > 0 (-5.8638)"
+  ],
+  "stage": "200ep",
   "vector": {
-   "P0.d_A_inc": 0.8964920634920688,
-   "P0.d_A_last": 2.539999999999999,
-   "P0.d_F_last": 1.3399999999999999,
-   "P3.d_A_inc": 1.3588475224465917,
-   "P3.d_A_last": 2.369999999999999,
-   "P3.d_F_last": 0.6899999999999995
+   "P0.d_A_inc": -1.6379365079365087,
+   "P0.d_A_last": -8.394999999999996,
+   "P0.d_F_last": -14.180000000000001,
+   "P3.d_A_inc": -5.863830245348044,
+   "P3.d_A_last": -13.945,
+   "P3.d_F_last": -19.994999999999997
   },
-  "verdict": "STAGE_PASSED"
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2026-12-31T22:03:02Z",
- "last_verified_evidence_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
+ "last_updated_utc": "2027-01-01T07:16:22Z",
+ "last_verified_evidence_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
  "last_verified_live_commit": "e9633b89477ba374d490575148f297bb555bdac4",
- "last_verified_sync_commit": "c2b6ca0715712d37a24f89bff5f9ab5685af34b4",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 2e661bbadd21445ca381f57ce1eaf9d69f8a792b:refs/heads/autoresearch-live failed (128): fatal: unable to access 'https://github.com/HUX3273/glial-bicyc.git/': CONNECT tunnel failed, response 502\n",
+ "last_verified_sync_commit": "b9b2ab8b88f1cff05e8fdd831061387ef6a1b4d2",
+ "live_sync_error": "live branch autoresearch-live conflict: remote=aadd06a58a95 local=e209413e046e expected_verified=e9633b89477b (single-writer violated)",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
  "note": "Last remotely-verified snapshot published by the Executor. GitHub status proves only the last successful sync; check heartbeat_utc + controller_alive and git HEAD of this branch.",
  "parent_candidate": "C120",
- "predecessor_run_id": "05e53610c162419ba8f767135f3cd2ba",
+ "predecessor_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
  "schema_version": 1,
- "snapshot_controller_run_id": "45cbb692e6894fcaa3e272cfccdaa384",
- "snapshot_event_seq": 22567,
- "snapshot_seq": 5434,
+ "snapshot_controller_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
+ "snapshot_event_seq": 22673,
+ "snapshot_seq": 5563,
  "stage_seed_policy": {
   "10ep": [
    0
@@ -237,6 +350,6 @@
    0
   ]
  },
- "total_cells": 2,
+ "total_cells": 4,
  "worker_wakeup_requested": false
 }

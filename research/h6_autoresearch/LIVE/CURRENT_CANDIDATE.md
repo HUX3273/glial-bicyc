@@ -1,23 +1,25 @@
-# Candidate C139
+# Candidate C140
 
-- status: `stage10_failed`  stage_status: `GUARD_FAILED`
-- direction: `state/readout prototype estimation: empirical-Bayes held-out bias correction of `  gate_policy: `v4_dual_channel`
-- parent: `C120` (C139)  parent_sha: `98630fa47059`
-- branch: `ar/C139-10ep`  candidate_code_sha: `b430145c172c9826c0780b704d70de2278690436`
-- hypothesis: The 200ep coverage failure of the C074/C122/C131 lineage is a newborn acquisition deficit: the per-task diagonal delta is negative from the LEBT onset and deepens with hops (C137 P3 s0 t14..t19 -16.2/-15.8/-12.6/-22.4/-23.8/-20.2 pp) while the terminal row mean is conserved and old-task retention is strongly positive. The deployed readout (bicyc.Appr.eval via patch_eval_official) is a normalised quadratic form whose 3x-mean-diagonal ridge reduces it to an almost isotropic cosine nearest-prototype rule on the unit sphere, so the decision input is the prototype direction m_c. For a newborn class that direction is the two-view pooled mean of the current model's features on the task's training split; at long budgets the backbone memorises that split (train accuracy saturates ~87% by epoch ~20 in C074 200ep telemetry), so m_tr is a biased estimate of the unseen-query mean direction and newborn test queries fall closer to the numerous transported old prototypes (13.4% -> 50.2% capture). Hypothesis C139: the newborn prototype direction carries a measurable memorisation bias against the task's held-out validation split; an empirical-Bayes shrinkage of m_tr toward the unbiased but noisier held-out direction m_val, with weight tau^2/(tau^2 + noise_c) estimated from the measured angular gap versus its sampling noise (positive-part method of moments pooled over the task's new classes), removes the bias when it exceeds noise and is an exact identity otherwise, lifting late-task acquisition without touching training, transport, covariances or the old cohort.
-- created_utc: 2027-01-01T18:06:33Z  updated_utc: 2027-01-01T19:42:00Z
+- status: `stage30_running`  stage_status: `30ep_confirmation`
+- direction: `boundary transport optimisation: validation-gated boundary refit early stopping `  gate_policy: `v4_dual_channel`
+- parent: `C120` (C140)  parent_sha: `98630fa47059`
+- branch: `ar/C140-10ep`  candidate_code_sha: `6fee63b88c0202e0731d9bb79c1ad974e7a09511`
+- hypothesis: The 200ep coverage failure of the C074/C122/C131 lineage is a newborn acquisition deficit that appears only at long budgets: the per-task diagonal delta is negative from the LEBT onset and deepens with hops (C137 P3 s0 t14..t19 -16.2/-15.8/-12.6/-22.4/-23.8/-20.2 pp) while the terminal row mean is conserved and old-task retention is strongly positive; at 10ep and 30ep the same candidates pass and C122's 30ep P3 diagonal shows no hop trend. Between 30ep and 200ep the boundary adapter refit budget grows 6.7x (nepochs // 2 = 5/15/100 epochs at 10/30/200ep) while the pair data do not, and the refit is fitted on the newborn support only and then applied to all stored old-class Gaussians. Hypothesis C140: at 200ep the boundary refit overfits the newborn training pairs; an interpolating transport map has uncontrolled off-support behaviour and drags old prototypes toward the newborn region (C074 200ep: newborn->old capture 13.4% -> 50.2%). Monitoring the deployed map's pair MSE on the task's own held-out validation split and stopping the refit at the best held-out epoch when a generalisation gap is observed yields a smoother map and better placed old prototypes, while short budgets (no gap, and the rule cannot fire on the 10ep budget) stay bit-identical to the parent.
+- created_utc: None  updated_utc: 2027-01-01T20:25:45Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `b430145c172c` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `b430145c172c` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
 
-- gate_verdict: **GUARD_FAILED**  pass: False  score: 1.6595
-- deltas: `{"P0": {"d_A_inc": 0.9700317460317507, "d_A_last": 2.6999999999999993, "d_F_last": 1.6799999999999997}, "P3": {"d_A_inc": 1.3368805613031611, "d_A_last": 2.41, "d_F_last": 0.8599999999999994}}`
-- coverage: `{"P0": "10/10", "P3": "15/20"}`
-- vector: `{"P0.d_A_inc": 0.9700317460317507, "P0.d_A_last": 2.6999999999999993, "P0.d_F_last": 1.6799999999999997, "P3.d_A_inc": 1.3368805613031611, "P3.d_A_last": 2.41, "P3.d_F_last": 0.8599999999999994}`
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
+- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4700000000000006}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
+- coverage: `{"P0": "10/10", "P3": "16/20"}`
+- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4700000000000006, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
 
-## Failure reason
-10ep compliance guard failed: mechanism_evidence
+## Inner trials (10ep screening)
+| # | trial sha | outcome | search_score | gate verdict | description |
+|---|---|---|---|---|---|
+| 1 | `6fee63b88c02` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

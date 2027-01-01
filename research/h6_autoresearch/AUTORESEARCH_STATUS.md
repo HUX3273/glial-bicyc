@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-01T19:06:39Z
+Generated (snapshot): 2027-01-01T19:09:03Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-01T19:06:39Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-01T19:04:39Z |
-| heartbeat freshness | **FRESH** (age 31 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-01T19:07:09Z |
+| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `e74d62aac6f6` |
+| last_verified_live_commit (previous) | `cc3a3ffb6849` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -245,11 +245,10 @@ Generated (snapshot): 2027-01-01T19:06:39Z
 | D0166 | 2027-01-01T01:50:16Z | C138 | 200ep | ALGORITHM_GATE_FAILED | 0 | `b9b2ab8b88f1` |
 | D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 
-## Latest events (last 12 of 748)
+## Latest events (last 12 of 749)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22773 | 2027-01-01T18:24:39Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22774 | 2027-01-01T18:24:44Z | AGENT_TASK_WAITING | C139 | 10ep | None | WAITING |
 | 22775 | 2027-01-01T18:39:23Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
 | 22776 | 2027-01-01T18:54:27Z | RESEARCH_MEMORY_SYNC_PENDING | C139 | 10ep | None | SYNC_PENDING |
@@ -261,6 +260,7 @@ Generated (snapshot): 2027-01-01T19:06:39Z
 | 22782 | 2027-01-01T18:57:57Z | CELL_STARTED | C139 | 10ep | P3_s0 | RUNNING |
 | 22783 | 2027-01-01T18:58:05Z | STATE_TRANSITION | C139 | 10ep | None | RUNNING_10EP |
 | 22784 | 2027-01-01T18:58:05Z | STAGE_STARTED | C139 | 10ep | None | RUNNING |
+| 22785 | 2027-01-01T19:09:58Z | RESEARCH_MEMORY_SYNCED | C139 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

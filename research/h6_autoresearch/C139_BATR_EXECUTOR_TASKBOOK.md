@@ -100,7 +100,7 @@ Do not substitute the raw epoch index. Use the CE-mastery integral already used 
 \[
 D\leftarrow D+\frac{1}{B}\operatorname{clip}\left(1-\frac{e_b}{\ell_{\mathrm{ref}}},0,1\right).
 \]
-- Use \(g(D)=\min(1,(D/20)^2)\) for the current/next batch consistently; document the chosen update order and test it.
+- Call the estimator after computing the current batch CE and before assembling the routed anchor; update (D) first, then use the updated (g(D)) on that same batch. The first (B) batches are reference calibration and have (D=0); dose accumulation starts on batch (B+1).
 
 The scale 20 is the inherited mastery-dose scale, not a raw fixed-epoch switch. No condition may inspect the task index or epoch number to decide when to release. Record \(D\), \(g\), CE EMA, reference CE, and batches since reset.
 

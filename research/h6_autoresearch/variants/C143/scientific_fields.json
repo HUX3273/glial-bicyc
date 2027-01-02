@@ -1,0 +1,54 @@
+{
+ "scientific_hypothesis": "The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is driven by a cohort asymmetry of the query-independent readout class constant s_c = m_c^T P_c m_c: repeated boundary transports inflate the aged stored covariance along its mean direction (aged radial/tangential ratio median 2.06 vs newborn 1.23-1.64), lowering the aged constant to ~0.86 while the newborn cohort sits at ~1.00; with a median newborn decision margin of 0.006 this 0.14 offset is a first-order handicap. Writing every newborn covariance at birth with the aged cohort's own measured median radial/tangential ratio equalises s_c from the newborn side only, preserving the aged geometry that carries the retention surplus (C141/C142 showed removing the aged constant costs 2-11 pp of d_F_last at 30ep).",
+ "mathematical_derivation": "Deployed readout: d_c(u) = (u - m_c)^T P_c (u - m_c) with u = z/||z||, m_c = mu_c/||mu_c|| and P_c = inv(norm_cov(sym(shrink_cov(Sigma_c, 3)))) = 4 (R_c + 3 I)^{-1} (R_c the correlation-like matrix of Sigma_c + 3*mean(diag(Sigma_c))*I). Expanding: d_c(u) = u^T P_c u - 2 u^T P_c m_c + s_c with s_c = m_c^T P_c m_c. Let Q_c = I - m_c m_c^T, rad_c = m_c^T Sigma_c m_c and tau_c = tr(Q_c Sigma_c Q_c)/(S-1) = (tr(Sigma_c) - rad_c)/(S-1); the radial/tangential ratio is rho_c = rad_c/tau_c. Because P_c decreases with R_c, a larger rho_c lowers s_c. At class birth set rho_ref = median_{j<n_old} rho_j (aged cohort, stored covariances after this boundary's transport) and rewrite each newborn row as Sigma_c' = Sigma_c + (rho_ref tau_c - rad_c) m_c m_c^T, applying the same rank-one update to covs_raw[c]. Then m_c^T Sigma_c' m_c = rho_ref tau_c and the mean tangential variance tau_c is unchanged, so rho_c' = rho_ref; the tangential block Q_c Sigma_c Q_c, symmetry and the radial-tangential cross terms are preserved, aged rows are bit-identical, and task 0 (n_old < 2) is a strict no-op. The dose grows with the number of boundary transports (budget-monotone: ~1.2 at the first LEBT boundary to ~2.06 at task 19).",
+ "mechanism_design": "State-side, newborn-only, cohort-referenced radial re-parametrisation at class birth. New module src/approach/h6_c143_crb.py (flag_enabled, unit_direction, radial_stats, readout_precision, class_constant, apply_cohort_radial_parity, telemetry_record). In bicyc_lebt.Appr.create_distributions, after super().create_distributions appends the newborn rows and before the PGQ cloud is created from them (_pgq.on_birth), call apply_cohort_radial_parity(self.means, self.covs, self.covs_raw, num_classes_in_t) under the H6-AR flag use_c143_cohort_radial_parity and emit the h6_c143_crb telemetry record through _apg_emit. Config: H6-AR entry gains use_c143_cohort_radial_parity=True; H6InvariantConfig declares the field; env kill-switch GLIA_H6_C143_CRB=0. No training loss, gradient, transport map, readout or evaluator change. Development base: C131 stack (C120 + C122 AVP + C131 MGO) ported verbatim from ar/C131-10ep 32e8ad6e7 onto worktree base f891b292 (tree-identical to C120 + harness 24678f06be47 at src/approach).",
+ "predicted_effects": {
+  "P0": "10ep screen preserved (small dose at short budgets); at 30ep/200ep the late-hop newborn diagonal delta (P0 t7-t9) rises toward parity while d_F_last stays at or above the C131 parent (P0 +1.81 at 200ep) because aged rows are untouched.",
+  "P3": "At 200ep P3 the late-hop newborn diagonal deficit (t14-t19, -10..-23 pp) narrows and terminal coverage improves from [13,11]/20 toward 16/20 while the retention surplus (d_F_last ~ +6.0) is preserved; crb_rho_ref grows from ~1.2 to ~2.06 and crb_sc_new_after_mean converges to crb_sc_old_median.",
+  "long_horizon": "The dose is the aged cohort's own median radial ratio (a hop-accumulated state statistic), so it scales with horizon instead of decaying; if coverage does not improve with an active dose the class-constant asymmetry is not the binding long-horizon channel, and a d_F_last drop would show the newborn cone widening captures old queries."
+ },
+ "falsification_conditions": [
+  "Dose inactive at 200ep: crb_rho_ref is not above the newborn ratios so crb_applied ~ 0 (hypothesis untested, not confirmed).",
+  "Active dose (crb_applied > 0, crb_sc_new_after_mean ~ crb_sc_old_median) with no improvement of the late-hop newborn diagonal (P3 t14-t19, P0 t7-t9) over the C131 parent at 30ep/200ep.",
+  "d_F_last drops below the parent by more than 1.0 pp at 30ep (newborn radial widening captures old-class queries).",
+  "Any negative 10ep signed delta or 10ep coverage shortfall."
+ ],
+ "mechanism_evidence": {
+  "hypothesis": "Cohort asymmetry of the readout class constant s_c (aged radial inflation -> s_c ~ 0.86 vs newborn ~ 1.00) is the binding newborn handicap at 200ep, and it can be equalised by writing the newborn covariance with the aged cohort's median radial/tangential ratio without touching aged rows.",
+  "falsifier": "If crb_applied > 0 and crb_sc_new_after_mean matches crb_sc_old_median at 200ep but the late-hop newborn diagonal does not improve, or if d_F_last degrades by more than 1.0 pp at 30ep, the hypothesis is falsified.",
+  "activation_counts": [
+   "crb_active",
+   "crb_applied",
+   "crb_rho_ref"
+  ],
+  "effect_counters": {
+   "crb_ratio_before_mean": 1e-06,
+   "crb_ratio_after_mean": 1e-06,
+   "crb_sc_new_before_mean": 1e-06,
+   "crb_sc_new_after_mean": 1e-06,
+   "crb_sc_old_median": 1e-06,
+   "crb_delta_rad_abs_max": 1e-09
+  }
+ },
+ "knowledge_contribution": {
+  "validated_facts": [
+   "C142 TRI and C141 PRN both pass 10ep and fail 30ep with negative d_F_last (-2.25/-3.01 and -10.81/-9.88): removing the aged readout class constant s_c < 1 destroys 2-11 pp of retention.",
+   "200ep state (C076 P3 s0 task 19): aged s_c 0.864 vs newborn ~1.000; aged radial/tangential ratio median 2.062 vs newborn 1.23-1.64; correlation spectra otherwise identical; median newborn decision margin 0.006.",
+   "Newborn prototype/covariance estimators are near-optimal on held-out data (train-mean 0.488 vs 25-sample val-mean 0.454; val-split covariance 0.365 vs train covariance 0.488).",
+   "Offline replay: newborn radial parity lifts newborn accuracy 0.488 -> 0.552; removing the aged constant lifts 0.488 -> 0.708 (but costs retention at 30ep per C141/C142)."
+  ],
+  "new_hypotheses": [
+   "The cohort asymmetry of the readout class constant can be equalised from the newborn side only (aged rows untouched), preserving the retention surplus while removing the newborn constant handicap.",
+   "The dose (aged median radial/tangential ratio) is hop-accumulated and therefore budget-monotone, making the mechanism mild at 10ep and strong at 200ep."
+  ],
+  "unresolved_questions": [
+   "Does newborn-side radial parity lift the late-hop newborn diagonal at 200ep without the retention loss of C141/C142?",
+   "Should the same cohort-referenced radial parity be applied to the covariance written at the boundary transport as well (a separate future candidate)?"
+  ],
+  "do_not_repeat": [
+   "Do not re-submit C142 TRI (radial isotropy at every write) or C141 PRN (P_c / s_c) unchanged.",
+   "Do not remove the aged radial tolerance as a readout bias fix without preserving the aged rows."
+  ]
+ },
+ "research_notes": "Candidate A (variant index 0). Development base C131 stack ported verbatim; C140 VGR not ported. Direction clue C (binding false) not followed (followed_assigned_clue=false). No manual_research requirements. Independent from C144: C143 edits the newborn covariance state at birth (readout class constant parity), C144 edits the boundary transport refit objective (old/new prototype alignment); different causal explanation, mathematical object, falsifier and code path. Attempt 2: re-implemented in the fresh worktree after attempt 1 was rejected for non-numeric effect_counters; card now declares numeric thresholds."
+}

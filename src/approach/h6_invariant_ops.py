@@ -165,6 +165,37 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C131 MGO: mastery-gated opening of the routed distiller gate P_D.  After
+    # the task's CE mastery-integrated time D exceeds a dead zone, the gate of
+    # the new->old transport map D_g (P_D, floor 0.15) is raised to identity:
+    # P_D^(m) = (1-m) P_D + m I, so the distiller becomes the official free MLP
+    # on the released modes and can absorb the frame drift with O(1) weights
+    # instead of pinning the backbone through its learned Jacobian.  Appended
+    # last to preserve positional layout.
+    use_mastery_gated_distiller_gate: bool = False
+
+    # C143 CRB: cohort-referenced radial parity of the newborn covariance at
+    # class birth.  Repeated boundary transports inflate the aged covariance
+    # along its own mean direction (radial/tangential ratio ~2.06 vs 1.23-1.64
+    # newborn), lowering the aged query-independent readout class constant
+    # s_c = m_c^T P_c m_c to ~0.86 versus ~1.00 for newborn classes.  At birth,
+    # each newborn covariance is rewritten as Sigma_c + (rho_ref*tau_c - rad_c)
+    # m_c m_c^T with rho_ref the aged cohort median ratio; aged rows stay
+    # bit-identical and task 0 is a strict no-op.  State-side, readout
+    # calibration only; no loss, gradient, transport or readout change.
+    # Appended last to preserve positional dataclass layout.
+    use_c143_cohort_radial_parity: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T04:51:10Z
+Generated (snapshot): 2027-01-02T04:53:09Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-02T04:51:10Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-02T04:48:45Z |
-| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-02T04:51:15Z |
+| heartbeat freshness | **FRESH** (age 25 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `07771434e8b7` |
+| last_verified_live_commit (previous) | `1cbafcd62250` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -253,11 +253,10 @@ Generated (snapshot): 2027-01-02T04:51:10Z
 | D0174 | 2027-01-02T03:47:51Z | C141 | 30ep | ALGORITHM_GATE_FAILED | 1 | `4015d1d45fcb` |
 | D0175 | 2027-01-02T04:49:16Z | C142 | 30ep | ALGORITHM_GATE_FAILED | 4 | `22c7ea2a3eea` |
 
-## Latest events (last 12 of 972)
+## Latest events (last 12 of 973)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22997 | 2027-01-02T04:49:16Z | GATE_EVALUATED | C142 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 22998 | 2027-01-02T04:49:16Z | DECISION_RECORDED | C142 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 22999 | 2027-01-02T04:49:16Z | GATE_FAILED | C142 | 30ep | None | ALGORITHM_GATE_FAILED |
 | 23000 | 2027-01-02T04:49:16Z | DECISION_PUBLISHED | C142 | 30ep | None | ALGORITHM_GATE_FAILED |
@@ -269,6 +268,7 @@ Generated (snapshot): 2027-01-02T04:51:10Z
 | 23006 | 2027-01-02T04:50:33Z | CANDIDATE_CREATED | C143 | 10ep | None | created |
 | 23007 | 2027-01-02T04:50:37Z | EVOLVE_TASK_QUEUED | C143 | 10ep | None | WAITING |
 | 23008 | 2027-01-02T04:51:25Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
+| 23009 | 2027-01-02T04:51:28Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
 
 ## Next planned transition / notes
 

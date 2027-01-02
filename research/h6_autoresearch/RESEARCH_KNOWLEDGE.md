@@ -12,7 +12,7 @@
 - C138 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=8e04aeb6ca03 | 因果: the readout consumes class-conditional means/covariances,  | 干预: the anchor loss L_new2old in bicyc_lebt._distill_routed (backb | 变化: L_eff = L_cc + (1-g) L_within(z_new) + g L_withi
 - C139 [stage10_failed|10ep:GUARD_FAILED] sha=b430145c172c | 因果: the train-held-out angular gap of the newborn prototype me | 干预: newborn rows of self.means written by bicyc_lebt.Appr.create_d | 变化: m*_c = normalize((1-w_c) m_tr + w_c m_val), w_c 
 - C140 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=6fee63b88c02 | 因果: the held-out pair-MSE generalisation gap of the deployed b | 干预: stopping epoch and checkpoint selection of the boundary adapte | 变化: stop and restore argmin V_e iff e+1 < E and e+1 
-- C141 [stage30_running|10ep:STAGE_PASSED] sha=3c5a7afd9ed2 | 因果: Removing the class constant from the ranking restores the  | 干预: self.covs_inverted (readout precision state) in bicyc_lebt_apg | 变化: P_c -> P_c / (m_c^T P_c m_c); d~_c(u) = d_c(u)/s
+- C141 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=3c5a7afd9ed2 | 因果: Removing the class constant from the ranking restores the  | 干预: self.covs_inverted (readout precision state) in bicyc_lebt_apg | 变化: P_c -> P_c / (m_c^T P_c m_c); d~_c(u) = d_c(u)/s
 - C142 [stage30_running|10ep:STAGE_PASSED] sha=2c923832515f | 因果: Writing every stored covariance in the readout's tangent-a | 干预: covs / covs_raw at class birth (create_distributions) and at e | 变化: Sigma -> Q Sigma Q + tau m m^T, Q = I - m m^T, t
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

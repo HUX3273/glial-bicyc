@@ -92,13 +92,13 @@ class TestH6PSUnit(unittest.TestCase):
             covs = torch.stack([torch.eye(64) * (i + 1) for i in range(4)])
             inv = torch.stack([torch.linalg.inv(c) for c in covs])
             ca = torch.tensor([0.0, 0.5, 1.0, 0.25])
-            bank.recalibrate_official(means, inv, 4)
+            bank.recalibrate_official(means, inv, 4, covs=inv)
             after = sc.encoder.state_dict()
             for k in before:
                 self.assertTrue(torch.equal(before[k], after[k]))
             g2 = copy.deepcopy(bank.gate_state)
             p_before = sc.prototypes.clone(); b_before = sc.b.clone(); q_before = sc.q.clone()
-            bank.recalibrate_official(means * 1.5, inv, 4)
+            bank.recalibrate_official(means * 1.5, inv, 4, covs=inv)
             self.assertTrue(torch.equal(p_before, sc.prototypes))
             self.assertTrue(torch.equal(b_before, sc.b))
             self.assertTrue(torch.equal(q_before, sc.q))
@@ -142,7 +142,7 @@ class TestH6PSUnit(unittest.TestCase):
             mu[2, 0] = 50.0; mu[3, 1] = 50.0
             cov = torch.stack([0.02 * torch.eye(S) for _ in range(4)])
             inv = torch.stack([torch.linalg.inv(c) for c in cov])
-            bank.recalibrate_official(mu, inv, 4)
+            bank.recalibrate_official(mu, inv, 4, covs=inv)
             gs = bank.gate_state[bank._key(sc.class_ids)]
             self.assertTrue(gs["valid"])
             self.assertIn("gamma_by_class", gs)
@@ -151,12 +151,12 @@ class TestH6PSUnit(unittest.TestCase):
             # future non-owned classes suppress old sidecar via recalibration only
             mu2 = torch.cat([mu, 80.0 * torch.eye(S)[:2]], dim=0)
             cov2 = torch.cat([cov, (0.02 * torch.eye(S)).unsqueeze(0).repeat(2, 1, 1)], dim=0)
-            bank.recalibrate_official(mu2, torch.stack([torch.linalg.inv(c) for c in cov2]), 6)
+            bank.recalibrate_official(mu2, torch.stack([torch.linalg.inv(c) for c in cov2]), 6, covs=cov2)
             for k in w0:
                 self.assertTrue(torch.equal(w0[k], sc.encoder.state_dict()[k]))
             # overlapping Gaussians fail closed
             mu_bad = torch.zeros(4, S)
-            bank.recalibrate_official(mu_bad, torch.stack([torch.eye(S)] * 4), 4)
+            bank.recalibrate_official(mu_bad, torch.stack([torch.eye(S)] * 4), 4, covs=torch.stack([torch.eye(S)] * 4))
             self.assertFalse(bank.gate_state[bank._key(sc.class_ids)]["valid"])
 
     # T7 — margin calibration correctness
@@ -182,7 +182,7 @@ class TestH6PSUnit(unittest.TestCase):
             sc = self._train_sidecar()
             bank.add_sidecar(sc)
             mu = torch.randn(4, 64); cov = torch.stack([torch.eye(64)] * 4)
-            bank.recalibrate_official(mu, torch.stack([torch.linalg.inv(c) for c in cov]), 4)
+            bank.recalibrate_official(mu, torch.stack([torch.linalg.inv(c) for c in cov]), 4, covs=cov)
             m = bank.save("deadbeef", "cfg", "manifest")
             self.assertEqual(m["total_params"], sc.parameter_count())
             bank2 = h6ps.SidecarBank.load(rd)
@@ -253,8 +253,8 @@ class TestH6PSUnit(unittest.TestCase):
             b1.add_sidecar(s1); b2.add_sidecar(s2)
             mu = torch.randn(4, 64); inv = torch.stack([torch.eye(64)] * 4)
             g1 = torch.Generator().manual_seed(123); r_before = torch.rand(4, generator=g1)
-            b1.recalibrate_official(mu, inv, 4)
-            b2.recalibrate_official(mu, inv, 4)
+            b1.recalibrate_official(mu, inv, 4, covs=inv)
+            b2.recalibrate_official(mu, inv, 4, covs=inv)
             self.assertEqual(b1.gate_state, b2.gate_state)
             g2 = torch.Generator().manual_seed(123); r_after = torch.rand(4, generator=g2)
             self.assertTrue(torch.equal(r_before, r_after))

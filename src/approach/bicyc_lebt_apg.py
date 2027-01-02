@@ -466,7 +466,7 @@ class Appr(LEBTAppr, APGAppr):
         class_ids = list(range(offset, offset + n_local))
         seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0) + int(t) * 1009
         from .h6_plasticity_sidecar import TaskSidecar
-        sc = TaskSidecar()
+        sc = TaskSidecar(seed=seed)
         try:
             sc.train_task(trn_loader, val_loader, class_ids, int(self.nepochs),
                           seed, self.device)

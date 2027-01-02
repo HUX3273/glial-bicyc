@@ -248,7 +248,7 @@ class TestH6PSV2(unittest.TestCase):
             means = torch.randn(4, 64, generator=g)
             covs = torch.stack([torch.eye(64) for _ in range(4)])
             P = covs.clone()
-            bank.recalibrate_official(means, P, 4)
+            bank.recalibrate_official(means, P, 4, covs=covs)
             st = bank.gate_state[bank._key([0, 1])]
             self.assertGreater(st["A"], 0)
             # deterministic reproduction with the exact local generator progression
@@ -281,8 +281,8 @@ class TestH6PSV2(unittest.TestCase):
             g = torch.Generator().manual_seed(19)
             means = torch.randn(6, 64, generator=g)
             covs = torch.stack([torch.eye(64) for _ in range(6)])
-            bank.recalibrate_official(means[:4], covs[:4], 4)
-            bank.recalibrate_official(means, covs, 6)
+            bank.recalibrate_official(means[:4], covs[:4], 4, covs=covs[:4])
+            bank.recalibrate_official(means, covs, 6, covs=covs)
             now = sc.payload()
             for k, v in snap.items():
                 self.assertTrue(torch.equal(v, now[k]))
@@ -293,7 +293,7 @@ class TestH6PSV2(unittest.TestCase):
         with tempfile.TemporaryDirectory() as rd:
             bank = h6ps.SidecarBank(rd, run_seed=3, is_normalization=False)
             bank.add_sidecar(_make_sc([0, 1]))
-            bank.recalibrate_official(torch.randn(4, 64), torch.stack([torch.eye(64)] * 4), 4)
+            bank.recalibrate_official(torch.randn(4, 64), torch.stack([torch.eye(64)] * 4), 4, covs=torch.stack([torch.eye(64)] * 4))
             man = bank.save("deadbeef", "cfg", "manifest")
             self.assertEqual(man["schema_version"], 2)
             loaded = h6ps.SidecarBank.load(rd)
@@ -326,7 +326,7 @@ class TestH6PSV2(unittest.TestCase):
             torch.manual_seed(101)
             imgs_probe = torch.rand(2, 3, 32, 32)
             s0 = torch.get_rng_state().clone()
-            bank.recalibrate_official(means, P, 4)
+            bank.recalibrate_official(means, P, 4, covs=P)
             bank.residual_official(imgs_probe, torch.zeros(2, 4), 4)
             self.assertTrue(torch.equal(s0, torch.get_rng_state()))
 
@@ -337,6 +337,148 @@ class TestH6PSV2(unittest.TestCase):
         self.assertLessEqual(20 * p, 8_000_000)
         self.assertEqual(h6ps.LAMBDA_PS, 0.5)
         self.assertEqual(h6ps.SCHEMA_VERSION, 2)
+
+
+    # 14 — non-isotropic diagonal covariance: samples must match covs, not precision
+    def test_14_non_isotropic_diagonal_sampling(self):
+        with tempfile.TemporaryDirectory() as rd:
+            bank = h6ps.SidecarBank(rd, run_seed=3)
+            bank.add_sidecar(_make_sc([0, 1]))
+            d = torch.tensor([0.1, 0.5, 2.0, 4.0] + [0.3] * 60)
+            covs = torch.diag(d).unsqueeze(0).repeat(4, 1, 1)
+            precision = torch.diag(1.0 / d).unsqueeze(0).repeat(4, 1, 1)
+            mu = torch.zeros(4, 64)
+            gen = torch.Generator().manual_seed(999)
+            zs = h6ps._safe_sample_gaussian(mu[0], covs[0], 20000, gen)
+            emp = torch.cov(zs.T)
+            cov_err = float((torch.diag(emp) - d).abs().max().item())
+            prec_err = float((torch.diag(emp) - 1.0 / d).abs().max().item())
+            self.assertLess(cov_err, 0.05)
+            self.assertGreater(prec_err, 0.5)
+            bank.recalibrate_official(mu, precision, 4, covs=covs)
+            st = bank.gate_state[bank._key([0, 1])]
+            self.assertTrue(st["valid"])
+            self.assertGreater(st["A"], 0)
+            bank.recalibrate_official(mu, precision, 4, covs=covs)
+            self.assertEqual(st, bank.gate_state[bank._key([0, 1])])
+
+    # 15 — full SPD non-diagonal covariance
+    def test_15_full_spd_non_diagonal_sampling(self):
+        g = torch.Generator().manual_seed(31)
+        A = torch.randn(4, 64, 64, generator=g)
+        covs = torch.bmm(A, A.transpose(1, 2)) / 64.0 + 0.2 * torch.eye(64)
+        precision = torch.stack([torch.linalg.inv(c) for c in covs])
+        mu = torch.randn(4, 64, generator=g)
+        gen = torch.Generator().manual_seed(888)
+        zs = h6ps._safe_sample_gaussian(mu[0], covs[0], 20000, gen)
+        emp = torch.cov(zs.T)
+        self.assertLess(float((emp - covs[0]).abs().max().item()), 0.06)
+        self.assertGreater(float((emp - precision[0]).abs().max().item()), 0.1)
+        with tempfile.TemporaryDirectory() as rd:
+            bank = h6ps.SidecarBank(rd, run_seed=3)
+            bank.add_sidecar(_make_sc([0, 1]))
+            bank.recalibrate_official(mu, precision, 4, covs=covs)
+            self.assertIn("gamma_by_class", bank.gate_state[bank._key([0, 1])])
+
+    # 16 — missing sample covs fails closed (no precision fallback)
+    def test_16_missing_covs_fail_closed(self):
+        with tempfile.TemporaryDirectory() as rd:
+            bank = h6ps.SidecarBank(rd, run_seed=3)
+            bank.add_sidecar(_make_sc([0, 1]))
+            P = torch.stack([torch.eye(64)] * 4)
+            bank.recalibrate_official(torch.randn(4, 64), P, 4, covs=None)
+            st = bank.gate_state[bank._key([0, 1])]
+            self.assertFalse(st["valid"])
+            self.assertEqual(st["A"], 0.0)
+            self.assertIn("missing_sample_covs", st["reason"])
+            delta = bank.residual_official(torch.rand(2, 3, 32, 32), torch.zeros(2, 4), 4)
+            self.assertTrue(bool((delta == 0).all()))
+
+    # 17 — sampling uses covs and scoring uses precision (regression)
+    def test_17_precision_vs_covariance_regression(self):
+        with tempfile.TemporaryDirectory() as rd:
+            bank = h6ps.SidecarBank(rd, run_seed=3)
+            bank.add_sidecar(_make_sc([0, 1]))
+            d = torch.tensor([0.1, 0.5, 2.0, 4.0] + [0.3] * 60)
+            covs = torch.diag(d).unsqueeze(0).repeat(4, 1, 1)
+            precision = torch.diag(1.0 / d).unsqueeze(0).repeat(4, 1, 1)
+            mu = torch.zeros(4, 64)
+            orig_sample = h6ps._safe_sample_gaussian
+            orig_dist = h6ps.official_distance
+            seen_cov = []
+            seen_prec = []
+            def spy_sample(mean, cov, n, gen):
+                seen_cov.append(cov.clone())
+                return orig_sample(mean, cov, n, gen)
+            def spy_dist(z, means, P, norm):
+                seen_prec.append(P.clone())
+                return orig_dist(z, means, P, norm)
+            with mock.patch.object(h6ps, "_safe_sample_gaussian", spy_sample), \
+                 mock.patch.object(h6ps, "official_distance", spy_dist):
+                bank.recalibrate_official(mu, precision, 4, covs=covs)
+            self.assertTrue(all(torch.equal(c, covs[0]) for c in seen_cov))
+            self.assertTrue(all(torch.equal(p, precision) for p in seen_prec))
+
+    # 18 — full Sidecar lifecycle RNG isolation
+    def test_18_sidecar_lifecycle_rng_isolation(self):
+        import random
+        try:
+            import numpy as np
+            np_state = np.random.get_state()
+            np_state = (np_state[0].copy(), *np_state[1:])
+        except Exception:
+            np_state = None
+        py_state = random.getstate()
+        torch_state = torch.get_rng_state().clone()
+        cuda_states = ([torch.cuda.get_rng_state(i).clone() for i in range(torch.cuda.device_count())]
+                       if torch.cuda.is_available() else None)
+        trn = DataLoader(_Toy(8), batch_size=4, shuffle=True,
+                         generator=torch.Generator().manual_seed(7))
+        val = DataLoader(_Toy(6), batch_size=3, shuffle=False)
+        loader_gen_before = trn.generator.get_state().clone()
+        g_probe = torch.Generator().manual_seed(555)
+        mu_probe = torch.randn(4, 64, generator=g_probe)
+        imgs_probe = torch.rand(2, 3, 32, 32, generator=g_probe)
+        with tempfile.TemporaryDirectory() as rd:
+            sc = h6ps.TaskSidecar(seed=42)
+            sc.train_task(trn, val, [0, 1], 1, 42, torch.device("cpu"))
+            bank = h6ps.SidecarBank(rd, run_seed=42)
+            bank.add_sidecar(sc)
+            covs = torch.stack([torch.eye(64)] * 4)
+            bank.recalibrate_official(mu_probe, covs, 4, covs=covs)
+            bank.residual_official(imgs_probe, torch.zeros(2, 4), 4)
+            sc2 = h6ps.TaskSidecar(seed=42)
+            sc2.train_task(trn, val, [0, 1], 1, 42, torch.device("cpu"))
+            sc3 = h6ps.TaskSidecar(seed=43)
+            sc3.train_task(trn, val, [0, 1], 1, 43, torch.device("cpu"))
+        # global RNG byte-identical across full Sidecar construction, training,
+        # prototype extraction, margin calibration, and official calibration
+        self.assertEqual(py_state, random.getstate())
+        if np_state is not None:
+            now = np.random.get_state()
+            self.assertTrue(np.array_equal(np_state[0], now[0]))
+            self.assertEqual(np_state[1:], now[1:])
+        self.assertTrue(torch.equal(torch_state, torch.get_rng_state()))
+        if cuda_states is not None:
+            for i, st in enumerate(cuda_states):
+                self.assertTrue(torch.equal(st, torch.cuda.get_rng_state(i)))
+        self.assertTrue(torch.equal(loader_gen_before, trn.generator.get_state()))
+        # same seed -> identical Sidecar; different seed -> different init
+        for k in sc.encoder.state_dict():
+            self.assertTrue(torch.equal(sc.encoder.state_dict()[k], sc2.encoder.state_dict()[k]))
+        self.assertTrue(torch.equal(sc.prototypes, sc2.prototypes))
+        self.assertTrue(torch.equal(sc.b, sc2.b))
+        self.assertTrue(torch.equal(sc.q, sc2.q))
+        self.assertFalse(torch.equal(sc.encoder.state_dict()["stem.0.weight"],
+                                     sc3.encoder.state_dict()["stem.0.weight"]))
+        # H6 next-task RNG draws identical whether Sidecar work ran or was skipped
+        torch.manual_seed(2027)
+        expected_draws = torch.randn(10)
+        torch.manual_seed(2027)
+        with tempfile.TemporaryDirectory() as rd:
+            sc4 = h6ps.TaskSidecar(seed=99)
+            sc4.train_task(trn, val, [0, 1], 1, 99, torch.device("cpu"))
+        self.assertTrue(torch.equal(expected_draws, torch.randn(10)))
 
 
 if __name__ == "__main__":

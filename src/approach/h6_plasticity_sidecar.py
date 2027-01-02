@@ -13,7 +13,9 @@ import io
 import json
 import math
 import os
+import random
 import tempfile
+from contextlib import contextmanager
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
@@ -53,6 +55,64 @@ def official_distance(z: torch.Tensor, means: torch.Tensor,
     res = diff.unsqueeze(2) @ covs_inverted.unsqueeze(0)
     res = res @ diff.unsqueeze(3)
     return res.squeeze(2).squeeze(2)
+
+
+@contextmanager
+def isolated_rng_state(seed: int):
+    """Run Sidecar-only work under a private seed and restore all global RNG states.
+
+    Snapshots Python ``random``, NumPy, CPU torch and every CUDA device RNG state,
+    seeds them deterministically for the scoped work, and restores the captured
+    states byte-for-byte on exit (never a global reseed shortcut).
+    """
+    s = int(seed)
+    py_state = random.getstate()
+    np_state = None
+    try:
+        import numpy as _np
+        np_state = _np.random.get_state()
+    except Exception:
+        _np = None
+    torch_cpu_state = torch.get_rng_state().clone()
+    cuda_states = None
+    cuda_current = None
+    if torch.cuda.is_available():
+        cuda_current = torch.cuda.current_device()
+        cuda_states = [torch.cuda.get_rng_state(i).clone() for i in range(torch.cuda.device_count())]
+    try:
+        random.seed(s)
+        if _np is not None:
+            _np.random.seed(s % (2 ** 32))
+        torch.manual_seed(s)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(s)
+        yield
+    finally:
+        random.setstate(py_state)
+        if _np is not None and np_state is not None:
+            _np.random.set_state(tuple(np_state[0].copy() if hasattr(np_state[0], "copy") else np_state[0],
+                                       *np_state[1:]))
+        torch.set_rng_state(torch_cpu_state)
+        if cuda_states is not None:
+            for i, st in enumerate(cuda_states):
+                torch.cuda.set_rng_state(st, i)
+            torch.cuda.set_device(cuda_current)
+
+
+@contextmanager
+def _loader_rng_guard(loaders):
+    """Snapshot/restore any explicit torch.Generator owned by loaders or datasets."""
+    saved = []
+    for ld in loaders:
+        for obj in (ld, getattr(ld, "dataset", None)):
+            gen = getattr(obj, "generator", None)
+            if isinstance(gen, torch.Generator):
+                saved.append((gen, gen.get_state().clone()))
+    try:
+        yield
+    finally:
+        for gen, state in saved:
+            gen.set_state(state)
 
 
 def _quantile(x: torch.Tensor, q: float) -> float:
@@ -184,8 +244,12 @@ def supcon_loss(emb: torch.Tensor, local_y: torch.Tensor, tau: float = SUPCON_TA
 class TaskSidecar:
     """One task-local encoder + prototypes + margin calibration; frozen after finalization."""
 
-    def __init__(self, embed_dim: int = EMBED_DIM):
-        self.encoder = TinySidecarCNN(embed_dim)
+    def __init__(self, embed_dim: int = EMBED_DIM, seed: Optional[int] = None):
+        if seed is None:
+            self.encoder = TinySidecarCNN(embed_dim)
+        else:
+            with isolated_rng_state(int(seed)):
+                self.encoder = TinySidecarCNN(embed_dim)
         self.class_ids: List[int] = []
         self.prototypes: Optional[torch.Tensor] = None
         self.b: Optional[torch.Tensor] = None
@@ -200,6 +264,14 @@ class TaskSidecar:
     def train_task(self, trn_loader, val_loader, class_ids: Sequence[int],
                    nepochs: int, seed: int, device: torch.device, lr: float = 0.01,
                    weight_decay: float = 5e-4):
+        """Deterministic task-local training with full global RNG isolation."""
+        with isolated_rng_state(int(seed)), _loader_rng_guard((trn_loader, val_loader)):
+            self._train_task_body(trn_loader, val_loader, class_ids, nepochs,
+                                  seed, device, lr, weight_decay)
+
+    def _train_task_body(self, trn_loader, val_loader, class_ids: Sequence[int],
+                         nepochs: int, seed: int, device: torch.device, lr: float = 0.01,
+                         weight_decay: float = 5e-4):
         self.class_ids = [int(c) for c in class_ids]
         offset = self.class_ids[0]
         n_local = len(self.class_ids)
@@ -355,14 +427,21 @@ class SidecarBank:
                              task_offset: Optional[Sequence[int]] = None):
         """Recompute official-geometry alpha, per-class gamma_c and A_t.
 
-        Never alters sidecar weights, buffers, prototypes or margin calibration.
+        Samples from stored H6 class covariance ``covs`` (raw feature space, with
+        sampling-only 1e-6 Cholesky jitter) and scores with official precision
+        ``covs_inverted``.  Missing ``covs`` fails closed; never falls back to
+        precision as a sampling covariance.  Never alters sidecar weights,
+        buffers, prototypes or margin calibration.
         """
         mu = means.detach().float().cpu()
-        P = covs_inverted.detach().float().cpu()
+        precision = covs_inverted.detach().float().cpu()
         n = min(int(seen_classes), mu.shape[0])
-        mu, P = mu[:n], P[:n]
-        spectrum = covariance_telemetry(covs, covs_raw) if covs is not None else None
-        finite_state = bool(torch.isfinite(mu).all().item() and torch.isfinite(P).all().item())
+        mu, precision = mu[:n], precision[:n]
+        sample_covs = None if covs is None else covs.detach().float().cpu()[:n]
+        spectrum = covariance_telemetry(sample_covs, covs_raw) if sample_covs is not None else None
+        finite_state = bool(torch.isfinite(mu).all().item() and torch.isfinite(precision).all().item())
+        if sample_covs is not None:
+            finite_state = finite_state and bool(torch.isfinite(sample_covs).all().item())
         for sidecar in self.sidecars:
             owned = set(int(c) for c in sidecar.class_ids)
             non_owned = [j for j in range(n) if j not in owned]
@@ -373,6 +452,16 @@ class SidecarBank:
                     "gamma_by_class": {str(c): 1.0 for c in sorted(owned)},
                     "valid_by_class": {str(c): True for c in sorted(owned)},
                     "A": 1.0, "valid": True, "reason": "no_non_owned_classes",
+                    "task_index": int(task_index), "seen_classes": int(n),
+                }
+                continue
+            if sample_covs is None:
+                self.gate_state[key] = {
+                    "schema_version": SCHEMA_VERSION, "alpha": 0.0,
+                    "gamma_by_class": {str(c): 1.0 for c in sorted(owned)},
+                    "valid_by_class": {str(c): False for c in sorted(owned)},
+                    "A": 0.0, "valid": False,
+                    "reason": "missing_sample_covs_fail_closed",
                     "task_index": int(task_index), "seen_classes": int(n),
                 }
                 continue
@@ -396,8 +485,8 @@ class SidecarBank:
             owned_dist_q = []
             try:
                 for j in range(n):
-                    zs = _safe_sample_gaussian(mu[j], P[j], N_DRAWS_PER_CLASS, gen)
-                    dist = official_distance(zs, mu, P, self.is_normalization)
+                    zs = _safe_sample_gaussian(mu[j], sample_covs[j], N_DRAWS_PER_CLASS, gen)
+                    dist = official_distance(zs, mu, precision, self.is_normalization)
                     u = dist[:, non_owned].min(dim=1).values
                     if j in non_owned:
                         null_u.append(u)

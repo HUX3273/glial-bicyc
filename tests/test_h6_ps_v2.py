@@ -12,7 +12,7 @@ from unittest import mock
 
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import BatchSampler, DataLoader, Dataset, RandomSampler
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from approach import bicyc, bicyc_lebt, h6_plasticity_sidecar as h6ps
@@ -30,6 +30,78 @@ class _Toy(Dataset):
 
     def __getitem__(self, i):
         return self.images[i], self.labels[i]
+
+
+# --- Review-2 fixtures: worker-local RNG + probe-encoded batch order --------
+class _WorkerRngDataset(Dataset):
+    """Top-level picklable dataset drawing from worker-local RNG on __getitem__."""
+    worker_seed = 12345
+
+    def __init__(self, n=16, offset=0):
+        self.n = n
+        self.offset = offset
+        g = torch.Generator().manual_seed(2 + offset)
+        self.images = torch.rand(n, 3, 32, 32, generator=g)
+        self.labels = [offset + (i % 2) for i in range(n)]
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, i):
+        draw = float(torch.rand(()).item())
+        return self.images[i], self.labels[i], i, draw
+
+
+def _worker_init_fn(worker_id):
+    import random as _r
+    seed = int(_WorkerRngDataset.worker_seed) + worker_id * 1009
+    torch.manual_seed(seed)
+    _r.seed(seed)
+
+
+def _collate_with_probe(batch):
+    """Keep (images, targets) contract while encoding sample index + worker RNG draw."""
+    images = torch.stack([b[0] for b in batch])
+    labels = torch.tensor([b[1] for b in batch])
+    indices = torch.tensor([b[2] for b in batch], dtype=torch.float32)
+    draws = torch.tensor([b[3] for b in batch], dtype=torch.float32)
+    images[:, 0, 0, 0] = indices
+    images[:, 0, 0, 1] = draws
+    return images, labels
+
+
+def _decode_probe_batches(loader):
+    out = []
+    for images, _ in loader:
+        out.append((images[:, 0, 0, 0].tolist(), images[:, 0, 0, 1].tolist()))
+    return out
+
+
+def _run_h6_two_tasks(h6ps_on: bool, extra_shared_iter: bool = False):
+    """Run 2 task epochs on a persistent-worker loader with independent sampler.generator."""
+    import random as _r
+    torch.manual_seed(2027)
+    _r.seed(2027)
+    ds = _WorkerRngDataset(n=16, offset=0)
+    g_sampler = torch.Generator().manual_seed(777)
+    trn = DataLoader(
+        ds, batch_size=4,
+        sampler=RandomSampler(ds, generator=g_sampler),
+        num_workers=2, persistent_workers=True,
+        worker_init_fn=_worker_init_fn, collate_fn=_collate_with_probe,
+    )
+    val = DataLoader(_Toy(6), batch_size=3, shuffle=False)
+    t0 = _decode_probe_batches(trn)
+    if h6ps_on:
+        sc = h6ps.TaskSidecar(seed=42)
+        sc.train_task(trn, val, [0, 1], 1, 42, torch.device("cpu"))
+    if extra_shared_iter:
+        # Falsifiability control: what a naive Sidecar that iterates the shared
+        # loader would do to worker-local RNG / sampler order.
+        _decode_probe_batches(trn)
+    t1 = _decode_probe_batches(trn)
+    gen_state = g_sampler.get_state().clone()
+    return t0, t1, gen_state
 
 
 def _stub_appr(n_classes=4, bank=None, normalize=True, classifier="bayes"):
@@ -481,6 +553,88 @@ class TestH6PSV2(unittest.TestCase):
             sc4 = h6ps.TaskSidecar(seed=99)
             sc4.train_task(trn, val, [0, 1], 1, 99, torch.device("cpu"))
         self.assertTrue(torch.equal(expected_draws, torch.randn(10)))
+
+    # 19 — independent sampler.generator and nested batch_sampler.sampler.generator
+    def test_19_independent_sampler_generator_isolation(self):
+        import random
+        ds = _Toy(8, offset=0)
+        g_samp = torch.Generator().manual_seed(31337)
+        g_nested = torch.Generator().manual_seed(4242)
+        trn = DataLoader(ds, batch_size=4,
+                         sampler=RandomSampler(ds, generator=g_samp), num_workers=0)
+        nested = DataLoader(ds, batch_sampler=BatchSampler(
+            RandomSampler(ds, generator=g_nested), batch_size=4, drop_last=False),
+            num_workers=0)
+        val = DataLoader(_Toy(6), batch_size=3, shuffle=False)
+        self.assertIsNone(trn.generator)
+        self.assertIsNone(nested.generator)
+        self.assertIs(trn.sampler.generator, g_samp)
+        self.assertIs(nested.batch_sampler.sampler.generator, g_nested)
+        self.assertEqual(len(h6ps._loader_rng_objects((trn, nested, val))), 2)
+        py_state = random.getstate()
+        try:
+            import numpy as np
+            np_state = np.random.get_state()
+            np_state = (np_state[0], np_state[1].copy(), *np_state[2:])
+        except Exception:
+            np_state = None
+        torch_state = torch.get_rng_state().clone()
+        s_samp = g_samp.get_state().clone()
+        s_nested = g_nested.get_state().clone()
+        sc = h6ps.TaskSidecar(seed=42)
+        sc.train_task(trn, val, [0, 1], 1, 42, torch.device("cpu"))
+        sc2 = h6ps.TaskSidecar(seed=43)
+        sc2.train_task(nested, val, [0, 1], 1, 43, torch.device("cpu"))
+        self.assertEqual(py_state, random.getstate())
+        if np_state is not None:
+            now = np.random.get_state()
+            self.assertEqual(np_state[0], now[0])
+            self.assertTrue(np.array_equal(np_state[1], now[1]))
+            self.assertEqual(np_state[2:], now[2:])
+        self.assertTrue(torch.equal(torch_state, torch.get_rng_state()))
+        self.assertTrue(torch.equal(s_samp, g_samp.get_state()))
+        self.assertTrue(torch.equal(s_nested, g_nested.get_state()))
+        self.assertTrue(sc.train_meta["isolated_loaders"])
+        self.assertEqual(sc.train_meta["shared_loaders_iterated"], 0)
+
+    # 20 — persistent workers: worker-local RNG untouched + next-task actual order
+    def test_20_persistent_workers_and_next_task_order_identical(self):
+        t0_off, t1_off, gen_off = _run_h6_two_tasks(False)
+        t0_on, t1_on, gen_on = _run_h6_two_tasks(True)
+        self.assertEqual(t0_off, t0_on)
+        self.assertEqual(t1_off, t1_on)
+        self.assertTrue(torch.equal(gen_off, gen_on))
+        # Non-vacuity: worker-local RNG genuinely advances across tasks,
+        # and the falsifiability control (iterating the shared loader) changes it.
+        self.assertNotEqual(t0_off, t1_off)
+        _, t1_buggy, gen_buggy = _run_h6_two_tasks(True, extra_shared_iter=True)
+        self.assertNotEqual(t1_off, t1_buggy)
+        self.assertFalse(torch.equal(gen_off, gen_buggy))
+
+    # 21 — combined guard: loader.generator + sampler.generator + dataset.generator
+    def test_21_combined_explicit_generator_guard(self):
+        import random
+        ds = _Toy(8, offset=0)
+        gen_ds = torch.Generator().manual_seed(11)
+        ds.generator = gen_ds
+        g_loader = torch.Generator().manual_seed(22)
+        g_sampler = torch.Generator().manual_seed(33)
+        trn = DataLoader(ds, batch_size=4, generator=g_loader,
+                         sampler=RandomSampler(ds, generator=g_sampler), num_workers=0)
+        val = DataLoader(_Toy(6), batch_size=3, shuffle=False)
+        self.assertEqual(len(h6ps._loader_rng_objects((trn, val))), 3)
+        py_state = random.getstate()
+        torch_state = torch.get_rng_state().clone()
+        s_ds = gen_ds.get_state().clone()
+        s_ld = g_loader.get_state().clone()
+        s_samp = g_sampler.get_state().clone()
+        sc = h6ps.TaskSidecar(seed=77)
+        sc.train_task(trn, val, [0, 1], 2, 77, torch.device("cpu"))
+        self.assertEqual(py_state, random.getstate())
+        self.assertTrue(torch.equal(torch_state, torch.get_rng_state()))
+        self.assertTrue(torch.equal(s_ds, gen_ds.get_state()))
+        self.assertTrue(torch.equal(s_ld, g_loader.get_state()))
+        self.assertTrue(torch.equal(s_samp, g_sampler.get_state()))
 
 
 if __name__ == "__main__":

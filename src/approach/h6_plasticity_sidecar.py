@@ -98,20 +98,105 @@ def isolated_rng_state(seed: int):
             torch.cuda.set_device(cuda_current)
 
 
+def _loader_rng_objects(loaders):
+    """Enumerate every explicit torch.Generator owned by loaders/samplers/datasets.
+
+    Covers the independent ``sampler.generator`` (created when a DataLoader is
+    given a prebuilt RandomSampler/BatchSampler, in which case ``loader.generator``
+    is None), nested ``batch_sampler.sampler.generator`` and ``dataset.generator``.
+    Only loader/sampler/dataset attributes are traversed; no data is touched.
+    """
+    found = []
+    seen = set()
+    stack = [ld for ld in loaders if ld is not None]
+    attrs = ("generator", "sampler", "batch_sampler", "dataset", "data_source")
+    while stack:
+        obj = stack.pop()
+        oid = id(obj)
+        if oid in seen:
+            continue
+        seen.add(oid)
+        if isinstance(obj, torch.Generator):
+            found.append(obj)
+            continue
+        for attr in attrs:
+            try:
+                child = getattr(obj, attr, None)
+            except Exception:
+                continue
+            if isinstance(child, torch.Generator):
+                cid = id(child)
+                if cid not in seen:
+                    seen.add(cid)
+                    found.append(child)
+            elif child is not None and not isinstance(
+                    child, (int, float, str, bytes, bool, tuple, list, dict)):
+                stack.append(child)
+    return found
+
+
 @contextmanager
 def _loader_rng_guard(loaders):
-    """Snapshot/restore any explicit torch.Generator owned by loaders or datasets."""
-    saved = []
-    for ld in loaders:
-        for obj in (ld, getattr(ld, "dataset", None)):
-            gen = getattr(obj, "generator", None)
-            if isinstance(gen, torch.Generator):
-                saved.append((gen, gen.get_state().clone()))
+    """Snapshot/restore every explicit torch.Generator on loaders and samplers."""
+    saved = [(gen, gen.get_state().clone()) for gen in _loader_rng_objects(loaders)]
     try:
         yield
     finally:
         for gen, state in saved:
             gen.set_state(state)
+
+
+def _make_isolated_loader(loader, seed: int, role: str):
+    """Build a private single-process loader over the same dataset.
+
+    Sidecar work must NEVER iterate the shared H6 DataLoader: with
+    ``persistent_workers=True`` an extra iteration advances worker-local RNG
+    (changing next-task augmentation / sample draws) in ways that restoring
+    parent-process RNG cannot undo.  The private loader mirrors the shared
+    sampling order by *copying* the shared sampler generator's state (never
+    advancing it), and runs with ``num_workers=0`` inside ``isolated_rng_state``
+    so no persistent worker process is created or perturbed.
+    """
+    from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
+
+    dataset = loader.dataset
+    orig_sampler = getattr(loader, "sampler", None)
+    orig_bsampler = getattr(loader, "batch_sampler", None)
+    batch_size = getattr(loader, "batch_size", None)
+    if batch_size is None:
+        batch_size = getattr(orig_bsampler, "batch_size", 1) or 1
+    drop_last = getattr(orig_bsampler, "drop_last",
+                        bool(getattr(loader, "drop_last", False)))
+    priv_gen = torch.Generator()
+    shared_gen = getattr(orig_sampler, "generator", None)
+    if isinstance(shared_gen, torch.Generator) and shared_gen.device.type == "cpu":
+        priv_gen.set_state(shared_gen.get_state().clone())
+    else:
+        priv_gen.manual_seed(int(seed) + (17 if role == "val" else 0))
+    if isinstance(orig_sampler, SequentialSampler):
+        priv_sampler = SequentialSampler(dataset)
+    elif isinstance(orig_sampler, RandomSampler):
+        priv_sampler = RandomSampler(
+            dataset,
+            replacement=bool(getattr(orig_sampler, "replacement", False)),
+            num_samples=getattr(orig_sampler, "num_samples", None),
+            generator=priv_gen,
+        )
+    else:
+        # Unknown / custom sampler: do not iterate or consume it.  Sidecar uses
+        # its own deterministic private order; upstream H6 order stays intact.
+        priv_sampler = RandomSampler(dataset, generator=priv_gen)
+    return DataLoader(
+        dataset,
+        batch_size=int(batch_size),
+        sampler=priv_sampler,
+        shuffle=False,
+        drop_last=bool(drop_last),
+        num_workers=0,
+        pin_memory=bool(getattr(loader, "pin_memory", False)),
+        collate_fn=getattr(loader, "collate_fn", None),
+        persistent_workers=False,
+    )
 
 
 def _quantile(x: torch.Tensor, q: float) -> float:
@@ -263,9 +348,16 @@ class TaskSidecar:
     def train_task(self, trn_loader, val_loader, class_ids: Sequence[int],
                    nepochs: int, seed: int, device: torch.device, lr: float = 0.01,
                    weight_decay: float = 5e-4):
-        """Deterministic task-local training with full global RNG isolation."""
+        """Deterministic task-local training with full global + loader RNG isolation.
+
+        Shared H6 loaders (including independent sampler.generator and persistent
+        worker processes) are neither iterated nor advanced; private single-process
+        loaders mirror their order under isolated_rng_state.
+        """
         with isolated_rng_state(int(seed)), _loader_rng_guard((trn_loader, val_loader)):
-            self._train_task_body(trn_loader, val_loader, class_ids, nepochs,
+            local_trn = _make_isolated_loader(trn_loader, int(seed), "trn")
+            local_val = _make_isolated_loader(val_loader, int(seed), "val")
+            self._train_task_body(local_trn, local_val, class_ids, nepochs,
                                   seed, device, lr, weight_decay)
 
     def _train_task_body(self, trn_loader, val_loader, class_ids: Sequence[int],
@@ -308,7 +400,8 @@ class TaskSidecar:
         self._calibrate_margins(val_loader, offset, device)
         self.freeze()
         self.train_meta = {"nepochs": int(nepochs), "seed": int(seed), "lr": float(lr),
-                           "weight_decay": float(weight_decay), "params": self.parameter_count()}
+                           "weight_decay": float(weight_decay), "params": self.parameter_count(),
+                           "isolated_loaders": True, "shared_loaders_iterated": 0}
 
     def _margins(self, h: torch.Tensor) -> torch.Tensor:
         sim = h @ self.prototypes.T

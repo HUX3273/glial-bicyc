@@ -152,6 +152,15 @@ def capture_gaussian_boundary(
     ca = ca_states.detach().float().cpu()
     n = min(int(seen_classes), mu.shape[0])
     mu, P, ca = mu[:n], P[:n], ca[:n]
+    non_owned = [j for j in range(n) if j not in owned]
+    if not non_owned:
+        rec = {"schema_version": 1, "task_index": int(task_index),
+               "sidecar_index": int(sidecar_index), "seen_classes": int(n),
+               "sidecar_class_ids": sorted(owned), "n_non_owned": 0,
+               "reason": "no_non_owned_classes",
+               "parity": {"exact": True, "alpha_match": True, "gamma_match": True,
+                          "A_match": True, "valid_match": True}}
+        return rec
     _gns = int(sidecar_index if generator_n_sidecars is None else generator_n_sidecars)
     gen = torch.Generator().manual_seed(
         int(run_seed) ^ (_gns * 1000003) ^ (min(owned) + 1) * 9176)

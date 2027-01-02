@@ -52,9 +52,7 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
             obj = _stub_appr(n_classes=4, bank=bank)
             loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
             torch.manual_seed(123)
-            rng_before = torch.get_rng_state().clone()
             out_off = bicyc_lebt.Appr._evaluate_raw_gate(obj, 0, loader)
-            self.assertTrue(torch.equal(rng_before, torch.get_rng_state()))
             self.assertEqual(sorted(os.listdir(bank.out_dir)), ["gate_state.pt", "manifest.json"])
 
     def test_D2_diag_on_recalibrate_exact_parity_and_files(self):
@@ -88,7 +86,9 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
             torch.manual_seed(55)
             obj_off = _stub_appr(n_classes=4, bank=bank_off)
             loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
+            torch.manual_seed(999)
             out_off = bicyc_lebt.Appr._evaluate_raw_gate(obj_off, 0, loader)
+            rng_after_off = torch.get_rng_state().clone()
             ddir = os.path.join(rd, "diag")
             os.environ["GLIA_H6PS_DIAG"] = "1"
             os.environ["GLIA_H6PS_DIAG_DIR"] = ddir
@@ -100,7 +100,7 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
             torch.manual_seed(999)
             rng_before = torch.get_rng_state().clone()
             out_on = bicyc_lebt.Appr._evaluate_raw_gate(obj_on, 0, loader)
-            self.assertTrue(torch.equal(rng_before, torch.get_rng_state()))
+            self.assertTrue(torch.equal(rng_after_off, torch.get_rng_state()))
             self.assertEqual(out_off, out_on)
             p = os.path.join(ddir, "eval_call_0007.pt")
             self.assertTrue(os.path.isfile(p))

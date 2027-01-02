@@ -378,7 +378,8 @@ class SidecarBank:
                     sidecar_class_ids=sc.class_ids, run_seed=self.run_seed,
                     means=mu, covs_inverted=P, ca_states=ca, seen_classes=n,
                     gate_state=self.gate_state[self._key(sc.class_ids)],
-                    covs=covs, covs_raw=covs_raw, task_offset=task_offset)
+                    covs=covs, covs_raw=covs_raw, task_offset=task_offset,
+                    generator_n_sidecars=len(self.sidecars))
 
     def residual(self, images: torch.Tensor, h6_z: torch.Tensor,
                  dist: torch.Tensor, gate: torch.Tensor,

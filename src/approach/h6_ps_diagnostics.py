@@ -143,6 +143,7 @@ def capture_gaussian_boundary(
     covs: Optional[torch.Tensor] = None,
     covs_raw: Optional[torch.Tensor] = None,
     task_offset: Optional[Sequence[int]] = None,
+    generator_n_sidecars: Optional[int] = None,
 ) -> Dict:
     """Reproduce U_{t,j}/G_{t,c} with v1's exact generator formula and verify alpha/gamma/A."""
     owned = set(int(c) for c in sidecar_class_ids)
@@ -151,8 +152,9 @@ def capture_gaussian_boundary(
     ca = ca_states.detach().float().cpu()
     n = min(int(seen_classes), mu.shape[0])
     mu, P, ca = mu[:n], P[:n], ca[:n]
+    _gns = int(sidecar_index if generator_n_sidecars is None else generator_n_sidecars)
     gen = torch.Generator().manual_seed(
-        int(run_seed) ^ (int(sidecar_index) * 1000003) ^ (min(owned) + 1) * 9176)
+        int(run_seed) ^ (_gns * 1000003) ^ (min(owned) + 1) * 9176)
     non_owned = [j for j in range(n) if j not in owned]
     ca_m = h6ps.ca_factor(ca, h6ps.CA_BETA)
     null_by_class: Dict[int, torch.Tensor] = {}

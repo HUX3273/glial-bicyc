@@ -147,5 +147,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C138 | C120 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_failed | `8e04aeb6ca03` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C138.md | `c2b6ca071571` |
 | C139 | C120 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_failed | `b430145c172c` | GUARD_FAILED | - | - | knowledge_archive/C139.md | `61ea5efa966b` |
 | C140 | C120 | boundary transport optimisation: validation-gated boundary refit early stopping  | stage200_failed | `6fee63b88c02` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C140.md | `ab552e42365c` |
-| C141 | C120 | readout metric normalization (prototype-referenced precision normalization) | stage10_running | `3c5a7afd9ed2` | - | - | - | knowledge_archive/C141.md | `-` |
+| C141 | C120 | readout metric normalization (prototype-referenced precision normalization) | stage30_running | `3c5a7afd9ed2` | STAGE_PASSED | - | - | knowledge_archive/C141.md | `8a2a0b4cc674` |
 | C142 | C120 | state-geometry correction (tangent-radial covariance isotropy at write time) | stage10_running | `2c923832515f` | - | - | - | knowledge_archive/C142.md | `-` |

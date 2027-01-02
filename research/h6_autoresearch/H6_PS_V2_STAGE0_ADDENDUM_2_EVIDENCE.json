@@ -1,0 +1,56 @@
+{
+  "schema": "h6_ps_v2_stage0_addendum2_evidence_v1",
+  "code_branch": "executor/h6-ps-v2",
+  "code_commit": "4e84376bc92299d3d3a25f0c9ff8ac92512eb5d4",
+  "base_commit": "72902baa0152ff803d2b475f252127e8c53c0f0f",
+  "review": "H6_PS_V2_STAGE0_BRAIN_REVIEW_2.md",
+  "scope": "sampler.generator + persistent_workers + next-task actual data order (Fix B remaining items); Fix A unchanged",
+  "changed_files": [
+    "src/approach/h6_plasticity_sidecar.py",
+    "tests/test_h6_ps_v2.py"
+  ],
+  "code_points": {
+    "loader_rng_objects": "src/approach/h6_plasticity_sidecar.py:101",
+    "loader_rng_guard": "src/approach/h6_plasticity_sidecar.py:139",
+    "make_isolated_loader": "src/approach/h6_plasticity_sidecar.py:149",
+    "train_task": "src/approach/h6_plasticity_sidecar.py:348",
+    "train_meta_audit": "isolated_loaders=true, shared_loaders_iterated=0"
+  },
+  "tests": {
+    "environment": {
+      "python": "3.10.20",
+      "torch": "1.12.1+cu102",
+      "torchmetrics": "0.11.4",
+      "host": "hxz@10.108.12.142",
+      "python_bin": "/home/hxz/miniconda3/envs/jittor_env/bin/python"
+    },
+    "h6_ps_v2": {"ran": 21, "passed": 21, "failed": 0},
+    "new_tests": {
+      "test_19_independent_sampler_generator_isolation": "PASS",
+      "test_20_persistent_workers_and_next_task_order_identical": "PASS",
+      "test_21_combined_explicit_generator_guard": "PASS"
+    },
+    "h6_ps_integration": {"ran": 4, "passed": 4, "failed": 0},
+    "full_suite": {
+      "new_tree": {"ran": 234, "failures": 14, "errors": 2},
+      "baseline_72902baa": {"ran": 231, "failures": 14, "errors": 2},
+      "verdict": "NO_NEW_FAILURES",
+      "baseline_failure_names_identical": true
+    }
+  },
+  "invariants": {
+    "identity_pins": {"total": 26, "mismatch": 0},
+    "source_manifest": {
+      "n_files": 55,
+      "manifest_sha256": "c491c1b5c486dc145182d6cbfcace8a529b86bbc127920f9e4fd61a106b83a91"
+    },
+    "frozen_h6_eff": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+    "sidecar_params": 245056,
+    "lambda_ps": 0.5
+  },
+  "authorization": {
+    "stage0_signed": false,
+    "gpu_authorized": false,
+    "candidate_created": false
+  }
+}

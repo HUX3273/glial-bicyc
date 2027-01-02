@@ -78,9 +78,8 @@ class TestH6PSV2(unittest.TestCase):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "fsccl74"))
         import run_h6_reset as R
         original = bicyc_lebt.Appr.eval
-        base_calls = []
-        lebt_calls = []
         bank_calls = []
+        lebt_calls = []
 
         class _FakeBank:
             def residual_official(self, images, dist, seen_classes):
@@ -89,35 +88,34 @@ class TestH6PSV2(unittest.TestCase):
 
         class _PatchedLEBT(bicyc.Appr):
             lebt_active = False
-            _h6ps_bank_v2 = _FakeBank()
             _official_history = []
             lebt_scope = "full"
 
-            def eval(self, t, val_loader):
-                lebt_calls.append(t)
-                return original(self, t, val_loader)
-
             def snapshot(self, tag):
                 pass
+
+        def counted_lebt(self, t, val_loader):
+            lebt_calls.append(t)
+            return original(self, t, val_loader)
 
         obj = object.__new__(_PatchedLEBT)
         obj.__dict__.update(_stub_appr(n_classes=4, bank=_FakeBank()).__dict__)
         obj._lebt = obj
         obj._h6ps_bank_v2 = _FakeBank()
         loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
-        with mock.patch.object(bicyc_lebt.Appr, "eval"):
+        bicyc_lebt.Appr.eval = counted_lebt
+        try:
             R.patch_eval_official()
-            try:
-                obj.lebt_active = False
-                out_off = bicyc_lebt.Appr.eval(obj, 0, loader)
-                self.assertEqual(len(lebt_calls), 1)
-                self.assertEqual(len(bank_calls), 2)
-                obj.lebt_active = True
-                out_on = bicyc_lebt.Appr.eval(obj, 0, loader)
-                self.assertEqual(len(lebt_calls), 1)  # bypassed
-                self.assertEqual(len(bank_calls), 4)  # one per batch
-            finally:
-                bicyc_lebt.Appr.eval = original
+            obj.lebt_active = False
+            out_off = bicyc_lebt.Appr.eval(obj, 0, loader)
+            self.assertEqual(len(lebt_calls), 1)
+            self.assertEqual(len(bank_calls), 2)
+            obj.lebt_active = True
+            out_on = bicyc_lebt.Appr.eval(obj, 0, loader)
+            self.assertEqual(len(lebt_calls), 1)  # patched super() bypasses LEBT eval
+            self.assertEqual(len(bank_calls), 4)  # one per batch
+        finally:
+            bicyc_lebt.Appr.eval = original
         self.assertEqual(len(out_off), 3)
         self.assertEqual(len(out_on), 3)
 
@@ -210,8 +208,7 @@ class TestH6PSV2(unittest.TestCase):
                 "A": 2.0, "valid": True, "reason": None}
             imgs = torch.rand(3, 3, 32, 32)
             dist = torch.zeros(3, 4)
-            dist[:, 2] = 15.0  # u = 0 for non-owned [2,3] -> g_0=0; use u high
-            dist[:, 2] = 30.0  # u = 30 > alpha -> g_0 = 1
+            dist[:, 2:] = 30.0  # u = min over non-owned [2,3] = 30 > alpha -> g_0 = 1
             delta = bank.residual_official(imgs, dist, 4)
             self.assertTrue(bool((delta[:, 0] > 0).all()))
             self.assertTrue(bool((delta[:, 1] == 0).all()))

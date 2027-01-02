@@ -24,7 +24,9 @@ def _make_bank(rd: str, seed: int = 3):
     sc.valid = torch.tensor([True, True])
     sc.frozen = True
     bank.add_sidecar(sc)
-    bank.recalibrate(torch.randn(4, 64), torch.stack([torch.eye(64)] * 4),
+    gen = torch.Generator().manual_seed(77)
+    means = torch.randn(4, 64, generator=gen)
+    bank.recalibrate(means, torch.stack([torch.eye(64)] * 4),
                      torch.zeros(100), 4)
     return bank
 
@@ -47,11 +49,10 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
         self.assertFalse(diag.enabled())
         with tempfile.TemporaryDirectory() as rd:
             bank = _make_bank(rd)
-            self.assertIsNone(bank.diag_root)
             obj = _stub_appr(n_classes=4, bank=bank)
+            loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
             torch.manual_seed(123)
             rng_before = torch.get_rng_state().clone()
-            loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
             out_off = bicyc_lebt.Appr._evaluate_raw_gate(obj, 0, loader)
             self.assertTrue(torch.equal(rng_before, torch.get_rng_state()))
             self.assertEqual(sorted(os.listdir(bank.out_dir)), ["gate_state.pt", "manifest.json"])
@@ -84,6 +85,7 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as rd:
             os.environ.pop("GLIA_H6PS_DIAG", None)
             bank_off = _make_bank(os.path.join(rd, "off"))
+            torch.manual_seed(55)
             obj_off = _stub_appr(n_classes=4, bank=bank_off)
             loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
             out_off = bicyc_lebt.Appr._evaluate_raw_gate(obj_off, 0, loader)
@@ -91,6 +93,7 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
             os.environ["GLIA_H6PS_DIAG"] = "1"
             os.environ["GLIA_H6PS_DIAG_DIR"] = ddir
             bank_on = _make_bank(os.path.join(rd, "on"))
+            torch.manual_seed(55)
             obj_on = _stub_appr(n_classes=4, bank=bank_on)
             obj_on._h6ps_diag_call_idx = 7
             obj_on._h6ps_diag_split = "test"

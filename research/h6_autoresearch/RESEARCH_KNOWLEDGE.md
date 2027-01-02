@@ -38,18 +38,19 @@ Budget cap: 12000 chars.
 ## Current scientific bottleneck (goal constraint vs attributed diagnosis)
 Project goal constraint (fixed governance, not a direction mandate): jointly improve A_last/A_inc
 with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon stability.
-- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C142 30ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C142 (TRI, tangent-radial covariance isotropy at every write, sha 2c923832515f, parent C120) and sibling C141 (PRN, prototype-referenced precision normalisation, sha 3c5a7afd9ed2). Both are genuine ALGORITHM_GATE_FAILED results at the 30ep seed-0 confirmation gate, not crashes. C142 30ep: P0 d_A_inc +1.198, d_A_last +1.3"
+- Latest Worker postmortem diagnosis (working hypothesis to test or challenge, NOT a Controller directive; ref: C144 200ep (ALGORITHM_GATE_FAILED)): "Evolve round for the failed reference C144 (BTCD, sha 3bd0838a4602, 200ep ALGORITHM_GATE_FAILED on coverage only: P0 [6,7]/10, P3 [12,12]/20, all six 2-seed mean deltas positive P0 +1.077/+1.345/+0.925, P3 +1.040/+1.520/+6.840) and sibling C143 (CRB, sha 6f2ef976f, 30ep confirmation failed: P0 +1.881/+2.090/-4.670, P3 +2.113/+2.220/-7.710, coverage 8/10, 11/"
 
 ## Verified findings (evidence-linked observations & attributed priors, see provenance above)
 - C001-C004 (affine/support-anchor family, legacy strict gate): all failed 30ep confirmation; C004 30ep mean deltas P0 A_last -0.300, A_inc +0.003, F_last -0.640 (coverage 5/10) and P3 A_last +0.855, A_inc +0.372, F_last +0.095 (coverage 13/20). Affine anchor re-parameterization did not produce protocol-general long-horizon gains. [ref: legacy baseline/R3xx synthesis]
 - C004 v2 counterfactual (diagnostic only, original record unchanged): 4/6 positive and no catastrophic metric threshold, but P0 coverage 50% exactly; demonstrates coverage/terminal stability is a recurring failure axis. [ref: legacy baseline/R3xx synthesis]
 - 没有 C007 200ep 结果，也没有 10ep/30ep seed1 结果；不能把这些结果描述为跨种子稳健性或统计显著性证据。 [ref: C007 30ep]
-- C131 (C120 + C122 AVP + C131 MGO, sha 7f4e8d9ebcef) is the strongest 200ep lineage configuration: P0 +1.377/+1.890/+1.810 coverage [8,7]/10; P3 +0.796/+0.980/+6.045 coverage [13,11]/20; 10ep and 30ep STAGE_PASSED; C140 (C131 + VGR) 200ep degraded coverage to [7,7]/[10,12]. [ref: C142 30ep]
-- Offline analysis of the archived C076 200ep P3 seed0 task-19 state dump (this round): deployed single-view Mahalanobis accuracy on 250 newborn validation features 0.488 (cosine 0.516, old-captured 121/250); aged s_c median 0.864 vs newborn [1.008, 1.065, 0.995, 0.958, 0.974]; radial/tangential ratio aged median 2.062 vs newborn [1.228, 0.871, 1.424, 1.642, ... [ref: C142 30ep]
-- Offline prototype-crowding and estimator facts (same state): old-old prototype mean cosine 0.593, old-newborn 0.677, median newborn decision margin 0.006; the newborn prototype direction is near-optimal (held-out split-half train-mean 0.488 vs 25-sample val-mean 0.454; val-split covariance 0.365 vs train covariance 0.488), so the deficit is not ... [ref: C142 30ep]
-- Offline replay on that state: removing the aged constant (P_c/s_c on aged rows) lifts newborn accuracy 0.488 -> 0.708; setting the newborn radial ratio to the aged median lifts 0.488 -> 0.552; all-Euclidean 0.516; newborn P isotropic 0.080; newborn P = mean aged P 0.364. [ref: C142 30ep]
-- Transport kinematics on the same state: last-boundary old prototype relative displacement 0.795, cos(pre, mid) 0.694 (~46 deg rotation per boundary), per-boundary covariance trace ratio 1.067; old-newborn cosine exceeds old-old cosine by 0.084. [ref: C142 30ep]
-- Source facts: covs_inverted = inv(norm_cov(sym(shrink_cov(covs, 3)))) rebuilt at the end of train_loop, so P_c = 4 (R_c + 3 I)^{-1} depends only on the correlation shape; bicyc_lebt.create_distributions calls _pgq.on_birth(c, self.means[c], self.covs[c], t) after the newborn rows are appended; diag_counts aggregates numeric fields of h6_* apg JSONL records ... [ref: C142 30ep]
+- C143 30ep seed0 ALGORITHM_GATE_FAILED: P0 +1.8809/+2.0900/-4.6700 coverage 8/10; P3 +2.1132/+2.2200/-7.7100 coverage 11/20. [ref: C144 200ep]
+- Per-task matrices: C144 200ep P3 s0 terminal deltas t0..t19 [+13.3, +8.0, +9.4, +13.6, +15.0, +5.5, +8.1, +2.7, +3.9, +5.1, -1.0, -2.2, +3.3, -4.9, -1.0, +0.3, -7.4, -14.6, -8.5, -18.2]; newborn diagonal delta C131 P3 s0 t5..t19 [-0.8, -2.0, -2.2, -9.0, -4.6, -4.2, -10.4, -9.0, -9.8, -16.2, -16.0, -12.6, -22.0, -23.2, -20.6]. [ref: C144 200ep]
+- Post-birth recovery: C144 200ep P3 s0 a[t+k,t]-a[t,t] for t14 [0, +8.0, +9.8, +6.2, +8.4, +7.6] vs B0 [0, -3.6, -3.6, -7.2, -7.4, -8.8]; t15 +7.6 vs -1.8; t18 +9.6 vs -5.8. In P0 the candidate decays slightly less than B0 (t04 -16.1 vs -13.0): the recovery is a P3 late-chain phenomenon. [ref: C144 200ep]
+- C074 200ep P3 s0 t19 state probe: deployed newborn accuracy 0.488 (cosine 0.516, 5-way 0.844); own cosine 0.483 vs max-old 0.471 (48.4% of queries old>own); capture 121 old vs 7 newborn; aged s_c median 0.864 vs newborn 1.008/1.065/0.995/0.958/0.974; aged radial/tangential 2.06 vs newborn 1.23-1.64; s_c saturates after ~3 hops (1.31 -> 2.35 at 3 hops, 2.10 ... [ref: C144 200ep]
+- C074 200ep P3 s0 LEBT diag: P_A trace 40.0 (t5) -> 38.7 (t19) of 64, M_A_mean 0.625 -> 0.605, within-class trace 123 -> 686, between-class 86 -> 131, SNR 0.698 -> 0.192; rank 6 -> 12. [ref: C144 200ep]
+- C138 BCA 200ep: removing the within-class anchor component from the backbone (removed share 0.834-0.843, dose 0.90) collapses the run (P0 -1.638/-8.395/-14.180 coverage 2/10; P3 -5.864/-13.945/-19.995 coverage 4-5/20); the within-class share of the anchor is 0.918-0.938, so the class-centroid component is 6-8% of the anchor loss. [ref: C144 200ep]
+- C131 MGO 200ep telemetry: mgo_open_frac 0.917/0.911, mgo_m_mean 0.837/0.834, mgo_mastery_epochs 170.9/172.1, mgo_bypass_dim 32.0/31.9 (the development-parent stack already opens the distiller gate P_D). [ref: C144 200ep]
 
 ## Falsified mechanisms and failure boundaries
 - "Re-parameterizing affine support anchors repeatedly" is not a path to protocol-general improvement (C001-C004). [ref: legacy baseline/R3xx synthesis]
@@ -58,49 +59,48 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - “10ep 六项全正可预示 30ep 的跨协议收益”对 C007 不成立：P0 的 A_last 与 F_last 在 30ep 反号。 [ref: C007 30ep]
 - “只改旧空间判别基几何就足以消除反复出现的 P0 终端覆盖瓶颈”作为充分性主张被本次结果 falsify；这不等于证明基几何不是影响因素。 [ref: C007 30ep]
 - 30ep 通过即可预测 200ep 成功的推断对 C008 不成立。 [ref: C008 200ep]
-- C136 ARPR: active (APG old-class projection partially released, s ~ 0.43) but late newborn diagonal unchanged (-13.2 vs C122 -14.2 at t19). [ref: C140 200ep]
-- C131 MGO: active (P_D opened after mastery on ~91% of batches), improved means over C122, but late-hop newborn diagonal stayed -16..-23 pp and coverage stayed [8,7]/[13,11]. [ref: C140 200ep]
-- C135 LCT: active (linearised covariance write) but P3 means worse than C122 at 200ep. [ref: C140 200ep]
-- C142 TRI: 'writing every stored covariance in the tangent-at-mean frame (Sigma -> Q Sigma Q + tau m m^T, radial ratio 1) preserves the tangential block and therefore preserves retention while removing the newborn constant handicap' is falsified at 30ep: acquisition rose (P0 +1.340/+1.198, P3 +1.960/+1.483) but d_F_last fell -2.250 (P0) and -3.010 (P3) with ... [ref: C142 30ep]
-- C141 PRN: 'removing the query-independent class constant s_c from the ranking (P_c -> P_c / s_c) is a safe readout fix for the newborn capture' is falsified at 30ep: d_F_last -10.810 (P0) / -9.880 (P3), P0 d_A_inc -3.680, coverage 7/10 and 11/20. [ref: C142 30ep]
-- The shared premise that the aged radial inflation (s_c < 1) is a pure readout bias whose removal is free is falsified: both independent removals cost 2-11 pp of retention at 30ep, so the aged geometry carries the retention surplus. [ref: C142 30ep]
-- C142 TRI was active at every write on both protocols (10ep pass, 30ep fail) and moved acquisition up while moving retention down; it did not satisfy the 30ep gate. [ref: C142 30ep]
+- < [ref: C094 10ep]
 - C141 PRN was active at readout on both protocols (10ep pass, 30ep fail) with a much larger retention loss. [ref: C142 30ep]
-- Inherited C131 stack mechanisms (C122 AVP, C131 MGO, C074 TTFC, QMC-GC transport, LEBT routing from t=5, APG old-class projection from t=6) stay active in every recent 200ep cell without preventing the late-hop newborn diagonal deficit (P3 t14-t19 -10..-23 pp). [ref: C142 30ep]
+- C144 BTCD premise is refuted at 200ep: the boundary refit does NOT increase old-prototype / new-class alignment (align_new 0.556 < align_old 0.689, btcd_gain -0.0046, hinge mean 2.8e-4), so the mechanism was essentially inactive and the coverage failure cannot be attributed to it; the run behaves as a near-noise replicate of C131. [ref: C144 200ep]
+- C143 CRB is refuted at 30ep: giving the newborn covariance the aged radial ratio bought acquisition (+1.881/+2.113 A_inc) at a 2:1 F_last cost (-4.670/-7.710) and failed the gate; the readout class constant is a zero-sum channel (consistent with C141 -10.81/-9.88 and C142 -2.25/-3.01). [ref: C144 200ep]
+- The recurring assumption that aggregate-positive 200ep means predict coverage is refuted again: C144 has all six deltas positive and still fails coverage on all four seed x protocol cells. [ref: C144 200ep]
+- C144's attribution of the late deficit to the transport map's alignment is refuted by its own telemetry; the late deficit remains located at the newborn birth + post-birth recovery channels. [ref: C144 200ep]
+- C144 BTCD hinge: active on every refit batch (btcd_active 1, btcd_batches 1700 P0 / 3200 P3, pairs 1.53M) but numerically inert (hinge mean 2.8e-4, max 0.0615) -> no measurable effect. [ref: C144 200ep]
+- Inherited C131 stack (C122 AVP, C131 MGO, C074 TTFC, QMC-GC transport, LEBT routing from t=5, APG old-class projection from t=6) stayed active in C144's 200ep cells (avp_applied 1, mgo_open_frac 0.917, ttfc_changed_frac 0.138, support_refresh 9/19 boundaries) and did not lift the late-task newborn diagonal. [ref: C144 200ep]
+- The readout-side cohort-constant corrections (C141/C142/C143) are active and quantitatively strong but zero-sum: every unit of acquisition is paid in F_last. [ref: C144 200ep]
 
 ## Cross-experiment lessons
 - **Affine/support-anchor family C001–C004:** repeated ridge/covariance-aware reparameterizations did not survive 30ep; do not revisit without a genuinely new mathematical mechanism. [ref: legacy baseline/R3xx synthesis]
 - 模块激活、机制发生、机制有益是三个不同层级；通用 lebt 计数只能证明第一层，不能证明 Fisher 几何稳定了旧类路由。 [ref: C007 30ep]
 - APG 暴露增益必须有下界且应基于读出相关的旧类判别性，而非随任务跳数单调累积的原始位移。 [ref: C008 200ep]
-- 融合 evolve 任务首次在 C009 失败后正确创建（C010），复盘与新候选在同一任务中完成。 [ref: C009 30ep]
-- diag_counts takes the maximum of each numeric key over all h6_* records, so cohort means emitted per task can be masked by an early task; prefer per-cell max/min keys for guards and per-task values for analysis. [ref: C140 200ep]
-- The newborn prototype/covariance estimators are already near-optimal on held-out data (train-mean 0.488 vs 25-sample val-mean 0.454; val-split covariance 0.365), so the remaining newborn deficit is a competition/representation problem, not an estimation-noise problem. [ref: C142 30ep]
-- A 200ep gate failure on coverage with all six mean deltas positive is a per-task redistribution failure; candidates must report the per-task diagonal/terminal profile (P3 t14-t19, P0 t7-t9) and the mechanism telemetry (activation and effect counters) before aggregate deltas. [ref: C142 30ep]
-- Development base discipline: porting the C131 stack (C120 + C122 AVP + C131 MGO) verbatim keeps the 10ep/30ep screen behaviour while isolating the new mechanism; C140 VGR is not ported because it degraded 200ep coverage. [ref: C142 30ep]
+- Single-seed 10ep/30ep results remain screening evidence only and must not be described as cross-seed robustness. [ref: C083 10ep]
+- Cohort-constant readout edits (C141/C142/C143) are zero-sum because the aged s_c discount compensates the aged prototypes' transport staleness: acquisition gains are paid ~2:1 in F_last. [ref: C144 200ep]
+- The post-birth recovery of a newborn class tracks the first boundary transport (s_c 1.0 -> 0.86, radial ratio 1.3 -> 2.1) and is the coverage-relevant late-task channel; mechanisms acting on the boundary transport map or the new-cluster placement should be read through it. [ref: C144 200ep]
+- Telemetry must prove the mechanism is numerically non-inert before attributing any outcome: C144's hinge fired on every batch yet had hinge mean 2.8e-4; a 200ep run must not be used to falsify a hypothesis the mechanism never exercised. [ref: C144 200ep]
+- When an anchor-side intervention (C138) collapses with a large dose, the informative next experiment is the orthogonal half at the measured share (6-8 % centroid) rather than another scalar dose of the same half. [ref: C144 200ep]
 
 ## Open questions
 - Which mechanism yields simultaneous P0/P3 200ep gains on A_last, A_inc and F_last without terminal coverage collapse? [ref: legacy baseline/R3xx synthesis]
 - A: boundary-local A-map optimizer continuity (beyond C005 carry). [ref: legacy baseline/R3xx synthesis]
-- Does equalising the cohort readout class constant from the newborn side only (C143 CRB) lift the late-hop newborn diagonal without the retention loss that C141/C142 paid? [ref: C142 30ep]
-- Does the boundary transport refit actually increase old-prototype / new-class alignment beyond the old model's own alignment (btcd_gain > 0 on LEBT boundaries), and does damping it reduce the late-hop capture (C144 BTCD)? [ref: C142 30ep]
-- Why does a newborn class recover +5..+15 pp one hop after birth at 200ep while B0 decays? The archived state dump shows the recovery is absent in the raw-gate readout, so it is specific to the L2-normalised readout. [ref: C142 30ep]
-- Is the remaining late-hop deficit, after the cohort constant parity, carried by the anchor-induced crowding of the newborn feature directions (old-newborn cosine 0.677) or by the post-saturation anchor dominance? [ref: C142 30ep]
+- Will transport decay reduce covariance accumulation at 30ep and 200ep? [ref: C039 10ep]
+- Does opening the boundary adapter gate P_A after mastery improve the one-hop recovery of late newborn classes (P3 t11..t18) without transport overfit at 200ep? [ref: C144 200ep]
+- Is the class-centroid component of the anchor (6-8 % of the loss) large enough to move the late newborn diagonal by the 2-4 pp coverage needs, and does the boundary transport A_g absorb its release? [ref: C144 200ep]
+- Why does the candidate still hold a large retention surplus on P3 early tasks (+13..+16) while losing the late ones? Is the surplus budget transferable at all without breaking F_last? [ref: C144 200ep]
+- What is the actual mechanism of the +5..+11 pp one-hop recovery: transported-mean movement, the s_c discount appearing at the first transport, or the next task's backbone training? [ref: C144 200ep]
 
 ## Do-not-repeat (and conditions to revisit)
 - Do not repeat plain affine anchor re-parameterization without new mechanism. [ref: legacy baseline/R3xx synthesis]
 - Do not run seed1 at 10ep/30ep or seeds 2/3 anywhere. [ref: legacy baseline/R3xx synthesis]
 - Do not describe single-seed screening as cross-seed robustness. [ref: legacy baseline/R3xx synthesis]
 - Plain affine anchor reparameterization [ref: C007 design]
-- 不要只以 30ep 覆盖达标推断 200ep 终验。 [ref: C008 200ep]
-- Do not declare a dead-zone dose or emit effect counters that can be zero at 10ep (C139 guard failure); declare only counters emitted as numeric fields in h6_* apg JSONL records. [ref: C140 200ep]
-- Do not re-submit C142 TRI (tangent-radial covariance isotropy at every write) or C141 PRN (P_c -> P_c / s_c) unchanged as 200ep coverage fixes: both pass 10ep and fail 30ep with d_F_last -2.25/-3.01 and -10.81/-9.88. [ref: C142 30ep]
 - Do not remove or flatten the aged cohort's radial covariance tolerance (s_c < 1) as a readout 'bias' fix without preserving the aged rows: it carries 2-11 pp of retention at 30ep. [ref: C142 30ep]
-- Do not re-submit C140 VGR (held-out pair-MSE early stopping of the boundary refit), C137 CNCT (newborn condition-number tempering), C138 BCA (within-class anchor release), C136 ARPR, C135 LCT or C131 MGO as 200ep coverage fixes: all active, coverage stayed [8,7]/[13,11] or worse. [ref: C142 30ep]
 - Do not treat a 10ep or 30ep single-seed pass, positive aggregate deltas or active counters as 200ep coverage success. [ref: C142 30ep]
+- Do not re-submit C144 BTCD (the hinge was inert: btcd_gain -0.0046, hinge mean 2.8e-4) or claim the refit increases old/new alignment (align_new 0.556 < align_old 0.689). [ref: C144 200ep]
+- Do not re-submit C141 PRN, C142 TRI or C143 CRB as 200ep coverage fixes: all three pass 10ep and fail 30ep with F_last -10.81/-9.88, -2.25/-3.01 and -4.67/-7.71. [ref: C144 200ep]
+- Do not re-submit C138 BCA (within-class anchor removal) or C140 VGR, C137 CNCT, C136 ARPR, C135 LCT, C131 MGO unchanged; all were active and coverage stayed 12-13/20 or the run failed. [ref: C144 200ep]
+- Do not treat a 10ep/30ep pass, active counters or positive aggregate deltas as 200ep coverage success; and do not falsify a mechanism whose telemetry dose is zero. [ref: C144 200ep]
 
 ## Evidence index (knowledge_archive refs)
-- C131 -> knowledge_archive/C131.md
-- C132 -> knowledge_archive/C132.md
 - C133 -> knowledge_archive/C133.md
 - C134 -> knowledge_archive/C134.md
 - C135 -> knowledge_archive/C135.md
@@ -111,3 +111,5 @@ with >=80% per-task terminal coverage (P0 >= 8/10, P3 >= 16/20) and long-horizon
 - C140 -> knowledge_archive/C140.md
 - C141 -> knowledge_archive/C141.md
 - C142 -> knowledge_archive/C142.md
+- C143 -> knowledge_archive/C143.md
+- C144 -> knowledge_archive/C144.md

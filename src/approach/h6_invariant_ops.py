@@ -165,6 +165,37 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # C122 AVP: alternating variable projection of the boundary refit.  After
+    # the parent SGD refit, alternate exact routed ridge least-squares solves
+    # of the linear output layer (routed pair MSE plus the quadratic routed
+    # support-anchor term) with a few epochs of clipped SGD on the nonlinear
+    # trunk only, so the fit is absorbed by the smooth hidden features instead
+    # of a high-norm linear layer.  varpro_alt_rounds is the number of
+    # trunk-then-solve rounds.  Appended last to preserve positional layout.
+    use_alternating_varpro: bool = False
+    varpro_alt_rounds: int = 2
+
+    # C131 MGO: mastery-gated opening of the routed distiller gate P_D.  After
+    # the task's CE mastery-integrated time D exceeds a dead zone, the gate of
+    # the new->old transport map D_g (P_D, floor 0.15) is raised to identity:
+    # P_D^(m) = (1-m) P_D + m I, so the distiller becomes the official free MLP
+    # on the released modes and can absorb the frame drift with O(1) weights
+    # instead of pinning the backbone through its learned Jacobian.  Appended
+    # last to preserve positional layout.
+    use_mastery_gated_distiller_gate: bool = False
+
+    # C142 TRI: tangent-radial isotropy of the stored class covariance.  The
+    # deployed readout L2-normalises queries and prototypes, so the radial
+    # direction of a class's stored covariance is a readout-null mode; the raw
+    # covariance written by the parent carries a large radial variance (aged
+    # 2.14x vs newborn 1.31x tangential mean at P3 200ep) and a radial-
+    # tangential cross term.  At every covariance write (birth and transport)
+    # replace Sigma by Q Sigma Q + tau m m^T with tau the mean tangential
+    # variance, so m becomes an eigenvector with eigenvalue tau and the stored
+    # second moments live in the readout's own (normalised) frame.  Appended
+    # last to preserve positional dataclass layout.
+    use_tangent_radial_covariance_isotropy: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

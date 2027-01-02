@@ -460,7 +460,10 @@ class SidecarBank:
                 data = f.read()
             if hashlib.sha256(data).hexdigest() != entry["sha256"]:
                 raise RuntimeError("checkpoint sha256 mismatch: " + p)
-            payload = torch.load(io.BytesIO(data), map_location="cpu", weights_only=False)
+            try:
+                payload = torch.load(io.BytesIO(data), map_location="cpu", weights_only=False)
+            except TypeError:  # older torch without weights_only kwarg; dict/tensor-only payload
+                payload = torch.load(io.BytesIO(data), map_location="cpu")
             sc = TaskSidecar()
             sc.load_payload(payload["payload"], bank.device)
             bank.add_sidecar(sc)

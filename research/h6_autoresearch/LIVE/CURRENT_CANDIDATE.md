@@ -1,52 +1,25 @@
-# Candidate C144
+# Candidate C145
 
-- status: `stage200_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `boundary transport refit regularisation: competition damping of old-prototype / `  gate_policy: `v4_dual_channel`
-- parent: `C120` (C144)  parent_sha: `98630fa47059`
-- branch: `ar/C144-10ep`  candidate_code_sha: `3bd0838a4602f2e61729b3f0d49fc40e2821ad29`
-- hypothesis: The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is partly produced by the boundary transport map itself: the adapter refit is fitted only on the current task's pairs, which lie inside the old-class support because the frozen old model maps new-task images into old-class regions, so the refit is free to increase the alignment between stored old prototypes and the current task's class centroids beyond the alignment the old model already had (measured old-newborn prototype cosine 0.677 vs old-old 0.593; newborn queries captured by old classes 121/250; median decision margin 0.006). Damping exactly this alignment increase in the refit objective keeps stored old prototypes out of the newborn cluster without touching the pair fit, the distiller, the state write or the readout.
-- created_utc: None  updated_utc: 2027-01-02T13:10:14Z
+- status: `stage30_running`  stage_status: `30ep_confirmation`
+- direction: `autonomous (task direction D hint non-binding): boundary-transport / training-ob`  gate_policy: `v4_dual_channel`
+- parent: `C120` (C145)  parent_sha: `98630fa47059`
+- branch: `ar/C145-10ep`  candidate_code_sha: `85d748baf73fea079d183dca6af7524904ec3354`
+- hypothesis: The residual 200ep late-hop newborn acquisition deficit of the C122/C131 lineage (P3 coverage 12-13/20, all six mean deltas positive; newborn diagonal delta growing from -0.8 at t5 to -20.6 at t19) is carried by the spectral gate P_A of the boundary transport map A_g = x + (A(x)-x) P_A. With the distiller gate opened after mastery (C131 MGO, mgo_open_frac 0.91-0.92, mgo_m_mean 0.837) the backbone is freed and the per-boundary frame drift must be absorbed by A_g, but at late hops the old-memory energy profile in the new basis flattens (C074 200ep P3 s0 D-C_slow whitens: P_A trace 40.0 -> 38.7 of 64, M_A_mean 0.625 -> 0.605, i.e. a near-uniform uniform ~0.60 residual damping) exactly when the transport has to track the largest motion. A damped residual cannot represent the pair map, so the transported old-class Gaussians lag and the post-birth recovery of late newborn classes (+5..+11 pp one boundary after birth in the 200ep matrices, the coverage-relevant channel for P3 t11..t18) is capped. Opening the gate itself after CE mastery, P_A^(m) = (1-m) P_A + m I with m(D) = clamp((D-10)/20,0,1)^2 and D the task's mastery-integrated CE epochs, restores the official free-MLP boundary adapter at m=1 and is an exact no-op while D <= 10 (10ep).
+- created_utc: 2027-01-02T13:11:17Z  updated_utc: 2027-01-02T14:40:57Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `3bd0838a4602` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `3bd0838a4602` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `85d748baf73f` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `85d748baf73f` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5781
-- deltas: `{"P0": {"d_A_inc": 0.890043650793654, "d_A_last": 2.59, "d_F_last": 1.3900000000000006}, "P3": {"d_A_inc": 1.3783935058319727, "d_A_last": 2.4800000000000004, "d_F_last": 0.7400000000000002}}`
-- coverage: `{"P0": "8/10", "P3": "15/20"}`
-- vector: `{"P0.d_A_inc": 0.890043650793654, "P0.d_A_last": 2.59, "P0.d_F_last": 1.3900000000000006, "P3.d_A_inc": 1.3783935058319727, "P3.d_A_last": 2.4800000000000004, "P3.d_F_last": 0.7400000000000002}`
-
-## 30ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `3bd0838a4602` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `3bd0838a4602` |
-
-- gate_verdict: **STAGE_PASSED**  pass: True  score: 0.9393
-- deltas: `{"P0": {"d_A_inc": 1.0110515873015942, "d_A_last": 1.5599999999999952, "d_F_last": 0.5399999999999991}, "P3": {"d_A_inc": 0.9848773492159708, "d_A_last": 1.6799999999999997, "d_F_last": -0.14000000000000057}}`
-- coverage: `{"P0": "8/10", "P3": "13/20"}`
-- vector: `{"P0.d_A_inc": 1.011051587301587, "P0.d_A_last": 1.5599999999999952, "P0.d_F_last": 0.5399999999999991, "P3.d_A_inc": 0.9848773492159708, "P3.d_A_last": 1.6799999999999997, "P3.d_F_last": -0.14000000000000057}`
-
-## 200ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `3bd0838a4602` |
-| P0_s1 | P0 | 1 | ARCHIVED | 1 | `3bd0838a4602` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `3bd0838a4602` |
-| P3_s1 | P3 | 1 | ARCHIVED | 1 | `3bd0838a4602` |
-
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 2.1245
-- deltas: `{"P0": {"d_A_inc": 1.077341269841277, "d_A_last": 1.3450000000000024, "d_F_last": 0.924999999999998}, "P3": {"d_A_inc": 1.0398704292997962, "d_A_last": 1.5199999999999996, "d_F_last": 6.84}}`
-- coverage: `{"P0": "7/10", "P3": "12/20"}`
-- vector: `{"P0.d_A_inc": 1.077341269841277, "P0.d_A_last": 1.3450000000000024, "P0.d_F_last": 0.924999999999998, "P3.d_A_inc": 1.0398704292997962, "P3.d_A_last": 1.5199999999999996, "P3.d_F_last": 6.84}`
-
-## Failure reason
-200ep final acceptance failed: {"P0": {"d_A_inc": 1.077341269841277, "d_A_last": 1.3450000000000024, "d_F_last": 0.924999999999998}, "P3": {"d_A_inc": 1.0398704292997962, "d_A_last": 1.5199999999999996, "d_F_last": 6.84}}
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
+- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4700000000000006}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
+- coverage: `{"P0": "10/10", "P3": "16/20"}`
+- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4700000000000006, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `3bd0838a4602` | keep | 1.5781 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `85d748baf73f` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

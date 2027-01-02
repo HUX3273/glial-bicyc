@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "85d748baf73fea079d183dca6af7524904ec3354",
+ "candidate_code_sha": "4aa0d88af1e467927cdbda898fcbeb92bf8154cc",
  "candidate_direction": "autonomous (task direction D hint non-binding): boundary-transport / training-ob",
- "candidate_hypothesis": "The residual 200ep late-hop newborn acquisition deficit of the C122/C131 lineage (P3 coverage 12-13/20, all six mean deltas positive; newborn diagonal delta growing from -0.8 at t5 to -20.6 at t19) is carried by the spectral gate P_A of the boundary transport map A_g = x + (A(x)-x) P_A. With the distiller gate opened after mastery (C131 MGO, mgo_open_frac 0.91-0.92, mgo_m_mean 0.837) the backbone is freed and the per-boundary frame drift must be absorbed by A_g, but at late hops the old-memory energy profile in the new basis flattens (C074 200ep P3 s0 D-C_slow whitens: P_A trace 40.0 -> 38.7 of 64, M_A_mean 0.625 -> 0.605, i.e. a near-uniform uniform ~0.60 residual damping) exactly when the transport has to track the largest motion. A damped residual cannot represent the pair map, so the transported old-class Gaussians lag and the post-birth recovery of late newborn classes (+5..+11 pp one boundary after birth in the 200ep matrices, the coverage-relevant channel for P3 t11..t18) is capped. Opening the gate itself after CE mastery, P_A^(m) = (1-m) P_A + m I with m(D) = clamp((D-10)/20,0,1)^2 and D the task's mastery-integrated CE epochs, restores the official free-MLP boundary adapter at m=1 and is an exact no-op while D <= 10 (10ep).",
+ "candidate_hypothesis": "On LEBT-active tasks the only backbone-reaching distillation term is L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 / S. With the batch's own CE labels the residual splits exactly into a class-centroid component L_cc and a within-class component L_within (L_inst = L_cc + L_within). The frozen old model has never seen the current task's classes and maps their images onto arbitrary old-class regions (pre-transport old-prototype/current-centroid alignment 0.689; newborn prototypes sit at cosine 0.692-0.894 from their nearest old prototype vs old-old 0.593), so L_cc is the force that pins each new class's cluster centroid onto that captured placement. C138 BCA removed the complementary within-class component from the backbone after mastery and the 200ep run collapsed (P0 -1.638/-8.395/-14.180, coverage 2/10), showing L_within is load-bearing for the frame and covariance consistency the boundary transport relies on, while leaving the centroid half untested (its measured share is 0.92-0.94 within-class, i.e. 6-8 % centroid). CFA removes only the centroid component from the backbone after mastery (mastery dose g(D) = min(1,(D/20)^2)), keeps the within-class anchor on the backbone and gives the distiller the full anchor; the new clusters are then no longer pinned to the old model's arbitrary placement while the frame structure stays anchored.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "85d748baf73fea079d183dca6af7524904ec3354",
-    "updated_utc": "2027-01-02T14:40:23Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-02T14:40:59Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,24 +32,24 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "COMPLETED",
-    "trial_sha": "85d748baf73fea079d183dca6af7524904ec3354",
-    "updated_utc": "2027-01-02T14:40:23Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-02T14:40:59Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "controller_status": "FINALIZING_10EP",
- "current_candidate": "C145",
- "current_cell_status": "COMPLETED",
+ "controller_status": "RUNNING_10EP",
+ "current_candidate": "C146",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-02T14:40:23Z",
+ "heartbeat_utc": "2027-01-02T14:42:53Z",
  "lanes": {
   "A": {
    "cells": {
@@ -62,9 +62,9 @@
       "protocol": "P0",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "85d748baf73fea079d183dca6af7524904ec3354",
-      "updated_utc": "2027-01-02T14:40:23Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-02T14:40:59Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -74,17 +74,17 @@
       "protocol": "P3",
       "seed": 0,
       "stage": "10ep",
-      "state": "COMPLETED",
-      "trial_sha": "85d748baf73fea079d183dca6af7524904ec3354",
-      "updated_utc": "2027-01-02T14:40:23Z"
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-02T14:40:59Z"
      }
     }
    },
-   "completed_cells": 2,
-   "current_candidate": "C145",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "completed_cells": 0,
+   "current_candidate": "C146",
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -125,27 +125,27 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2027-01-02T13:10:14Z",
-  "candidate": "C144",
-  "decision_id": "D0180",
-  "evidence_commit": "689591f14b95dc775659f03e4ebb1ab97af4679b",
-  "gate_pass": false,
+  "at": "2027-01-02T14:40:57Z",
+  "candidate": "C145",
+  "decision_id": "D0181",
+  "evidence_commit": "c387c30b5468d8778bb54535f66683aeb95acd08",
+  "gate_pass": true,
   "gate_policy": "v4_dual_channel",
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.077341269841277,
-   "P0.d_A_last": 1.3450000000000024,
-   "P0.d_F_last": 0.924999999999998,
-   "P3.d_A_inc": 1.0398704292997962,
-   "P3.d_A_last": 1.5199999999999996,
-   "P3.d_F_last": 6.84
+   "P0.d_A_inc": 0.8871468253968366,
+   "P0.d_A_last": 2.6400000000000006,
+   "P0.d_F_last": 1.4700000000000006,
+   "P3.d_A_inc": 1.364168722058814,
+   "P3.d_A_last": 2.4700000000000006,
+   "P3.d_F_last": 0.6899999999999995
   },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2027-01-02T14:40:23Z",
- "last_verified_evidence_commit": "689591f14b95dc775659f03e4ebb1ab97af4679b",
- "last_verified_live_commit": "ae6a1b13aa016600930058751ee2186cf90bc6f4",
- "last_verified_sync_commit": "689591f14b95dc775659f03e4ebb1ab97af4679b",
+ "last_updated_utc": "2027-01-02T14:43:17Z",
+ "last_verified_evidence_commit": "c387c30b5468d8778bb54535f66683aeb95acd08",
+ "last_verified_live_commit": "c790cbe6315b359da52d76f986fedec6083d7ce5",
+ "last_verified_sync_commit": "c387c30b5468d8778bb54535f66683aeb95acd08",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -155,8 +155,8 @@
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 23176,
- "snapshot_seq": 6217,
+ "snapshot_event_seq": 23198,
+ "snapshot_seq": 6218,
  "stage_seed_policy": {
   "10ep": [
    0

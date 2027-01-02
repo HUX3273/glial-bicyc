@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T14:37:21Z
+Generated (snapshot): 2027-01-02T14:40:23Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-02T14:35:23Z |
-| heartbeat freshness | **FRESH** (age 29 s, stale after 900 s) |
+| controller_status | **FINALIZING_10EP** |
+| heartbeat_utc | 2027-01-02T14:37:53Z |
+| heartbeat freshness | **FRESH** (age 0 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `32cca55bc711` |
+| last_verified_live_commit (previous) | `ae6a1b13aa01` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -31,9 +31,9 @@ Generated (snapshot): 2027-01-02T14:37:21Z
 | candidate_code_sha | `85d748baf73fea079d183dca6af7524904ec3354` |
 | direction / hypothesis | autonomous (task direction D hint non-binding): boundary-transport / training-ob / The residual 200ep late-hop newborn acquisition deficit of the C122/C131 lineage (P3 coverage 12-13/20, all six mean deltas positive; newborn diagonal delta gro |
 | current_stage | 10ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-02T13:10:14Z", "candidate": "C144", "decision_id": "D0180", "evidence_commit": "689591f14b95dc775659f03e4ebb1ab97af4679b", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.077341269841277, "P0.d_A_last": 1.3450000000000024, "P0.d_F_last": 0.924999999999998, "P3.d_A_inc": 1.0398704292997962, "P3.d_A_last": 1.5199999999999996, "P3.d_F_last": 6.84}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -50,8 +50,8 @@ Generated (snapshot): 2027-01-02T14:37:21Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `85d748baf73f` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `85d748baf73f` |  |
 
 ## Recent candidate outcomes
 
@@ -258,14 +258,10 @@ Generated (snapshot): 2027-01-02T14:37:21Z
 | D0179 | 2027-01-02T09:19:34Z | C144 | 30ep | STAGE_PASSED | 5 | `aea260e52a0f` |
 | D0180 | 2027-01-02T13:10:14Z | C144 | 200ep | ALGORITHM_GATE_FAILED | 6 | `689591f14b95` |
 
-## Latest events (last 12 of 1136)
+## Latest events (last 12 of 1140)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23161 | 2027-01-02T13:12:09Z | EVOLVE_TASK_WAITING | C145 | 10ep | None | WAITING |
-| 23162 | 2027-01-02T13:20:51Z | EVOLVE_TASK_WAITING | C145 | 10ep | None | WAITING |
-| 23163 | 2027-01-02T13:56:03Z | RESEARCH_MEMORY_SYNCED | C145 | 10ep | None | SYNCED |
-| 23164 | 2027-01-02T13:56:03Z | POSTMORTEM_RECORDED | C144 | 200ep | None | KNOWLEDGE_APPENDED |
 | 23165 | 2027-01-02T13:56:55Z | RESEARCH_MEMORY_SYNCED | C144 | 200ep | None | SYNCED |
 | 23166 | 2027-01-02T13:56:58Z | CELL_QUEUED | C145 | 10ep | P0_s0 | QUEUED |
 | 23167 | 2027-01-02T13:56:58Z | CELL_STARTED | C145 | 10ep | P0_s0 | RUNNING |
@@ -274,6 +270,10 @@ Generated (snapshot): 2027-01-02T14:37:21Z
 | 23170 | 2027-01-02T13:57:07Z | STATE_TRANSITION | C145 | 10ep | None | RUNNING_10EP |
 | 23171 | 2027-01-02T13:57:07Z | STAGE_STARTED | C145 | 10ep | None | RUNNING |
 | 23172 | 2027-01-02T13:57:52Z | RESEARCH_MEMORY_SYNCED | C145 | 10ep | None | SYNCED |
+| 23173 | 2027-01-02T14:40:23Z | STATE_TRANSITION | C145 | 10ep | None | FINALIZING_10EP |
+| 23174 | 2027-01-02T14:40:23Z | CELL_COMPLETED | C145 | 10ep | P0_s0 | COMPLETED |
+| 23175 | 2027-01-02T14:40:23Z | CELL_COMPLETED | C145 | 10ep | P3_s0 | COMPLETED |
+| 23176 | 2027-01-02T14:40:23Z | STAGE_FINALIZED | C145 | 10ep | None | metrics_computed |
 
 ## Next planned transition / notes
 

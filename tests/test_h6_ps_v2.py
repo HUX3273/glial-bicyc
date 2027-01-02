@@ -86,7 +86,7 @@ class TestH6PSV2(unittest.TestCase):
                 bank_calls.append(tuple(dist.shape))
                 return torch.zeros_like(dist)
 
-        class _PatchedLEBT(bicyc.Appr):
+        class _PatchedLEBT(bicyc_lebt.Appr):
             lebt_active = False
             _official_history = []
             lebt_scope = "full"

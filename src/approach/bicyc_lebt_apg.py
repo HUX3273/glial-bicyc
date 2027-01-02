@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c146_cfa
 
 
 _FUSION_TO_BASE = {
@@ -215,6 +216,15 @@ class Appr(LEBTAppr, APGAppr):
         if getattr(self, "_pgq", None) is not None:
             self._pgq_stage_eval_active = False
         super().pre_train_process(t, trn_loader)
+        # C146 CFA: reset the per-task decomposition accumulator (inert unless
+        # the H6-AR flag use_c146_centroid_free_anchor is on).
+        _cfa_cfg0 = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c146_cfa.flag_enabled(_cfa_cfg0):
+            try:
+                h6_c146_cfa.reset_task(self)
+                self._h6_cur_targets = None
+            except Exception as _cfa_e0:
+                print(f"[c146-cfa] reset skipped: {_cfa_e0!r}", flush=True)
         # CYCLE-01 / C001: continuous state gate (structural hook).  Inert
         # unless cfg.use_continuous_gate is on.  The gate consumes one observable
         # current-task batch plus the stored old-class count -- no task id, no
@@ -419,6 +429,16 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        # C146 CFA: per-task centroid-free-anchor telemetry (write-only).
+        _cfa_cfg1 = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+        if h6_c146_cfa.flag_enabled(_cfa_cfg1):
+            try:
+                _cfa_emit = getattr(self, "_apg_emit", None)
+                if _cfa_emit is not None:
+                    _cfa_emit(h6_c146_cfa.telemetry_record(
+                        self, int(t), float(getattr(self, "_mgo_D", 0.0) or 0.0)))
+            except Exception as _cfa_e1:
+                print(f"[c146-cfa] telemetry skipped: {_cfa_e1!r}", flush=True)
         # ---- C074 TTFC: per-stage two-view readout telemetry ----------------
         # Emit the query-side flip displacement and the fraction of eval
         # decisions changed by the two-view readout since the previous stage.

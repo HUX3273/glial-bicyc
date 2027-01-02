@@ -32,6 +32,7 @@ import torch
 from approach.bicyc import Appr as OfficialAppr
 from approach.bicyc import compute_rotations, loss_ac
 from approach import r358_diag
+from approach import h6_c146_cfa
 
 from approach.apg_geometry import (
     APG,
@@ -923,6 +924,13 @@ class Appr(OfficialAppr):
 
                 try:
                     cls_loss, logits = criterion(features_cls, targets)
+
+                    # C146 CFA: hand the current batch's CE targets to the
+                    # routed distillation (consumed there; inert unless the
+                    # H6-AR centroid-free-anchor flag is on).
+                    _cfa_mcfg = getattr(getattr(self, "_h6_hooks", None), "cfg", None)
+                    if h6_c146_cfa.flag_enabled(_cfa_mcfg):
+                        self._h6_cur_targets = targets
 
                     total_loss, kd_loss = self.distill_bidirectional(
                         t=t,

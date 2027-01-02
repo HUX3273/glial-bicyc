@@ -13,14 +13,20 @@ Generated (snapshot): 2027-01-02T05:31:35Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-02T05:29:18Z |
-| heartbeat freshness | **FRESH** (age 17 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-02T05:31:18Z |
+| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNCED |
+| live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `47ac33769f4f` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | - |
-| current_error (lane A mirror) | - |
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1280c42fc837d80134adb8eb8ee0d97c6d4b9094:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+ |
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 1280c42fc837d80134adb8eb8ee0d97c6d4b9094:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+ |
 
 ## Current candidate & experiment
 
@@ -253,13 +259,10 @@ Generated (snapshot): 2027-01-02T05:31:35Z
 | D0174 | 2027-01-02T03:47:51Z | C141 | 30ep | ALGORITHM_GATE_FAILED | 1 | `4015d1d45fcb` |
 | D0175 | 2027-01-02T04:49:16Z | C142 | 30ep | ALGORITHM_GATE_FAILED | 4 | `22c7ea2a3eea` |
 
-## Latest events (last 12 of 977)
+## Latest events (last 12 of 980)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23002 | 2027-01-02T04:49:17Z | CANDIDATE_ARCHIVED | C142 | 30ep | None | ALGORITHM_GATE_FAILED |
-| 23003 | 2027-01-02T04:50:29Z | RESEARCH_MEMORY_SYNCED | C142 | 30ep | None | SYNCED |
-| 23004 | 2027-01-02T04:50:32Z | STATE_TRANSITION | C142 | 30ep | None | DESIGNING_CANDIDATE |
 | 23005 | 2027-01-02T04:50:33Z | STATE_TRANSITION | C142 | 30ep | None | IMPLEMENTING_CANDIDATE |
 | 23006 | 2027-01-02T04:50:33Z | CANDIDATE_CREATED | C143 | 10ep | None | created |
 | 23007 | 2027-01-02T04:50:37Z | EVOLVE_TASK_QUEUED | C143 | 10ep | None | WAITING |
@@ -269,6 +272,9 @@ Generated (snapshot): 2027-01-02T05:31:35Z
 | 23011 | 2027-01-02T05:30:30Z | AGENT_OUTPUT_REJECTED | C143 | 10ep | None | INVALID |
 | 23012 | 2027-01-02T05:31:29Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
 | 23013 | 2027-01-02T05:31:35Z | EVOLVE_TASK_QUEUED | C143 | 10ep | None | WAITING |
+| 23014 | 2027-01-02T05:32:24Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
+| 23015 | 2027-01-02T05:32:26Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
+| 23016 | 2027-01-02T05:33:00Z | LIVE_SYNC_PENDING | C143 | 10ep | None | SYNC_PENDING |
 
 ## Next planned transition / notes
 

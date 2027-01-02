@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T15:09:23Z
+Generated (snapshot): 2027-01-02T15:12:48Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-02T15:09:23Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-02T15:08:55Z |
-| heartbeat freshness | **FRESH** (age 19 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-02T15:10:55Z |
+| heartbeat freshness | **FRESH** (age 24 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
-| live_sync_status | SYNC_PENDING |
-| last_verified_live_commit (previous) | `e57c8ef8ae17` |
+| live_sync_status | SYNCED |
+| last_verified_live_commit (previous) | `d78ebda81520` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 99e6821090d72ef300ae364190f96b6d91bdbadc:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
 send-pack: unexpected disconnect while reading sideband packet
@@ -265,11 +265,10 @@ fatal: the remote end hung up unexpectedly
 | D0180 | 2027-01-02T13:10:14Z | C144 | 200ep | ALGORITHM_GATE_FAILED | 6 | `689591f14b95` |
 | D0181 | 2027-01-02T14:40:57Z | C145 | 10ep | STAGE_PASSED | 6 | `c387c30b5468` |
 
-## Latest events (last 12 of 1163)
+## Latest events (last 12 of 1164)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23188 | 2027-01-02T14:40:58Z | STATE_TRANSITION | C145 | 10ep | None | ERROR_RECOVERY |
 | 23189 | 2027-01-02T14:40:58Z | STATE_TRANSITION | C145 | 10ep | None | RUNNING_30EP |
 | 23190 | 2027-01-02T14:40:58Z | CANDIDATE_PROMOTED | C145 | 10ep | None | STAGE_PASSED |
 | 23191 | 2027-01-02T14:40:59Z | CELL_QUEUED | C146 | 10ep | P0_s0 | QUEUED |
@@ -281,6 +280,7 @@ fatal: the remote end hung up unexpectedly
 | 23197 | 2027-01-02T14:41:08Z | STAGE_STARTED | C146 | 10ep | None | RUNNING |
 | 23198 | 2027-01-02T14:41:56Z | RESEARCH_MEMORY_SYNCED | C146 | 10ep | None | SYNCED |
 | 23199 | 2027-01-02T15:10:44Z | LIVE_SYNC_PENDING | C146 | 10ep | None | SYNC_PENDING |
+| 23200 | 2027-01-02T15:12:48Z | LIVE_SYNC_VERIFIED | C146 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

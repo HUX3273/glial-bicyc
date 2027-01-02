@@ -236,7 +236,7 @@ def capture_gaussian_boundary(
         "auc_owned_vs_null": auc_overall, "ks_owned_vs_null": ks_overall,
         "overlap_at_gamma": overlap,
         "gamma_pooled": gamma,
-        "gamma_weak": _quantile_np([per_owned_class[c]["50"] for c in per_owned_class if c in owned], 0.50),
+        "gamma_weak": _quantile_np([per_owned_class[c][50] for c in per_owned_class if c in owned], 0.50),
         "top_null_tail_counts": top_tail_counts,
         "per_null_class": per_null_class,
         "per_owned_class": per_owned_class,

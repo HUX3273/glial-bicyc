@@ -1,13 +1,13 @@
 # Candidate C139 — PVQ Boundary-Aware Tangent Release (BATR)
 
-- status: `design_ready_not_implemented`
-- stage_status: `WAITING_FOR_EXECUTOR_CPU_IMPLEMENTATION`
+- status: `stage2_channel_b_exploration_complete_user_reported_evidence_sync_pending`
+- stage_status: `10ep_passed; 30ep_channel_a_failed_channel_b_passed; no_200ep_authorized`
 - direction: selective within-class LEBT anchor release using current-task discriminative scatter versus stored old Gaussian decision-boundary sensitivity
 - parent: C101 PVQ
 - parent_sha: `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`
 - research_branch: `brain/C139-PVQ-BATR`
-- implementation_branch: `ar/C139-10ep` (to be created by Executor from exact parent SHA)
-- candidate_code_sha: pending
+- implementation_branch: `ar/C139-BATR-10ep` (the old `ar/C139-10ep` name is occupied by a different C139-EBPC candidate parented on C120; never reuse it)
+- candidate_code_sha: pending remote identity verification; user reports 30ep execution, but the corresponding BATR evidence branch is not yet visible in the GitHub branch list
 - candidate_config: `H6-AR-C139-BATR`
 - new_module: `src/approach/h6_c139_batr.py`
 - research_design: `research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md`
@@ -37,5 +37,12 @@ C101 PVQ preserves old knowledge but late-hop new-class diagonal acquisition is 
 
 - No implementation or experiment has started.
 - CPU implementation/tests may proceed.
-- GPU submission is blocked until C137 200ep is terminal and the latest live Controller state has been re-read; do not create a second writer.
-- Promotion gates, seeds, protocols, and strict 80% coverage remain unchanged.
+- 30ep Channel B is an exploratory stop; 200ep is not authorized. The latest live Controller readback at 2027-01-01T23:56:24Z shows C140 RUNNING_200EP, not C137; always refresh before scheduling.
+- Promotion uses `research/EXPERIMENT_PROTOCOL.md` §9.6 (R356: 70% terminal coverage) plus active `v4_dual_channel`; Channel B is exploratory at 10/30ep only, while 200ep final acceptance is Channel A only.
+
+
+## User-reported stage outcome (awaiting immutable raw-bundle readback)
+
+- 10ep: PASS under R356 / active dual-channel decision; P0 coverage 8/10, P3 15/20; all six P0/P3 aggregate signed deltas positive.
+- 30ep: Channel A FAIL; P0 coverage 6/10 and P3 F_last worsens by 0.22pp. Channel B tail exploration PASS under the reported 1.5pp non-catastrophic guard. P0 TailI +2.133 / TailD +2.833 / coverage 3/3; P3 TailI +4.433 / TailD +5.600 / coverage 6/6 / TailR +1.167. No 200ep promotion.
+- The user-reported archive branch `evidence/C139-BATR` (HEAD prefix `067dfa18`) was not resolvable in the current GitHub branch listing at audit time. Do not treat these numbers as raw-file-verified until the report, result JSON, matrices, manifests and Controller decision are remotely readable.

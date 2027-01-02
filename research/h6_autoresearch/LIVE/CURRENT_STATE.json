@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "3c5a7afd9ed20b0c15fe736836d768a3f670f000",
- "candidate_direction": "readout metric normalization (prototype-referenced precision normalization)",
- "candidate_hypothesis": "The deployed L2-normalised Mahalanobis readout d_c(u) = (u - m_c)^T P_c (u - m_c) contains the query-independent class constant s_c = m_c^T P_c m_c. Because the stored precisions are anisotropic, s_c is 0.84-0.86 for the aged cohort (radially inflated transported covariance, radial/tangential variance ratio 2.14 vs 1.31 newborn on P3 seed0 200ep; 6.61 vs 5.16 on P0 seed0) and ~1.00 for the newborn cohort, so s_c acts as a hidden class prior of size 0.14 (P3) / 0.05 (P0) equal to the newborn decision margin, and the wrong newborn predictions are exactly the classes with the smaller s_c (s_pred - s_true = -0.14). Normalising each stored precision by its prototype's Mahalanobis norm (P_c -> P_c / s_c) removes the constant from the ranking and restores the newborn/old competition at long horizons without touching training, prototypes, transport or view convention.",
+ "candidate_code_sha": "2c923832515f55a9634f34105efac9fe77a068c9",
+ "candidate_direction": "state-geometry correction (tangent-radial covariance isotropy at write time)",
+ "candidate_hypothesis": "The deployed readout L2-normalises queries and prototypes, so the radial direction (along each class mean) of a stored class covariance is a readout-null mode; yet the stored covariances are raw-feature covariances whose variance along the class mean is 2.14x (P3 seed0 200ep) / 6.61x (P0 seed0) the mean tangential variance for the aged cohort versus 1.31x / 5.16x for the newborn cohort, with a nonzero radial-tangential cross term. That radial mode enters the readout precision as the query-independent class constant s_c = m_c^T P_c m_c (aged 0.84-0.86 vs newborn ~1.00 on P3), biasing the old/newborn competition. Writing every stored covariance in the readout's tangent-at-mean frame, Sigma~ = Q Sigma Q + tau m m^T with tau = tr(Q Sigma Q)/(S-1), preserves the tangential block, equalises the radial variance and removes the bias at its source.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -22,7 +22,7 @@
     "stage": "10ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2027-01-02T01:19:16Z"
+    "updated_utc": "2027-01-02T02:06:22Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -34,7 +34,7 @@
     "stage": "10ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2027-01-02T01:19:16Z"
+    "updated_utc": "2027-01-02T02:06:22Z"
    }
   }
  },
@@ -42,14 +42,14 @@
  "controller_error": null,
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
  "controller_status": "RUNNING_10EP",
- "current_candidate": "C141",
+ "current_candidate": "C142",
  "current_cell_status": "RUNNING",
  "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-02T02:04:04Z",
+ "heartbeat_utc": "2027-01-02T02:06:04Z",
  "lanes": {
   "A": {
    "cells": {
@@ -64,7 +64,7 @@
       "stage": "10ep",
       "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2027-01-02T01:19:16Z"
+      "updated_utc": "2027-01-02T02:06:22Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -76,12 +76,12 @@
       "stage": "10ep",
       "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2027-01-02T01:19:16Z"
+      "updated_utc": "2027-01-02T02:06:22Z"
      }
     }
    },
    "completed_cells": 0,
-   "current_candidate": "C141",
+   "current_candidate": "C142",
    "current_cell_status": "RUNNING",
    "current_protocol": "P0",
    "current_seed": 0,
@@ -125,27 +125,27 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2027-01-02T00:37:21Z",
-  "candidate": "C140",
-  "decision_id": "D0171",
-  "evidence_commit": "f6cac14b757efad64798c217943a6ed4010475eb",
-  "gate_pass": false,
+  "at": "2027-01-02T02:06:20Z",
+  "candidate": "C141",
+  "decision_id": "D0172",
+  "evidence_commit": "8a2a0b4cc67425e81b704eae196377fe80eddc80",
+  "gate_pass": true,
   "gate_policy": "v4_dual_channel",
-  "stage": "200ep",
+  "stage": "10ep",
   "vector": {
-   "P0.d_A_inc": 1.2056805555555528,
-   "P0.d_A_last": 1.1950000000000038,
-   "P0.d_F_last": 1.0199999999999978,
-   "P3.d_A_inc": 0.5823398931434873,
-   "P3.d_A_last": 0.11000000000000298,
-   "P3.d_F_last": 3.51
+   "P0.d_A_inc": 0.22012301587301764,
+   "P0.d_A_last": 1.8699999999999974,
+   "P0.d_F_last": -4.77,
+   "P3.d_A_inc": 1.0353477712088406,
+   "P3.d_A_last": 3.0,
+   "P3.d_F_last": -5.85
   },
-  "verdict": "ALGORITHM_GATE_FAILED"
+  "verdict": "STAGE_PASSED"
  },
- "last_updated_utc": "2027-01-02T02:04:07Z",
- "last_verified_evidence_commit": "f6cac14b757efad64798c217943a6ed4010475eb",
- "last_verified_live_commit": "14064bebf7e4737dd36a1c86177ea043a43cc700",
- "last_verified_sync_commit": "f6cac14b757efad64798c217943a6ed4010475eb",
+ "last_updated_utc": "2027-01-02T02:06:33Z",
+ "last_verified_evidence_commit": "8a2a0b4cc67425e81b704eae196377fe80eddc80",
+ "last_verified_live_commit": "2819190910cbfd774076bcff62369e9cc7a09e63",
+ "last_verified_sync_commit": "8a2a0b4cc67425e81b704eae196377fe80eddc80",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -155,8 +155,8 @@
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 22908,
- "snapshot_seq": 5925,
+ "snapshot_event_seq": 22933,
+ "snapshot_seq": 5926,
  "stage_seed_policy": {
   "10ep": [
    0

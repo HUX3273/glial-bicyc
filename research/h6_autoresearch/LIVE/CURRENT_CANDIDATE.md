@@ -1,52 +1,25 @@
-# Candidate C140
+# Candidate C141
 
-- status: `stage200_failed`  stage_status: `ALGORITHM_GATE_FAILED`
-- direction: `boundary transport optimisation: validation-gated boundary refit early stopping `  gate_policy: `v4_dual_channel`
-- parent: `C120` (C140)  parent_sha: `98630fa47059`
-- branch: `ar/C140-10ep`  candidate_code_sha: `6fee63b88c0202e0731d9bb79c1ad974e7a09511`
-- hypothesis: The 200ep coverage failure of the C074/C122/C131 lineage is a newborn acquisition deficit that appears only at long budgets: the per-task diagonal delta is negative from the LEBT onset and deepens with hops (C137 P3 s0 t14..t19 -16.2/-15.8/-12.6/-22.4/-23.8/-20.2 pp) while the terminal row mean is conserved and old-task retention is strongly positive; at 10ep and 30ep the same candidates pass and C122's 30ep P3 diagonal shows no hop trend. Between 30ep and 200ep the boundary adapter refit budget grows 6.7x (nepochs // 2 = 5/15/100 epochs at 10/30/200ep) while the pair data do not, and the refit is fitted on the newborn support only and then applied to all stored old-class Gaussians. Hypothesis C140: at 200ep the boundary refit overfits the newborn training pairs; an interpolating transport map has uncontrolled off-support behaviour and drags old prototypes toward the newborn region (C074 200ep: newborn->old capture 13.4% -> 50.2%). Monitoring the deployed map's pair MSE on the task's own held-out validation split and stopping the refit at the best held-out epoch when a generalisation gap is observed yields a smoother map and better placed old prototypes, while short budgets (no gap, and the rule cannot fire on the 10ep budget) stay bit-identical to the parent.
-- created_utc: None  updated_utc: 2027-01-02T00:37:21Z
+- status: `stage30_running`  stage_status: `30ep_confirmation`
+- direction: `readout metric normalization (prototype-referenced precision normalization)`  gate_policy: `v4_dual_channel`
+- parent: `C120` (C141)  parent_sha: `98630fa47059`
+- branch: `ar/C141-10ep`  candidate_code_sha: `3c5a7afd9ed20b0c15fe736836d768a3f670f000`
+- hypothesis: The deployed L2-normalised Mahalanobis readout d_c(u) = (u - m_c)^T P_c (u - m_c) contains the query-independent class constant s_c = m_c^T P_c m_c. Because the stored precisions are anisotropic, s_c is 0.84-0.86 for the aged cohort (radially inflated transported covariance, radial/tangential variance ratio 2.14 vs 1.31 newborn on P3 seed0 200ep; 6.61 vs 5.16 on P0 seed0) and ~1.00 for the newborn cohort, so s_c acts as a hidden class prior of size 0.14 (P3) / 0.05 (P0) equal to the newborn decision margin, and the wrong newborn predictions are exactly the classes with the smaller s_c (s_pred - s_true = -0.14). Normalising each stored precision by its prototype's Mahalanobis norm (P_c -> P_c / s_c) removes the constant from the ranking and restores the newborn/old competition at long horizons without touching training, prototypes, transport or view convention.
+- created_utc: 2027-01-02T00:38:36Z  updated_utc: 2027-01-02T02:06:20Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `3c5a7afd9ed2` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `3c5a7afd9ed2` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
-- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4700000000000006}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
-- coverage: `{"P0": "10/10", "P3": "16/20"}`
-- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4700000000000006, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
-
-## 30ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
-
-- gate_verdict: **STAGE_PASSED**  pass: True  score: 0.7885
-- deltas: `{"P0": {"d_A_inc": 1.0931507936507927, "d_A_last": 1.509999999999998, "d_F_last": 0.3499999999999961}, "P3": {"d_A_inc": 0.8376763519847898, "d_A_last": 1.3099999999999987, "d_F_last": -0.3699999999999992}}`
-- coverage: `{"P0": "8/10", "P3": "12/20"}`
-- vector: `{"P0.d_A_inc": 1.0931507936507856, "P0.d_A_last": 1.509999999999998, "P0.d_F_last": 0.3499999999999961, "P3.d_A_inc": 0.8376763519847898, "P3.d_A_last": 1.3099999999999987, "P3.d_F_last": -0.3699999999999992}`
-
-## 200ep cells
-| cell | protocol | seed | state | attempt | sha |
-|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
-| P0_s1 | P0 | 1 | ARCHIVED | 1 | `6fee63b88c02` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6fee63b88c02` |
-| P3_s1 | P3 | 1 | ARCHIVED | 1 | `6fee63b88c02` |
-
-- gate_verdict: **ALGORITHM_GATE_FAILED**  pass: False  score: 1.2705
-- deltas: `{"P0": {"d_A_inc": 1.2056805555555528, "d_A_last": 1.1950000000000038, "d_F_last": 1.0199999999999978}, "P3": {"d_A_inc": 0.5823398931434873, "d_A_last": 0.11000000000000298, "d_F_last": 3.51}}`
-- coverage: `{"P0": "7/10", "P3": "12/20"}`
-- vector: `{"P0.d_A_inc": 1.2056805555555528, "P0.d_A_last": 1.1950000000000038, "P0.d_F_last": 1.0199999999999978, "P3.d_A_inc": 0.5823398931434873, "P3.d_A_last": 0.11000000000000298, "P3.d_F_last": 3.51}`
-
-## Failure reason
-200ep final acceptance failed: {"P0": {"d_A_inc": 1.2056805555555528, "d_A_last": 1.1950000000000038, "d_F_last": 1.0199999999999978}, "P3": {"d_A_inc": 0.5823398931434873, "d_A_last": 0.11000000000000298, "d_F_last": 3.51}}
+- gate_verdict: **STAGE_PASSED**  pass: False  score: -0.7491
+- deltas: `{"P0": {"d_A_inc": 0.22012301587301764, "d_A_last": 1.8699999999999974, "d_F_last": -4.77}, "P3": {"d_A_inc": 1.0353477712088406, "d_A_last": 3.0, "d_F_last": -5.85}}`
+- coverage: `{"P0": "7/10", "P3": "17/20"}`
+- vector: `{"P0.d_A_inc": 0.22012301587301764, "P0.d_A_last": 1.8699999999999974, "P0.d_F_last": -4.77, "P3.d_A_inc": 1.0353477712088406, "P3.d_A_last": 3.0, "P3.d_F_last": -5.85}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `6fee63b88c02` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `3c5a7afd9ed2` | keep | -0.7491 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

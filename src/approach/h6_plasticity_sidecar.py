@@ -394,29 +394,50 @@ class SidecarBank:
         ca_m = ca_factor(ca_states[:n], self.ca_beta).to(dist.device).unsqueeze(0)
         for sidecar in self.sidecars:
             gs = self.gate_state.get(self._key(sidecar.class_ids))
-            if gs is None or not gs.get("valid", False):
+            is_valid = gs is not None and bool(gs.get("valid", False))
+            if not is_valid and diag_capture is None:
                 continue
             owned = set(sidecar.class_ids)
             non_owned = [j for j in range(n) if j not in owned]
             u = None
+            _alpha = float(gs["alpha"]) if gs is not None else 0.0
+            _gamma = float(gs["gamma"]) if gs is not None else 1.0
+            _A = float(gs["A"]) if gs is not None else 0.0
             if non_owned:
                 u = (dist * ca_m)[:, non_owned].min(dim=1).values
-                g = ((u - gs["alpha"]) / (gs["gamma"] - gs["alpha"] + EPS)).clamp(0.0, 1.0)
+                g_unclamped = (u - _alpha) / (_gamma - _alpha + EPS)
+                g = g_unclamped.clamp(0.0, 1.0)
             else:
+                g_unclamped = torch.ones(B, device=dist.device, dtype=dist.dtype)
                 g = torch.ones(B, device=dist.device, dtype=dist.dtype)
             _diag_ret = diag_capture is not None
             _r_out = sidecar.residual(images, dist.device, return_diag=_diag_ret)
             r, margin_rec = _r_out if _diag_ret else (_r_out, None)
+            if not is_valid:
+                if diag_capture is not None:
+                    diag_capture["sidecars"].append({
+                        "class_ids": list(sidecar.class_ids), "valid_gate": False,
+                        "alpha": _alpha, "gamma": _gamma, "A": _A,
+                        "lambda_ps": float(self.lambda_ps),
+                        "u": u.detach().float().cpu().clone() if u is not None else None,
+                        "g": g.detach().float().cpu().clone(),
+                        "g_unclamped": g_unclamped.detach().float().cpu().clone(),
+                        "r": r.detach().float().cpu().clone(),
+                        "margin": margin_rec.clone() if margin_rec is not None else None,
+                        "delta": torch.zeros((B, len(sidecar.class_ids)), device=dist.device, dtype=dist.dtype),
+                    })
+                continue
             if r.shape[1] != len(sidecar.class_ids):
                 continue
-            delta = self.lambda_ps * float(gs["A"]) * g.unsqueeze(1) * r
+            delta = self.lambda_ps * _A * g.unsqueeze(1) * r
             if diag_capture is not None:
                 diag_capture["sidecars"].append({
-                    "class_ids": list(sidecar.class_ids),
-                    "alpha": float(gs["alpha"]), "gamma": float(gs["gamma"]),
-                    "A": float(gs["A"]), "lambda_ps": float(self.lambda_ps),
+                    "class_ids": list(sidecar.class_ids), "valid_gate": True,
+                    "alpha": _alpha, "gamma": _gamma, "A": _A,
+                    "lambda_ps": float(self.lambda_ps),
                     "u": u.detach().float().cpu().clone() if u is not None else None,
                     "g": g.detach().float().cpu().clone(),
+                    "g_unclamped": g_unclamped.detach().float().cpu().clone(),
                     "r": r.detach().float().cpu().clone(),
                     "margin": margin_rec.clone() if margin_rec is not None else None,
                     "delta": delta.detach().float().cpu().clone(),

@@ -117,6 +117,42 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
             self.assertEqual(len(b0["sidecars"]), 1)
             self.assertTrue(torch.equal(b0["pred_final"], b0["final_logits"].argmax(1)))
 
+    def test_D4_invalid_gate_still_zero_delta_with_diag_on(self):
+        with tempfile.TemporaryDirectory() as rd:
+            ddir = os.path.join(rd, "diag")
+            os.environ["GLIA_H6PS_DIAG"] = "1"
+            os.environ["GLIA_H6PS_DIAG_DIR"] = ddir
+            bank = _make_bank(os.path.join(rd, "on"))
+            bank.gate_state[bank._key([0, 1])]["valid"] = False
+            obj = _stub_appr(n_classes=4, bank=bank)
+            loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
+            preds, tgts = [], []
+            with torch.no_grad():
+                for image_batch, target_batch in loader:
+                    feat = obj.model(image_batch)
+                    diff = feat.unsqueeze(1) - obj.means.unsqueeze(0)
+                    res = diff.unsqueeze(2) @ obj.covs_inverted.unsqueeze(0)
+                    res = res @ diff.unsqueeze(3)
+                    dist = res.squeeze(2).squeeze(2).clamp_min(0)
+                    gate = h6ps.ca_factor(obj.class_ca_states[:4]).unsqueeze(0)
+                    raw = -(dist * gate)
+                    delta = bank.residual(image_batch, feat, dist, gate,
+                                          obj.means, obj.covs_inverted, obj.class_ca_states, 4,
+                                          diag_capture={"sidecars": []})
+                    self.assertTrue(torch.all(delta == 0))
+                    preds.append((raw + delta).argmax(1))
+                    tgts.append(target_batch)
+            expected = float((torch.cat(preds) == torch.cat(tgts)).float().mean())
+            obj._h6ps_diag_call_idx = 0
+            obj._h6ps_diag_split = "test"
+            _, _, tag = bicyc_lebt.Appr._evaluate_raw_gate(obj, 0, loader)
+            self.assertAlmostEqual(float(tag), expected, places=6)
+            cap = torch.load(os.path.join(ddir, "eval_call_0000.pt"), map_location="cpu")
+            sc0 = cap["batches"][0]["sidecars"][0]
+            self.assertFalse(sc0["valid_gate"])
+            self.assertTrue(torch.all(sc0["delta"] == 0))
+            self.assertIsNotNone(sc0["g_unclamped"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

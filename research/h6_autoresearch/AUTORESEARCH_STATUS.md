@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T07:14:08Z
+Generated (snapshot): 2027-01-02T07:16:42Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-02T07:12:26Z |
-| heartbeat freshness | **FRESH** (age 12 s, stale after 900 s) |
+| controller_status | **RUNNING_30EP** |
+| heartbeat_utc | 2027-01-02T07:14:56Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `6278b118e2f6` |
+| last_verified_live_commit (previous) | `7ab76ea709a7` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -26,27 +26,27 @@ Generated (snapshot): 2027-01-02T07:14:08Z
 
 | field | value |
 |---|---|
-| current_candidate | **C144** |
+| current_candidate | **C143** |
 | parent_candidate | C120 |
-| candidate_code_sha | `3bd0838a4602f2e61729b3f0d49fc40e2821ad29` |
-| direction / hypothesis | boundary transport refit regularisation: competition damping of old-prototype /  / The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is partly produced by the boundary transport map itself: the adapter refit is fitted only |
-| current_stage | 10ep |
+| candidate_code_sha | `6f2ef976fb8d03ad8fde46add72578a735fa0b62` |
+| direction / hypothesis | state-side readout-geometry calibration: cohort-referenced radial birth covarian / The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is driven by a cohort asymmetry of the query-independent readout class constant s_c = m_c |
+| current_stage | 30ep |
 | current_protocol / seed | P0 / 0 |
 | cells completed / total | **0 / 2** |
 | current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
-| last_stage_gate | `{"at": "2027-01-02T06:33:02Z", "candidate": "C143", "decision_id": "D0176", "evidence_commit": "4c6e392d0cbeff2fda812e4f8ffb107eed224b15", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 1.5133571428571422, "P0.d_A_last": 2.9299999999999997, "P0.d_F_last": -2.0600000000000005, "P3.d_A_inc": 1.7078110388923093, "P3.d_A_last": 2.49, "P3.d_F_last": -2.280000000000001}, "verdict": "STAGE_PASSED"}` |
+| last_stage_gate | `{"at": "2027-01-02T07:16:27Z", "candidate": "C144", "decision_id": "D0177", "evidence_commit": "180fd2c33060a9c4392bea0441f321895a3e8554", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.890043650793654, "P0.d_A_last": 2.59, "P0.d_F_last": 1.3900000000000006, "P3.d_A_inc": 1.3783935058319727, "P3.d_A_last": 2.4800000000000004, "P3.d_F_last": 0.7400000000000002}, "verdict": "STAGE_PASSED"}` |
 | evidence_sync_status | **ARCHIVED** |
-| last_verified_evidence_commit | `4c6e392d0cbe` |
+| last_verified_evidence_commit | `180fd2c33060` |
 
 ## Lanes
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | 10EP | C144 | 10ep | - |
+| A | True | 30EP | C143 | 30ep | - |
 | B | False | IDLE | - | - | - |
 
-### Cells (10ep)
+### Cells (30ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
@@ -64,7 +64,7 @@ Generated (snapshot): 2027-01-02T07:14:08Z
 | C141 | readout metric normalization (prototype-referenced precision normalization) | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": -3.6798730158730137, "d_A_last": -0.3100 |
 | C142 | state-geometry correction (tangent-radial covariance isotropy at write time) | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1976031746031737, "d_A_last": 1.339999 |
 | C143 | state-side readout-geometry calibration: cohort-referenced radial birth covarian | stage30_running | STAGE_PASSED | - | - |  |
-| C144 | boundary transport refit regularisation: competition damping of old-prototype /  | stage10_running | - | - | - |  |
+| C144 | boundary transport refit regularisation: competition damping of old-prototype /  | stage30_running | STAGE_PASSED | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -238,12 +238,12 @@ Generated (snapshot): 2027-01-02T07:14:08Z
 | C142 | 10ep | SYNCED | True | `0fd880b56088` | 72 |
 | C142 | 30ep | SYNCED | True | `22c7ea2a3eea` | 72 |
 | C143 | 10ep | SYNCED | True | `4c6e392d0cbe` | 72 |
+| C144 | 10ep | SYNCED | True | `180fd2c33060` | 72 |
 
 ## Recent gate decisions
 
 | id | utc | candidate | stage | verdict | positive | evidence commit |
 |---|---|---|---|---|---|---|
-| D0167 | 2027-01-01T18:05:48Z | C137 | 200ep | ALGORITHM_GATE_FAILED | 6 | `485bd8d4c1cf` |
 | D0168 | 2027-01-01T19:42:00Z | C139 | 10ep | GUARD_FAILED | 6 | `61ea5efa966b` |
 | D0169 | 2027-01-01T20:25:45Z | C140 | 10ep | STAGE_PASSED | 6 | `ab552e42365c` |
 | D0170 | 2027-01-01T21:25:51Z | C140 | 30ep | STAGE_PASSED | 5 | `e43b91528abc` |
@@ -253,23 +253,24 @@ Generated (snapshot): 2027-01-02T07:14:08Z
 | D0174 | 2027-01-02T03:47:51Z | C141 | 30ep | ALGORITHM_GATE_FAILED | 1 | `4015d1d45fcb` |
 | D0175 | 2027-01-02T04:49:16Z | C142 | 30ep | ALGORITHM_GATE_FAILED | 4 | `22c7ea2a3eea` |
 | D0176 | 2027-01-02T06:33:02Z | C143 | 10ep | STAGE_PASSED | 4 | `4c6e392d0cbe` |
+| D0177 | 2027-01-02T07:16:27Z | C144 | 10ep | STAGE_PASSED | 6 | `180fd2c33060` |
 
-## Latest events (last 12 of 1018)
+## Latest events (last 12 of 1042)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23043 | 2027-01-02T06:33:02Z | GATE_PASSED | C143 | 10ep | None | STAGE_PASSED |
-| 23044 | 2027-01-02T06:33:03Z | STATE_TRANSITION | C143 | 10ep | None | ERROR_RECOVERY |
-| 23045 | 2027-01-02T06:33:03Z | STATE_TRANSITION | C143 | 10ep | None | RUNNING_30EP |
-| 23046 | 2027-01-02T06:33:03Z | CANDIDATE_PROMOTED | C143 | 10ep | None | STAGE_PASSED |
-| 23047 | 2027-01-02T06:33:04Z | CELL_QUEUED | C144 | 10ep | P0_s0 | QUEUED |
-| 23048 | 2027-01-02T06:33:04Z | CELL_STARTED | C144 | 10ep | P0_s0 | RUNNING |
-| 23049 | 2027-01-02T06:33:04Z | CELL_QUEUED | C144 | 10ep | P3_s0 | QUEUED |
-| 23050 | 2027-01-02T06:33:04Z | CELL_STARTED | C144 | 10ep | P3_s0 | RUNNING |
-| 23051 | 2027-01-02T06:33:14Z | STATE_TRANSITION | C144 | 10ep | None | ERROR_RECOVERY |
-| 23052 | 2027-01-02T06:33:14Z | STATE_TRANSITION | C144 | 10ep | None | RUNNING_10EP |
-| 23053 | 2027-01-02T06:33:14Z | STAGE_STARTED | C144 | 10ep | None | RUNNING |
-| 23054 | 2027-01-02T06:34:08Z | RESEARCH_MEMORY_SYNCED | C144 | 10ep | None | SYNCED |
+| 23067 | 2027-01-02T07:16:27Z | GATE_EVALUATED | C144 | 10ep | None | STAGE_PASSED |
+| 23068 | 2027-01-02T07:16:27Z | DECISION_RECORDED | C144 | 10ep | None | STAGE_PASSED |
+| 23069 | 2027-01-02T07:16:27Z | GATE_PASSED | C144 | 10ep | None | STAGE_PASSED |
+| 23070 | 2027-01-02T07:16:28Z | STATE_TRANSITION | C144 | 10ep | None | ERROR_RECOVERY |
+| 23071 | 2027-01-02T07:16:28Z | STATE_TRANSITION | C144 | 10ep | None | RUNNING_30EP |
+| 23072 | 2027-01-02T07:16:28Z | CANDIDATE_PROMOTED | C144 | 10ep | None | STAGE_PASSED |
+| 23073 | 2027-01-02T07:16:28Z | CELL_QUEUED | C143 | 30ep | P0_s0 | QUEUED |
+| 23074 | 2027-01-02T07:16:28Z | CELL_STARTED | C143 | 30ep | P0_s0 | RUNNING |
+| 23075 | 2027-01-02T07:16:28Z | CELL_QUEUED | C143 | 30ep | P3_s0 | QUEUED |
+| 23076 | 2027-01-02T07:16:28Z | CELL_STARTED | C143 | 30ep | P3_s0 | RUNNING |
+| 23077 | 2027-01-02T07:16:36Z | STAGE_STARTED | C143 | 30ep | None | RUNNING |
+| 23078 | 2027-01-02T07:17:17Z | RESEARCH_MEMORY_SYNCED | C143 | 30ep | None | SYNCED |
 
 ## Next planned transition / notes
 

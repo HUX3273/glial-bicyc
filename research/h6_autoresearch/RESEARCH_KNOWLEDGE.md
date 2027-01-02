@@ -12,17 +12,15 @@
 - C138 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=8e04aeb6ca03 | 因果: the readout consumes class-conditional means/covariances,  | 干预: the anchor loss L_new2old in bicyc_lebt._distill_routed (backb | 变化: L_eff = L_cc + (1-g) L_within(z_new) + g L_withi
 - C139 [stage10_failed|10ep:GUARD_FAILED] sha=b430145c172c | 因果: the train-held-out angular gap of the newborn prototype me | 干预: newborn rows of self.means written by bicyc_lebt.Appr.create_d | 变化: m*_c = normalize((1-w_c) m_tr + w_c m_val), w_c 
 - C140 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=6fee63b88c02 | 因果: the held-out pair-MSE generalisation gap of the deployed b | 干预: stopping epoch and checkpoint selection of the boundary adapte | 变化: stop and restore argmin V_e iff e+1 < E and e+1 
-- C141 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
-- C142 [agent_waiting|-] sha=- | 因果: [direction A] Boundary-local A-map dynamics / optimizer-st | 干预: -
+- C141 [stage10_running|-] sha=3c5a7afd9ed2 | 因果: Removing the class constant from the ranking restores the  | 干预: self.covs_inverted (readout precision state) in bicyc_lebt_apg | 变化: P_c -> P_c / (m_c^T P_c m_c); d~_c(u) = d_c(u)/s
+- C142 [stage10_running|-] sha=2c923832515f | 因果: Writing every stored covariance in the readout's tangent-a | 干预: covs / covs_raw at class birth (create_distributions) and at e | 变化: Sigma -> Q Sigma Q + tau m m^T, Q = I - m m^T, t
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C136] C136 ARPR sufficiency claim is falsified at 200ep: partially releasing the APG old-class projection (s down to ~0.43, coefficient
-- [C136] C135 LCT sufficiency claim is falsified at 200ep: replacing the transported covariance by the linearized (affine-regression) secon
-- [C136] Do not re-submit C131's mastery-gated P_D opening, C129's straight-through bypass gate, C136's APG old-class projection release or
-- [C136] Do not re-submit C126's unreferenced absolute newborn covariance tempering (gamma = 1/(1+ln cond), failed 10ep), C046's precision-
+- [C140] C140 VGR: stopping the boundary adapter refit at the best held-out pair-MSE epoch restores 200ep coverage - falsified as a suffici
+- [C140] C140's isolation claim (the VGR truncation tests refit overfitting alone) is not established: the truncated adapter made the post-
+- [C140] Do not re-submit C140 VGR (held-out pair-MSE early stopping of the boundary refit) as a 200ep coverage fix: it fired on all four c
+- [C140] Do not re-submit C137 CNCT (newborn correlation condition-number tempering at birth) or C138 BCA (within-class anchor release afte
 
-### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C136] Does matching the newborn cohort's deployed correlation condition number to the aged cohort's median at birth (C137 CNCT) lift the
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

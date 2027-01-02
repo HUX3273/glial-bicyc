@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": "6f2ef976fb8d03ad8fde46add72578a735fa0b62",
- "candidate_direction": "state-side readout-geometry calibration: cohort-referenced radial birth covarian",
- "candidate_hypothesis": "The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is driven by a cohort asymmetry of the query-independent readout class constant s_c = m_c^T P_c m_c: repeated boundary transports inflate the aged stored covariance along its mean direction (aged radial/tangential ratio median 2.06 vs newborn 1.23-1.64), lowering the aged constant to ~0.86 while the newborn cohort sits at ~1.00; with a median newborn decision margin of 0.006 this 0.14 offset is a first-order handicap. Writing every newborn covariance at birth with the aged cohort's own measured median radial/tangential ratio equalises s_c from the newborn side only, preserving the aged geometry that carries the retention surplus (C141/C142 showed removing the aged constant costs 2-11 pp of d_F_last at 30ep).",
+ "candidate_code_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
+ "candidate_direction": "boundary transport refit regularisation: competition damping of old-prototype / ",
+ "candidate_hypothesis": "The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is partly produced by the boundary transport map itself: the adapter refit is fitted only on the current task's pairs, which lie inside the old-class support because the frozen old model maps new-task images into old-class regions, so the refit is free to increase the alignment between stored old prototypes and the current task's class centroids beyond the alignment the old model already had (measured old-newborn prototype cosine 0.677 vs old-old 0.593; newborn queries captured by old classes 121/250; median decision margin 0.006). Damping exactly this alignment increase in the refit objective keeps stored old prototypes out of the newborn cluster without touching the pair fit, the distiller, the state write or the readout.",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -21,8 +21,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "6f2ef976fb8d03ad8fde46add72578a735fa0b62",
-    "updated_utc": "2027-01-02T06:33:02Z"
+    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
+    "updated_utc": "2027-01-02T07:16:27Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -33,8 +33,8 @@
     "seed": 0,
     "stage": "10ep",
     "state": "ARCHIVED",
-    "trial_sha": "6f2ef976fb8d03ad8fde46add72578a735fa0b62",
-    "updated_utc": "2027-01-02T06:33:02Z"
+    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
+    "updated_utc": "2027-01-02T07:16:27Z"
    }
   },
   "30ep": {
@@ -48,7 +48,7 @@
     "stage": "30ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2027-01-02T07:16:28Z"
+    "updated_utc": "2027-01-02T08:19:23Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -60,7 +60,7 @@
     "stage": "30ep",
     "state": "RUNNING",
     "trial_sha": null,
-    "updated_utc": "2027-01-02T07:16:28Z"
+    "updated_utc": "2027-01-02T08:19:23Z"
    }
   }
  },
@@ -68,14 +68,14 @@
  "controller_error": null,
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
  "controller_status": "RUNNING_30EP",
- "current_candidate": "C143",
+ "current_candidate": "C144",
  "current_cell_status": "RUNNING",
  "current_error": null,
  "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "30ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-02T08:18:30Z",
+ "heartbeat_utc": "2027-01-02T08:21:00Z",
  "lanes": {
   "A": {
    "cells": {
@@ -89,8 +89,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "6f2ef976fb8d03ad8fde46add72578a735fa0b62",
-      "updated_utc": "2027-01-02T06:33:02Z"
+      "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
+      "updated_utc": "2027-01-02T07:16:27Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -101,8 +101,8 @@
       "seed": 0,
       "stage": "10ep",
       "state": "ARCHIVED",
-      "trial_sha": "6f2ef976fb8d03ad8fde46add72578a735fa0b62",
-      "updated_utc": "2027-01-02T06:33:02Z"
+      "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
+      "updated_utc": "2027-01-02T07:16:27Z"
      }
     },
     "30ep": {
@@ -116,7 +116,7 @@
       "stage": "30ep",
       "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2027-01-02T07:16:28Z"
+      "updated_utc": "2027-01-02T08:19:23Z"
      },
      "P3_s0": {
       "attempt": 1,
@@ -128,12 +128,12 @@
       "stage": "30ep",
       "state": "RUNNING",
       "trial_sha": null,
-      "updated_utc": "2027-01-02T07:16:28Z"
+      "updated_utc": "2027-01-02T08:19:23Z"
      }
     }
    },
    "completed_cells": 0,
-   "current_candidate": "C143",
+   "current_candidate": "C144",
    "current_cell_status": "RUNNING",
    "current_protocol": "P0",
    "current_seed": 0,
@@ -143,19 +143,19 @@
    "evolve_task_id": null,
    "lane_id": "A",
    "last_stage_gate": {
-    "at": "2027-01-02T06:33:02Z",
-    "candidate": "C143",
+    "at": "2027-01-02T07:16:27Z",
+    "candidate": "C144",
     "evidence_commit": null,
     "gate_pass": false,
     "gate_policy": "v4_dual_channel",
     "stage": "10ep",
     "vector": {
-     "P0.d_A_inc": 1.5133571428571422,
-     "P0.d_A_last": 2.9299999999999997,
-     "P0.d_F_last": -2.0600000000000005,
-     "P3.d_A_inc": 1.7078110388923093,
-     "P3.d_A_last": 2.49,
-     "P3.d_F_last": -2.280000000000001
+     "P0.d_A_inc": 0.890043650793654,
+     "P0.d_A_last": 2.59,
+     "P0.d_F_last": 1.3900000000000006,
+     "P3.d_A_inc": 1.3783935058319727,
+     "P3.d_A_last": 2.4800000000000004,
+     "P3.d_F_last": 0.7400000000000002
     },
     "verdict": "STAGE_PASSED"
    },
@@ -193,27 +193,27 @@
   "sha256": "010237436d75a7be8ebe4fd519bcee7b64dc92c0a8c259bd6a19dbe87bee816d"
  },
  "last_stage_gate": {
-  "at": "2027-01-02T07:16:27Z",
-  "candidate": "C144",
-  "decision_id": "D0177",
-  "evidence_commit": "180fd2c33060a9c4392bea0441f321895a3e8554",
-  "gate_pass": true,
+  "at": "2027-01-02T08:19:22Z",
+  "candidate": "C143",
+  "decision_id": "D0178",
+  "evidence_commit": "b02b4941d7662143aba8e7950d9a6c032c4e7dd2",
+  "gate_pass": false,
   "gate_policy": "v4_dual_channel",
-  "stage": "10ep",
+  "stage": "30ep",
   "vector": {
-   "P0.d_A_inc": 0.890043650793654,
-   "P0.d_A_last": 2.59,
-   "P0.d_F_last": 1.3900000000000006,
-   "P3.d_A_inc": 1.3783935058319727,
-   "P3.d_A_last": 2.4800000000000004,
-   "P3.d_F_last": 0.7400000000000002
+   "P0.d_A_inc": 1.8808849206349194,
+   "P0.d_A_last": 2.0899999999999963,
+   "P0.d_F_last": -4.670000000000002,
+   "P3.d_A_inc": 2.1131901389803858,
+   "P3.d_A_last": 2.219999999999999,
+   "P3.d_F_last": -7.710000000000001
   },
-  "verdict": "STAGE_PASSED"
+  "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-02T08:18:40Z",
- "last_verified_evidence_commit": "180fd2c33060a9c4392bea0441f321895a3e8554",
- "last_verified_live_commit": "f3fd034828a9692746f01a7f0083fc82612dd2d8",
- "last_verified_sync_commit": "180fd2c33060a9c4392bea0441f321895a3e8554",
+ "last_updated_utc": "2027-01-02T08:21:14Z",
+ "last_verified_evidence_commit": "b02b4941d7662143aba8e7950d9a6c032c4e7dd2",
+ "last_verified_live_commit": "6b38e50dcc87cd077f0fcded0962ea9916fc21d5",
+ "last_verified_sync_commit": "b02b4941d7662143aba8e7950d9a6c032c4e7dd2",
  "live_sync_error": null,
  "live_sync_pending": false,
  "live_sync_status": "SYNCED",
@@ -223,8 +223,8 @@
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 23078,
- "snapshot_seq": 6070,
+ "snapshot_event_seq": 23104,
+ "snapshot_seq": 6071,
  "stage_seed_policy": {
   "10ep": [
    0

@@ -90,8 +90,7 @@ def isolated_rng_state(seed: int):
     finally:
         random.setstate(py_state)
         if _np is not None and np_state is not None:
-            _np.random.set_state(tuple(np_state[0].copy() if hasattr(np_state[0], "copy") else np_state[0],
-                                       *np_state[1:]))
+            _np.random.set_state((np_state[0].copy(), *np_state[1:]))
         torch.set_rng_state(torch_cpu_state)
         if cuda_states is not None:
             for i, st in enumerate(cuda_states):

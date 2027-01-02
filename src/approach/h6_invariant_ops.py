@@ -165,6 +165,10 @@ class H6InvariantConfig:
     # preserve positional dataclass layout.
     use_refit_last_layer_varpro: bool = False
 
+    # H6-PS: independent task-local plasticity sidecars fused into the deployed
+    # LEBT raw-gate logits.  Appended last to preserve positional layout.
+    use_plasticity_sidecar: bool = False
+
 
 # ==============================================================================
 # 基础数值稳健工具函数（强制 fp32 防混合精度下 linalg 崩溃）

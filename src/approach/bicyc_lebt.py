@@ -1776,6 +1776,14 @@ class Appr(OfficialAppr):
                     _w = float(os.environ.get("GLIA_EVAL_HYBRID_WEIGHT", "1.0") or 1.0)
                     _raw = (dist * gate)[:, :_n_early]
                     logits[:, :_n_early] = -((1.0 - _w) * _raw + _w * _dist_n[:, :_n_early])
+            # H6-PS: bounded residual on the deployed raw-gate logits, after any
+            # hybrid adjustment and before both argmax operations; no task ID.
+            _bank = getattr(self, "_h6ps_bank", None)
+            if _bank is not None:
+                _delta = _bank.residual(images, features, dist, gate,
+                                        self.means, self.covs_inverted,
+                                        self.class_ca_states, n)
+                logits = logits + _delta
             tag_preds = torch.argmax(logits, dim=1)
             taw_preds = torch.argmax(logits[:, offset:offset + self.classes_in_tasks[t]], dim=1) + offset
             tag_acc.update(tag_preds.cpu(), target)

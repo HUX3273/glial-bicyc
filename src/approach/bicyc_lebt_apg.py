@@ -32,6 +32,7 @@ the same class for C4 diagnostics.
 """
 from __future__ import annotations
 
+import json
 import os
 
 import numpy as np
@@ -178,6 +179,15 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
+        self._h6ps_bank = None
+        self._h6ps_current_val_loader = None
+        self._h6ps_identity = None
+        if bool(getattr(self._h6_cfg, "use_plasticity_sidecar", False)):
+            from .h6_plasticity_sidecar import SidecarBank
+            _rd = str(os.environ.get("GLIA_FSCCL61_RUN_DIR", "") or "")
+            _seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
+            self._h6ps_bank = SidecarBank(_rd, run_seed=_seed, device=self.device)
+            self._h6ps_identity = self._h6ps_compute_identity()
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
             if not bool(getattr(self._h6_cfg, "disable_apg_routing", False)):
@@ -417,8 +427,65 @@ class Appr(LEBTAppr, APGAppr):
             print(f"[h6-telemetry] eval task {t} skipped: {_te!r}", flush=True)
         return out
 
+    # ---------------------------------------------------------------- H6-PS
+    def _h6ps_compute_identity(self):
+        import subprocess
+        try:
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        except Exception:
+            commit = "unknown"
+        env_path = os.path.join(str(os.environ.get("GLIA_FSCCL61_RUN_DIR", "")), "env.json")
+        cfg_hash = "unknown"
+        if os.path.isfile(env_path):
+            import hashlib
+            try:
+                env = json.load(open(env_path, encoding="utf-8"))
+                cfg_hash = hashlib.sha256(json.dumps(
+                    env.get("GLIA_FSCCL61_EFFECTIVE_CONFIG") or env,
+                    sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            except Exception:
+                pass
+        return {"code_commit": commit, "config_hash": cfg_hash, "source_manifest_sha256": "unverified"}
+
+    def train(self, t, trn_loader, val_loader, all_val_loader=None):
+        """Narrow wrapper exposing the current-task val_loader to post_train_process."""
+        self._h6ps_current_val_loader = val_loader
+        try:
+            return super().train(t, trn_loader, val_loader, all_val_loader=all_val_loader)
+        finally:
+            self._h6ps_current_val_loader = None
+
+    def _h6ps_train_task_sidecar(self, t, trn_loader):
+        bank = self._h6ps_bank
+        val_loader = self._h6ps_current_val_loader
+        if val_loader is None:
+            raise RuntimeError("H6-PS requires current-task val_loader for margin calibration")
+        offset = int(self.task_offset[t])
+        n_local = int(self.classes_in_tasks[t])
+        class_ids = list(range(offset, offset + n_local))
+        seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0) + int(t) * 1009
+        from .h6_plasticity_sidecar import TaskSidecar
+        sc = TaskSidecar()
+        try:
+            sc.train_task(trn_loader, val_loader, class_ids, int(self.nepochs),
+                          seed, self.device)
+            if sc.parameter_count() > 400000:
+                raise RuntimeError("sidecar parameter cap exceeded")
+            bank.add_sidecar(sc)
+            bank.recalibrate(self.means, self.covs_inverted, self.class_ca_states,
+                             int(self.means.shape[0]))
+            bank.save(**(self._h6ps_identity or self._h6ps_compute_identity()),
+                      extra={"task": int(t), "class_ids": class_ids})
+        except Exception as exc:
+            print(f"[h6-ps] task {t} sidecar failed: {exc!r}", flush=True)
+            bank.save(**(self._h6ps_identity or self._h6ps_compute_identity()),
+                      extra={"task": int(t), "class_ids": class_ids,
+                             "failure": repr(exc)})
+
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
+        if getattr(self, "_h6ps_bank", None) is not None:
+            self._h6ps_train_task_sidecar(t, trn_loader)
         # ---- C074 TTFC: per-stage two-view readout telemetry ----------------
         # Emit the query-side flip displacement and the fraction of eval
         # decisions changed by the two-view readout since the previous stage.

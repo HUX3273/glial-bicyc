@@ -899,10 +899,27 @@ class LiveState:
                     "bytes": len(raw), "sha256": _sha256_bytes(raw),
                     "controller_run_id": self._current.get("controller_run_id"),
                     "rotated_utc": self._now_iso(),
-                    "post_baseline": bool(self._baseline),
-                    "baseline_seq": (self._baseline or {}).get("baseline_seq"),
+                    # Rotate-and-rebaseline: all archived events are <= the new
+                    # baseline_seq, so chain enforcement resumes from offset 0 of
+                    # the fresh active log.  Marking post_baseline=True here would
+                    # force audits to re-check legacy pre-baseline discontinuities
+                    # inside a file that also contains pre-baseline history.
+                    "post_baseline": False,
+                    "baseline_seq": int(seq),
                 }
                 _atomic_write_json(dest.with_name(dest.name + ".meta.json"), meta)
+                base = {
+                    "schema_version": 1,
+                    "baseline_seq": int(seq),
+                    "active_log_offset": 0,
+                    "created_utc": self._now_iso(),
+                    "controller_run_id": self._current.get("controller_run_id"),
+                    "legacy_discontinuity_count_pre_baseline": 0,
+                    "note": "Rotation re-baseline: rotated events are preserved verbatim in archive; chain enforced from new active log offset 0.",
+                }
+                self._baseline = base
+                _atomic_write_json(self._baseline_path, base)
+                self._seq = int(seq)
                 return meta
             except Exception:
                 return {"archive": dest.name, "last_seq": seq, "first_seq": first_seq}

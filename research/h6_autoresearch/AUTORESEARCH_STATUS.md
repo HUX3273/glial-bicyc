@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T06:33:14Z
+Generated (snapshot): 2027-01-02T06:35:14Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-02T06:33:14Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_10EP** |
-| heartbeat_utc | 2027-01-02T06:30:53Z |
-| heartbeat freshness | **FRESH** (age 23 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-02T06:32:53Z |
+| heartbeat freshness | **FRESH** (age 22 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `3d736570ee18` |
+| last_verified_live_commit (previous) | `3ce5020cdb2f` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -254,11 +254,10 @@ Generated (snapshot): 2027-01-02T06:33:14Z
 | D0175 | 2027-01-02T04:49:16Z | C142 | 30ep | ALGORITHM_GATE_FAILED | 4 | `22c7ea2a3eea` |
 | D0176 | 2027-01-02T06:33:02Z | C143 | 10ep | STAGE_PASSED | 4 | `4c6e392d0cbe` |
 
-## Latest events (last 12 of 1017)
+## Latest events (last 12 of 1018)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23042 | 2027-01-02T06:33:02Z | DECISION_RECORDED | C143 | 10ep | None | STAGE_PASSED |
 | 23043 | 2027-01-02T06:33:02Z | GATE_PASSED | C143 | 10ep | None | STAGE_PASSED |
 | 23044 | 2027-01-02T06:33:03Z | STATE_TRANSITION | C143 | 10ep | None | ERROR_RECOVERY |
 | 23045 | 2027-01-02T06:33:03Z | STATE_TRANSITION | C143 | 10ep | None | RUNNING_30EP |
@@ -270,6 +269,7 @@ Generated (snapshot): 2027-01-02T06:33:14Z
 | 23051 | 2027-01-02T06:33:14Z | STATE_TRANSITION | C144 | 10ep | None | ERROR_RECOVERY |
 | 23052 | 2027-01-02T06:33:14Z | STATE_TRANSITION | C144 | 10ep | None | RUNNING_10EP |
 | 23053 | 2027-01-02T06:33:14Z | STAGE_STARTED | C144 | 10ep | None | RUNNING |
+| 23054 | 2027-01-02T06:34:08Z | RESEARCH_MEMORY_SYNCED | C144 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

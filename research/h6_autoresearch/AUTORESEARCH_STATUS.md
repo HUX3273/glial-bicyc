@@ -5,28 +5,22 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T05:46:12Z
+Generated (snapshot): 2027-01-02T05:48:30Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-02T05:44:19Z |
-| heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2027-01-02T05:46:19Z |
+| heartbeat freshness | **FRESH** (age 11 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `159557a48819` |
+| last_verified_live_commit (previous) | `e45cd9f796de` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d17680a1f841022858894ee998a8ccf6c6713451:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
- |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d17680a1f841022858894ee998a8ccf6c6713451:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
-send-pack: unexpected disconnect while reading sideband packet
-fatal: the remote end hung up unexpectedly
- |
+| controller_error | - |
+| current_error (lane A mirror) | - |
 
 ## Current candidate & experiment
 
@@ -34,12 +28,12 @@ fatal: the remote end hung up unexpectedly
 |---|---|
 | current_candidate | **C143** |
 | parent_candidate | C120 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | transport_composition / [direction C] Composition-aware Gaussian transport and moment-closure accumulation |
+| candidate_code_sha | `6f2ef976fb8d03ad8fde46add72578a735fa0b62` |
+| direction / hypothesis | state-side readout-geometry calibration: cohort-referenced radial birth covarian / The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is driven by a cohort asymmetry of the query-independent readout class constant s_c = m_c |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-02T04:49:16Z", "candidate": "C142", "decision_id": "D0175", "evidence_commit": "22c7ea2a3eeac6daa6db6f23d412bb07c8cb4d4c", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "30ep", "vector": {"P0.d_A_inc": 1.1976031746031666, "P0.d_A_last": 1.3399999999999963, "P0.d_F_last": -2.2500000000000018, "P3.d_A_inc": 1.482526407330198, "P3.d_A_last": 1.9600000000000009, "P3.d_F_last": -3.0100000000000016}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -49,15 +43,15 @@ fatal: the remote end hung up unexpectedly
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C143 | 10ep | - |
+| A | True | 10EP | C143 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `2c923832515f` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `2c923832515f` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -69,8 +63,8 @@ fatal: the remote end hung up unexpectedly
 | C140 | boundary transport optimisation: validation-gated boundary refit early stopping  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.2056805555555528, "d_A_last": 1.195000 |
 | C141 | readout metric normalization (prototype-referenced precision normalization) | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": -3.6798730158730137, "d_A_last": -0.3100 |
 | C142 | state-geometry correction (tangent-radial covariance isotropy at write time) | stage30_failed | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | 30ep confirmation gate failed: {"P0": {"d_A_inc": 1.1976031746031737, "d_A_last": 1.339999 |
-| C143 | transport_composition | agent_waiting | - | - | - |  |
-| C144 | transport_composition | agent_waiting | - | - | - |  |
+| C143 | state-side readout-geometry calibration: cohort-referenced radial birth covarian | stage10_running | - | - | - |  |
+| C144 | boundary transport refit regularisation: competition damping of old-prototype /  | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -259,22 +253,22 @@ fatal: the remote end hung up unexpectedly
 | D0174 | 2027-01-02T03:47:51Z | C141 | 30ep | ALGORITHM_GATE_FAILED | 1 | `4015d1d45fcb` |
 | D0175 | 2027-01-02T04:49:16Z | C142 | 30ep | ALGORITHM_GATE_FAILED | 4 | `22c7ea2a3eea` |
 
-## Latest events (last 12 of 983)
+## Latest events (last 12 of 992)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23008 | 2027-01-02T04:51:25Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
-| 23009 | 2027-01-02T04:51:28Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
-| 23010 | 2027-01-02T05:01:08Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
-| 23011 | 2027-01-02T05:30:30Z | AGENT_OUTPUT_REJECTED | C143 | 10ep | None | INVALID |
-| 23012 | 2027-01-02T05:31:29Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
-| 23013 | 2027-01-02T05:31:35Z | EVOLVE_TASK_QUEUED | C143 | 10ep | None | WAITING |
-| 23014 | 2027-01-02T05:32:24Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
-| 23015 | 2027-01-02T05:32:26Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
-| 23016 | 2027-01-02T05:33:00Z | LIVE_SYNC_PENDING | C143 | 10ep | None | SYNC_PENDING |
 | 23017 | 2027-01-02T05:33:57Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
 | 23018 | 2027-01-02T05:43:21Z | LIVE_SYNC_VERIFIED | C143 | 10ep | None | SYNCED |
 | 23019 | 2027-01-02T05:46:20Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
+| 23020 | 2027-01-02T05:46:21Z | POSTMORTEM_RECORDED | C142 | 30ep | None | KNOWLEDGE_APPENDED |
+| 23021 | 2027-01-02T05:47:16Z | RESEARCH_MEMORY_SYNCED | C142 | 30ep | None | SYNCED |
+| 23022 | 2027-01-02T05:47:19Z | CELL_QUEUED | C143 | 10ep | P0_s0 | QUEUED |
+| 23023 | 2027-01-02T05:47:19Z | CELL_STARTED | C143 | 10ep | P0_s0 | RUNNING |
+| 23024 | 2027-01-02T05:47:19Z | CELL_QUEUED | C143 | 10ep | P3_s0 | QUEUED |
+| 23025 | 2027-01-02T05:47:19Z | CELL_STARTED | C143 | 10ep | P3_s0 | RUNNING |
+| 23026 | 2027-01-02T05:47:29Z | STATE_TRANSITION | C143 | 10ep | None | RUNNING_10EP |
+| 23027 | 2027-01-02T05:47:29Z | STAGE_STARTED | C143 | 10ep | None | RUNNING |
+| 23028 | 2027-01-02T05:48:22Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

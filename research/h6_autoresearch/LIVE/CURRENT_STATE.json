@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "transport_composition",
- "candidate_hypothesis": "[direction C] Composition-aware Gaussian transport and moment-closure accumulation",
+ "candidate_code_sha": "6f2ef976fb8d03ad8fde46add72578a735fa0b62",
+ "candidate_direction": "state-side readout-geometry calibration: cohort-referenced radial birth covarian",
+ "candidate_hypothesis": "The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is driven by a cohort asymmetry of the query-independent readout class constant s_c = m_c^T P_c m_c: repeated boundary transports inflate the aged stored covariance along its mean direction (aged radial/tangential ratio median 2.06 vs newborn 1.23-1.64), lowering the aged constant to ~0.86 while the newborn cohort sits at ~1.00; with a median newborn decision margin of 0.006 this 0.14 offset is a first-order handicap. Writing every newborn covariance at birth with the aged cohort's own measured median radial/tangential ratio equalises s_c from the newborn side only, preserving the aged geometry that carries the retention surplus (C141/C142 showed removing the aged constant costs 2-11 pp of d_F_last at 30ep).",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "2c923832515f55a9634f34105efac9fe77a068c9",
-    "updated_utc": "2027-01-02T02:50:19Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-02T05:47:19Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,58 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "2c923832515f55a9634f34105efac9fe77a068c9",
-    "updated_utc": "2027-01-02T02:50:19Z"
-   }
-  },
-  "30ep": {
-   "P0_s0": {
-    "attempt": 1,
-    "cell_id": "P0_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "2c923832515f55a9634f34105efac9fe77a068c9",
-    "updated_utc": "2027-01-02T04:49:16Z"
-   },
-   "P3_s0": {
-    "attempt": 1,
-    "cell_id": "P3_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "2c923832515f55a9634f34105efac9fe77a068c9",
-    "updated_utc": "2027-01-02T04:49:16Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-02T05:47:19Z"
    }
   }
  },
- "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d17680a1f841022858894ee998a8ccf6c6713451:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
+ "completed_cells": 0,
+ "controller_error": null,
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C143",
- "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d17680a1f841022858894ee998a8ccf6c6713451:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
- "current_protocol": "P3",
+ "current_cell_status": "RUNNING",
+ "current_error": null,
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-02T05:46:19Z",
+ "heartbeat_utc": "2027-01-02T05:49:20Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-02T05:47:19Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-02T05:47:19Z"
+     }
+    }
+   },
    "completed_cells": 0,
    "current_candidate": "C143",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -91,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -141,9 +142,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-02T05:46:21Z",
+ "last_updated_utc": "2027-01-02T05:49:31Z",
  "last_verified_evidence_commit": "22c7ea2a3eeac6daa6db6f23d412bb07c8cb4d4c",
- "last_verified_live_commit": "159557a488196d8ebc677fd4c24b12880f5ce74f",
+ "last_verified_live_commit": "e45cd9f796de382b34db4283a6dc9ab200166697",
  "last_verified_sync_commit": "22c7ea2a3eeac6daa6db6f23d412bb07c8cb4d4c",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -154,8 +155,8 @@
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 23019,
- "snapshot_seq": 6013,
+ "snapshot_event_seq": 23028,
+ "snapshot_seq": 6014,
  "stage_seed_policy": {
   "10ep": [
    0

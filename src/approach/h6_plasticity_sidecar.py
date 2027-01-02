@@ -1,8 +1,10 @@
-"""H6 Plasticity Sidecar v1 (H6-PS).
+"""H6 Plasticity Sidecar v2 (H6-PS) — official L2-normalized Bayes readout.
 
-Independent task-local image encoders providing a bounded, Gaussian-gated
-residual on the deployed LEBT raw-gate logits.  No H6 mutable 64-D feature is
-used for sidecar embeddings, no replay/old images, no task-ID at inference.
+Task-local raw-image encoders provide a bounded, class-gated residual on the
+official Bayes logits ``ell_H = -dist_official`` computed in
+``bicyc.Appr.eval``.  All Gaussian gate thresholds and the H6 score scale are
+calibrated in the exact official distance geometry (no Ca factor, no raw-gate
+distance).  No replay, old-task image access, or task-ID inference.
 """
 from __future__ import annotations
 
@@ -18,42 +20,39 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 EMBED_DIM = 128
 COS_SCALE = 10.0
 SUPCON_TAU = 0.10
 BETA_SC = 0.10
 LAMBDA_PS = 0.5
-CA_BETA = 0.08
 N_DRAWS_PER_CLASS = 128
 EPS = 1e-8
 MAX_SIDECAR_PARAMS = 400_000
 
 
-def ca_factor(ca_states: torch.Tensor, beta: float = CA_BETA) -> torch.Tensor:
-    """Exact per-class Ca factor from bicyc_lebt.ca_protect_gate (unnormalized batch dim)."""
-    c = ca_states.detach().float()
-    c_min, c_max = c.min(), c.max()
-    span = (c_max - c_min) if (c_max - c_min) > 1e-8 else None
-    norm_ca = ((c - c_min) / span) if span is not None else torch.zeros_like(c)
-    return (1.0 - beta * norm_ca).clamp(min=0.5, max=1.0)
+# ------------------------------------------------------------------ geometry
+@torch.no_grad()
+def official_distance(z: torch.Tensor, means: torch.Tensor,
+                      covs_inverted: torch.Tensor,
+                      is_normalization: bool) -> torch.Tensor:
+    """Exact official Bayes distance matrix [B, n_classes].
 
-
-def h6_raw_logits_for_z(z: torch.Tensor, means: torch.Tensor,
-                        covs_inverted: torch.Tensor, ca_states: torch.Tensor,
-                        beta: float = CA_BETA) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Deployed raw-gate distance/logits for arbitrary feature tensor z (B,S)."""
+    Mirrors bicyc.Appr.eval arithmetic verbatim (no clamp, no Ca factor):
+      diff = T(z).unsqueeze(1) - T(means).unsqueeze(0)
+      res = diff.unsqueeze(2) @ covs_inverted.unsqueeze(0)
+      res = res @ diff.unsqueeze(3)
+      dist = res.squeeze(2).squeeze(2)
+    """
     z = z.detach().float()
     means = means.detach().float()
     covs_inverted = covs_inverted.detach().float()
-    n = means.shape[0]
-    diff = z.unsqueeze(1) - means.unsqueeze(0)
+    diff = (F.normalize(z.unsqueeze(1), p=2, dim=-1)
+            - F.normalize(means.unsqueeze(0), p=2, dim=-1)) if is_normalization \
+        else (z.unsqueeze(1) - means.unsqueeze(0))
     res = diff.unsqueeze(2) @ covs_inverted.unsqueeze(0)
     res = res @ diff.unsqueeze(3)
-    dist = res.squeeze(2).squeeze(2).clamp_min(0)
-    gate = ca_factor(ca_states[:n], beta).unsqueeze(0)
-    logits = -(dist * gate)
-    return dist, logits
+    return res.squeeze(2).squeeze(2)
 
 
 def _quantile(x: torch.Tensor, q: float) -> float:
@@ -64,7 +63,7 @@ def _quantile(x: torch.Tensor, q: float) -> float:
 
 def _safe_sample_gaussian(mean: torch.Tensor, cov: torch.Tensor, n: int,
                           generator: torch.Generator) -> torch.Tensor:
-    """Sample from N(mean, cov) in float32 with fixed local generator; fail closed."""
+    """Sample from stored raw-feature N(mean, cov) in fp32 with a local generator."""
     mean = mean.detach().float().cpu()
     cov = cov.detach().float().cpu()
     cov = 0.5 * (cov + cov.T)
@@ -73,6 +72,56 @@ def _safe_sample_gaussian(mean: torch.Tensor, cov: torch.Tensor, n: int,
     return mean.unsqueeze(0) + eps @ L.T
 
 
+def covariance_telemetry(covs: torch.Tensor,
+                         covs_raw: Optional[torch.Tensor] = None) -> Dict:
+    """Read-only eigenvalue/condition/effective-rank/finite/SPD diagnostics."""
+    c = covs.detach().float().cpu()
+    sym = 0.5 * (c + c.transpose(-1, -2))
+    finite = bool(torch.isfinite(sym).all().item())
+    per_class = []
+    try:
+        eigs = torch.linalg.eigvalsh(sym)
+        spd = finite and bool((eigs > 0).all().item())
+        eig_pos = eigs.clamp_min(0)
+        for i in range(eig_pos.shape[0]):
+            ev = eig_pos[i]
+            s = float(ev.sum().item())
+            p = (ev / s) if s > 0 else torch.zeros_like(ev)
+            ent = float(-(p * p.clamp_min(1e-30).log()).sum().item())
+            mn, mx = float(ev.min().item()), float(ev.max().item())
+            per_class.append({
+                "class_id": i, "eig_min": mn, "eig_max": mx,
+                "condition_number": float(mx / max(mn, 1e-30)),
+                "effective_rank": float(math.exp(ent)),
+                "trace": s,
+            })
+    except Exception as exc:
+        spd = False
+        per_class = [{"class_id": i, "factorization_error": repr(exc)}
+                     for i in range(sym.shape[0])]
+    cond = [r.get("condition_number", float("nan")) for r in per_class]
+    rank = [r.get("effective_rank", float("nan")) for r in per_class]
+    out = {
+        "finite": finite, "spd": spd,
+        "cond_median": _quantile(torch.tensor(cond), 0.50) if cond else float("nan"),
+        "cond_max": max(cond) if cond else float("nan"),
+        "effective_rank_mean": sum(rank) / len(rank) if rank else float("nan"),
+        "per_class": per_class,
+    }
+    if covs_raw is not None:
+        cr = covs_raw.detach().float().cpu()
+        try:
+            raw_eigs = torch.linalg.eigvalsh(0.5 * (cr + cr.transpose(-1, -2))).clamp_min(0)
+            out["raw_cond_median"] = _quantile(
+                torch.tensor([float((r.max() / max(r.min(), 1e-30)).item()) for r in raw_eigs]), 0.50)
+            out["raw_finite"] = bool(torch.isfinite(cr).all().item())
+        except Exception as exc:
+            out["raw_cond_median"] = float("nan")
+            out["raw_factorization_error"] = repr(exc)
+    return out
+
+
+# ------------------------------------------------------------------- encoder
 class _DSBlock(nn.Module):
     def __init__(self, in_ch: int, dw_ch: int, out_ch: int, stride: int = 1):
         super().__init__()
@@ -91,9 +140,7 @@ class TinySidecarCNN(nn.Module):
     """CIFAR-resolution depthwise-separable encoder -> L2-normalized 128-D embedding.
 
     Consumes raw images only; never references H6 model or H6 features.
-    Budget: ~0.25M parameters, ~0.029 GFLOPs/image (~0.57 GFLOPs/image at 20 tasks).
     """
-
     def __init__(self, embed_dim: int = EMBED_DIM):
         super().__init__()
         self.stem = nn.Sequential(
@@ -118,7 +165,6 @@ class TinySidecarCNN(nn.Module):
 
 
 def supcon_loss(emb: torch.Tensor, local_y: torch.Tensor, tau: float = SUPCON_TAU) -> torch.Tensor:
-    """Same-label positive pairs within batch, no self-pairs; average over anchors with positives."""
     h = F.normalize(emb, p=2, dim=-1)
     y = local_y.reshape(-1)
     same = (y.unsqueeze(0) == y.unsqueeze(1))
@@ -141,20 +187,15 @@ class TaskSidecar:
     def __init__(self, embed_dim: int = EMBED_DIM):
         self.encoder = TinySidecarCNN(embed_dim)
         self.class_ids: List[int] = []
-        self.prototypes: Optional[torch.Tensor] = None  # (n_local, D) normalized
-        self.b: Optional[torch.Tensor] = None           # q95 negative per class
-        self.q: Optional[torch.Tensor] = None           # q50 positive per class
-        self.valid: Optional[torch.Tensor] = None       # bool per class
+        self.prototypes: Optional[torch.Tensor] = None
+        self.b: Optional[torch.Tensor] = None
+        self.q: Optional[torch.Tensor] = None
+        self.valid: Optional[torch.Tensor] = None
         self.frozen: bool = False
         self.train_meta: Dict = {}
 
     def parameter_count(self) -> int:
         return sum(p.numel() for p in self.encoder.parameters())
-
-    def _local_labels(self, loader, offset: int) -> Tuple[torch.Tensor, torch.Tensor]:
-        labels = torch.as_tensor(loader.dataset.labels, dtype=torch.long).reshape(-1)
-        mask = (labels >= offset) & (labels < offset + len(self.class_ids))
-        return labels[mask] - offset, mask
 
     def train_task(self, trn_loader, val_loader, class_ids: Sequence[int],
                    nepochs: int, seed: int, device: torch.device, lr: float = 0.01,
@@ -164,12 +205,10 @@ class TaskSidecar:
         n_local = len(self.class_ids)
         self.encoder.to(device)
         self.encoder.train()
-        # Normalized cosine classifier with fixed logit scale (no new persistent parameters).
         proto_head = nn.Parameter(torch.randn(n_local, EMBED_DIM, device=device) * 0.01)
         optimizer = torch.optim.SGD(
             list(self.encoder.parameters()) + [proto_head],
             lr=lr, momentum=0.9, weight_decay=weight_decay)
-        gen = torch.Generator().manual_seed(int(seed))
         for _ in range(int(nepochs)):
             for images, targets in trn_loader:
                 images = images.to(device, non_blocking=True)
@@ -182,7 +221,6 @@ class TaskSidecar:
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
-        # Prototypes from current-task train embeddings (normalized mean per class).
         self.encoder.eval()
         sums = torch.zeros((n_local, EMBED_DIM), device=device)
         cnts = torch.zeros(n_local, device=device)
@@ -217,18 +255,17 @@ class TaskSidecar:
             for images, targets in val_loader:
                 h = self.encoder(images.to(device, non_blocking=True)).cpu()
                 m = self._margins(h)
-                y = targets.to(device, non_blocking=True).reshape(-1).cpu() - int(offset)
+                y = targets.reshape(-1).cpu() - int(offset)
                 for c in range(n_local):
                     sel = y == c
                     if bool(sel.any().item()):
                         pos_vals[c].append(m[sel, c])
                     if bool((~sel).any().item()):
                         neg_vals[c].append(m[~sel, c])
-        n = len(self.class_ids)
-        self.b = torch.zeros(n)
-        self.q = torch.zeros(n)
-        self.valid = torch.zeros(n, dtype=torch.bool)
-        for c in range(n):
+        self.b = torch.zeros(n_local)
+        self.q = torch.zeros(n_local)
+        self.valid = torch.zeros(n_local, dtype=torch.bool)
+        for c in range(n_local):
             p = torch.cat(pos_vals[c]) if pos_vals[c] else torch.empty(0)
             ng = torch.cat(neg_vals[c]) if neg_vals[c] else torch.empty(0)
             b = _quantile(ng, 0.95)
@@ -280,11 +317,12 @@ class TaskSidecar:
         self.encoder.to(device)
 
 
+# ---------------------------------------------------------------------- bank
 class SidecarBank:
-    """Task-ID-free inference bank keyed by global class-index sets."""
+    """v2 task-ID-free inference bank calibrated in official Bayes geometry."""
 
     def __init__(self, run_dir: str, run_seed: int = 0, device: Optional[torch.device] = None,
-                 lambda_ps: float = LAMBDA_PS, ca_beta: float = CA_BETA):
+                 lambda_ps: float = LAMBDA_PS, is_normalization: bool = True):
         rd = str(run_dir or "").strip()
         if not rd:
             raise RuntimeError("H6-PS requires GLIA_FSCCL61_RUN_DIR")
@@ -293,7 +331,7 @@ class SidecarBank:
         self.run_seed = int(run_seed)
         self.device = device or torch.device("cpu")
         self.lambda_ps = float(lambda_ps)
-        self.ca_beta = float(ca_beta)
+        self.is_normalization = bool(is_normalization)
         self.sidecars: List[TaskSidecar] = []
         self.gate_state: Dict[frozenset, Dict] = {}
         os.makedirs(self.out_dir, exist_ok=True)
@@ -310,84 +348,137 @@ class SidecarBank:
             raise RuntimeError("duplicate sidecar class set")
         self.sidecars.append(sidecar)
 
-    def recalibrate(self, means: torch.Tensor, covs_inverted: torch.Tensor,
-                    ca_states: torch.Tensor, seen_classes: int):
-        """Recompute H6-Gaussian gate thresholds and A_t only; never sidecar weights."""
+    def recalibrate_official(self, means: torch.Tensor, covs_inverted: torch.Tensor,
+                             seen_classes: int, task_index: int = -1,
+                             covs: Optional[torch.Tensor] = None,
+                             covs_raw: Optional[torch.Tensor] = None,
+                             task_offset: Optional[Sequence[int]] = None):
+        """Recompute official-geometry alpha, per-class gamma_c and A_t.
+
+        Never alters sidecar weights, buffers, prototypes or margin calibration.
+        """
         mu = means.detach().float().cpu()
         P = covs_inverted.detach().float().cpu()
-        ca = ca_states.detach().float().cpu()
         n = min(int(seen_classes), mu.shape[0])
-        mu, P, ca = mu[:n], P[:n], ca[:n]
+        mu, P = mu[:n], P[:n]
+        spectrum = covariance_telemetry(covs, covs_raw) if covs is not None else None
         for sidecar in self.sidecars:
-            owned = set(sidecar.class_ids)
+            owned = set(int(c) for c in sidecar.class_ids)
             non_owned = [j for j in range(n) if j not in owned]
             key = self._key(sidecar.class_ids)
             if not non_owned:
-                self.gate_state[key] = {"alpha": 0.0, "gamma": 1.0, "A": 1.0,
-                                        "valid": True, "reason": "no_non_owned_classes"}
+                self.gate_state[key] = {
+                    "schema_version": SCHEMA_VERSION, "alpha": 0.0,
+                    "gamma_by_class": {str(c): 1.0 for c in sorted(owned)},
+                    "valid_by_class": {str(c): True for c in sorted(owned)},
+                    "A": 1.0, "valid": True, "reason": "no_non_owned_classes",
+                    "task_index": int(task_index), "seen_classes": int(n),
+                }
                 continue
-            gen = torch.Generator().manual_seed(self.run_seed ^ (len(self.sidecars) * 1000003) ^ (min(owned) + 1) * 9176)
+            gen = torch.Generator().manual_seed(
+                self.run_seed ^ (len(self.sidecars) * 1000003) ^ (min(owned) + 1) * 9176)
             null_u = []
-            owned_u = []
+            owned_u_by_class: Dict[int, List[torch.Tensor]] = {c: [] for c in owned if c < n}
             spread = []
+            null_dist_q = []
+            owned_dist_q = []
             for j in range(n):
                 zs = _safe_sample_gaussian(mu[j], P[j], N_DRAWS_PER_CLASS, gen)
-                dist, logits = h6_raw_logits_for_z(zs, mu, P, ca, self.ca_beta)
-                ca_m = ca_factor(ca, self.ca_beta)
-                u = (dist * ca_m.unsqueeze(0))[:, non_owned].min(dim=1).values
+                dist = official_distance(zs, mu, P, self.is_normalization)
+                u = dist[:, non_owned].min(dim=1).values
                 if j in non_owned:
                     null_u.append(u)
-                else:
-                    owned_u.append(u)
-                    q90 = torch.quantile(logits, 0.90, dim=0)
-                    q10 = torch.quantile(logits, 0.10, dim=0)
+                    null_dist_q.append(_quantile(dist[:, j], 0.99))
+                elif j in owned_u_by_class:
+                    owned_u_by_class[j].append(u)
+                    owned_dist_q.append(_quantile(dist[:, j], 0.50))
+                    ell_H = -dist
+                    q90 = torch.quantile(ell_H, 0.90, dim=0)
+                    q10 = torch.quantile(ell_H, 0.10, dim=0)
                     spread.append(torch.median(q90 - q10))
-            null_all = torch.cat(null_u)
-            owned_all = torch.cat(owned_u)
+            null_all = torch.cat(null_u) if null_u else torch.empty(0)
             alpha = _quantile(null_all, 0.99)
-            gamma = _quantile(owned_all, 0.50)
             A = float(torch.stack(spread).median().item()) if spread else float('nan')
-            valid = (math.isfinite(alpha) and math.isfinite(gamma) and math.isfinite(A)
-                     and A > EPS and gamma > alpha + EPS)
+            scale_ok = math.isfinite(A) and A > EPS
+            gamma_by_class: Dict[int, float] = {}
+            valid_by_class: Dict[int, bool] = {}
+            owned_open_frac: Dict[int, float] = {}
+            for c in sorted(owned_u_by_class):
+                if not owned_u_by_class[c]:
+                    gamma = float('nan'); valid = False; open_frac = 0.0
+                else:
+                    uc = torch.cat(owned_u_by_class[c])
+                    gamma = _quantile(uc, 0.50)
+                    valid = bool(scale_ok and math.isfinite(alpha) and math.isfinite(gamma)
+                                 and gamma > alpha + EPS)
+                    open_frac = float((uc >= alpha).float().mean().item()) if math.isfinite(alpha) else 0.0
+                gamma_by_class[c] = gamma if math.isfinite(gamma) else 1.0
+                valid_by_class[c] = valid
+                owned_open_frac[c] = open_frac
+            null_open_frac = float((null_all > alpha).float().mean().item()) if math.isfinite(alpha) else 0.0
             self.gate_state[key] = {
+                "schema_version": SCHEMA_VERSION,
                 "alpha": alpha if math.isfinite(alpha) else 0.0,
-                "gamma": gamma if math.isfinite(gamma) else 1.0,
-                "A": A if (math.isfinite(A) and A > EPS) else 0.0,
-                "valid": bool(valid),
-                "reason": None if valid else "invalid_gaussian_gate_or_scale",
-                "null_false_open_frac": float((null_all > (alpha if math.isfinite(alpha) else 0.0)).float().mean().item()),
-                "owned_open_frac": float((owned_all >= (gamma if math.isfinite(gamma) else 1.0)).float().mean().item()),
+                "gamma_by_class": {str(c): v for c, v in gamma_by_class.items()},
+                "valid_by_class": {str(c): v for c, v in valid_by_class.items()},
+                "A": A if scale_ok else 0.0,
+                "valid": bool(scale_ok and any(valid_by_class.values())),
+                "reason": None if (scale_ok and any(valid_by_class.values())) else "invalid_official_gate_or_scale",
+                "task_index": int(task_index), "seen_classes": int(n),
+                "null_false_open_frac": null_open_frac,
+                "owned_open_frac_by_class": {str(c): v for c, v in owned_open_frac.items()},
+                "null_dist_q99": _quantile(torch.tensor(null_dist_q), 0.99) if null_dist_q else float('nan'),
+                "owned_dist_q50": _quantile(torch.tensor(owned_dist_q), 0.50) if owned_dist_q else float('nan'),
+                "covariance_telemetry": spectrum,
             }
 
-    def residual(self, images: torch.Tensor, h6_z: torch.Tensor,
-                 dist: torch.Tensor, gate: torch.Tensor,
-                 means: torch.Tensor, covs_inverted: torch.Tensor,
-                 ca_states: torch.Tensor, seen_classes: int) -> torch.Tensor:
-        """No task-ID argument. Runs every sidecar on every query."""
+    @torch.no_grad()
+    def residual_official(self, images: torch.Tensor, dist_official: torch.Tensor,
+                          seen_classes: int) -> torch.Tensor:
+        """Task-ID-free residual on official Bayes logits ell_H = -dist_official.
+
+        Runs every stored sidecar on every query; writes only to owned columns.
+        """
         B = images.shape[0]
         n = int(seen_classes)
-        out = torch.zeros((B, n), device=dist.device, dtype=dist.dtype)
-        z = h6_z.detach().float()
-        ca_m = ca_factor(ca_states[:n], self.ca_beta).to(dist.device).unsqueeze(0)
+        out = torch.zeros((B, n), device=dist_official.device, dtype=dist_official.dtype)
         for sidecar in self.sidecars:
             gs = self.gate_state.get(self._key(sidecar.class_ids))
-            if gs is None or not gs.get("valid", False):
+            if gs is None or gs.get("schema_version") != SCHEMA_VERSION or not gs.get("valid", False):
                 continue
-            owned = set(sidecar.class_ids)
+            owned = set(int(c) for c in sidecar.class_ids)
             non_owned = [j for j in range(n) if j not in owned]
             if non_owned:
-                u = (dist * ca_m)[:, non_owned].min(dim=1).values
-                g = ((u - gs["alpha"]) / (gs["gamma"] - gs["alpha"] + EPS)).clamp(0.0, 1.0)
+                u = dist_official[:, non_owned].min(dim=1).values
             else:
-                g = torch.ones(B, device=dist.device, dtype=dist.dtype)
-            r = sidecar.residual(images, dist.device)  # (B, n_local)
+                u = torch.zeros(B, device=dist_official.device, dtype=dist_official.dtype)
+            alpha = float(gs["alpha"])
+            A = float(gs["A"])
+            r = sidecar.residual(images, dist_official.device)  # (B, n_local)
             if r.shape[1] != len(sidecar.class_ids):
                 continue
-            delta = self.lambda_ps * float(gs["A"]) * g.unsqueeze(1) * r
+            g_cols = []
+            for c in sidecar.class_ids:
+                vc = bool(gs.get("valid_by_class", {}).get(str(c), False))
+                if vc and non_owned:
+                    gamma_c = float(gs["gamma_by_class"][str(c)])
+                    g_c = ((u - alpha) / (gamma_c - alpha + EPS)).clamp(0.0, 1.0)
+                elif vc:
+                    g_c = torch.ones(B, device=dist_official.device, dtype=dist_official.dtype)
+                else:
+                    g_c = torch.zeros(B, device=dist_official.device, dtype=dist_official.dtype)
+                g_cols.append(g_c)
+            if not g_cols:
+                continue
+            G = torch.stack(g_cols, dim=1)  # (B, n_local)
+            delta = self.lambda_ps * A * G * r
             for k, cid in enumerate(sidecar.class_ids):
                 if 0 <= cid < n:
                     out[:, cid] += delta[:, k]
         return out
+
+    # v1 raw-gate residual is intentionally absent in v2.
+    residual = None
 
     @staticmethod
     def _atomic_write(path: str, data: bytes):
@@ -426,13 +517,14 @@ class SidecarBank:
                 "valid": sc.valid.tolist() if sc.valid is not None else None,
                 "prototypes": sc.prototypes.tolist() if sc.prototypes is not None else None,
             })
-        gate_payload = {"schema_version": SCHEMA_VERSION, "gates": {str(list(k)): v for k, v in self.gate_state.items()}}
+        gate_payload = {"schema_version": SCHEMA_VERSION,
+                        "gates": {str(list(k)): v for k, v in self.gate_state.items()}}
         gbuf = io.BytesIO(); torch.save(gate_payload, gbuf)
         self._atomic_write(os.path.join(self.out_dir, "gate_state.pt"), gbuf.getvalue())
         manifest = {
             "schema_version": SCHEMA_VERSION, "run_seed": self.run_seed,
-            "lambda_ps": self.lambda_ps, "ca_beta": self.ca_beta,
-            "code_commit": code_commit, "config_hash": config_hash,
+            "lambda_ps": self.lambda_ps, "is_normalization": self.is_normalization,
+            "code_commit": code_commit, "config_hash": str(config_hash),
             "source_manifest_sha256": source_manifest_sha256,
             "n_sidecars": len(self.sidecars),
             "total_params": sum(e["param_count"] for e in entries),
@@ -452,8 +544,11 @@ class SidecarBank:
             raise RuntimeError("missing H6-PS manifest")
         with open(mpath, encoding="utf-8") as f:
             manifest = json.loads(f.read())
+        if int(manifest.get("schema_version", 0)) != SCHEMA_VERSION:
+            raise RuntimeError("incompatible H6-PS manifest schema (v1 raw-gate calibration cannot be used by v2)")
         bank = cls(run_dir, run_seed=manifest["run_seed"], device=device,
-                   lambda_ps=manifest["lambda_ps"], ca_beta=manifest["ca_beta"])
+                   lambda_ps=manifest["lambda_ps"],
+                   is_normalization=bool(manifest.get("is_normalization", True)))
         for entry in manifest["sidecars"]:
             p = os.path.join(out_dir, entry["checkpoint"])
             with open(p, "rb") as f:
@@ -462,8 +557,10 @@ class SidecarBank:
                 raise RuntimeError("checkpoint sha256 mismatch: " + p)
             try:
                 payload = torch.load(io.BytesIO(data), map_location="cpu", weights_only=False)
-            except TypeError:  # older torch without weights_only kwarg; dict/tensor-only payload
+            except TypeError:
                 payload = torch.load(io.BytesIO(data), map_location="cpu")
+            if int(payload.get("schema_version", 0)) != SCHEMA_VERSION:
+                raise RuntimeError("incompatible sidecar checkpoint schema")
             sc = TaskSidecar()
             sc.load_payload(payload["payload"], bank.device)
             bank.add_sidecar(sc)

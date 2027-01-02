@@ -733,8 +733,20 @@ class Appr(Inc_Learning_Appr):
                     res = res @ diff.unsqueeze(3)
                     dist = res.squeeze(2).squeeze(2)
 
-                tag_preds = torch.argmin(dist, dim=1)
-                taw_preds = torch.argmin(dist[:, offset: offset + self.classes_in_tasks[t]], dim=1) + offset
+                # H6-PS v2: official Bayes readout fusion (default off).
+                # Guarded branch keeps the legacy argmin path bit-for-bit when
+                # no SidecarBank is present; no task index is passed to the bank.
+                _ps_bank = getattr(self, "_h6ps_bank_v2", None)
+                if _ps_bank is not None:
+                    _ps_delta = _ps_bank.residual_official(
+                        images, dist, int(self.means.shape[0]))
+                    _ps_logits = -dist + _ps_delta
+                    tag_preds = torch.argmax(_ps_logits, dim=1)
+                    taw_preds = torch.argmax(
+                        _ps_logits[:, offset: offset + self.classes_in_tasks[t]], dim=1) + offset
+                else:
+                    tag_preds = torch.argmin(dist, dim=1)
+                    taw_preds = torch.argmin(dist[:, offset: offset + self.classes_in_tasks[t]], dim=1) + offset
 
             tag_acc.update(tag_preds.cpu(), target)
             taw_acc.update(taw_preds.cpu(), target)

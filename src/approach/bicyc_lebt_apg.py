@@ -179,14 +179,15 @@ class Appr(LEBTAppr, APGAppr):
             from approach.glia61.config import candidate_h6_config
             self._h6_cfg = candidate_h6_config(_variant)
             self._h6_hooks = H6InvariantHooks(self._h6_cfg)
-        self._h6ps_bank = None
+        self._h6ps_bank_v2 = None
         self._h6ps_current_val_loader = None
         self._h6ps_identity = None
         if bool(getattr(self._h6_cfg, "use_plasticity_sidecar", False)):
             from .h6_plasticity_sidecar import SidecarBank
             _rd = str(os.environ.get("GLIA_FSCCL61_RUN_DIR", "") or "")
             _seed = int(os.environ.get("GLIA_H6_RUN_SEED", "0") or 0)
-            self._h6ps_bank = SidecarBank(_rd, run_seed=_seed, device=self.device)
+            self._h6ps_bank_v2 = SidecarBank(_rd, run_seed=_seed, device=self.device,
+                                             is_normalization=bool(self.is_normalization))
             self._h6ps_identity = self._h6ps_compute_identity()
         if _c019_variant:
             # Fail-closed evidence that the config and the runtime agree.
@@ -456,7 +457,7 @@ class Appr(LEBTAppr, APGAppr):
             self._h6ps_current_val_loader = None
 
     def _h6ps_train_task_sidecar(self, t, trn_loader):
-        bank = self._h6ps_bank
+        bank = self._h6ps_bank_v2
         val_loader = self._h6ps_current_val_loader
         if val_loader is None:
             raise RuntimeError("H6-PS requires current-task val_loader for margin calibration")
@@ -472,8 +473,11 @@ class Appr(LEBTAppr, APGAppr):
             if sc.parameter_count() > 400000:
                 raise RuntimeError("sidecar parameter cap exceeded")
             bank.add_sidecar(sc)
-            bank.recalibrate(self.means, self.covs_inverted, self.class_ca_states,
-                             int(self.means.shape[0]))
+            bank.recalibrate_official(self.means, self.covs_inverted,
+                                      int(self.means.shape[0]), task_index=int(t),
+                                      covs=getattr(self, "covs", None),
+                                      covs_raw=getattr(self, "covs_raw", None),
+                                      task_offset=getattr(self, "task_offset", None))
             bank.save(**(self._h6ps_identity or self._h6ps_compute_identity()),
                       extra={"task": int(t), "class_ids": class_ids})
         except Exception as exc:
@@ -484,7 +488,7 @@ class Appr(LEBTAppr, APGAppr):
 
     def post_train_process(self, t, trn_loader):
         super().post_train_process(t, trn_loader)
-        if getattr(self, "_h6ps_bank", None) is not None:
+        if getattr(self, "_h6ps_bank_v2", None) is not None:
             self._h6ps_train_task_sidecar(t, trn_loader)
         # ---- C074 TTFC: per-stage two-view readout telemetry ----------------
         # Emit the query-side flip displacement and the fraction of eval

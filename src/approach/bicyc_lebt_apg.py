@@ -450,10 +450,22 @@ class Appr(LEBTAppr, APGAppr):
     def train(self, t, trn_loader, val_loader, all_val_loader=None):
         """Narrow wrapper exposing the current-task val_loader to post_train_process."""
         self._h6ps_current_val_loader = val_loader
+        self._h6ps_diag_eval_counter = 0
         try:
             return super().train(t, trn_loader, val_loader, all_val_loader=all_val_loader)
         finally:
             self._h6ps_current_val_loader = None
+
+    def eval(self, t, val_loader):
+        """Read-only diagnostic split/call labeling; never alters eval return value."""
+        _bank = getattr(self, "_h6ps_bank", None)
+        if _bank is not None and getattr(_bank, "diag_root", None):
+            _idx = int(getattr(self, "_h6ps_diag_eval_counter", 0))
+            self._h6ps_diag_eval_counter = _idx + 1
+            self._h6ps_diag_call_idx = _idx
+            # main_incremental calls eval(u, train_copy) then eval(u, test) for u=0..t
+            self._h6ps_diag_split = "train" if (_idx % 2 == 0) else "test"
+        return super().eval(t, val_loader)
 
     def _h6ps_train_task_sidecar(self, t, trn_loader):
         bank = self._h6ps_bank
@@ -473,7 +485,10 @@ class Appr(LEBTAppr, APGAppr):
                 raise RuntimeError("sidecar parameter cap exceeded")
             bank.add_sidecar(sc)
             bank.recalibrate(self.means, self.covs_inverted, self.class_ca_states,
-                             int(self.means.shape[0]))
+                             int(self.means.shape[0]),
+                             task_index=int(t), covs=getattr(self, "covs", None),
+                             covs_raw=getattr(self, "covs_raw", None),
+                             task_offset=getattr(self, "task_offset", None))
             bank.save(**(self._h6ps_identity or self._h6ps_compute_identity()),
                       extra={"task": int(t), "class_ids": class_ids})
         except Exception as exc:

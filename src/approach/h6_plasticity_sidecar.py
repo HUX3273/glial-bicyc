@@ -238,10 +238,12 @@ class TaskSidecar:
                              and math.isfinite(b) and math.isfinite(q)
                              and q > b + EPS)
 
-    def residual(self, images: torch.Tensor, device: torch.device) -> torch.Tensor:
+    def residual(self, images: torch.Tensor, device: torch.device,
+                 return_diag: bool = False) -> torch.Tensor:
         """Returns (B, n_local) residual in [0,1]; zero for invalid classes."""
         if self.prototypes is None or not self.valid.any():
-            return torch.zeros((images.shape[0], len(self.class_ids)), device=device)
+            z = torch.zeros((images.shape[0], len(self.class_ids)), device=device)
+            return (z, z.clone()) if return_diag else z
         self.encoder.eval()
         with torch.no_grad():
             h = self.encoder(images.to(device, non_blocking=True)).cpu()
@@ -249,7 +251,8 @@ class TaskSidecar:
             b = self.b.unsqueeze(0); q = self.q.unsqueeze(0)
             r = ((m - b) / (q - b + EPS)).clamp(0.0, 1.0)
             r = r * self.valid.float().unsqueeze(0)
-        return r.to(device)
+        r = r.to(device)
+        return (r, m) if return_diag else r
 
     def freeze(self):
         self.frozen = True
@@ -297,6 +300,12 @@ class SidecarBank:
         self.sidecars: List[TaskSidecar] = []
         self.gate_state: Dict[frozenset, Dict] = {}
         os.makedirs(self.out_dir, exist_ok=True)
+        # Read-only diagnostics (default off; enabled only by GLIA_H6PS_DIAG=1)
+        from . import h6_ps_diagnostics as _diag
+        self.diag_root = _diag.diag_dir()
+        self.diag_capture = None
+        if self.diag_root:
+            os.makedirs(self.diag_root, exist_ok=True)
 
     @staticmethod
     def _key(class_ids: Sequence[int]) -> frozenset:
@@ -311,7 +320,10 @@ class SidecarBank:
         self.sidecars.append(sidecar)
 
     def recalibrate(self, means: torch.Tensor, covs_inverted: torch.Tensor,
-                    ca_states: torch.Tensor, seen_classes: int):
+                    ca_states: torch.Tensor, seen_classes: int,
+                    task_index: int = -1, covs: Optional[torch.Tensor] = None,
+                    covs_raw: Optional[torch.Tensor] = None,
+                    task_offset: Optional[Sequence[int]] = None):
         """Recompute H6-Gaussian gate thresholds and A_t only; never sidecar weights."""
         mu = means.detach().float().cpu()
         P = covs_inverted.detach().float().cpu()
@@ -358,11 +370,21 @@ class SidecarBank:
                 "null_false_open_frac": float((null_all > (alpha if math.isfinite(alpha) else 0.0)).float().mean().item()),
                 "owned_open_frac": float((owned_all >= (gamma if math.isfinite(gamma) else 1.0)).float().mean().item()),
             }
+        if self.diag_root:
+            from . import h6_ps_diagnostics as _diag
+            for idx, sc in enumerate(self.sidecars):
+                _diag.capture_gaussian_boundary(
+                    self.diag_root, task_index=task_index, sidecar_index=idx,
+                    sidecar_class_ids=sc.class_ids, run_seed=self.run_seed,
+                    means=mu, covs_inverted=P, ca_states=ca, seen_classes=n,
+                    gate_state=self.gate_state[self._key(sc.class_ids)],
+                    covs=covs, covs_raw=covs_raw, task_offset=task_offset)
 
     def residual(self, images: torch.Tensor, h6_z: torch.Tensor,
                  dist: torch.Tensor, gate: torch.Tensor,
                  means: torch.Tensor, covs_inverted: torch.Tensor,
-                 ca_states: torch.Tensor, seen_classes: int) -> torch.Tensor:
+                 ca_states: torch.Tensor, seen_classes: int,
+                 diag_capture: Optional[Dict] = None) -> torch.Tensor:
         """No task-ID argument. Runs every sidecar on every query."""
         B = images.shape[0]
         n = int(seen_classes)
@@ -375,15 +397,29 @@ class SidecarBank:
                 continue
             owned = set(sidecar.class_ids)
             non_owned = [j for j in range(n) if j not in owned]
+            u = None
             if non_owned:
                 u = (dist * ca_m)[:, non_owned].min(dim=1).values
                 g = ((u - gs["alpha"]) / (gs["gamma"] - gs["alpha"] + EPS)).clamp(0.0, 1.0)
             else:
                 g = torch.ones(B, device=dist.device, dtype=dist.dtype)
-            r = sidecar.residual(images, dist.device)  # (B, n_local)
+            _diag_ret = diag_capture is not None
+            _r_out = sidecar.residual(images, dist.device, return_diag=_diag_ret)
+            r, margin_rec = _r_out if _diag_ret else (_r_out, None)
             if r.shape[1] != len(sidecar.class_ids):
                 continue
             delta = self.lambda_ps * float(gs["A"]) * g.unsqueeze(1) * r
+            if diag_capture is not None:
+                diag_capture["sidecars"].append({
+                    "class_ids": list(sidecar.class_ids),
+                    "alpha": float(gs["alpha"]), "gamma": float(gs["gamma"]),
+                    "A": float(gs["A"]), "lambda_ps": float(self.lambda_ps),
+                    "u": u.detach().float().cpu().clone() if u is not None else None,
+                    "g": g.detach().float().cpu().clone(),
+                    "r": r.detach().float().cpu().clone(),
+                    "margin": margin_rec.clone() if margin_rec is not None else None,
+                    "delta": delta.detach().float().cpu().clone(),
+                })
             for k, cid in enumerate(sidecar.class_ids):
                 if 0 <= cid < n:
                     out[:, cid] += delta[:, k]

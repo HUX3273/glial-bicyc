@@ -1747,6 +1747,14 @@ class Appr(OfficialAppr):
         taw_acc = _AccND("multiclass", num_classes=self.classes_in_tasks[t])
         offset = self.task_offset[t]
         n = self.means.shape[0]
+        _bank = getattr(self, "_h6ps_bank", None)
+        _diag = None
+        if _bank is not None and getattr(_bank, "diag_root", None):
+            from . import h6_ps_diagnostics as _h6psdiag
+            _diag = _h6psdiag.EvalCapture(
+                call_idx=int(getattr(self, "_h6ps_diag_call_idx", 0)),
+                t=t, split=str(getattr(self, "_h6ps_diag_split", "unknown")),
+                n_seen=int(n))
         for images, target in val_loader:
             images = images.to(self.device, non_blocking=True)
             features = self.model(images)
@@ -1757,6 +1765,7 @@ class Appr(OfficialAppr):
             beta = float(__import__('os').environ.get("GLIA_ASG_PROT", 0.08))
             gate = ca_protect_gate(dist, self.class_ca_states[:n], beta)
             logits = -(dist * gate)
+            _raw_logits_diag = logits.detach().cpu().clone() if _diag is not None else None
             # Hybrid readout (eval-only): the official BiCyC normalized
             # Mahalanobis is markedly better on the earliest classes, while
             # raw+Ca is better on later classes.  Blend per class so the
@@ -1779,13 +1788,23 @@ class Appr(OfficialAppr):
             # H6-PS: bounded residual on the deployed raw-gate logits, after any
             # hybrid adjustment and before both argmax operations; no task ID.
             _bank = getattr(self, "_h6ps_bank", None)
+            _hyb_logits_diag = logits.detach().cpu().clone() if _diag is not None else None
+            _diag_cap = {"sidecars": []} if _diag is not None else None
             if _bank is not None:
                 _delta = _bank.residual(images, features, dist, gate,
                                         self.means, self.covs_inverted,
-                                        self.class_ca_states, n)
+                                        self.class_ca_states, n,
+                                        diag_capture=_diag_cap)
                 logits = logits + _delta
             tag_preds = torch.argmax(logits, dim=1)
             taw_preds = torch.argmax(logits[:, offset:offset + self.classes_in_tasks[t]], dim=1) + offset
+            if _diag is not None:
+                _diag.add_batch(_raw_logits_diag, _hyb_logits_diag, logits,
+                                dist, gate, target,
+                                torch.argmax(_raw_logits_diag, dim=1), tag_preds,
+                                _diag_cap["sidecars"], _diag.sidecar_records)
             tag_acc.update(tag_preds.cpu(), target)
             taw_acc.update(taw_preds.cpu(), target)
+        if _diag is not None:
+            _diag.save(_bank.diag_root)
         return 0, float(taw_acc.compute()), float(tag_acc.compute())

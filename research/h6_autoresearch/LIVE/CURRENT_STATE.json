@@ -7,9 +7,9 @@
   "stop_requested": false,
   "updated_at": null
  },
- "candidate_code_sha": null,
- "candidate_direction": "lebt_basis_geometry",
- "candidate_hypothesis": "[direction D] Discriminative LEBT routing-basis dynamics (C003 class-centre basis stability/rank/rotation)",
+ "candidate_code_sha": "85d748baf73fea079d183dca6af7524904ec3354",
+ "candidate_direction": "autonomous (task direction D hint non-binding): boundary-transport / training-ob",
+ "candidate_hypothesis": "The residual 200ep late-hop newborn acquisition deficit of the C122/C131 lineage (P3 coverage 12-13/20, all six mean deltas positive; newborn diagonal delta growing from -0.8 at t5 to -20.6 at t19) is carried by the spectral gate P_A of the boundary transport map A_g = x + (A(x)-x) P_A. With the distiller gate opened after mastery (C131 MGO, mgo_open_frac 0.91-0.92, mgo_m_mean 0.837) the backbone is freed and the per-boundary frame drift must be absorbed by A_g, but at late hops the old-memory energy profile in the new basis flattens (C074 200ep P3 s0 D-C_slow whitens: P_A trace 40.0 -> 38.7 of 64, M_A_mean 0.625 -> 0.605, i.e. a near-uniform uniform ~0.60 residual damping) exactly when the transport has to track the largest motion. A damped residual cannot represent the pair map, so the transported old-class Gaussians lag and the post-birth recovery of late newborn classes (+5..+11 pp one boundary after birth in the 200ep matrices, the coverage-relevant channel for P3 t11..t18) is capped. Opening the gate itself after CE mastery, P_A^(m) = (1-m) P_A + m I with m(D) = clamp((D-10)/20,0,1)^2 and D the task's mastery-integrated CE epochs, restores the official free-MLP boundary adapter at m=1 and is an exact no-op while D <= 10 (10ep).",
  "cells": {
   "10ep": {
    "P0_s0": {
@@ -20,9 +20,9 @@
     "protocol": "P0",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T07:16:27Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-02T13:56:58Z"
    },
    "P3_s0": {
     "attempt": 1,
@@ -32,108 +32,59 @@
     "protocol": "P3",
     "seed": 0,
     "stage": "10ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T07:16:27Z"
-   }
-  },
-  "200ep": {
-   "P0_s0": {
-    "attempt": 1,
-    "cell_id": "P0_s0",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T13:10:14Z"
-   },
-   "P0_s1": {
-    "attempt": 1,
-    "cell_id": "P0_s1",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P0",
-    "seed": 1,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T13:10:14Z"
-   },
-   "P3_s0": {
-    "attempt": 1,
-    "cell_id": "P3_s0",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T13:10:14Z"
-   },
-   "P3_s1": {
-    "attempt": 1,
-    "cell_id": "P3_s1",
-    "epochs": 200,
-    "error": null,
-    "protocol": "P3",
-    "seed": 1,
-    "stage": "200ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T13:10:14Z"
-   }
-  },
-  "30ep": {
-   "P0_s0": {
-    "attempt": 1,
-    "cell_id": "P0_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P0",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T09:19:34Z"
-   },
-   "P3_s0": {
-    "attempt": 1,
-    "cell_id": "P3_s0",
-    "epochs": 30,
-    "error": null,
-    "protocol": "P3",
-    "seed": 0,
-    "stage": "30ep",
-    "state": "ARCHIVED",
-    "trial_sha": "3bd0838a4602f2e61729b3f0d49fc40e2821ad29",
-    "updated_utc": "2027-01-02T09:19:34Z"
+    "state": "RUNNING",
+    "trial_sha": null,
+    "updated_utc": "2027-01-02T13:56:58Z"
    }
   }
  },
- "completed_cells": 2,
+ "completed_cells": 0,
  "controller_error": null,
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "controller_status": "IMPLEMENTING_CANDIDATE",
+ "controller_status": "RUNNING_10EP",
  "current_candidate": "C145",
- "current_cell_status": "ARCHIVED",
+ "current_cell_status": "RUNNING",
  "current_error": null,
- "current_protocol": "P3",
+ "current_protocol": "P0",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-02T13:54:50Z",
+ "heartbeat_utc": "2027-01-02T13:57:50Z",
  "lanes": {
   "A": {
-   "cells": {},
+   "cells": {
+    "10ep": {
+     "P0_s0": {
+      "attempt": 1,
+      "cell_id": "P0_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P0",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-02T13:56:58Z"
+     },
+     "P3_s0": {
+      "attempt": 1,
+      "cell_id": "P3_s0",
+      "epochs": 10,
+      "error": null,
+      "protocol": "P3",
+      "seed": 0,
+      "stage": "10ep",
+      "state": "RUNNING",
+      "trial_sha": null,
+      "updated_utc": "2027-01-02T13:56:58Z"
+     }
+    }
+   },
    "completed_cells": 0,
    "current_candidate": "C145",
-   "current_cell_status": null,
-   "current_protocol": null,
-   "current_seed": null,
+   "current_cell_status": "RUNNING",
+   "current_protocol": "P0",
+   "current_seed": 0,
    "current_stage": "10ep",
    "enabled": true,
    "error": null,
@@ -141,7 +92,7 @@
    "lane_id": "A",
    "last_stage_gate": null,
    "pending_postmortem": null,
-   "state": "IMPLEMENTING",
+   "state": "10EP",
    "total_cells": 2
   },
   "B": {
@@ -191,9 +142,9 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-02T13:55:18Z",
+ "last_updated_utc": "2027-01-02T13:57:53Z",
  "last_verified_evidence_commit": "689591f14b95dc775659f03e4ebb1ab97af4679b",
- "last_verified_live_commit": "fc7b0ca24da9024104ad8fbca58d2d40fdd89b07",
+ "last_verified_live_commit": "de299a36d32775dc725b615d9aca59b1eb1879e0",
  "last_verified_sync_commit": "689591f14b95dc775659f03e4ebb1ab97af4679b",
  "live_sync_error": null,
  "live_sync_pending": false,
@@ -204,8 +155,8 @@
  "predecessor_run_id": "74a9e1687f254cbb85a7790b6da3fc75",
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
- "snapshot_event_seq": 23162,
- "snapshot_seq": 6200,
+ "snapshot_event_seq": 23172,
+ "snapshot_seq": 6201,
  "stage_seed_policy": {
   "10ep": [
    0

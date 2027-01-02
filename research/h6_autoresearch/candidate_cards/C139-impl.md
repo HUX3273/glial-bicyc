@@ -8,7 +8,7 @@
 - research_branch: `brain/C139-PVQ-BATR`
 - implementation_branch: `ar/C139-BATR-10ep` (the old `ar/C139-10ep` name is occupied by a different C139-EBPC candidate parented on C120; never reuse it)
 - candidate_code_sha: pending remote identity verification; user reports 30ep execution, but the corresponding BATR evidence branch is not yet visible in the GitHub branch list
-- candidate_config: `H6-AR-C139-BATR`
+- candidate_config: `H6-AR-C139-BATR` (Brain research alias; production Controller numeric candidate ID must be newly allocated, not `C139`)
 - new_module: `src/approach/h6_c139_batr.py`
 - research_design: `research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md`
 - executor_taskbook: `research/h6_autoresearch/C139_BATR_EXECUTOR_TASKBOOK.md`

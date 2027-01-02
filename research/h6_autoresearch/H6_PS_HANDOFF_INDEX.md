@@ -1,7 +1,7 @@
 # H6-PS Executor → Brain 交接索引（2027-01-02）
 
 **交接分支**：`evidence/H6-PS-GATE-FORENSICS`（基于 Brain `brain/h6-plasticity-sidecar-design` @ `e12afe6f`，与 `H6_PS_DESIGN.md` / `H6_PS_EXECUTOR_TASKBOOK.md` 同目录）
-**代码分支**：`executor/h6-ps-v1`（v1 实现 @ `7abd37fb`）、`executor/h6-ps-diag`（严格等价诊断采集 @ `e860b084`）
+**代码分支**：`executor/h6-ps-v1`（v1 实现 @ `7abd37fb`）、`executor/h6-ps-diag`（严格等价诊断采集 @ `e860b084`）、`executor/h6-ps-v2`（官方 L2 读出架构修正 @ `800065b1`）
 
 ## 核心裁决摘要（请 Brain 优先阅读）
 
@@ -14,6 +14,7 @@
 
 | 文件 | 内容 |
 |---|---|
+| `research/h6_autoresearch/H6_PS_V2_STAGE0_REPORT.md` | **v2 CPU Stage 0 认证**：官方 `bicyc.Appr.eval` 注入、13 组测试 27/27 OK、类别级门控、无 GPU |
 | `research/h6_autoresearch/H6_PS_EVAL_PATH_AUDIT.md` | **最新核心审计**：正式 eval 路径根因、ACT_PROBE 实证、对前份报告 §2 的更正、30ep 停止裁决 |
 | `research/h6_autoresearch/H6_PS_GATE_FORENSICS_FULL.md` | **完整取证报告**：严格等价性证明、证据 A 全量统计、证据 B UNAVAILABLE 声明、A/B/C/D 归类（已更正 §2/§5） |
 | `research/h6_autoresearch/H6_PS_GATE_FORENSICS.md` | 早期离线取证报告（缺逐类快照版本，保留作历史对照） |

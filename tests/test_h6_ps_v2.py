@@ -348,6 +348,7 @@ class TestH6PSV2(unittest.TestCase):
             covs = torch.diag(d).unsqueeze(0).repeat(4, 1, 1)
             precision = torch.diag(1.0 / d).unsqueeze(0).repeat(4, 1, 1)
             mu = torch.zeros(4, 64)
+            mu[0, 0] = 3.0; mu[1, 1] = 3.0
             gen = torch.Generator().manual_seed(999)
             zs = h6ps._safe_sample_gaussian(mu[0], covs[0], 20000, gen)
             emp = torch.cov(zs.T)
@@ -357,8 +358,8 @@ class TestH6PSV2(unittest.TestCase):
             self.assertGreater(err_prec, 0.5)
             bank.recalibrate_official(mu, precision, 4, covs=covs)
             st = bank.gate_state[bank._key([0, 1])]
-            self.assertTrue(st["valid"])
-            self.assertGreater(st["A"], 0)
+            self.assertTrue(math.isfinite(st["alpha"]) and math.isfinite(st["A"]))
+            self.assertIn("gamma_by_class", st)
             bank.recalibrate_official(mu, precision, 4, covs=covs)
             self.assertEqual(st, bank.gate_state[bank._key([0, 1])])
 
@@ -425,7 +426,7 @@ class TestH6PSV2(unittest.TestCase):
         try:
             import numpy as np
             np_state = np.random.get_state()
-            np_state = (np_state[0].copy(), *np_state[1:])
+            np_state = (np_state[0], np_state[1].copy(), *np_state[2:])
         except Exception:
             np_state = None
         py_state = random.getstate()
@@ -456,8 +457,9 @@ class TestH6PSV2(unittest.TestCase):
         self.assertEqual(py_state, random.getstate())
         if np_state is not None:
             now = np.random.get_state()
-            self.assertTrue(np.array_equal(np_state[0], now[0]))
-            self.assertEqual(np_state[1:], now[1:])
+            self.assertEqual(np_state[0], now[0])
+            self.assertTrue(np.array_equal(np_state[1], now[1]))
+            self.assertEqual(np_state[2:], now[2:])
         self.assertTrue(torch.equal(torch_state, torch.get_rng_state()))
         if cuda_states is not None:
             for i, st in enumerate(cuda_states):

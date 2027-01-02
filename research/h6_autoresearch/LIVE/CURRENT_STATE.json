@@ -65,17 +65,17 @@
   }
  },
  "completed_cells": 2,
- "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6923778b30bf1d92b0a0046372d7941bc0b4dcc:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
+ "controller_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 39818d911bbde9ea203c655a0cbd49628117936f:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
  "controller_run_id": "d95ae0eff228484ea1e150ed196430de",
  "controller_status": "IMPLEMENTING_CANDIDATE",
  "current_candidate": "C143",
  "current_cell_status": "ARCHIVED",
- "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6923778b30bf1d92b0a0046372d7941bc0b4dcc:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
+ "current_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 39818d911bbde9ea203c655a0cbd49628117936f:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
  "current_protocol": "P3",
  "current_seed": 0,
  "current_stage": "10ep",
  "evidence_sync_status": "ARCHIVED",
- "heartbeat_utc": "2027-01-02T05:35:19Z",
+ "heartbeat_utc": "2027-01-02T05:37:19Z",
  "lanes": {
   "A": {
    "cells": {},
@@ -141,11 +141,11 @@
   },
   "verdict": "ALGORITHM_GATE_FAILED"
  },
- "last_updated_utc": "2027-01-02T05:35:40Z",
+ "last_updated_utc": "2027-01-02T05:37:44Z",
  "last_verified_evidence_commit": "22c7ea2a3eeac6daa6db6f23d412bb07c8cb4d4c",
  "last_verified_live_commit": "47ac33769f4ffb9f3a5ed5450ae276ec854c43e7",
  "last_verified_sync_commit": "22c7ea2a3eeac6daa6db6f23d412bb07c8cb4d4c",
- "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git e6923778b30bf1d92b0a0046372d7941bc0b4dcc:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
+ "live_sync_error": "git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 39818d911bbde9ea203c655a0cbd49628117936f:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502\nsend-pack: unexpected disconnect while reading sideband packet\nfatal: the remote end hung up unexpectedly\n",
  "live_sync_pending": true,
  "live_sync_status": "SYNC_PENDING",
  "next_planned_transition": null,
@@ -155,7 +155,7 @@
  "schema_version": 1,
  "snapshot_controller_run_id": "d95ae0eff228484ea1e150ed196430de",
  "snapshot_event_seq": 23017,
- "snapshot_seq": 6008,
+ "snapshot_seq": 6009,
  "stage_seed_policy": {
   "10ep": [
    0

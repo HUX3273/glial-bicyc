@@ -49,17 +49,21 @@ class TestH6PSIntegration(unittest.TestCase):
         torch.manual_seed(4)
         obj = _stub_appr(n_classes=4, bank=None)
         loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
-        image_batch, target_batch = next(iter(loader))
+        preds, tgts = [], []
         with torch.no_grad():
-            feat = obj.model(image_batch)
-            diff = feat.unsqueeze(1) - obj.means.unsqueeze(0)
-            res = diff.unsqueeze(2) @ obj.covs_inverted.unsqueeze(0)
-            res = res @ diff.unsqueeze(3)
-            dist = res.squeeze(2).squeeze(2).clamp_min(0)
-            gate = h6ps.ca_factor(obj.class_ca_states[:4]).unsqueeze(0)
-            expected_logits = -(dist * gate)
+            for image_batch, target_batch in loader:
+                feat = obj.model(image_batch)
+                diff = feat.unsqueeze(1) - obj.means.unsqueeze(0)
+                res = diff.unsqueeze(2) @ obj.covs_inverted.unsqueeze(0)
+                res = res @ diff.unsqueeze(3)
+                dist = res.squeeze(2).squeeze(2).clamp_min(0)
+                gate = h6ps.ca_factor(obj.class_ca_states[:4]).unsqueeze(0)
+                expected_logits = -(dist * gate)
+                preds.append(expected_logits.argmax(1))
+                tgts.append(target_batch)
+        expected_acc = float((torch.cat(preds) == torch.cat(tgts)).float().mean())
         _, taw, tag = bicyc_lebt.Appr._evaluate_raw_gate(obj, 0, loader)
-        self.assertEqual(float(tag), float((expected_logits.argmax(1) == target_batch).float().mean()))
+        self.assertAlmostEqual(float(tag), expected_acc, places=6)
         self.assertEqual(float(taw), float(tag))
         self.assertFalse(H6InvariantConfig().use_plasticity_sidecar)
         # flag off must not create bank or files
@@ -79,29 +83,31 @@ class TestH6PSIntegration(unittest.TestCase):
                 "alpha": -100.0, "gamma": 0.0, "A": 2.0, "valid": True, "reason": None}
             obj = _stub_appr(n_classes=4, bank=bank)
             loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
-            image_batch, target_batch = next(iter(loader))
+            preds, tgts, deltas = [], [], []
             with torch.no_grad():
-                feat = obj.model(image_batch)
-                diff = feat.unsqueeze(1) - obj.means.unsqueeze(0)
-                res = diff.unsqueeze(2) @ obj.covs_inverted.unsqueeze(0)
-                res = res @ diff.unsqueeze(3)
-                dist = res.squeeze(2).squeeze(2).clamp_min(0)
-                gate = h6ps.ca_factor(obj.class_ca_states[:4]).unsqueeze(0)
-                raw_logits = -(dist * gate)
-                delta = bank.residual(image_batch, feat, dist, gate,
-                                      obj.means, obj.covs_inverted, obj.class_ca_states, 4)
-                fused = raw_logits + delta
-            # residual touches only sidecar-owned columns
-            self.assertTrue(torch.all(delta[:, 2:] == 0))
-            self.assertTrue(torch.all(delta[:, :2] >= 0))
+                for image_batch, target_batch in loader:
+                    feat = obj.model(image_batch)
+                    diff = feat.unsqueeze(1) - obj.means.unsqueeze(0)
+                    res = diff.unsqueeze(2) @ obj.covs_inverted.unsqueeze(0)
+                    res = res @ diff.unsqueeze(3)
+                    dist = res.squeeze(2).squeeze(2).clamp_min(0)
+                    gate = h6ps.ca_factor(obj.class_ca_states[:4]).unsqueeze(0)
+                    raw_logits = -(dist * gate)
+                    delta = bank.residual(image_batch, feat, dist, gate,
+                                          obj.means, obj.covs_inverted, obj.class_ca_states, 4)
+                    fused = raw_logits + delta
+                    self.assertTrue(torch.all(delta[:, 2:] == 0))
+                    self.assertTrue(torch.all(delta[:, :2] >= 0))
+                    self.assertTrue(torch.equal(fused[:, 2:], raw_logits[:, 2:]))
+                    preds.append(fused.argmax(1))
+                    tgts.append(target_batch)
+                    deltas.append(delta)
+            expected_tag = float((torch.cat(preds) == torch.cat(tgts)).float().mean())
+            expected_taw = expected_tag
             out = bicyc_lebt.Appr._evaluate_raw_gate(obj, 0, loader)
             self.assertEqual(len(out), 3)
-            expected_tag = float((fused.argmax(1) == target_batch).float().mean())
-            expected_taw = float((fused[:, :4].argmax(1) == target_batch).float().mean())
             self.assertAlmostEqual(float(out[2]), expected_tag, places=6)
             self.assertAlmostEqual(float(out[1]), expected_taw, places=6)
-            # logits are changed only by delta; old-class columns identical to raw
-            self.assertTrue(torch.equal(fused[:, 2:], raw_logits[:, 2:]))
 
     # T10 — lifecycle wrapper clears val_loader even on exception
     def test_T10_train_wrapper_lifecycle(self):

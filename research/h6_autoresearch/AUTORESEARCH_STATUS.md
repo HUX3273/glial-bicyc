@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T05:43:21Z
+Generated (snapshot): 2027-01-02T05:46:12Z
 
 ## Controller
 
@@ -13,11 +13,11 @@ Generated (snapshot): 2027-01-02T05:43:21Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-02T05:41:19Z |
+| heartbeat_utc | 2027-01-02T05:44:19Z |
 | heartbeat freshness | **FRESH** (age 2 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `504afcec061d` |
+| last_verified_live_commit (previous) | `159557a48819` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git d17680a1f841022858894ee998a8ccf6c6713451:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
 send-pack: unexpected disconnect while reading sideband packet
@@ -259,11 +259,10 @@ fatal: the remote end hung up unexpectedly
 | D0174 | 2027-01-02T03:47:51Z | C141 | 30ep | ALGORITHM_GATE_FAILED | 1 | `4015d1d45fcb` |
 | D0175 | 2027-01-02T04:49:16Z | C142 | 30ep | ALGORITHM_GATE_FAILED | 4 | `22c7ea2a3eea` |
 
-## Latest events (last 12 of 982)
+## Latest events (last 12 of 983)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 23007 | 2027-01-02T04:50:37Z | EVOLVE_TASK_QUEUED | C143 | 10ep | None | WAITING |
 | 23008 | 2027-01-02T04:51:25Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
 | 23009 | 2027-01-02T04:51:28Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
 | 23010 | 2027-01-02T05:01:08Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
@@ -275,6 +274,7 @@ fatal: the remote end hung up unexpectedly
 | 23016 | 2027-01-02T05:33:00Z | LIVE_SYNC_PENDING | C143 | 10ep | None | SYNC_PENDING |
 | 23017 | 2027-01-02T05:33:57Z | EVOLVE_TASK_WAITING | C143 | 10ep | None | WAITING |
 | 23018 | 2027-01-02T05:43:21Z | LIVE_SYNC_VERIFIED | C143 | 10ep | None | SYNCED |
+| 23019 | 2027-01-02T05:46:20Z | RESEARCH_MEMORY_SYNCED | C143 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

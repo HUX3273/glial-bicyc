@@ -12,7 +12,7 @@
 - C142 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=2c923832515f | 因果: Writing every stored covariance in the readout's tangent-a | 干预: covs / covs_raw at class birth (create_distributions) and at e | 变化: Sigma -> Q Sigma Q + tau m m^T, Q = I - m m^T, t
 - C143 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=6f2ef976fb8d | 因果: the newborn constant handicap can be removed from the newb | 干预: newborn rows of self.covs / self.covs_raw at class birth (bicy | 变化: Sigma_c' = Q_c Sigma_c Q_c + rho_ref tau_c m_c m
 - C144 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=3bd0838a4602 | 因果: the boundary transport refit is free to increase old-proto | 干预: boundary adapter refit objective in bicyc_lebt._adapt_routed a | 变化: L_BTCD = relu(mean_{j,k} cos(A_g(mu_j), C_k^new)
-- C145 [stage10_running|-] sha=85d748baf73f | 因果: the residual late-hop newborn deficit is carried by the bo | 干预: boundary adapter gate P_A of the deployed transport map A_g in | 变化: P_A^(m) = (1-m) P_A + m I, A_g^(m)(x) = x + (A(x
+- C145 [stage30_running|10ep:STAGE_PASSED] sha=85d748baf73f | 因果: the residual late-hop newborn deficit is carried by the bo | 干预: boundary adapter gate P_A of the deployed transport map A_g in | 变化: P_A^(m) = (1-m) P_A + m I, A_g^(m)(x) = x + (A(x
 - C146 [stage10_running|-] sha=4aa0d88af1e4 | 因果: the instance anchor L_new2old splits exactly into a class- | 干预: backbone gradient of the new->old anchor L_new2old in bicyc_le | 变化: L_eff = L_within(z_new) + (1-g) L_cc(z_new) + g 
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）

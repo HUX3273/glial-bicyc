@@ -152,4 +152,4 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C143 | C120 | state-side readout-geometry calibration: cohort-referenced radial birth covarian | stage30_failed | `6f2ef976fb8d` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C143.md | `4c6e392d0cbe` |
 | C144 | C120 | boundary transport refit regularisation: competition damping of old-prototype /  | stage200_failed | `3bd0838a4602` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C144.md | `180fd2c33060` |
 | C145 | C120 | autonomous (task direction D hint non-binding): boundary-transport / training-ob | stage30_running | `85d748baf73f` | STAGE_PASSED | - | - | knowledge_archive/C145.md | `c387c30b5468` |
-| C146 | C120 | autonomous (task direction D hint non-binding): boundary-transport / training-ob | stage10_running | `4aa0d88af1e4` | - | - | - | knowledge_archive/C146.md | `-` |
+| C146 | C120 | autonomous (task direction D hint non-binding): boundary-transport / training-ob | stage30_running | `4aa0d88af1e4` | STAGE_PASSED | - | - | knowledge_archive/C146.md | `3b10caf6ba72` |

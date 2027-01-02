@@ -362,6 +362,7 @@ class SidecarBank:
         n = min(int(seen_classes), mu.shape[0])
         mu, P = mu[:n], P[:n]
         spectrum = covariance_telemetry(covs, covs_raw) if covs is not None else None
+        finite_state = bool(torch.isfinite(mu).all().item() and torch.isfinite(P).all().item())
         for sidecar in self.sidecars:
             owned = set(int(c) for c in sidecar.class_ids)
             non_owned = [j for j in range(n) if j not in owned]
@@ -375,6 +376,17 @@ class SidecarBank:
                     "task_index": int(task_index), "seen_classes": int(n),
                 }
                 continue
+            if not finite_state or (spectrum is not None and not spectrum["spd"]):
+                self.gate_state[key] = {
+                    "schema_version": SCHEMA_VERSION, "alpha": 0.0,
+                    "gamma_by_class": {str(c): 1.0 for c in sorted(owned)},
+                    "valid_by_class": {str(c): False for c in sorted(owned)},
+                    "A": 0.0, "valid": False,
+                    "reason": "non_finite_or_non_spd_official_state",
+                    "task_index": int(task_index), "seen_classes": int(n),
+                    "covariance_telemetry": spectrum,
+                }
+                continue
             gen = torch.Generator().manual_seed(
                 self.run_seed ^ (len(self.sidecars) * 1000003) ^ (min(owned) + 1) * 9176)
             null_u = []
@@ -382,20 +394,32 @@ class SidecarBank:
             spread = []
             null_dist_q = []
             owned_dist_q = []
-            for j in range(n):
-                zs = _safe_sample_gaussian(mu[j], P[j], N_DRAWS_PER_CLASS, gen)
-                dist = official_distance(zs, mu, P, self.is_normalization)
-                u = dist[:, non_owned].min(dim=1).values
-                if j in non_owned:
-                    null_u.append(u)
-                    null_dist_q.append(_quantile(dist[:, j], 0.99))
-                elif j in owned_u_by_class:
-                    owned_u_by_class[j].append(u)
-                    owned_dist_q.append(_quantile(dist[:, j], 0.50))
-                    ell_H = -dist
-                    q90 = torch.quantile(ell_H, 0.90, dim=0)
-                    q10 = torch.quantile(ell_H, 0.10, dim=0)
-                    spread.append(torch.median(q90 - q10))
+            try:
+                for j in range(n):
+                    zs = _safe_sample_gaussian(mu[j], P[j], N_DRAWS_PER_CLASS, gen)
+                    dist = official_distance(zs, mu, P, self.is_normalization)
+                    u = dist[:, non_owned].min(dim=1).values
+                    if j in non_owned:
+                        null_u.append(u)
+                        null_dist_q.append(_quantile(dist[:, j], 0.99))
+                    elif j in owned_u_by_class:
+                        owned_u_by_class[j].append(u)
+                        owned_dist_q.append(_quantile(dist[:, j], 0.50))
+                        ell_H = -dist
+                        q90 = torch.quantile(ell_H, 0.90, dim=0)
+                        q10 = torch.quantile(ell_H, 0.10, dim=0)
+                        spread.append(torch.median(q90 - q10))
+            except Exception as exc:
+                self.gate_state[key] = {
+                    "schema_version": SCHEMA_VERSION, "alpha": 0.0,
+                    "gamma_by_class": {str(c): 1.0 for c in sorted(owned)},
+                    "valid_by_class": {str(c): False for c in sorted(owned)},
+                    "A": 0.0, "valid": False,
+                    "reason": "official_calibration_factorization_failed:" + repr(exc),
+                    "task_index": int(task_index), "seen_classes": int(n),
+                    "covariance_telemetry": spectrum,
+                }
+                continue
             null_all = torch.cat(null_u) if null_u else torch.empty(0)
             alpha = _quantile(null_all, 0.99)
             A = float(torch.stack(spread).median().item()) if spread else float('nan')

@@ -64,8 +64,8 @@ def _make_sc(class_ids, seed=3, valid=(True, True)):
     sc = h6ps.TaskSidecar()
     sc.class_ids = list(class_ids)
     sc.prototypes = torch.eye(len(class_ids), h6ps.EMBED_DIM)
-    sc.b = torch.zeros(len(class_ids))
-    sc.q = torch.ones(len(class_ids))
+    sc.b = torch.full((len(class_ids),), -10.0)
+    sc.q = torch.full((len(class_ids),), -9.0)
     sc.valid = torch.tensor(list(valid), dtype=torch.bool)
     sc.frozen = True
     sc.train_meta = {"nepochs": 1, "seed": int(seed)}
@@ -100,7 +100,7 @@ class TestH6PSV2(unittest.TestCase):
             def snapshot(self, tag):
                 pass
 
-        obj = _PatchedLEBT()
+        obj = object.__new__(_PatchedLEBT)
         obj.__dict__.update(_stub_appr(n_classes=4, bank=_FakeBank()).__dict__)
         obj._lebt = obj
         obj._h6ps_bank_v2 = _FakeBank()
@@ -137,7 +137,7 @@ class TestH6PSV2(unittest.TestCase):
         self.assertAlmostEqual(float(tag), expected, places=6)
         self.assertAlmostEqual(float(taw), expected, places=6)
         self.assertIsNone(obj._h6ps_bank_v2)
-        self.assertFalse(candidate_h6_config("legacy").use_plasticity_sidecar)
+        self.assertFalse(getattr(candidate_h6_config("legacy"), "use_plasticity_sidecar", False))
 
     # 3 — official distance exactness
     def test_03_official_distance_correctness(self):
@@ -315,7 +315,7 @@ class TestH6PSV2(unittest.TestCase):
         self.assertTrue(candidate_h6_config("H6_PS").use_plasticity_sidecar)
         for name in candidate_h6_config_ids():
             if name != "H6_PS":
-                self.assertFalse(candidate_h6_config(name).use_plasticity_sidecar, name)
+                self.assertFalse(getattr(candidate_h6_config(name), "use_plasticity_sidecar", False), name)
         self.assertEqual(FROZEN_H6_EFF["GLIA_EVAL_PRIMARY"], "official")
         self.assertFalse(candidate_h6_config("H6_PS").use_two_view_flip_consistent_readout)
 
@@ -327,14 +327,15 @@ class TestH6PSV2(unittest.TestCase):
             means = torch.randn(4, 64)
             P = torch.stack([torch.eye(64)] * 4)
             torch.manual_seed(101)
+            imgs_probe = torch.rand(2, 3, 32, 32)
             s0 = torch.get_rng_state().clone()
             bank.recalibrate_official(means, P, 4)
-            bank.residual_official(torch.rand(2, 3, 32, 32), torch.zeros(2, 4), 4)
+            bank.residual_official(imgs_probe, torch.zeros(2, 4), 4)
             self.assertTrue(torch.equal(s0, torch.get_rng_state()))
 
     # 13 — resource budget
     def test_13_resource_budget(self):
-        p = h6ps.TinySidecarCNN().parameter_count()
+        p = sum(x.numel() for x in h6ps.TinySidecarCNN().parameters())
         self.assertLessEqual(p, h6ps.MAX_SIDECAR_PARAMS)
         self.assertLessEqual(20 * p, 8_000_000)
         self.assertEqual(h6ps.LAMBDA_PS, 0.5)

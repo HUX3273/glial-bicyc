@@ -2,23 +2,28 @@
 
 <!-- CURRENT_RESEARCH_FRONTIER_BEGIN -->
 ## CURRENT_RESEARCH_FRONTIER (跨窗口科研前沿 — 每轮先读，反重复研究)
-- 状态边界: candidates=144; latest=C144; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
+- 状态边界: candidates=146; latest=C146; 机制指纹全集见快照 `mechanism_fingerprints.json` (按需脚本检索，勿全量倒入上下文)。
 - 当前核心科学问题: 用同一套 H6 内部机制与配置实现跨协议（P0/P3）与长程泛化；不是为 P0/P3 各调一套参数。
 
 ### 近期候选机制指纹与结果（按因果假设/干预机制比对，而非名称）
-- C137 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=f738b7b8a973 | 因果: the hop-growing newborn acquisition deficit is driven by t | 干预: newborn rows of self.covs at class birth (bicyc_lebt.Appr.crea | 变化: Sigma_c <- D0 ((1 - t_eff) C + t_eff I) D0 with 
-- C138 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=8e04aeb6ca03 | 因果: the readout consumes class-conditional means/covariances,  | 干预: the anchor loss L_new2old in bicyc_lebt._distill_routed (backb | 变化: L_eff = L_cc + (1-g) L_within(z_new) + g L_withi
 - C139 [stage10_failed|10ep:GUARD_FAILED] sha=b430145c172c | 因果: the train-held-out angular gap of the newborn prototype me | 干预: newborn rows of self.means written by bicyc_lebt.Appr.create_d | 变化: m*_c = normalize((1-w_c) m_tr + w_c m_val), w_c 
 - C140 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=6fee63b88c02 | 因果: the held-out pair-MSE generalisation gap of the deployed b | 干预: stopping epoch and checkpoint selection of the boundary adapte | 变化: stop and restore argmin V_e iff e+1 < E and e+1 
 - C141 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=3c5a7afd9ed2 | 因果: Removing the class constant from the ranking restores the  | 干预: self.covs_inverted (readout precision state) in bicyc_lebt_apg | 变化: P_c -> P_c / (m_c^T P_c m_c); d~_c(u) = d_c(u)/s
 - C142 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=2c923832515f | 因果: Writing every stored covariance in the readout's tangent-a | 干预: covs / covs_raw at class birth (create_distributions) and at e | 变化: Sigma -> Q Sigma Q + tau m m^T, Q = I - m m^T, t
 - C143 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=6f2ef976fb8d | 因果: the newborn constant handicap can be removed from the newb | 干预: newborn rows of self.covs / self.covs_raw at class birth (bicy | 变化: Sigma_c' = Q_c Sigma_c Q_c + rho_ref tau_c m_c m
-- C144 [stage200_running|10ep:STAGE_PASSED,30ep:STAGE_PASSED] sha=3bd0838a4602 | 因果: the boundary transport refit is free to increase old-proto | 干预: boundary adapter refit objective in bicyc_lebt._adapt_routed a | 变化: L_BTCD = relu(mean_{j,k} cos(A_g(mu_j), C_k^new)
+- C144 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=3bd0838a4602 | 因果: the boundary transport refit is free to increase old-proto | 干预: boundary adapter refit objective in bicyc_lebt._adapt_routed a | 变化: L_BTCD = relu(mean_{j,k} cos(A_g(mu_j), C_k^new)
+- C145 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C146 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
 - [C142] C142 TRI: 'writing every stored covariance in the tangent-at-mean frame (Sigma -> Q Sigma Q + tau m m^T, radial ratio 1) preserves
 - [C142] C141 PRN: 'removing the query-independent class constant s_c from the ranking (P_c -> P_c / s_c) is a safe readout fix for the new
 - [C142] Do not re-submit C142 TRI (tangent-radial covariance isotropy at every write) or C141 PRN (P_c -> P_c / s_c) unchanged as 200ep co
+- [C142] Do not remove or flatten the aged cohort's radial covariance tolerance (s_c < 1) as a readout 'bias' fix without preserving the ag
+
+### 未解决问题与新假设线索（下一轮输入，非方向指令）
+- [C142] Does equalising the cohort readout class constant from the newborn side only (C143 CRB) lift the late-hop newborn diagonal without
+- [C142] Does the boundary transport refit actually increase old-prototype / new-class alignment beyond the old model's own alignment (btcd
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

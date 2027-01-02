@@ -151,3 +151,5 @@ immutable raw evidence lives on `autoresearch-evidence`.
 | C142 | C120 | state-geometry correction (tangent-radial covariance isotropy at write time) | stage30_failed | `2c923832515f` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C142.md | `0fd880b56088` |
 | C143 | C120 | state-side readout-geometry calibration: cohort-referenced radial birth covarian | stage30_failed | `6f2ef976fb8d` | STAGE_PASSED | ALGORITHM_GATE_FAILED | - | knowledge_archive/C143.md | `4c6e392d0cbe` |
 | C144 | C120 | boundary transport refit regularisation: competition damping of old-prototype /  | stage200_failed | `3bd0838a4602` | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | knowledge_archive/C144.md | `180fd2c33060` |
+| C145 | C120 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |
+| C146 | C120 | lebt_basis_geometry | agent_waiting | `-` | - | - | - | - | `-` |

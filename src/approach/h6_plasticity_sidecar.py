@@ -301,10 +301,12 @@ class SidecarBank:
         self.gate_state: Dict[frozenset, Dict] = {}
         os.makedirs(self.out_dir, exist_ok=True)
         # Read-only diagnostics (default off; enabled only by GLIA_H6PS_DIAG=1)
-        from . import h6_ps_diagnostics as _diag
-        self.diag_root = _diag.diag_dir()
+        self.diag_root = (str(os.environ.get("GLIA_H6PS_DIAG_DIR", "") or "").strip()
+                          if str(os.environ.get("GLIA_H6PS_DIAG", "0") or "0").strip() == "1"
+                          else None)
         self.diag_capture = None
         if self.diag_root:
+            from . import h6_ps_diagnostics as _diag
             os.makedirs(self.diag_root, exist_ok=True)
 
     @staticmethod

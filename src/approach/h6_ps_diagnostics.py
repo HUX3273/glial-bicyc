@@ -68,7 +68,7 @@ def _auc(x_pos: torch.Tensor, x_neg: torch.Tensor) -> float:
         return float("nan")
     # exact rank-statistic AUC without sorting ties away
     both = torch.cat([p, n])
-    order = torch.argsort(both, stable=True)
+    order = torch.argsort(both)
     sorted_v = both[order]
     ranks = torch.arange(1, both.numel() + 1, dtype=torch.float64)
     # average rank for tied groups

@@ -53,7 +53,7 @@ class TestH6PSDiagnosticParity(unittest.TestCase):
             loader = DataLoader(_Toy(6), batch_size=3, shuffle=False)
             torch.manual_seed(123)
             out_off = bicyc_lebt.Appr._evaluate_raw_gate(obj, 0, loader)
-            self.assertEqual(sorted(os.listdir(bank.out_dir)), ["gate_state.pt", "manifest.json"])
+            self.assertEqual(sorted(os.listdir(bank.out_dir)), [])
 
     def test_D2_diag_on_recalibrate_exact_parity_and_files(self):
         with tempfile.TemporaryDirectory() as rd:

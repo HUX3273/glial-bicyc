@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T01:18:05Z
+Generated (snapshot): 2027-01-02T01:20:22Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **IMPLEMENTING_CANDIDATE** |
-| heartbeat_utc | 2027-01-02T01:15:30Z |
-| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
+| controller_status | **RUNNING_10EP** |
+| heartbeat_utc | 2027-01-02T01:18:01Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `12b55e0b0345` |
+| last_verified_live_commit (previous) | `eeda1d9e4da4` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -28,12 +28,12 @@ Generated (snapshot): 2027-01-02T01:18:05Z
 |---|---|
 | current_candidate | **C141** |
 | parent_candidate | C120 |
-| candidate_code_sha | `-` |
-| direction / hypothesis | a_map_continuity / [direction A] Boundary-local A-map dynamics / optimizer-state continuity across task boundaries |
+| candidate_code_sha | `3c5a7afd9ed20b0c15fe736836d768a3f670f000` |
+| direction / hypothesis | readout metric normalization (prototype-referenced precision normalization) / The deployed L2-normalised Mahalanobis readout d_c(u) = (u - m_c)^T P_c (u - m_c) contains the query-independent class constant s_c = m_c^T P_c m_c. Because the |
 | current_stage | 10ep |
-| current_protocol / seed | P3 / 0 |
-| cells completed / total | **2 / 2** |
-| current_cell_status | ARCHIVED |
+| current_protocol / seed | P0 / 0 |
+| cells completed / total | **0 / 2** |
+| current_cell_status | RUNNING |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-02T00:37:21Z", "candidate": "C140", "decision_id": "D0171", "evidence_commit": "f6cac14b757efad64798c217943a6ed4010475eb", "gate_pass": false, "gate_policy": "v4_dual_channel", "stage": "200ep", "vector": {"P0.d_A_inc": 1.2056805555555528, "P0.d_A_last": 1.1950000000000038, "P0.d_F_last": 1.0199999999999978, "P3.d_A_inc": 0.5823398931434873, "P3.d_A_last": 0.11000000000000298, "P3.d_F_last": 3.51}, "verdict": "ALGORITHM_GATE_FAILED"}` |
 | evidence_sync_status | **ARCHIVED** |
@@ -43,15 +43,15 @@ Generated (snapshot): 2027-01-02T01:18:05Z
 
 | lane | enabled | state | current_candidate | stage | error |
 |---|---|---|---|---|---|
-| A | True | IMPLEMENTING | C141 | 10ep | - |
+| A | True | 10EP | C141 | 10ep | - |
 | B | False | IDLE | - | - | - |
 
 ### Cells (10ep)
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `6fee63b88c02` |  |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `6fee63b88c02` |  |
+| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
+| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
 
 ## Recent candidate outcomes
 
@@ -63,8 +63,8 @@ Generated (snapshot): 2027-01-02T01:18:05Z
 | C138 | training-objective side: class-conditional (centroid) anchor decomposition with  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": -1.6379365079365087, "d_A_last": -8.3949 |
 | C139 | state/readout prototype estimation: empirical-Bayes held-out bias correction of  | stage10_failed | GUARD_FAILED | - | - | 10ep compliance guard failed: mechanism_evidence |
 | C140 | boundary transport optimisation: validation-gated boundary refit early stopping  | stage200_failed | STAGE_PASSED | STAGE_PASSED | ALGORITHM_GATE_FAILED | 200ep final acceptance failed: {"P0": {"d_A_inc": 1.2056805555555528, "d_A_last": 1.195000 |
-| C141 | a_map_continuity | agent_waiting | - | - | - |  |
-| C142 | a_map_continuity | agent_waiting | - | - | - |  |
+| C141 | readout metric normalization (prototype-referenced precision normalization) | stage10_running | - | - | - |  |
+| C142 | state-geometry correction (tangent-radial covariance isotropy at write time) | stage10_running | - | - | - |  |
 
 ## Evidence archive (immutable, branch `autoresearch-evidence`)
 
@@ -249,22 +249,22 @@ Generated (snapshot): 2027-01-02T01:18:05Z
 | D0170 | 2027-01-01T21:25:51Z | C140 | 30ep | STAGE_PASSED | 5 | `e43b91528abc` |
 | D0171 | 2027-01-02T00:37:21Z | C140 | 200ep | ALGORITHM_GATE_FAILED | 6 | `f6cac14b757e` |
 
-## Latest events (last 12 of 863)
+## Latest events (last 12 of 872)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22888 | 2027-01-02T00:37:21Z | DECISION_PUBLISHED | C140 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 22889 | 2027-01-02T00:37:22Z | STATE_TRANSITION | C140 | 200ep | None | CREATING_NEXT_CANDIDATE |
-| 22890 | 2027-01-02T00:37:22Z | CANDIDATE_ARCHIVED | C140 | 200ep | None | ALGORITHM_GATE_FAILED |
-| 22891 | 2027-01-02T00:38:33Z | RESEARCH_MEMORY_SYNCED | C140 | 200ep | None | SYNCED |
-| 22892 | 2027-01-02T00:38:36Z | STATE_TRANSITION | C140 | 200ep | None | DESIGNING_CANDIDATE |
-| 22893 | 2027-01-02T00:38:37Z | STATE_TRANSITION | C140 | 200ep | None | IMPLEMENTING_CANDIDATE |
-| 22894 | 2027-01-02T00:38:37Z | CANDIDATE_CREATED | C141 | 10ep | None | created |
-| 22895 | 2027-01-02T00:38:42Z | EVOLVE_TASK_QUEUED | C141 | 10ep | None | WAITING |
-| 22896 | 2027-01-02T00:39:39Z | RESEARCH_MEMORY_SYNCED | C141 | 10ep | None | SYNCED |
 | 22897 | 2027-01-02T00:39:41Z | EVOLVE_TASK_WAITING | C141 | 10ep | None | WAITING |
 | 22898 | 2027-01-02T00:40:45Z | EVOLVE_TASK_WAITING | C141 | 10ep | None | WAITING |
 | 22899 | 2027-01-02T01:18:16Z | RESEARCH_MEMORY_SYNCED | C141 | 10ep | None | SYNCED |
+| 22900 | 2027-01-02T01:18:18Z | POSTMORTEM_RECORDED | C140 | 200ep | None | KNOWLEDGE_APPENDED |
+| 22901 | 2027-01-02T01:19:13Z | RESEARCH_MEMORY_SYNCED | C140 | 200ep | None | SYNCED |
+| 22902 | 2027-01-02T01:19:16Z | CELL_QUEUED | C141 | 10ep | P0_s0 | QUEUED |
+| 22903 | 2027-01-02T01:19:16Z | CELL_STARTED | C141 | 10ep | P0_s0 | RUNNING |
+| 22904 | 2027-01-02T01:19:16Z | CELL_QUEUED | C141 | 10ep | P3_s0 | QUEUED |
+| 22905 | 2027-01-02T01:19:16Z | CELL_STARTED | C141 | 10ep | P3_s0 | RUNNING |
+| 22906 | 2027-01-02T01:19:25Z | STATE_TRANSITION | C141 | 10ep | None | RUNNING_10EP |
+| 22907 | 2027-01-02T01:19:25Z | STAGE_STARTED | C141 | 10ep | None | RUNNING |
+| 22908 | 2027-01-02T01:20:15Z | RESEARCH_MEMORY_SYNCED | C141 | 10ep | None | SYNCED |
 
 ## Next planned transition / notes
 

@@ -30,7 +30,7 @@ class _Toy(Dataset):
 
 
 def _stub_appr(n_classes=4, bank=None, normalize=False):
-    obj = object.__new__(bicycl.Appr)
+    obj = object.__new__(bicyc.Appr)
     obj.model = nn.Sequential(nn.Flatten(), nn.Linear(3 * 32 * 32, 64))
     obj.means = torch.randn(n_classes, 64)
     obj.covs_inverted = torch.stack([torch.eye(64) * (1.0 + 0.1 * i)

@@ -13,6 +13,15 @@
 
 ## 0. Hard execution constraints
 
+## 0.0 Candidate/branch identity collision warning (added 2027-01-02)
+
+The production Controller has already allocated the numeric candidate ID `C139` to a different algorithm: **EBPC**, parented on C120 (`98630fa47059`), implementation commit `b430145c172c9826c0780b704d70de2278690436`, module `src/approach/h6_c139_ebpc.py`. The Controller's `autoresearch-live` card records that candidate as `GUARD_FAILED` at 10ep. It is not this C101-based BATR algorithm. The old implementation branch name `ar/C139-10ep` is occupied by that EBPC work and must never be reused for BATR.
+
+Treat `C139-BATR` as the Brain research alias only. The isolated implementation branch is `ar/C139-BATR-10ep`, parented exactly on C101 SHA below. **Do not submit it to the production Controller using numeric candidate ID C139.** When/if a new run is authorized, obtain a fresh unused Controller candidate ID from the live allocator after the current candidate is terminal, and record the BATR source SHA and identity manifest explicitly.
+
+The user has reported BATR 10ep and 30ep outcomes, but the claimed remote branch `evidence/C139-BATR` / HEAD prefix `067dfa18` was not present in the GitHub branch listing during this audit. Those reported metrics are therefore retained as user-reported evidence pending remote raw-bundle verification; do not substitute the unrelated EBPC C139 bundle.
+
+
 1. Create `ar/C139-BATR-10ep` directly from exact parent SHA `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`. Do not branch from C120, C137, C138, or a moving default branch.
 2. C101 PVQ remains the fixed algorithm base. Preserve its PVQ scoring, two-view query pooling, stored means/covariances, PGQ/QMC-GC state, Gaussian transport, APG operator, LEBT maps, optimizer, loss weights, and schedule.
 3. Add only the C139 BATR mechanism. Do not enable C129 MGBR, C131 MGO, C135 LCT, C136 ARPR, C137 covariance calibration, or C138 BCA.

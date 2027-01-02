@@ -48,6 +48,7 @@ from approach.h6_invariant_ops import (
 from approach.pgq_state import validate_quadrature_config
 from approach import r359_state
 from approach import h6_c074_ttfc
+from approach import h6_c141_prn
 
 
 _FUSION_TO_BASE = {
@@ -513,6 +514,40 @@ class Appr(LEBTAppr, APGAppr):
             # evaluation-only telemetry is enabled only for that loop, not for
             # the per-epoch validation calls inside train_loop.
             self._pgq_stage_eval_active = True
+        # C141 PRN: prototype-referenced precision normalization of the stored
+        # readout metric.  Applied once per task, after train_loop has written
+        # the task state and before any evaluation of that state; only
+        # ``covs_inverted`` is rescaled, every training/state-write path is
+        # untouched.  Flag off -> this block is a no-op (parent bit-identical).
+        _prn_hooks = getattr(self, "_h6_hooks", None)
+        _prn_cfg = getattr(_prn_hooks, "cfg", None) if _prn_hooks is not None else None
+        if h6_c141_prn.flag_enabled(_prn_cfg):
+            try:
+                _prn_P = getattr(self, "covs_inverted", None)
+                _prn_means = getattr(self, "means", None)
+                if _prn_P is not None and _prn_means is not None and _prn_P.shape[0] > 0:
+                    _prn_n_old = 0
+                    try:
+                        if getattr(self, "task_offset", None) is not None and int(t) < len(self.task_offset):
+                            _prn_n_old = int(self.task_offset[int(t)])
+                    except Exception:
+                        _prn_n_old = 0
+                    _prn_new, _prn_st = h6_c141_prn.prototype_referenced_precision(
+                        _prn_means, _prn_P, bool(getattr(self, "is_normalization", True)),
+                        n_old=_prn_n_old)
+                    self.covs_inverted = _prn_new
+                    self._h6_c141_prn_stats = _prn_st
+                    _prn_emit = getattr(self, "_apg_emit", None)
+                    if _prn_emit is not None:
+                        try:
+                            _prn_emit(h6_c141_prn.telemetry_record(_prn_st, task=int(t)))
+                        except Exception as _prn_e:
+                            print(f"[c141-prn] telemetry skipped: {_prn_e!r}", flush=True)
+                    print(f"[c141-prn] task {int(t)} classes={_prn_st['prn_classes']} "
+                          f"scale_mean={_prn_st['prn_scale_mean']:.4g} "
+                          f"gap={_prn_st['prn_scale_gap']:.4g}", flush=True)
+            except Exception as _prn_e:      # diagnostics must never break a run
+                print(f"[c141-prn] skipped: {_prn_e!r}", flush=True)
 
     @torch.no_grad()
     def _build_task_conditioned_basis(self, t, trn_loader):

@@ -1,0 +1,51 @@
+{
+ "scientific_hypothesis": "The late-hop newborn acquisition deficit of the H6-AR lineage at 200ep is partly produced by the boundary transport map itself: the adapter refit is fitted only on the current task's pairs, which lie inside the old-class support because the frozen old model maps new-task images into old-class regions, so the refit is free to increase the alignment between stored old prototypes and the current task's class centroids beyond the alignment the old model already had (measured old-newborn prototype cosine 0.677 vs old-old 0.593; newborn queries captured by old classes 121/250; median decision margin 0.006). Damping exactly this alignment increase in the refit objective keeps stored old prototypes out of the newborn cluster without touching the pair fit, the distiller, the state write or the readout.",
+ "mathematical_derivation": "For stored old prototypes mu_j (j=1..n_old) and current-task classes k=1..K let M_j = mu_j/||mu_j||, C_k^new = normalize(mean_{i:y_i=k} z_new_i), C_k^old = normalize(mean_{i:y_i=k} z_old_i) (both detached), P_j = normalize(A_g(mu_j)) (differentiable through A_g). Define align_new = (1/(n_old K)) sum_{j,k} P_j . C_k^new and align_old = (1/(n_old K)) sum_{j,k} M_j . C_k^old (old model's own alignment, a detached boundary constant). L_BTCD = relu(align_new - align_old) is added to the adapter refit loss with dimensionless weight 1.0. Its gradient on P_j is (1/(n_old K)) sum_k (C_k^new - (P_j . C_k^new) P_j): it penalises exactly the tangential component of the transported prototype motion that moves an old prototype toward the current task's class centroids. Targets carry no gradient (only adapter parameters receive gradient through A_g(mu_j)); degenerate batches (no class with >= 2 samples or n_old = 0) return a zero scalar; flag off is a bit-identical no-op; the average over n_old*K pairs makes the term a mild perturbation at 10ep.",
+ "mechanism_design": "Transport-refit-side one-sided self-calibrated penalty. New module src/approach/h6_c144_btcd.py (flag_enabled, old_prototype_directions, penalty, new_state, accumulate, telemetry_record). In bicyc_lebt.Appr._adapt_routed and _adapt_unrouted_quadrature: precompute unit old prototype directions before the epoch loop, add h6_c144_btcd.penalty(A_g/adapter, M_old, z_old, z_new, targets, old_means) to the adapter loss before loss.backward() in each batch, accumulate statistics and emit the h6_c144_btcd telemetry record through _apg_emit after each refit loop. Config: H6-AR entry gains use_c144_transport_competition_damping=True; H6InvariantConfig declares the field; env kill-switch GLIA_H6_C144_BTCD=0. No change to the training loss, distiller gate, masks, state write, readout or evaluator. Development base: C131 stack (C120 + C122 AVP + C131 MGO) ported verbatim from ar/C131-10ep 32e8ad6e7 onto worktree base f891b292 (tree-identical to C120 + harness 24678f06be47 at src/approach).",
+ "predicted_effects": {
+  "P0": "10ep screen preserved (small perturbation); at 30ep/200ep the transported old prototypes stay farther from the current task's class centroids (btcd_align_new closer to btcd_align_old), the newborn diagonal delta at t7-t9 improves and d_F_last is preserved because the pair fit, distiller and readout are untouched.",
+  "P3": "At 200ep P3 the alignment-increase channel is damped at each of the 15 LEBT boundaries, reducing the late-hop newborn capture (t14-t19 diagonal -10..-23 pp) and lifting terminal coverage from [13,11]/20 toward 16/20, with btcd_hinge > 0 on the LEBT boundaries.",
+  "long_horizon": "The penalty is applied at every boundary of every task so the damping compounds with the number of hops; if transport-induced alignment increase is the binding crowding channel the late-hop newborn diagonal should improve with the number of damped boundaries; if btcd_hinge ~ 0 everywhere the mechanism is inert and the hypothesis untested."
+ },
+ "falsification_conditions": [
+  "Inert: btcd_hinge ~ 0 on every LEBT boundary (transport never increases alignment) so the hypothesis is untested.",
+  "Active hinge (btcd_hinge > 0) with no improvement of the late-hop newborn diagonal (P3 t14-t19, P0 t7-t9) over the C131 parent at 30ep/200ep.",
+  "d_F_last degrades by more than 1.0 pp at 30ep (over-damping removes needed old-class transport motion).",
+  "Any negative 10ep signed delta or 10ep coverage shortfall."
+ ],
+ "mechanism_evidence": {
+  "hypothesis": "The boundary transport refit increases the alignment between stored old prototypes and the current task's class centroids beyond the old model's own alignment, dragging old prototypes toward the newborn cluster and producing the late-hop newborn acquisition deficit; a one-sided self-calibrated hinge on this alignment increase damps the crowding at its source.",
+  "falsifier": "If btcd_hinge > 0 on the LEBT boundaries yet the late-hop newborn diagonal does not improve over the C131 parent, or if d_F_last degrades by more than 1.0 pp at 30ep, the hypothesis is falsified.",
+  "activation_counts": [
+   "btcd_active",
+   "btcd_batches",
+   "btcd_pairs",
+   "btcd_hinge"
+  ],
+  "effect_counters": {
+   "btcd_align_old": -1.0,
+   "btcd_align_new": -1.0,
+   "btcd_hinge": 1e-09
+  }
+ },
+ "knowledge_contribution": {
+  "validated_facts": [
+   "200ep state (C076 P3 s0 task 19): old-old prototype mean cosine 0.593, old-newborn 0.677, newborn queries captured by old classes 121/250, median decision margin 0.006; the last boundary transport rotates old prototypes ~46 degrees (cos(pre,mid) 0.694, relative displacement 0.795).",
+   "The boundary adapter refit objective (pair MSE + weak affine support anchor + alpha loss_ac) contains no term measuring where transported old prototypes end up relative to the current task's classes.",
+   "C122 AVP, C140 VGR, C123 OCT, C090 SNR-preserving refit and the C120/C121 closures all changed the refit optimisation/epochs/state write but none constrained old/new prototype alignment; they pass 10/30ep and fail 200ep coverage."
+  ],
+  "new_hypotheses": [
+   "The transport refit increases old-prototype / new-class alignment beyond the old model's own alignment, dragging stored old prototypes toward the newborn cohort and producing the late-hop newborn capture.",
+   "A one-sided self-calibrated hinge on that alignment increase (zero when the transport does not increase alignment) damps the crowding at its source without touching the pair fit, distiller or readout."
+  ],
+  "unresolved_questions": [
+   "Is btcd_gain > 0 on real LEBT boundaries at 10/30/200ep, and does damping it lift the late-hop newborn diagonal without over-damping retention?",
+   "Is the reference alignment measured in the old space comparable to the new-space alignment under systematic backbone drift?"
+  ],
+  "do_not_repeat": [
+   "Do not re-submit C120/C121/C122 boundary closure variants, C140 VGR or C123 OCT as coverage fixes.",
+   "Do not treat an active hinge or a 10ep pass as 200ep coverage success."
+  ]
+ },
+ "research_notes": "Candidate B (variant index 1). Development base C131 stack ported verbatim; C140 VGR not ported. Direction clue C (binding false) not followed (followed_assigned_clue=false). No manual_research requirements. Independent from C143: C144 edits the boundary transport refit objective (old/new prototype alignment), C143 edits the newborn covariance state at birth (readout class constant parity); different causal explanation, mathematical object, falsifier and code path. Attempt 2: re-implemented in the fresh worktree after attempt 1 was rejected for non-numeric effect_counters; card now declares numeric thresholds."
+}

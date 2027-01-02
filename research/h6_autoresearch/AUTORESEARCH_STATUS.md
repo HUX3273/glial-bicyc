@@ -5,19 +5,19 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T03:44:02Z
+Generated (snapshot): 2027-01-02T03:47:26Z
 
 ## Controller
 
 | field | value |
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
-| controller_status | **RUNNING_30EP** |
-| heartbeat_utc | 2027-01-02T03:42:10Z |
-| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
+| controller_status | **ARCHIVING_30EP** |
+| heartbeat_utc | 2027-01-02T03:44:41Z |
+| heartbeat freshness | **FRESH** (age 16 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNCED |
-| last_verified_live_commit (previous) | `6fc2ca5621cb` |
+| last_verified_live_commit (previous) | `744bc60e3b28` |
 | brain hold_requested / stop_requested | False / False |
 | controller_error | - |
 | current_error (lane A mirror) | - |
@@ -31,12 +31,12 @@ Generated (snapshot): 2027-01-02T03:44:02Z
 | candidate_code_sha | `3c5a7afd9ed20b0c15fe736836d768a3f670f000` |
 | direction / hypothesis | readout metric normalization (prototype-referenced precision normalization) / The deployed L2-normalised Mahalanobis readout d_c(u) = (u - m_c)^T P_c (u - m_c) contains the query-independent class constant s_c = m_c^T P_c m_c. Because the |
 | current_stage | 30ep |
-| current_protocol / seed | P0 / 0 |
-| cells completed / total | **0 / 2** |
-| current_cell_status | RUNNING |
+| current_protocol / seed | P3 / 0 |
+| cells completed / total | **2 / 2** |
+| current_cell_status | COMPLETED |
 | stage_seed_policy | `{"10ep": [0], "200ep": [0, 1], "30ep": [0]}` |
 | last_stage_gate | `{"at": "2027-01-02T02:50:19Z", "candidate": "C142", "decision_id": "D0173", "evidence_commit": "0fd880b56088d89b6d7cb90e8cf3bac68742805f", "gate_pass": true, "gate_policy": "v4_dual_channel", "stage": "10ep", "vector": {"P0.d_A_inc": 0.7358690476190475, "P0.d_A_last": 2.1199999999999974, "P0.d_F_last": -0.25, "P3.d_A_inc": 1.1419206697155566, "P3.d_A_last": 2.3599999999999994, "P3.d_F_last": -0.870000000000001}, "verdict": "STAGE_PASSED"}` |
-| evidence_sync_status | **ARCHIVED** |
+| evidence_sync_status | **GENERATING** |
 | last_verified_evidence_commit | `0fd880b56088` |
 
 ## Lanes
@@ -50,8 +50,8 @@ Generated (snapshot): 2027-01-02T03:44:02Z
 
 | cell | protocol | seed | state | attempt | trial_sha | error |
 |---|---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | RUNNING | 1 | `` |  |
-| P3_s0 | P3 | 0 | RUNNING | 1 | `` |  |
+| P0_s0 | P0 | 0 | COMPLETED | 1 | `3c5a7afd9ed2` |  |
+| P3_s0 | P3 | 0 | COMPLETED | 1 | `3c5a7afd9ed2` |  |
 
 ## Recent candidate outcomes
 
@@ -251,22 +251,22 @@ Generated (snapshot): 2027-01-02T03:44:02Z
 | D0172 | 2027-01-02T02:06:20Z | C141 | 10ep | STAGE_PASSED | 4 | `8a2a0b4cc674` |
 | D0173 | 2027-01-02T02:50:19Z | C142 | 10ep | STAGE_PASSED | 4 | `0fd880b56088` |
 
-## Latest events (last 12 of 922)
+## Latest events (last 12 of 928)
 
 | seq | utc | event | candidate | stage | cell | outcome |
 |---|---|---|---|---|---|---|
-| 22947 | 2027-01-02T02:50:19Z | GATE_EVALUATED | C142 | 10ep | None | STAGE_PASSED |
-| 22948 | 2027-01-02T02:50:19Z | DECISION_RECORDED | C142 | 10ep | None | STAGE_PASSED |
-| 22949 | 2027-01-02T02:50:19Z | GATE_PASSED | C142 | 10ep | None | STAGE_PASSED |
-| 22950 | 2027-01-02T02:50:19Z | STATE_TRANSITION | C142 | 10ep | None | ERROR_RECOVERY |
-| 22951 | 2027-01-02T02:50:19Z | STATE_TRANSITION | C142 | 10ep | None | RUNNING_30EP |
-| 22952 | 2027-01-02T02:50:19Z | CANDIDATE_PROMOTED | C142 | 10ep | None | STAGE_PASSED |
 | 22953 | 2027-01-02T02:50:20Z | CELL_QUEUED | C141 | 30ep | P0_s0 | QUEUED |
 | 22954 | 2027-01-02T02:50:20Z | CELL_STARTED | C141 | 30ep | P0_s0 | RUNNING |
 | 22955 | 2027-01-02T02:50:20Z | CELL_QUEUED | C141 | 30ep | P3_s0 | QUEUED |
 | 22956 | 2027-01-02T02:50:20Z | CELL_STARTED | C141 | 30ep | P3_s0 | RUNNING |
 | 22957 | 2027-01-02T02:50:27Z | STAGE_STARTED | C141 | 30ep | None | RUNNING |
 | 22958 | 2027-01-02T02:51:08Z | RESEARCH_MEMORY_SYNCED | C141 | 30ep | None | SYNCED |
+| 22959 | 2027-01-02T03:47:26Z | STATE_TRANSITION | C141 | 30ep | None | FINALIZING_30EP |
+| 22960 | 2027-01-02T03:47:26Z | CELL_COMPLETED | C141 | 30ep | P0_s0 | COMPLETED |
+| 22961 | 2027-01-02T03:47:26Z | CELL_COMPLETED | C141 | 30ep | P3_s0 | COMPLETED |
+| 22962 | 2027-01-02T03:47:26Z | STAGE_FINALIZED | C141 | 30ep | None | metrics_computed |
+| 22963 | 2027-01-02T03:47:26Z | STATE_TRANSITION | C141 | 30ep | None | ARCHIVING_30EP |
+| 22964 | 2027-01-02T03:47:26Z | EVIDENCE_GENERATING | C141 | 30ep | None | GENERATING |
 
 ## Next planned transition / notes
 

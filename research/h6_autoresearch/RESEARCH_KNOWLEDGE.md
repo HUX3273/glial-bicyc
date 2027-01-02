@@ -12,18 +12,16 @@
 - C142 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=2c923832515f | 因果: Writing every stored covariance in the readout's tangent-a | 干预: covs / covs_raw at class birth (create_distributions) and at e | 变化: Sigma -> Q Sigma Q + tau m m^T, Q = I - m m^T, t
 - C143 [stage30_failed|10ep:STAGE_PASSED,30ep:ALGORITHM_GATE_FAILED] sha=6f2ef976fb8d | 因果: the newborn constant handicap can be removed from the newb | 干预: newborn rows of self.covs / self.covs_raw at class birth (bicy | 变化: Sigma_c' = Q_c Sigma_c Q_c + rho_ref tau_c m_c m
 - C144 [stage200_failed|10ep:STAGE_PASSED,30ep:STAGE_PASSED,200ep:ALGORITHM_GATE_FAILED] sha=3bd0838a4602 | 因果: the boundary transport refit is free to increase old-proto | 干预: boundary adapter refit objective in bicyc_lebt._adapt_routed a | 变化: L_BTCD = relu(mean_{j,k} cos(A_g(mu_j), C_k^new)
-- C145 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
-- C146 [agent_waiting|-] sha=- | 因果: [direction D] Discriminative LEBT routing-basis dynamics ( | 干预: -
+- C145 [stage10_running|-] sha=85d748baf73f | 因果: the residual late-hop newborn deficit is carried by the bo | 干预: boundary adapter gate P_A of the deployed transport map A_g in | 变化: P_A^(m) = (1-m) P_A + m I, A_g^(m)(x) = x + (A(x
+- C146 [stage10_running|-] sha=4aa0d88af1e4 | 因果: the instance anchor L_new2old splits exactly into a class- | 干预: backbone gradient of the new->old anchor L_new2old in bicyc_le | 变化: L_eff = L_within(z_new) + (1-g) L_cc(z_new) + g 
 
 ### 近期已证伪 / 禁区边界（不满足新理论依据不得换名复活）
-- [C142] C142 TRI: 'writing every stored covariance in the tangent-at-mean frame (Sigma -> Q Sigma Q + tau m m^T, radial ratio 1) preserves
-- [C142] C141 PRN: 'removing the query-independent class constant s_c from the ranking (P_c -> P_c / s_c) is a safe readout fix for the new
-- [C142] Do not re-submit C142 TRI (tangent-radial covariance isotropy at every write) or C141 PRN (P_c -> P_c / s_c) unchanged as 200ep co
-- [C142] Do not remove or flatten the aged cohort's radial covariance tolerance (s_c < 1) as a readout 'bias' fix without preserving the ag
+- [C144] C144 BTCD premise is refuted at 200ep: the boundary refit does NOT increase old-prototype / new-class alignment (align_new 0.556 <
+- [C144] C143 CRB is refuted at 30ep: giving the newborn covariance the aged radial ratio bought acquisition (+1.881/+2.113 A_inc) at a 2:1
+- [C144] Do not re-submit C144 BTCD (the hinge was inert: btcd_gain -0.0046, hinge mean 2.8e-4) or claim the refit increases old/new alignm
+- [C144] Do not re-submit C141 PRN, C142 TRI or C143 CRB as 200ep coverage fixes: all three pass 10ep and fail 30ep with F_last -10.81/-9.8
 
 ### 未解决问题与新假设线索（下一轮输入，非方向指令）
-- [C142] Does equalising the cohort readout class constant from the newborn side only (C143 CRB) lift the late-hop newborn diagonal without
-- [C142] Does the boundary transport refit actually increase old-prototype / new-class alignment beyond the old model's own alignment (btcd
 [frontier compacted; see mechanism_fingerprints.json]
 <!-- CURRENT_RESEARCH_FRONTIER_END -->
 

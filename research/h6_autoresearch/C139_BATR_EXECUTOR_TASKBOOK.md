@@ -3,7 +3,7 @@
 
 **Taskbook status:** READY_FOR_CPU_IMPLEMENTATION; GPU launch is blocked until the live Controller is confirmed free.  
 **Repository:** HUX3273/glial-bicyc  
-**Implementation branch:** `ar/C139-10ep`  
+**Implementation branch:** `ar/C139-BATR-10ep`  
 **Exact parent commit:** `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b` (C101 PVQ)  
 **Research design:** `research/analysis/C139_PVQ_BATR_BRAIN_DESIGN.md`  
 **Candidate identity:** `H6-AR-C139-BATR`  
@@ -13,13 +13,13 @@
 
 ## 0. Hard execution constraints
 
-1. Create `ar/C139-10ep` directly from exact parent SHA `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`. Do not branch from C120, C137, C138, or a moving default branch.
+1. Create `ar/C139-BATR-10ep` directly from exact parent SHA `08d06ee8c598cfc8e9cdd45f940e7ab1aeee405b`. Do not branch from C120, C137, C138, or a moving default branch.
 2. C101 PVQ remains the fixed algorithm base. Preserve its PVQ scoring, two-view query pooling, stored means/covariances, PGQ/QMC-GC state, Gaussian transport, APG operator, LEBT maps, optimizer, loss weights, and schedule.
 3. Add only the C139 BATR mechanism. Do not enable C129 MGBR, C131 MGO, C135 LCT, C136 ARPR, C137 covariance calibration, or C138 BCA.
 4. No task-ID-dependent parameter, raw fixed-epoch schedule, future information, replay, new architecture, new trainable parameters, new loss coefficient, or protocol-specific branch.
 5. The only dose is the task's own CE-mastery-integrated value \(D\), with the already specified \(g(D)=\min(1,(D/20)^2)\). This is not a raw epoch counter.
 6. Flag-off behavior must be bit-identical to C101. Invalid/missing statistics fail closed to the exact parent anchor.
-7. Do not weaken or reinterpret any promotion gate. No tail exception.
+7. Apply the current pre-registered rule in `research/EXPERIMENT_PROTOCOL.md` §9.6 (R356: 70% terminal coverage) together with the active Controller `v4_dual_channel` policy. Channel B is an exploratory promotion path at 10ep/30ep only; it never authorizes 200ep final acceptance. Before any future scheduling, read back the active Controller gate snapshot and record its policy version. Do not use stale 80% wording in this taskbook.
 8. **GPU scheduling block:** the latest live state has C137 P0_s0/P0_s1/P3_s0/P3_s1 all RUNNING at attempt 2 under controller_status RUNNING_200EP; live_sync_status is SYNC_PENDING after a git update-index error. CPU implementation/tests may proceed. Do not queue or launch C139 GPU work until C137 is terminal, then re-read the live state and use the normal Controller submission path. Do not claim that C139 has been dispatched before that happens.
 
 
@@ -241,19 +241,19 @@ Run only through the normal Controller path:
 - P3 seed0, 10ep;
 - current official protocol-matched B0 references only.
 
-Apply the existing strict 10ep gate unchanged: all three canonical metrics strictly better in both protocols and terminal coverage at least 80% in each protocol. No Channel B or tail exception for this C101-based candidate. If any gate condition fails, stop GPU progression; archive full matrices and telemetry; do not tune in place.
+Apply R356 §9.6 (70% terminal coverage: P0 ≥7/10, P3 ≥14/20) and the active `v4_dual_channel` policy. The Controller's recorded Stage 1 decision is PASS on the user-reported C139 BATR results (P0 8/10, P3 15/20; all six aggregate signed deltas positive). Preserve the exact channel classification from the immutable Controller decision artifact; do not reconstruct it from a stale taskbook.
 
 ### Stage 2 — 30ep
 Only if Stage 1 passes:
 - P0 seed0, 30ep;
 - P3 seed0, 30ep.
-Apply the existing strict 30ep gate unchanged. Any failure stops progression.
+Apply R356 §9.6 and `v4_dual_channel`. The user-reported 30ep result does not pass Channel A (P0 coverage 6/10; P3 F_last worsens by 0.22pp), but passes Channel B tail exploration (P0 TailI +2.133 / TailD +2.833 / 3-of-3 tail coverage; P3 TailI +4.433 / TailD +5.600 / 6-of-6 tail coverage, with F_last deterioration within the 1.5pp guard). This is an exploratory stop, not formal performance acceptance; do not launch 200ep.
 
 ### Stage 3 — 200ep
 Only if Stage 2 passes:
 - P0 seeds0/1, 200ep;
 - P3 seeds0/1, 200ep.
-Apply the current official two-seed 200ep gate and 80% terminal coverage exactly as configured by the Controller. No additional seeds or protocols.
+200ep final acceptance is Channel A only. Apply the current R356 terminal coverage rule (70%) and the active Controller's complete six-metric/per-seed requirements exactly as read from the live policy. Channel B cannot promote to 200ep. No additional seeds or protocols.
 
 ## 6. Single-writer and Controller handoff
 

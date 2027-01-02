@@ -178,14 +178,17 @@ This gate is evaluated for all sidecars at inference. It uses global class membe
 
 ### 3.6 Cross-module score scale and final fusion
 
-For task t, compute a robust H6 score scale on V_t:
+For each sidecar t, compute its H6 score scale from deterministic feature-space Gaussian draws of its owned classes, using the **current** H6 Gaussian state:
 
 \[
-A_t=\operatorname{median}_{x\in V_t}
-\left[Q_{0.90}(\ell^H(x))-Q_{0.10}(\ell^H(x))\right],
+z\sim\mathcal N(\mu_c,\Sigma_c),\quad c\in C_t,
+\]
+\[
+A_t=\operatorname{median}_{z}
+\left[Q_{0.90}(\ell^H(z))-Q_{0.10}(\ell^H(z))\right],
 \]
 
-where quantiles are over the currently seen class scores for each image. Clamp A_t to a finite positive range using a documented numerical floor; if it is non-finite or effectively zero, disable that sidecar.
+where \(\ell^H(z)\) is the current raw-gate H6 score vector for the synthetic feature z and quantiles are over currently seen classes. Recompute A_t for every stored sidecar at every task boundary, after H6 has updated its Gaussian memory. This keeps residuals in current H6 logit units without retaining or replaying old images. Use the same deterministic Gaussian draws and numerical covariance convention as §3.5. Clamp A_t to a finite positive range using a documented numerical floor; if it is non-finite or effectively zero, disable that sidecar.
 
 The v1 residual is
 
@@ -233,9 +236,9 @@ Task lifecycle:
 
 1. H6 runs its existing task training and distribution creation unchanged.
 2. At post_train_process(t, trn_loader), train exactly one new compact sidecar on the current task only. The implementation must make the current val_loader available to the hook without changing H6's optimizer or training loop; use a narrow wrapper around Appr.train if needed, and preserve the existing MRO/super calls.
-3. Compute class prototypes, per-class margin calibration and A_t from current-task validation data.
+3. Compute class prototypes and per-class margin calibration from current-task validation data. Compute A_t from current H6 Gaussian synthetic draws as specified in §3.6.
 4. Freeze the sidecar completely: requires_grad=False, eval(), no future BN-stat updates, no optimizer references.
-5. Recompute all Gaussian gates from current self.means, self.covs, self.covs_inverted and Ca state. This is statistics-only; it does not update any sidecar weight.
+5. Recompute all Gaussian gates and H6 score scales from current self.means, self.covs, self.covs_inverted and Ca state. This is statistics-only; it does not update any sidecar weight.
 6. Atomically persist the new sidecar plus updated gate table/manifest under the run directory.
 7. During each _evaluate_raw_gate call, run H6 once, run every stored sidecar on the same raw image batch, compute all gate/residual values, add them to the H6 logits, then perform the existing argmax and accuracy accounting.
 

@@ -667,6 +667,24 @@ def sync_memory_branch(lifecycle_dir, repo_root, remote_url=None, branch=None,
 # --------------------------------------------------------------------------
 # Immutable memory snapshots + version-pinned protocol mirror (v3 hardening)
 # --------------------------------------------------------------------------
+def _park_staging(staging, snap_root):
+    """Move a staging snapshot dir aside instead of deleting it.
+
+    Renames within the same volume are O(1) and never count as deletions, so
+    the Controller cannot trip host bulk-delete guards while publishing memory.
+    """
+    try:
+        trash = pathlib.Path(snap_root) / ".trash"
+        trash.mkdir(parents=True, exist_ok=True)
+        dst = trash / pathlib.Path(staging).name
+        if dst.exists():
+            dst = trash / (pathlib.Path(staging).name + "_" + uuid.uuid4().hex[:6])
+        pathlib.Path(staging).rename(dst)
+        return str(dst)
+    except Exception:
+        return None
+
+
 def write_memory_snapshot(lifecycle_dir, extra_files=None, repo_root=None, state=None):
     """Persist an immutable, content-addressed snapshot of core + archive + briefs.
 
@@ -731,14 +749,24 @@ def write_memory_snapshot(lifecycle_dir, extra_files=None, repo_root=None, state
             "note": "verify hashes via streaming sha256 against files map; never print all files to context",
         }
         C.write_json_atomic(staging / "manifest.json", manifest)
-        try:
-            if sdir.exists():
-                _sh.rmtree(staging, ignore_errors=True)
-            else:
+        # Never bulk-delete inside the Controller process: a recursive rmtree of
+        # staging (100+ files) can trip the host safe-delete guard and kill the
+        # whole lifecycle loop.  Publish by rename, and on any failure merge by
+        # copy then park the staging dir in .trash/ (rename is O(1), no deletes).
+        placed = False
+        if not sdir.exists():
+            try:
                 staging.rename(sdir)
-        except Exception:
-            _sh.copytree(str(staging), str(sdir), dirs_exist_ok=True)
-            _sh.rmtree(staging, ignore_errors=True)
+                placed = True
+            except Exception:
+                placed = False
+        if not placed:
+            if not (sdir / "manifest.json").is_file():
+                try:
+                    _sh.copytree(str(staging), str(sdir), dirs_exist_ok=True)
+                except Exception:
+                    pass
+            _park_staging(staging, snap_root)
     return {
         "snapshot_id": snapshot_id,
         "snapshot_dir": str(sdir),

@@ -528,8 +528,10 @@ def main():
     ap.add_argument("--gpu-wait-seconds", type=int, default=86400)
     ap.add_argument("--job-timeout", type=int, default=0)
     ap.add_argument("--max-attempts", type=int, default=12)
-    ap.add_argument("--max-concurrent", type=int, default=6)
+    ap.add_argument("--max-concurrent", type=int, default=4)
     args = ap.parse_args()
+    # Server GPU-card budget: never run more than 4 cells concurrently per runner.
+    args.max_concurrent = max(1, min(4, int(args.max_concurrent or 4)))
 
     stage_cfg = STAGES[args.stage]
     if args.job_timeout <= 0:

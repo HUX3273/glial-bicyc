@@ -1,0 +1,70 @@
+{
+ "artifacts": {
+  "report_sha256": "9bd0f76a96868e9942d7860c25733e0292887ca8e7b996686b738a4e52792cd4",
+  "result_sha256": "d7fa02e950d1cef070f243364f99a3518b05e35aabc0c85ad56bcfc6512d4c3f"
+ },
+ "bundle_kind": "stage_result",
+ "candidate_id": "C145",
+ "code_sha": "85d748baf73fea079d183dca6af7524904ec3354",
+ "code_source_manifest_n_files": 57,
+ "code_source_manifest_sha256": "a7f3327f02d87575237d9fae08ec7ca6a41b485433b6821136959419a9b38ea6",
+ "created_utc": "2027-01-02T14:40:29Z",
+ "epochs": 10,
+ "evaluator": {
+  "metric_definition_version": "bicyc-iclr2026-appx-a3.2-eq27-v1",
+  "path": "src/official_metrics.py",
+  "sha256": "cca7a43b3ef96a07ab9abd70d6a7f8593d982d3818cdb955fe892cceacffa5a4"
+ },
+ "evidence_scope": "single_seed_screening",
+ "frozen_base_hash": "2d93f81d692d69c29ab92dd3948c381e5df0eda0d2be37ed9c190b8859a1b287",
+ "gate_pass": true,
+ "gate_policy": "v4_dual_channel",
+ "gate_reasons": [
+  "strict gate satisfied: all six signed deltas > 0 and terminal coverage >= 80% on P0 and P3"
+ ],
+ "gate_rule": "v4_dual_channel_10ep: Channel A formal (integrity OK AND all six P0/P3 seed0 signed deltas > 0 AND per-protocol coverage >= 8/10 P0, >= 16/20 P3; ties fail) OR Channel B tail exploration (P0/P3 TailD>0 and TailCoverage>=2/3 on last 30% tasks, no catastrophic degradation, full task I/R/D preserved). Channel B pass is exploratory, not formal performance acceptance.",
+ "gate_verdict": "STAGE_PASSED",
+ "historical_seed_policy": null,
+ "notes": {
+  "gate_reasons": [
+   "strict gate satisfied: all six signed deltas > 0 and terminal coverage >= 80% on P0 and P3"
+  ],
+  "gate_verdict": "STAGE_PASSED"
+ },
+ "parent_sha": "98630fa470593443708fd9c676bf51085263d65a",
+ "protocols": [
+  "P0",
+  "P3"
+ ],
+ "remote_run": {
+  "finished_utc": "2027-01-02T14:43:14Z",
+  "run_root": "/data/hxz/fsccl74_h6_autoresearch/ar_runs",
+  "started_utc": "2027-01-02T14:00:17Z"
+ },
+ "schema_version": 1,
+ "search_score": 1.586885924575942,
+ "seed_policy_version": "v3_stage_dependent",
+ "seeds": [
+  0
+ ],
+ "source_artifact": "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\verify\\85d748baf73f\\result.json",
+ "source_snapshot": {
+  "commit": "85d748baf73fea079d183dca6af7524904ec3354",
+  "manifest_sha256": "a7f3327f02d87575237d9fae08ec7ca6a41b485433b6821136959419a9b38ea6",
+  "n_files": 57,
+  "status": "INCLUDED"
+ },
+ "stage": "10ep",
+ "stage_config_sha256": "450f82758e13cb1ae1a7b826f5ea3196aeff78d3cf5e078020a81b67b7b083f5",
+ "synthetic_fixture": false,
+ "variant": "H6-AR",
+ "vector": {
+  "P0.d_A_inc": 0.8871468253968366,
+  "P0.d_A_last": 2.6400000000000006,
+  "P0.d_F_last": 1.4700000000000006,
+  "P3.d_A_inc": 1.364168722058814,
+  "P3.d_A_last": 2.4700000000000006,
+  "P3.d_F_last": 0.6899999999999995
+ },
+ "worktree": "/data/hxz/fsccl74_h6_autoresearch/ar_worktrees/85d748baf73f"
+}

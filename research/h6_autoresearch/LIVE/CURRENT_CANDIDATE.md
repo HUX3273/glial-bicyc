@@ -1,25 +1,25 @@
-# Candidate C145
+# Candidate C146
 
 - status: `stage30_running`  stage_status: `30ep_confirmation`
 - direction: `autonomous (task direction D hint non-binding): boundary-transport / training-ob`  gate_policy: `v4_dual_channel`
-- parent: `C120` (C145)  parent_sha: `98630fa47059`
-- branch: `ar/C145-10ep`  candidate_code_sha: `85d748baf73fea079d183dca6af7524904ec3354`
-- hypothesis: The residual 200ep late-hop newborn acquisition deficit of the C122/C131 lineage (P3 coverage 12-13/20, all six mean deltas positive; newborn diagonal delta growing from -0.8 at t5 to -20.6 at t19) is carried by the spectral gate P_A of the boundary transport map A_g = x + (A(x)-x) P_A. With the distiller gate opened after mastery (C131 MGO, mgo_open_frac 0.91-0.92, mgo_m_mean 0.837) the backbone is freed and the per-boundary frame drift must be absorbed by A_g, but at late hops the old-memory energy profile in the new basis flattens (C074 200ep P3 s0 D-C_slow whitens: P_A trace 40.0 -> 38.7 of 64, M_A_mean 0.625 -> 0.605, i.e. a near-uniform uniform ~0.60 residual damping) exactly when the transport has to track the largest motion. A damped residual cannot represent the pair map, so the transported old-class Gaussians lag and the post-birth recovery of late newborn classes (+5..+11 pp one boundary after birth in the 200ep matrices, the coverage-relevant channel for P3 t11..t18) is capped. Opening the gate itself after CE mastery, P_A^(m) = (1-m) P_A + m I with m(D) = clamp((D-10)/20,0,1)^2 and D the task's mastery-integrated CE epochs, restores the official free-MLP boundary adapter at m=1 and is an exact no-op while D <= 10 (10ep).
-- created_utc: 2027-01-02T13:11:17Z  updated_utc: 2027-01-02T14:40:57Z
+- parent: `C120` (C146)  parent_sha: `98630fa47059`
+- branch: `ar/C146-10ep`  candidate_code_sha: `4aa0d88af1e467927cdbda898fcbeb92bf8154cc`
+- hypothesis: On LEBT-active tasks the only backbone-reaching distillation term is L_new2old = mean_i ||D_g(z_new_i) - z_old_i||^2 / S. With the batch's own CE labels the residual splits exactly into a class-centroid component L_cc and a within-class component L_within (L_inst = L_cc + L_within). The frozen old model has never seen the current task's classes and maps their images onto arbitrary old-class regions (pre-transport old-prototype/current-centroid alignment 0.689; newborn prototypes sit at cosine 0.692-0.894 from their nearest old prototype vs old-old 0.593), so L_cc is the force that pins each new class's cluster centroid onto that captured placement. C138 BCA removed the complementary within-class component from the backbone after mastery and the 200ep run collapsed (P0 -1.638/-8.395/-14.180, coverage 2/10), showing L_within is load-bearing for the frame and covariance consistency the boundary transport relies on, while leaving the centroid half untested (its measured share is 0.92-0.94 within-class, i.e. 6-8 % centroid). CFA removes only the centroid component from the backbone after mastery (mastery dose g(D) = min(1,(D/20)^2)), keeps the within-class anchor on the backbone and gives the distiller the full anchor; the new clusters are then no longer pinned to the old model's arbitrary placement while the frame structure stays anchored.
+- created_utc: None  updated_utc: 2027-01-02T15:30:29Z
 
 ## 10ep cells
 | cell | protocol | seed | state | attempt | sha |
 |---|---|---|---|---|---|
-| P0_s0 | P0 | 0 | ARCHIVED | 1 | `85d748baf73f` |
-| P3_s0 | P3 | 0 | ARCHIVED | 1 | `85d748baf73f` |
+| P0_s0 | P0 | 0 | ARCHIVED | 1 | `4aa0d88af1e4` |
+| P3_s0 | P3 | 0 | ARCHIVED | 1 | `4aa0d88af1e4` |
 
-- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5869
-- deltas: `{"P0": {"d_A_inc": 0.8871468253968366, "d_A_last": 2.6400000000000006, "d_F_last": 1.4700000000000006}, "P3": {"d_A_inc": 1.364168722058814, "d_A_last": 2.4700000000000006, "d_F_last": 0.6899999999999995}}`
-- coverage: `{"P0": "10/10", "P3": "16/20"}`
-- vector: `{"P0.d_A_inc": 0.8871468253968366, "P0.d_A_last": 2.6400000000000006, "P0.d_F_last": 1.4700000000000006, "P3.d_A_inc": 1.364168722058814, "P3.d_A_last": 2.4700000000000006, "P3.d_F_last": 0.6899999999999995}`
+- gate_verdict: **STAGE_PASSED**  pass: False  score: 1.5964
+- deltas: `{"P0": {"d_A_inc": 0.8915079365079386, "d_A_last": 2.66, "d_F_last": 1.4699999999999989}, "P3": {"d_A_inc": 1.3570355866184087, "d_A_last": 2.4399999999999995, "d_F_last": 0.7599999999999998}}`
+- coverage: `{"P0": "9/10", "P3": "14/20"}`
+- vector: `{"P0.d_A_inc": 0.8915079365079386, "P0.d_A_last": 2.66, "P0.d_F_last": 1.4699999999999989, "P3.d_A_inc": 1.3570355866184087, "P3.d_A_last": 2.4399999999999995, "P3.d_F_last": 0.7599999999999998}`
 
 ## Inner trials (10ep screening)
 | # | trial sha | outcome | search_score | gate verdict | description |
 |---|---|---|---|---|---|
-| 1 | `85d748baf73f` | keep | 1.5869 | STAGE_PASSED | native Executor candidate implemented by structured agent |
+| 1 | `4aa0d88af1e4` | keep | 1.5964 | STAGE_PASSED | native Executor candidate implemented by structured agent |
 

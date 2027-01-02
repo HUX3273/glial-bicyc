@@ -5,7 +5,7 @@
 > currently running. Use `heartbeat_utc` age and `process_alive` for the latest known
 > process status (FRESH < 900s, STALE otherwise).
 
-Generated (snapshot): 2027-01-02T18:52:45Z
+Generated (snapshot): 2027-01-02T18:54:41Z
 
 ## Controller
 
@@ -13,17 +13,17 @@ Generated (snapshot): 2027-01-02T18:52:45Z
 |---|---|
 | controller_run_id | `d95ae0eff228484ea1e150ed196430de` |
 | controller_status | **RUNNING_200EP** |
-| heartbeat_utc | 2027-01-02T18:52:36Z |
-| heartbeat freshness | **FRESH** (age 5 s, stale after 900 s) |
+| heartbeat_utc | 2027-01-02T18:54:36Z |
+| heartbeat freshness | **FRESH** (age 21 s, stale after 900 s) |
 | process_alive (as of heartbeat) | True |
 | live_sync_status | SYNC_PENDING |
 | last_verified_live_commit (previous) | `fed3100407d7` |
 | brain hold_requested / stop_requested | False / False |
-| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 034bd162b536cd30a098d669a7d37a1e037bf365:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
+| controller_error | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git af94f0a974e7442a457627d18c30c1602900c9b4:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
 send-pack: unexpected disconnect while reading sideband packet
 fatal: the remote end hung up unexpectedly
  |
-| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git 034bd162b536cd30a098d669a7d37a1e037bf365:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
+| current_error (lane A mirror) | git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --quiet https://x-access-token:[REDACTED]@github.com/HUX3273/glial-bicyc.git af94f0a974e7442a457627d18c30c1602900c9b4:refs/heads/autoresearch-live failed (1): error: RPC failed; HTTP 502 curl 22 The requested URL returned error: 502
 send-pack: unexpected disconnect while reading sideband packet
 fatal: the remote end hung up unexpectedly
  |

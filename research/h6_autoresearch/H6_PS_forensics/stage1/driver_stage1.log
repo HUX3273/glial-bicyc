@@ -1,0 +1,8 @@
+[h6ps-s1] START H6PS_10_P0_s0 gpu=6 pid=25914
+[h6ps-s1] START H6PS_10_P3_s0 gpu=7 pid=25916
+[h6ps-s1] END H6PS_10_P0_s0 rc=0 1075.6s
+[h6ps-s1] END H6PS_10_P3_s0 rc=0 3025.2s
+{
+ "n_ok": 2,
+ "n_failed": 0
+}

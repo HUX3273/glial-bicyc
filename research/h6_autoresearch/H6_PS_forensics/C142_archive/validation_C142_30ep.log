@@ -1,0 +1,12 @@
+
+=== 2027-01-02T03:48:01Z experiment EXP-C142-30ep-1-bb6971e1 start ===
+CMD: ["D:\\ProgramData\\anaconda3\\python.exe", "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\worktrees\\evolve_C141_01_6e41ccf1_v2_g1\\tools\\autoresearch\\stage_validate.py", "--candidate", "2c923832515f55a9634f34105efac9fe77a068c9", "--candidate-id", "C142", "--stage", "30ep", "--gate-policy", "v4_dual_channel"]
+[stage_validate] C142 30ep candidate=2c923832515f epoch=30
+[remote] [remote_runner] START 30ep P0 s0 gpu=5 attempt=1
+[remote] [remote_runner] START 30ep P3 s0 gpu=6 attempt=1
+[remote] [remote_runner] END 30ep P0 s0 gpu=5 rc=0 elapsed=2468.3s
+[remote] [remote_runner] END 30ep P3 s0 gpu=6 rc=0 elapsed=3629.2s
+[remote] [remote_runner] DONE ok=True cells=2/2 candidate_runtime_error=False
+[stage_validate] C142 P0 mean deltas A_last=+1.340 A_inc=+1.198 F_last=-2.250 coverage=8/10 gate=False
+[stage_validate] C142 P3 mean deltas A_last=+1.960 A_inc=+1.483 F_last=-3.010 coverage=11/20 gate=False
+{"artifact":"D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\worktrees\\evolve_C141_01_6e41ccf1_v2_g1\\autoresearch-lifecycle\\validation\\C142\\30ep\\result.json","candidate":"C142","gate_pass":false,"gate_verdict":"ALGORITHM_GATE_FAILED","stage":"30ep"}

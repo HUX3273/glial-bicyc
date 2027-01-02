@@ -1,0 +1,17 @@
+
+=== 2027-01-02T02:06:32Z experiment EXP-C142-10ep-1-0cd626a0 start ===
+CMD: ["D:\\ProgramData\\anaconda3\\python.exe", "D:\\Desktop\\H6 generalization\\glial-bicyc\\autoresearch-lifecycle\\worktrees\\evolve_C141_01_6e41ccf1_v2_g1\\tools\\autoresearch\\h6_verify.py", "--stage", "10ep"]
+[h6_verify] head=2c923832515f55a9634f34105efac9fe77a068c9 branch=HEAD manifest=111d41e41046bd33 n_files=57 seeds=[0] identity=4a0fba709f104500
+[h6_verify] 2027-01-02T02:06:38Z begin stage=10ep head=2c923832515f
+[h6_verify] worktree ready in 3.4s: /data/hxz/fsccl74_h6_autoresearch/ar_worktrees/2c923832515f
+[remote] [remote_runner] START 10ep P0 s0 gpu=5 attempt=1
+[remote] [remote_runner] START 10ep P3 s0 gpu=6 attempt=1
+[remote] [remote_runner] END 10ep P0 s0 gpu=5 rc=0 elapsed=1361.3s
+[remote] [remote_runner] END 10ep P3 s0 gpu=6 rc=0 elapsed=2575.5s
+[remote] [remote_runner] DONE ok=True cells=2/2 candidate_runtime_error=False
+[h6_verify] P0 s0 A_last=19.650 (d=+2.120) A_inc=30.830 (d=+0.736) F_last=10.490 (d=-0.250) coverage=9/10
+[h6_verify] P0 mean(1 seeds) d_A_last=+2.1200 d_A_inc=+0.7359 d_F_last=-0.2500 coverage=9/8 pass=False
+[h6_verify] P3 s0 A_last=9.780 (d=+2.360) A_inc=22.089 (d=+1.142) F_last=13.650 (d=-0.870) coverage=15/20
+[h6_verify] P3 mean(1 seeds) d_A_last=+2.3600 d_A_inc=+1.1419 d_F_last=-0.8700 coverage=15/16 pass=False
+[h6_verify] search_score=0.872965 gate_pass=True gate_verdict=STAGE_PASSED artifact=D:\Desktop\H6 generalization\glial-bicyc\autoresearch-lifecycle\worktrees\evolve_C141_01_6e41ccf1_v2_g1\autoresearch-lifecycle\verify\2c923832515f\result.json
+{"P0":{"d_A_inc":0.7359,"d_A_last":2.12,"d_F_last":-0.25},"P3":{"d_A_inc":1.1419,"d_A_last":2.36,"d_F_last":-0.87},"gate_pass":true,"gate_verdict":"STAGE_PASSED","search_score":0.872965}

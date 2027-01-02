@@ -1,0 +1,212 @@
+{
+ "evidence_A": {
+  "P0": {
+   "auc_mean": 0.8337327924904436,
+   "auc_median": 0.8262292395697699,
+   "covariance_spectrum_by_task": {
+    "1": {
+     "cond_max": 2799.769684355531,
+     "cond_median": 521.2064520915546,
+     "effective_rank_mean": 17.64815862088346
+    },
+    "2": {
+     "cond_max": 6514.102510081244,
+     "cond_median": 643.8186346821437,
+     "effective_rank_mean": 15.97430200116699
+    },
+    "3": {
+     "cond_max": 7945.518935605751,
+     "cond_median": 905.6305887693215,
+     "effective_rank_mean": 14.609771769073507
+    },
+    "4": {
+     "cond_max": 11873.09577826138,
+     "cond_median": 1316.6716833079013,
+     "effective_rank_mean": 13.388444940269835
+    },
+    "5": {
+     "cond_max": 17156.544487995976,
+     "cond_median": 2338.2975134629064,
+     "effective_rank_mean": 12.828514922275044
+    },
+    "6": {
+     "cond_max": 30068.089457918595,
+     "cond_median": 3204.6707478895987,
+     "effective_rank_mean": 12.710118866242823
+    },
+    "7": {
+     "cond_max": 33442.96597592954,
+     "cond_median": 3284.4131497944727,
+     "effective_rank_mean": 12.905125087737847
+    },
+    "8": {
+     "cond_max": 33341.66648013611,
+     "cond_median": 3635.164239502346,
+     "effective_rank_mean": 13.18876642338297
+    },
+    "9": {
+     "cond_max": 34554.67134929482,
+     "cond_median": 3345.916125018661,
+     "effective_rank_mean": 13.161276430491958
+    }
+   },
+   "gamma_weak_above_alpha_count": 9,
+   "n_sidecar_boundaries": 54,
+   "owned_classes_above_alpha_total": 134,
+   "parity_all_exact": true,
+   "top1_q99_frac_median": 0.06666666666666667,
+   "valid_gates": 54
+  },
+  "P3": {
+   "auc_mean": 0.8085031240647774,
+   "auc_median": 0.7988019561767579,
+   "covariance_spectrum_by_task": {
+    "1": {
+     "cond_max": 11773.556016950215,
+     "cond_median": 3360.253249038856,
+     "effective_rank_mean": 10.661305326027891
+    },
+    "2": {
+     "cond_max": 53212.12236001241,
+     "cond_median": 5453.882577851721,
+     "effective_rank_mean": 8.005177944794147
+    },
+    "3": {
+     "cond_max": 130163.33115398977,
+     "cond_median": 11245.204765301372,
+     "effective_rank_mean": 6.448933862734812
+    },
+    "4": {
+     "cond_max": 234881.12767759606,
+     "cond_median": 20170.177263545702,
+     "effective_rank_mean": 5.62758533941279
+    },
+    "5": {
+     "cond_max": 282329.8551084875,
+     "cond_median": 28742.914611808774,
+     "effective_rank_mean": 5.307458079231363
+    },
+    "6": {
+     "cond_max": 515648.470707927,
+     "cond_median": 43615.36120634992,
+     "effective_rank_mean": 4.9446398533482006
+    },
+    "7": {
+     "cond_max": 724049.7170615438,
+     "cond_median": 41200.14644849067,
+     "effective_rank_mean": 4.899603436979194
+    },
+    "8": {
+     "cond_max": 627001.757694467,
+     "cond_median": 43357.04727854813,
+     "effective_rank_mean": 4.675095657867833
+    },
+    "9": {
+     "cond_max": 807201.0391032023,
+     "cond_median": 59834.34736674273,
+     "effective_rank_mean": 4.558927477083847
+    },
+    "10": {
+     "cond_max": 546299.6188803093,
+     "cond_median": 60266.41498910002,
+     "effective_rank_mean": 4.489479889932278
+    },
+    "11": {
+     "cond_max": 796296.3062110111,
+     "cond_median": 78947.32012883629,
+     "effective_rank_mean": 4.220282956413642
+    },
+    "12": {
+     "cond_max": 1258356.3855458156,
+     "cond_median": 87360.24597635091,
+     "effective_rank_mean": 4.224314522568698
+    },
+    "13": {
+     "cond_max": 1560750.291474243,
+     "cond_median": 91606.63025208938,
+     "effective_rank_mean": 4.202310064483153
+    },
+    "14": {
+     "cond_max": 1950017.5280097004,
+     "cond_median": 95222.56838159841,
+     "effective_rank_mean": 4.1314533329747
+    },
+    "15": {
+     "cond_max": 1511684.4303102265,
+     "cond_median": 87230.90365811453,
+     "effective_rank_mean": 4.089522225234385
+    },
+    "16": {
+     "cond_max": 1448354.440347049,
+     "cond_median": 99294.85103758276,
+     "effective_rank_mean": 3.9590057144539657
+    },
+    "17": {
+     "cond_max": 2284887.2890494824,
+     "cond_median": 117784.11007232532,
+     "effective_rank_mean": 3.9375691672804085
+    },
+    "18": {
+     "cond_max": 1879533.3659140265,
+     "cond_median": 104394.98421146667,
+     "effective_rank_mean": 3.837207541232966
+    },
+    "19": {
+     "cond_max": 2205912.191134943,
+     "cond_median": 112155.73398388346,
+     "effective_rank_mean": 3.8584104128442265
+    }
+   },
+   "gamma_weak_above_alpha_count": 32,
+   "n_sidecar_boundaries": 209,
+   "owned_classes_above_alpha_total": 251,
+   "parity_all_exact": true,
+   "top1_q99_frac_median": 0.06666666666666667,
+   "valid_gates": 209
+  }
+ },
+ "evidence_B_counterfactuals": {
+  "P0": {
+   "counterfactuals": {},
+   "n_eval_call_files_total": 0,
+   "reason": "glial_mode=off for all matched 10ep tasks -> _evaluate_raw_gate never invoked -> zero eval_call captures; real-image counterfactuals require Brain authorization for an LEBT-active capture",
+   "status": "UNAVAILABLE"
+  },
+  "P3": {
+   "counterfactuals": {},
+   "n_eval_call_files_total": 0,
+   "reason": "glial_mode=off for all matched 10ep tasks -> _evaluate_raw_gate never invoked -> zero eval_call captures; real-image counterfactuals require Brain authorization for an LEBT-active capture",
+   "status": "UNAVAILABLE"
+  }
+ },
+ "strict_equivalence": {
+  "P0": {
+   "acc_tag_exact": true,
+   "acc_tag_max_abs_diff": 0.0,
+   "acc_tag_shape_match": true,
+   "ckpt_sha_diffs": [],
+   "diag_commit": "e860b084ad1723f8aafc8a56be88190aac9964ea",
+   "diag_manifest_sha": "unverified",
+   "gate_diffs": [],
+   "gate_state_keys": 10,
+   "sidecar_ckpt_count": 10,
+   "strict_numerical_equivalence": true,
+   "v1_commit": "7abd37fb5190d37f94e7a46c973bf97327767dd1",
+   "v1_manifest_sha": "unverified"
+  },
+  "P3": {
+   "acc_tag_exact": true,
+   "acc_tag_max_abs_diff": 0.0,
+   "acc_tag_shape_match": true,
+   "ckpt_sha_diffs": [],
+   "diag_commit": "e860b084ad1723f8aafc8a56be88190aac9964ea",
+   "diag_manifest_sha": "unverified",
+   "gate_diffs": [],
+   "gate_state_keys": 20,
+   "sidecar_ckpt_count": 20,
+   "strict_numerical_equivalence": true,
+   "v1_commit": "7abd37fb5190d37f94e7a46c973bf97327767dd1",
+   "v1_manifest_sha": "unverified"
+  }
+ }
+}
